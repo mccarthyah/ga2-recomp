@@ -43,6 +43,7 @@ hashes of the generated images. The images are:
 | --- | --- |
 | `ga2_v60.bin` | 2 MiB V60 program region, shared with the native lifter |
 | `ga2_v25.bin` | Raw 64 KiB NEC V25 protection ROM |
+| `ga2_v25_data.bin` | V25 address lines unscrambled; opcode bytes still encoded |
 | `ga2_z80.bin` | Raw 64 KiB Z80 program ROM |
 | `ga2_sound.bin` | 4 MiB sound ROM region with program reloads and sample banks |
 | `ga2_tiles.bin` | 4 MiB tile ROM region |
@@ -57,8 +58,8 @@ hashes of the generated images. The images are:
   The V60 fetches an instruction at `0xfffff0` (region offset `0x0ffff0`), not
   a pointer. Its bytes `d6 f3 06 05 10 00` decode as `JMP 0x100506`.
 - MAME configures `ga2_opcode_table` on the **NEC V25**, not the V60. No
-  V60 decryption is applied, and the toolkit does not rewrite the raw V25
-  ROM. The V60 side of the MB8421 dual-port RAM is at `0xa00000–0xa00fff`
+  V60 decryption is applied. The toolkit preserves the raw V25 ROM and
+  separately prepares the address-unscrambled data view. The V60 side of the MB8421 dual-port RAM is at `0xa00000–0xa00fff`
   on the low byte lane, not in work RAM. The V25 side maps at
   `0x10000–0x1ffff` in its own address space.
 
@@ -184,3 +185,17 @@ The current latest plan also saves `v25-shared.bin` at the final breakpoint:
 96 bytes of the V60 bus window starting at `0xa00100`. This includes both
 byte lanes; the protection device is wired to the low lane. It is a reference
 snapshot for validating the V25 implementation, not a native runtime input.
+
+### Analyze the V25 wake-up routine
+
+```sh
+python3 tools/ga2_v25.py --capture path/to/v25-shared.bin
+```
+
+The analyzer checks the V25 reset far jump (`0xffff0` to `0x00400`) and
+recognizes the encoded copy routine at `0x00504`: it copies 48 bytes starting
+at `0x0051d` to `ES:0080`. The MAME snapshot matched all 48 expected low-lane
+bytes and all 48 disconnected high-lane bytes. The analyzer only checks the
+leaf routine; it does not run the V25 reset-to-call path or model concurrent
+V25 operation. The native runner still stops at the protection boundary, and
+the reference dump is not tracked or consumed by the native runtime.

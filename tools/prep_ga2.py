@@ -7,6 +7,7 @@ from pathlib import Path
 import zipfile
 
 from ga2_rom import MANIFEST, assemble, read_chips, reset_info
+from ga2_v25 import inspect as inspect_v25, unscramble
 
 
 def main():
@@ -24,9 +25,11 @@ def main():
         if not args.verify_only:
             images = {f'ga2_{region}.bin': data for region, data in regions.items()}
             images['ga2_z80.bin'] = chips['epr-14945.ic36']
+            images['ga2_v25_data.bin'] = unscramble(regions['v25'])
             report = {
                 'set': MANIFEST['set'], 'revision': MANIFEST['revision'], 'source': MANIFEST['source'],
                 'verified_chips': specs, 'v60_reset': reset,
+                'v25_analysis': inspect_v25(regions['v60'], images['ga2_v25_data.bin']),
                 'images': {name: {'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
                            for name, data in images.items()},
                 'v60_rom_windows': [
