@@ -57,6 +57,16 @@ int main() {
     machine.neg_half_at(0x400000, 0x8000);
     assert(machine.read16(0x400000) == 0x8000 && (machine.psw & 15) == 14);
 
+    machine.write8(0x200030, 0x7f);
+    machine.increment_byte_at(0x200030);
+    assert(machine.read8(0x200030) == 0x80 && (machine.psw & 15) == 6);
+    machine.write8(0x200030, 0xff);
+    machine.increment_byte_at(0x200030);
+    assert(machine.read8(0x200030) == 0 && (machine.psw & 15) == 9);
+    machine.r[4] = 0x12340081;
+    machine.shift_byte(4, -1);
+    assert(machine.r[4] == 0x12340040 && (machine.psw & 15) == 8);
+
     machine.write32(0x200000, 0x04030201);
     machine.move_byte_string(0x200000, 3, 0x200001, 3, true);
     assert(machine.read32(0x200000) == 0x03020101);

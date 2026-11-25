@@ -119,6 +119,8 @@ struct Machine {
             }
         } else if ((address & 0xf00078) == 0xc00060) {
             if (!(address & 1)) write_ppi((address >> 1) & 3, value);
+        } else if ((address & 0xf0007f) == 0xc00074) {
+            ++unmapped_writes; // no expansion device at this address on the ga2 board
         } else if (address >= 0xd00000 && address < 0xd80000) {
             const auto reg = address & 15;
             if (reg >= 12) ++sound_irq_requests;
@@ -278,6 +280,22 @@ struct Machine {
             | (overflow ? 4u : 0u) | (result < lhs ? 8u : 0u);
     }
 
+    void shift_byte(unsigned dest, int count) {
+        const auto value = unsigned(r[dest] & 0xff);
+        bool carry = false;
+        auto result = value;
+        if (count > 0) {
+            carry = count <= 8 && ((value >> (8 - count)) & 1);
+            result = count < 8 ? value << count : 0u;
+        } else if (count < 0) {
+            const auto right = -count;
+            carry = right <= 8 && ((value >> (right - 1)) & 1);
+            result = right < 8 ? value >> right : 0u;
+        }
+        logic_byte(dest, static_cast<std::uint8_t>(result));
+        psw = (psw & ~8u) | (carry ? 8u : 0u);
+    }
+
     void shift_word(unsigned dest, int count) {
         const auto value = r[dest];
         bool carry = false;
@@ -299,13 +317,21 @@ struct Machine {
         psw = (psw & ~9u) | (set ? 8u : 1u);
     }
 
-    void add_byte(unsigned dest, std::uint8_t source) {
-        const auto lhs = static_cast<std::uint8_t>(r[dest]);
+    std::uint8_t add_bytes(std::uint8_t lhs, std::uint8_t source) {
         const unsigned sum = unsigned(lhs) + source;
         const auto value = static_cast<std::uint8_t>(sum);
         const bool overflow = (~(lhs ^ source) & (lhs ^ value) & 0x80) != 0;
-        logic_byte(dest, value);
+        set_logic_byte_flags(value);
         psw = (psw & ~8u) | (sum > 0xff ? 8u : 0u) | (overflow ? 4u : 0u);
+        return value;
+    }
+
+    void add_byte(unsigned dest, std::uint8_t source) {
+        set_byte(dest, add_bytes(r[dest], source));
+    }
+
+    void increment_byte_at(std::uint32_t dest) {
+        write8(dest, add_bytes(read8(dest), 1));
     }
 
     void logic_byte(unsigned dest, std::uint8_t value) {
@@ -457,6 +483,12 @@ struct Machine {
         const auto address = r[dest];
         r[dest] += 4;
         write32(address, value);
+    }
+
+    void store_postincrement_byte(unsigned source, unsigned dest) {
+        const auto value = static_cast<std::uint8_t>(r[source]);
+        const auto address = r[dest]++;
+        write8(address, value);
     }
 
     void load_postincrement_byte(unsigned source, unsigned dest) {
