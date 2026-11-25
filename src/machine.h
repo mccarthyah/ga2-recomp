@@ -23,7 +23,7 @@ struct Machine {
     std::array<std::uint8_t, 4> ppi_latches{};
     unsigned eeprom_command_bits = 0;
     std::uint32_t eeprom_command = 0;
-    bool eeprom_dummy = true;
+    int eeprom_bit = -1; // READ dummy zero, followed by data MSB first
     unsigned eeprom_first_sample = 0x100;
     std::uint32_t sound_irq_requests = 0;
     std::array<std::uint8_t, 16> irq_control{};
@@ -70,11 +70,11 @@ struct Machine {
                     if ((value & 0x20) && !(old & 0x20)) {
                         eeprom_command = 0;
                         eeprom_command_bits = 0;
-                        eeprom_dummy = true;
+                        eeprom_bit = -1;
                     }
                     if ((value & 0x60) == 0x60 && !(old & 0x40)) {
                         if (eeprom_command_bits == 9) {
-                            eeprom_dummy = false;
+                            eeprom_bit = (eeprom_bit + 1) % 1024;
                         } else if (eeprom_command_bits != 0 || (value & 0x80)) {
                             eeprom_command = (eeprom_command << 1) | (value >> 7);
                             ++eeprom_command_bits;
@@ -173,6 +173,13 @@ struct Machine {
         r[dest] = (r[dest] & ~0xffu) | value;
     }
 
+    void compare_word(std::uint32_t lhs, std::uint32_t source) {
+        const auto result = lhs - source;
+        const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;
+        psw = (psw & ~15u) | (result == 0 ? 1u : 0u) | ((result >> 30) & 2u)
+            | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
+    }
+
     void add_word(unsigned dest, std::uint32_t source) {
         const auto lhs = r[dest];
         const auto result = lhs + source;
@@ -230,6 +237,13 @@ struct Machine {
         psw = next_psw;
     }
 
+    void store_postincrement_half(unsigned source, unsigned dest) {
+        const auto value = static_cast<std::uint16_t>(r[source]);
+        const auto address = r[dest];
+        r[dest] += 2;
+        write16(address, value);
+    }
+
     void write16(std::uint32_t address, std::uint16_t value) {
         write8(address, static_cast<std::uint8_t>(value));
         write8(address + 1, static_cast<std::uint8_t>(value >> 8));
@@ -264,10 +278,17 @@ struct Machine {
 
 private:
     std::uint8_t read_eeprom_port() {
-        // Sequential READ against an erased 93C46; no programming or persistence.
+        // Seed the read-only 93C46 from the game ROM settings template.
         if (eeprom_command_bits != 9 || (eeprom_command >> 6) != 6)
             throw EepromDataUnavailable{};
-        const std::uint8_t sample = eeprom_dummy ? 0x7f : 0xff;
+        constexpr unsigned defaults = 0x1302f0; // World Rev B, 64 little-endian words ("S32A").
+        bool data_out = false;
+        if (eeprom_bit >= 0) {
+            const auto word = ((eeprom_command & 63) + unsigned(eeprom_bit) / 16) & 63;
+            const auto byte = defaults + 2 * word + (eeprom_bit % 16 < 8);
+            data_out = (rom[byte] >> (7 - (eeprom_bit % 8))) & 1;
+        }
+        const std::uint8_t sample = data_out ? 0xff : 0x7f;
         if (eeprom_first_sample == 0x100) eeprom_first_sample = sample;
         return sample;
     }

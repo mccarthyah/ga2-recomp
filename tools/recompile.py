@@ -85,6 +85,9 @@ def lift_instruction(rom, pc, return_targets=None):
             if opcode == 0x0d:
                 return cursor, f's.r[{reg}] = {value};'
             return cursor, f's.set_half({reg}, {value});'
+        if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 4:
+            dest = mode & 31
+            return cursor, f's.store_postincrement_half({flags & 31}, {dest});'
         if opcode == 0x1b and flags <= 0x1f:
             dest = cpp_address(mode)
             return cursor, f's.write16({dest}, s.r[{flags}]);'
@@ -111,6 +114,14 @@ def lift_instruction(rom, pc, return_targets=None):
         if flags >> 5 == 1:
             source = cpp_address(take())
             return cursor, f's.logic_byte({flags & 31}, ~s.read8({source}));'
+    if opcode == 0xbc and take() == 0x80 and take() == 0xf4:
+        source = take(4)
+        dest = cpp_address(take())
+        return cursor, f's.compare_word(s.read32({dest}), {hx(source)});'
+    if opcode == 0xd9:
+        mode = take()
+        if mode >> 5 == 3:
+            return cursor, f's.add_byte({mode & 31}, 1);'
     if opcode == 0xad:
         flags, mode = take(), take()
         if flags >> 5 == 1 and mode == 0xf4:

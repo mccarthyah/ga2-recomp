@@ -16,10 +16,10 @@ To use another local copy of the same ROM revision, pass `ROM=/path/to/ga2.zip`.
 Expected output:
 
 ```text
-Executed 153301 native V60 operations
-Stopped at 0x13015c: opcode 0xd9
-SBR=0x100000 SP=0x20fef4 R25=0x208000 R10=0x1005a8
-EEPROM command bits: 9; DI bits: 0x180; first port sample: 0x7f
+Executed 174916 native V60 operations
+Stopped at 0x1300bc: opcode 0xba
+SBR=0x100000 SP=0x20fef8 R25=0x208000 R10=0x1005a8
+EEPROM command bits: 9; DI bits: 0x1bf; first port sample: 0x7f
 ```
 
 ## Verify and prepare the ROM set
@@ -90,7 +90,7 @@ The ROM layout and instruction semantics were cross-checked against MAME's [Syst
 
 ## Next milestone
 
-The native path now executes the I/O control read-modify-write and the early sound shared-RAM routines, then reads word zero from a read-only, erased 93C46 model. The first port sample (`0x7f`) matches the Windows MAME 0.289 observation; the complete word has not yet been checked against MAME. EEPROM programming and persistence are not implemented. The next untranslated instruction is `INC.B` at `0x13015c`. The sound RAM is modeled, but the Z80 does not run. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
+The native path now executes the I/O control read-modify-write and the early sound shared-RAM routines, then loads all 64 words from a read-only 93C46 model seeded with the ROM's `S32A` settings template. The first port sample (`0x7f`) and first word (`0x3353`) match the Windows MAME 0.289 observations. The rest of the template has not been compared to that installation's NVRAM. The guest accepts the `S32A` signature and stops at an unsupported `CMP.H` form at `0x1300bc`. EEPROM programming and persistence are not implemented. The sound RAM is modeled, but the Z80 does not run. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
 
 ### Capture the Windows reference trace
 
