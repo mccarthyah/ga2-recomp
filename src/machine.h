@@ -181,6 +181,13 @@ struct Machine {
         r[dest] = (r[dest] & ~0xffu) | value;
     }
 
+    void compare_byte(std::uint8_t lhs, std::uint8_t source) {
+        const auto result = static_cast<std::uint8_t>(lhs - source);
+        const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x80) != 0;
+        psw = (psw & ~15u) | (result == 0 ? 1u : 0u) | ((result >> 6) & 2u)
+            | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
+    }
+
     void compare_word(std::uint32_t lhs, std::uint32_t source) {
         const auto result = lhs - source;
         const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;

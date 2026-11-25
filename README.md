@@ -120,3 +120,9 @@ script runs MAME in `build/mame-reference`, so look for the dump there.
 To replay it, run `./build/ga2_boot --eeprom build/mame-reference/ga2-settings.bin`
 from the repository root after `make`. The native runner does not write back
 settings to the dump.
+
+A reference dump from MAME 0.289 passed the native settings checksum and
+advanced through the next initialization routine to `0x1331c3` (`TEST.B`,
+not yet translated), after 178,581 native instructions. The dump is not
+tracked. The built-in seed still takes the separate checksum-mismatch path
+shown above.

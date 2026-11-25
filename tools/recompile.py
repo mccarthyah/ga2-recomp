@@ -69,9 +69,9 @@ def lift_instruction(rom, pc, return_targets=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x63, 0x64, 0x65):
-        target = (pc + take(1, signed=True)) & MASK
-        condition = {0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)'}[opcode]
+    if opcode in (0x63, 0x64, 0x65, 0x75):
+        target = (pc + take(2 if opcode == 0x75 else 1, signed=True)) & MASK
+        condition = {0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x75: '!(s.psw & 1)'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x0d, 0x1b):
         flags, mode = take(), take()
@@ -111,10 +111,10 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.compare_half({mode & 31}, s.r[{reg}]);'
         if opcode == 0xb2 and flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.xor_half_postincrement({reg}, {mode & 31});'
+        if opcode == 0xab and flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            count = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            return cursor, f's.shift_half({reg}, {count});'
         if flags >> 5 == 1 and mode == 0xf4:
-            if opcode == 0xab:
-                count = take(signed=True)
-                return cursor, f's.shift_half({reg}, {count});'
             if opcode == 0xb2:
                 value = take(2)
                 return cursor, f's.xor_half({reg}, {hx(value)});'
@@ -125,6 +125,17 @@ def lift_instruction(rom, pc, return_targets=None):
         if flags >> 5 == 1:
             source = cpp_address(take())
             return cursor, f's.logic_byte({flags & 31}, ~s.read8({source}));'
+    if opcode == 0x47 and take() == 0x80 and take() == 0xe4:
+        dest = cpp_address(take())
+        return cursor, f's.write8({dest}, s.psw & 1u);'
+    if opcode == 0xb8 and take() == 0x80:
+        mode = take()
+        if mode == 0xf4 or 0xe0 <= mode <= 0xef:
+            src = hx(take() if mode == 0xf4 else mode - 0xe0)
+        else:
+            src = f's.read8({cpp_address(mode)})'
+        dest = cpp_address(take())
+        return cursor, f's.compare_byte(s.read8({dest}), {src});'
     if opcode == 0xbc and take() == 0x80 and take() == 0xf4:
         source = take(4)
         dest = cpp_address(take())
@@ -174,11 +185,15 @@ def lift_instruction(rom, pc, return_targets=None):
         if 0xe0 <= dest <= 0xef:
             return cursor, f's.pr[{dest - 0xe0}] = {hx(value)};'
         raise Unsupported('LDPR selector mode')
-    if opcode == 0x40:
+    if opcode in (0x40, 0x42):
         flags = take()
         if 0x20 <= flags <= 0x3f:
             source = cpp_address(take())
             return cursor, f's.r[{flags & 31}] = {source};'
+        if flags == 0x80:
+            source = cpp_address(take())
+            dest = cpp_address(take())
+            return cursor, f's.write32({dest}, {source});'
         if flags == 0xa0:
             source = cpp_address(take())
             dest = take()
@@ -229,6 +244,12 @@ def lift_instruction(rom, pc, return_targets=None):
             src, dst = take(), take()
             if src >> 5 == dst >> 5 == 4:
                 return cursor, f's.copy_postincrement({src & 31}, {dst & 31});'
+        if flags == 0xc0:
+            mode = take()
+            if mode >> 5 == 6:
+                base = cpp_address(take())
+                dest = cpp_address(take())
+                return cursor, f's.write8({dest}, s.read8({base} + s.r[{mode & 31}]));'
         if flags == 0x80:
             mode = take()
             if mode == 0xf4 or 0xe0 <= mode <= 0xef:
@@ -243,6 +264,13 @@ def lift_instruction(rom, pc, return_targets=None):
         if flags >> 5 == 5:
             target = (pc + take(2, signed=True)) & MASK
             return cursor, '', (target, f'--s.r[{flags & 31}] != 0')
+    if opcode in (0xef, 0xe7):
+        mode = take()
+        if mode >> 5 == 3:
+            reg = mode & 31
+            if opcode == 0xef:
+                return cursor, f's.push32(s.r[{reg}]);'
+            return cursor, f's.r[{reg}] = s.pop32();'
     if opcode == 0xee:
         mode = take()
         if 0xe0 <= mode <= 0xef:

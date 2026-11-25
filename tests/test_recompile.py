@@ -49,6 +49,11 @@ class RecompileTests(unittest.TestCase):
 
     def test_boot_operand_forms(self):
         cases = (
+            ('ef 60', 's.push32(s.r[0]);'),
+            ('e7 61', 's.r[1] = s.pop32();'),
+            ('42 80 f3 16 f8 31 00 39 18 2c',
+             's.write32((s.r[25] + 0x2c18u), 0x31f816u);'),
+            ('47 80 e4 39 7b 2c', 's.write8((s.r[25] + 0x2c7bu), s.psw & 1u);'),
             ('ba 80 f3 f6 ff 09 00 39 04 33',
              's.compare_half_values(s.read16((s.r[25] + 0x3304u)), s.read16(0x9fff6u));'),
             ('1b 80 f3 f6 ff 09 00 39 04 33',
