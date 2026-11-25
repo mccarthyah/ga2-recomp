@@ -72,7 +72,12 @@ if ($Batch) {
     $commands = Join-Path $runDir 'capture.cmd.txt'
     $scriptLines = @('focus :mainpcb:maincpu', "save $runName/script-started.bin,fffff0,1")
     if ($Trace) { $scriptLines += "trace $runName/ga2-v60.log,:mainpcb:maincpu" }
-    if ($TraceV25) { $scriptLines += "trace $runName/ga2-v25.log,:mainpcb:mcu" }
+    if ($TraceV25) {
+        # focus ignores the other CPUs. Re-enable V25 hooks without changing
+        # the visible CPU used for the V60 breakpoints.
+        $scriptLines += 'observe :mainpcb:mcu'
+        $scriptLines += "trace $runName/ga2-v25.log,:mainpcb:mcu"
+    }
     for ($i = 0; $i -lt $pcs.Count; $i++) {
         $pc = $pcs[$i]
         # Only the breakpoint action can create this one-byte marker.
