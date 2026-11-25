@@ -16,6 +16,20 @@ int main() {
     machine.write16(0x600004, 0x1234);
     assert(machine.read16(0x604004) == 0x1234);
 
+    // Sprite control is on the low byte lane; sprite-list RAM is mirrored.
+    machine.write16(0x5abc04, 0x1234);
+    assert(machine.sprite_control[2] == 0x34 && machine.sprite_control[3] == 0);
+    machine.write32(0x400000, 0x12345678);
+    assert(machine.read32(0x420000) == 0x12345678);
+    machine.r[19] = 0x200010;
+    machine.r[18] = 0x500002;
+    machine.write8(0x200010, 0x81);
+    machine.copy_byte_to_half_postincrement(19, 18);
+    assert(machine.sprite_control[1] == 0x81);
+    assert(machine.r[19] == 0x200011 && machine.r[18] == 0x500004);
+    machine.neg_half_at(0x400000, 0x8000);
+    assert(machine.read16(0x400000) == 0x8000 && (machine.psw & 15) == 14);
+
     machine.write32(0x200000, 0x04030201);
     machine.move_byte_string(0x200000, 3, 0x200001, 3, true);
     assert(machine.read32(0x200000) == 0x03020101);

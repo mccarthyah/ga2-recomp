@@ -87,6 +87,18 @@ def lift_instruction(rom, pc, return_targets=None):
             descending = 'true' if sub == 0x89 else 'false'
             width = 'half' if opcode == 0x5a else 'byte'
             return cursor, f's.move_{width}_string({src}, {src_len}, {dest}, {dest_len}, {descending});'
+    if opcode == 0x0b:
+        flags, mode = take(), take()
+        if flags == 0xe0 and mode >> 5 == 4:
+            dest = take()
+            if dest >> 5 == 4:
+                return cursor, f's.copy_byte_to_half_postincrement({mode & 31}, {dest & 31});'
+        if flags == 0x80:
+            src = cpp_address(mode)
+            dest = cpp_address(take())
+            return cursor, f's.write16({dest}, s.read8({src}));'
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, f's.load_postincrement_zero_half({mode & 31}, {flags & 31});'
     if opcode == 0xf0:
         src = cpp_address(take())
         return cursor, f's.test_byte(s.read8({src}));'
@@ -146,6 +158,15 @@ def lift_instruction(rom, pc, return_targets=None):
                 return cursor, f's.xor_half({reg}, {hx(value)});'
     if opcode == 0xcd:
         return cursor, '/* nop */'
+    if opcode == 0x3a:
+        flags = take()
+        if flags <= 0x1f:
+            dest = cpp_address(take())
+            return cursor, f's.neg_half_at({dest}, s.r[{flags}]);'
+    if opcode == 0x3c:
+        flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.not_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0x38:
         flags = take()
         if flags <= 0x1f:
@@ -179,6 +200,10 @@ def lift_instruction(rom, pc, return_targets=None):
             count = take(signed=True)
             if count < 0:
                 return cursor, f's.shift_word_right({flags & 31}, {-count});'
+    if opcode == 0x82:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            return cursor, f's.add_half({flags & 31}, {hx(mode - 0xe0)});'
     if opcode in (0x80, 0x84):
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
@@ -234,6 +259,9 @@ def lift_instruction(rom, pc, return_targets=None):
         raise Unsupported('MOVEAB format')
     if opcode == 0x2d:
         flags, mode = take(), take()
+        if flags <= 0x1f:
+            dest = cpp_address(mode)
+            return cursor, f's.write32({dest}, s.r[{flags}]);'
         if 0x20 <= flags <= 0x3f:
             if 0xe0 <= mode <= 0xef:
                 return cursor, f's.r[{flags & 31}] = {hx(mode - 0xe0)};'

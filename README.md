@@ -124,9 +124,10 @@ settings to the dump.
 A reference dump from MAME 0.289 passed the native settings checksum and
 reached `0x1331c3` in both MAME and the native build. The native runner now
 continues through the first video and mixer register copies. MAME 0.289
-also reached `0x1307ec`. The native runner now passes that checkpoint,
-loads the initial palette data, and stops at `0x13368b` (an untranslated
-`NOT.W` form), after 178,664 instructions. The video model stores register
-and RAM writes but does not render frames. The dump is not
+also reached `0x1307ec` and then `0x13368b`. The native runner now passes
+both checkpoints, initializes sprite control and sprite-list RAM, and stops at
+`0x130ac8` (an untranslated `MOVZ.BH` form), after 219,830 instructions.
+The video model stores register and RAM writes but does not render frames.
+Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
 shown above.

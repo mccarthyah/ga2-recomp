@@ -25,6 +25,8 @@ struct Machine {
     std::array<std::uint8_t, 0x2000> sound_shared{};
     std::array<std::uint8_t, 0x20000> video_ram{};
     std::array<std::uint8_t, 0x80> mixer_regs{};
+    std::array<std::uint8_t, 0x20000> sprite_ram{};
+    std::array<std::uint8_t, 8> sprite_control{};
     std::array<std::uint16_t, 0x4000> palette_ram{};
     std::array<std::uint8_t, 16> io_latches{};
     std::array<std::uint8_t, 4> ppi_latches{};
@@ -47,6 +49,7 @@ struct Machine {
         if (address >= 0xf00000) return rom[address - 0xf00000];
         if (address < 0x300000) return work_ram[address & 0xffff];
         if ((address >> 20) == 3) return video_ram[address & 0x1ffff];
+        if ((address >> 20) == 4) return sprite_ram[address & 0x1ffff];
         if ((address & 0xf10000) == 0x600000) {
             const auto value = palette_bus_word(address, (address >> 1) & 0x3fff);
             return static_cast<std::uint8_t>(value >> (8 * (address & 1)));
@@ -76,6 +79,10 @@ struct Machine {
             work_ram[address & 0xffff] = value;
         } else if ((address >> 20) == 3) {
             video_ram[address & 0x1ffff] = value;
+        } else if ((address >> 20) == 4) {
+            sprite_ram[address & 0x1ffff] = value;
+        } else if ((address >> 20) == 5) {
+            if (!(address & 1)) sprite_control[(address >> 1) & 7] = value;
         } else if ((address & 0xf10000) == 0x600000) {
             write_palette_byte(address, value);
         } else if ((address & 0xf10000) == 0x610000) {
@@ -128,6 +135,22 @@ struct Machine {
 
     static unsigned half_sz(std::uint16_t value) {
         return (value == 0 ? 1u : 0u) | ((value >> 14) & 2u);
+    }
+
+    void add_half(unsigned dest, std::uint16_t source) {
+        const auto lhs = static_cast<std::uint16_t>(r[dest]);
+        const unsigned sum = unsigned(lhs) + source;
+        const auto result = static_cast<std::uint16_t>(sum);
+        const bool overflow = (~(lhs ^ source) & (lhs ^ result) & 0x8000) != 0;
+        set_half(dest, result);
+        psw = (psw & ~15u) | half_sz(result) | (overflow ? 4u : 0u) | (sum > 0xffff ? 8u : 0u);
+    }
+
+    void neg_half_at(std::uint32_t dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(0u - source);
+        psw = (psw & ~15u) | half_sz(value) | (source == 0x8000 ? 4u : 0u)
+            | (source != 0 ? 8u : 0u);
+        write16(dest, value);
     }
 
     void and_half(unsigned dest, std::uint16_t source) {
@@ -277,6 +300,12 @@ struct Machine {
         write8(dest, value);
     }
 
+    void not_word(unsigned dest, std::uint32_t source) {
+        const auto value = ~source;
+        r[dest] = value;
+        psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
+    }
+
     void xor_word(unsigned source, unsigned dest) {
         const auto value = (r[dest] ^= r[source]);
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
@@ -343,6 +372,20 @@ struct Machine {
         const auto value = read8(r[source]);
         ++r[source];
         set_byte(dest, value);
+    }
+
+    void load_postincrement_zero_half(unsigned source, unsigned dest) {
+        const auto value = read8(r[source]);
+        ++r[source];
+        set_half(dest, value);
+    }
+
+    void copy_byte_to_half_postincrement(unsigned source, unsigned dest) {
+        const auto value = read8(r[source]);
+        ++r[source];
+        const auto address = r[dest];
+        r[dest] += 2;
+        write16(address, value);
     }
 
     void copy_postincrement(unsigned source, unsigned dest) {
