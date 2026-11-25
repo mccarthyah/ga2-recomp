@@ -30,6 +30,19 @@ int main() {
     machine.store_reversed_word(4, 5);
     assert(machine.read32(0x200020) == 0x78563412 && machine.r[5] == 0x200024);
 
+    machine.write8(0xc00066, 0x93);
+    assert(machine.read8(0xc00060) == 0xff && machine.read8(0xc00062) == 0xff);
+    assert(machine.read8(0xc00064) == 0x0f);
+    machine.write8(0xce8066, 0x0f); // BSR: set output bit 7 through the mirror
+    assert(machine.read8(0xc00064) == 0x8f && machine.read8(0xc00066) == 0x93);
+    machine.write8(0xc00066, 0x93);
+    assert(machine.read8(0xc00064) == 0x0f && machine.read8(0xc00065) == 0xff);
+    machine.r[4] = 0x80000001;
+    machine.shift_word(4, 1);
+    assert(machine.r[4] == 2 && (machine.psw & 15) == 8);
+    machine.test_bit(2, 0);
+    assert((machine.psw & 15) == 1);
+
     // Sprite control is on the low byte lane; sprite-list RAM is mirrored.
     machine.write16(0x5abc04, 0x1234);
     assert(machine.sprite_control[2] == 0x34 && machine.sprite_control[3] == 0);

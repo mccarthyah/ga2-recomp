@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstdint>
 #include <span>
 #include <stdexcept>
@@ -29,7 +30,9 @@ struct Machine {
     std::array<std::uint8_t, 8> sprite_control{};
     std::array<std::uint16_t, 0x4000> palette_ram{};
     std::array<std::uint8_t, 16> io_latches{};
-    std::array<std::uint8_t, 4> ppi_latches{};
+    std::array<std::uint8_t, 4> ppi_latches{0, 0, 0, 0x9b}; // 8255 reset: all inputs
+    std::array<std::uint8_t, 3> ppi_inputs{0xff, 0xff, 0xff};
+    std::array<std::uint8_t, 8> io_inputs{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
     std::array<std::uint8_t, 128> eeprom_seed{};
     unsigned eeprom_command_bits = 0;
     std::uint32_t eeprom_command = 0;
@@ -66,9 +69,13 @@ struct Machine {
             if (reg == 5) {
                 // SERVICE34_A bit 7 is EEPROM DO, not an active-low input.
                 if ((io_latches[15] & 8) && (io_latches[3] & 0x20))
-                    return read_eeprom_port();
-                return 0xff;
+                    return (io_inputs[5] & 0x7f) | (read_eeprom_port() & 0x80);
             }
+            return io_inputs[reg];
+        }
+        if ((address & 0xf00078) == 0xc00060) {
+            if (address & 1) return 0xff;
+            return read_ppi((address >> 1) & 3);
         }
         throw std::runtime_error("unmodeled program-bus read");
     }
@@ -111,7 +118,7 @@ struct Machine {
                 io_latches[reg] = value;
             }
         } else if ((address & 0xf00078) == 0xc00060) {
-            if (!(address & 1)) ppi_latches[(address >> 1) & 3] = value;
+            if (!(address & 1)) write_ppi((address >> 1) & 3, value);
         } else if (address >= 0xd00000 && address < 0xd80000) {
             const auto reg = address & 15;
             if (reg >= 12) ++sound_irq_requests;
@@ -150,6 +157,12 @@ struct Machine {
         const auto value = static_cast<std::uint16_t>(0u - source);
         psw = (psw & ~15u) | half_sz(value) | (source == 0x8000 ? 4u : 0u)
             | (source != 0 ? 8u : 0u);
+        write16(dest, value);
+    }
+
+    void and_half_at(std::uint32_t dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(read16(dest) & source);
+        psw = (psw & ~7u) | half_sz(value);
         write16(dest, value);
     }
 
@@ -265,13 +278,25 @@ struct Machine {
             | (overflow ? 4u : 0u) | (result < lhs ? 8u : 0u);
     }
 
-    void shift_word_right(unsigned dest, unsigned count) {
+    void shift_word(unsigned dest, int count) {
         const auto value = r[dest];
-        const bool carry = count <= 32 && ((value >> (count - 1)) & 1);
-        const auto result = count < 32 ? value >> count : 0u;
+        bool carry = false;
+        auto result = value;
+        if (count > 0) {
+            carry = count <= 32 && ((value >> (32 - count)) & 1);
+            result = count < 32 ? value << count : 0u;
+        } else if (count < 0) {
+            const auto right = -count;
+            carry = right <= 32 && ((value >> (right - 1)) & 1);
+            result = right < 32 ? value >> right : 0u;
+        }
         r[dest] = result;
-        psw = (psw & ~15u) | (result == 0 ? 1u : 0u) | ((result >> 30) & 2u)
-            | (carry ? 8u : 0u);
+        psw = (psw & ~15u) | word_sz(result) | (carry ? 8u : 0u);
+    }
+
+    void test_bit(std::uint32_t value, unsigned bit) {
+        const bool set = (value >> bit) & 1;
+        psw = (psw & ~9u) | (set ? 8u : 1u);
     }
 
     void add_byte(unsigned dest, std::uint8_t source) {
@@ -298,6 +323,13 @@ struct Machine {
         const auto value = static_cast<std::uint8_t>(read8(dest) | mask);
         set_logic_byte_flags(value);
         write8(dest, value);
+    }
+
+    void rotate_byte(unsigned dest, int count) {
+        const auto value = std::rotl(static_cast<std::uint8_t>(r[dest]), count);
+        const bool carry = count > 0 ? (value & 1) != 0 : count < 0 && (value & 0x80);
+        logic_byte(dest, value);
+        psw = (psw & ~8u) | (carry ? 8u : 0u);
     }
 
     static unsigned word_sz(std::uint32_t value) {
@@ -339,6 +371,19 @@ struct Machine {
 
     void store_reversed_word(unsigned source, unsigned dest) {
         store_postincrement_word_value(reversed_word(r[source]), dest);
+    }
+
+    std::uint32_t read_word_postincrement(unsigned source) {
+        const auto value = read32(r[source]);
+        r[source] += 4;
+        return value;
+    }
+
+    void exchange_word_at(unsigned source, std::uint32_t dest) {
+        const auto value = read32(dest);
+        const auto previous = r[source];
+        r[source] = value;
+        write32(dest, previous);
     }
 
     void and_word(unsigned dest, std::uint32_t source) {
@@ -441,6 +486,26 @@ struct Machine {
     }
 
 private:
+    std::uint8_t read_ppi(unsigned reg) const {
+        const auto mode = ppi_latches[3];
+        if (reg == 3) return mode;
+        if (mode & 0x64) throw std::runtime_error("8255 handshake modes are not modeled");
+        if (reg < 2) return (mode & (reg == 0 ? 0x10 : 0x02)) ? ppi_inputs[reg] : ppi_latches[reg];
+        const unsigned mask = ((mode & 8) ? 0xf0 : 0) | ((mode & 1) ? 0x0f : 0);
+        return (ppi_inputs[2] & mask) | (ppi_latches[2] & ~mask);
+    }
+
+    void write_ppi(unsigned reg, std::uint8_t value) {
+        if (reg != 3) {
+            ppi_latches[reg] = value;
+        } else if (value & 0x80) {
+            ppi_latches = {0, 0, 0, value};
+        } else {
+            const auto mask = 1u << ((value >> 1) & 7);
+            ppi_latches[2] = (ppi_latches[2] & ~mask) | ((value & 1) ? mask : 0);
+        }
+    }
+
     template<unsigned Width>
     void move_string(std::uint32_t source, unsigned source_len,
                      std::uint32_t dest, unsigned dest_len, bool descending) {

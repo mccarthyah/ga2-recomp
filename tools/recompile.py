@@ -102,11 +102,21 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.write16({dest}, s.read8({src}));'
         if flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.load_postincrement_zero_half({mode & 31}, {flags & 31});'
+    if opcode == 0x87 and take() == 0x80:
+        mode = take()
+        if 0xe0 <= mode <= 0xef:
+            dest = cpp_address(take())
+            return cursor, f's.test_bit(s.read32({dest}), {mode - 0xe0});'
     if opcode == 0xf0:
         src = cpp_address(take())
         return cursor, f's.test_byte(s.read8({src}));'
     if opcode == 0xa4:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, f's.and_word({flags & 31}, s.read_word_postincrement({mode & 31}));'
+        if flags >> 5 == 3 and mode >> 5 == 6:
+            base = cpp_address(take())
+            return cursor, f's.and_word({flags & 31}, s.read32({base} + 4u * s.r[{mode & 31}]));'
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             value = take(4) if mode == 0xf4 else mode - 0xe0
             return cursor, f's.and_word({flags & 31}, {hx(value)});'
@@ -114,6 +124,10 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.and_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0xa2:
         flags, mode = take(), take()
+        if flags == 0x80 and mode == 0xf4:
+            value = take(2)
+            dest = cpp_address(take())
+            return cursor, f's.and_half_at({dest}, {hx(value)});'
         if flags >> 5 == 1 and mode == 0xf4:
             value = take(2)
             return cursor, f's.and_half({flags & 31}, {hx(value)});'
@@ -185,6 +199,11 @@ def lift_instruction(rom, pc, return_targets=None):
         if flags >> 5 == 1:
             source = cpp_address(take())
             return cursor, f's.logic_byte({flags & 31}, ~s.read8({source}));'
+    if opcode == 0x45:
+        flags = take()
+        if flags <= 0x1f:
+            dest = cpp_address(take())
+            return cursor, f's.exchange_word_at({flags}, {dest});'
     if opcode == 0x47 and take() == 0x80 and take() == 0xe4:
         dest = cpp_address(take())
         return cursor, f's.write8({dest}, s.psw & 1u);'
@@ -209,10 +228,12 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.store_reversed_word({flags & 31}, {mode & 31});'
         if opcode == 0x95 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
             return cursor, f's.{helper}({flags & 31}, {hx(mode - 0xe0)});'
-    if opcode in (0x8d, 0x9d):
+    if opcode in (0x89, 0x8d, 0x9d):
         flags, mode = take(), take()
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            if opcode == 0x89:
+                return cursor, f's.rotate_byte({flags & 31}, {count});'
             through = 'true' if opcode == 0x9d else 'false'
             return cursor, f's.rotate_word({flags & 31}, {count}, {through});'
     if opcode == 0xd9:
@@ -221,10 +242,9 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.add_byte({mode & 31}, 1);'
     if opcode == 0xad:
         flags, mode = take(), take()
-        if flags >> 5 == 1 and mode == 0xf4:
-            count = take(signed=True)
-            if count < 0:
-                return cursor, f's.shift_word_right({flags & 31}, {-count});'
+        if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            count = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            return cursor, f's.shift_word({flags & 31}, {count});'
     if opcode == 0x82:
         flags, mode = take(), take()
         if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
@@ -302,6 +322,8 @@ def lift_instruction(rom, pc, return_targets=None):
             if mode == 0xf4:
                 value = take(4)
                 return cursor, f's.r[{flags & 31}] = {hx(value)};'
+            src = cpp_address(mode)
+            return cursor, f's.r[{flags & 31}] = s.read32({src});'
         if flags >> 5 == 2 and mode >> 5 == 4:
             return cursor, f's.store_postincrement_word({flags & 31}, {mode & 31});'
         if flags == 0xe0 and mode >> 5 == 4:

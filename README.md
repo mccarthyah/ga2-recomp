@@ -127,8 +127,11 @@ continues through the first video and mixer register copies. MAME 0.289
 also reached `0x1307ec` and then `0x13368b`. The native runner now passes
 both checkpoints and initializes sprite control and sprite-list RAM. MAME
 also reached `0x130ac8`. With the captured settings, the native runner now
-completes the initialization loop beginning there and stops at `0x130582`
-(an untranslated `AND.H` form), after 256,070 instructions.
+completes the initialization loop beginning there. MAME's Windows batch
+run confirmed all five checkpoints through `0x130582`. The native run now
+passes that checkpoint, reads idle controls through the 8255 mode-0 input
+path, and stops at `0x1333cc` (an untranslated memory `INC.B`) after 256,142
+instructions. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path

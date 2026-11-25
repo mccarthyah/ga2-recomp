@@ -49,6 +49,9 @@ class RecompileTests(unittest.TestCase):
 
     def test_boot_operand_forms(self):
         cases = (
+            ('a2 80 f4 ff 0f f3 00 ff 31 00', 's.and_half_at(0x31ff00u, 0xfffu);'),
+            ('ad 20 e8', 's.shift_word(0, 8);'),
+            ('45 00 63', 's.exchange_word_at(0, s.r[3]);'),
             ('0b 21 f4 80', 's.set_half(1, 0x80u);'),
             ('9d 24 e4', 's.rotate_word(4, 4, true);'),
             ('2c 46 8b', 's.store_reversed_word(6, 11);'),
