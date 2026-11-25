@@ -320,9 +320,10 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.r[{flags & 31}] = {source};'
         if flags >> 5 == 3:
             index, base = take(), take()
-            if index >> 5 == 6 and base >> 5 == 3:
+            if index >> 5 == 6 and (base >> 5 == 3 or base in (0xf2, 0xf3)):
                 width = {0x40: 1, 0x42: 2, 0x44: 4}[opcode]
-                return cursor, f's.r[{flags & 31}] = s.r[{base & 31}] + {width}u * s.r[{index & 31}];'
+                source = cpp_address(base)
+                return cursor, f's.r[{flags & 31}] = {source} + {width}u * s.r[{index & 31}];'
         if flags == 0x80:
             source = cpp_address(take())
             dest = cpp_address(take())
@@ -336,6 +337,8 @@ def lift_instruction(rom, pc, return_targets=None):
         raise Unsupported('MOVEAB format')
     if opcode == 0x2d:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, f's.r[{flags & 31}] = s.read_word_postincrement({mode & 31});'
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.r[{mode & 31}] = s.r[{flags & 31}];'
         if flags <= 0x1f:
@@ -351,6 +354,9 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.r[{flags & 31}] = s.read32({src});'
         if flags >> 5 == 2 and mode >> 5 == 4:
             return cursor, f's.store_postincrement_word({flags & 31}, {mode & 31});'
+        if flags == 0xc0 and mode >> 5 == 4:
+            dest = cpp_address(take())
+            return cursor, f'{{ const auto value = s.read_word_postincrement({mode & 31}); s.write32({dest}, value); }}'
         if flags == 0xe0 and mode >> 5 == 4:
             dest = take()
             if dest >> 5 == 4:

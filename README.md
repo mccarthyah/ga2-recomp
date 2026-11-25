@@ -132,7 +132,9 @@ run confirmed all five checkpoints through `0x130582`. The native run now
 passes that checkpoint, reads idle controls through the 8255 mode-0 input
 path. MAME also reached `0x1333cc`. The native runner now passes that checkpoint,
 executes the next input-state update and interrupt timer register writes,
-and stops at `0x13353b` (an untranslated `MOV.W` form) after 256,615 instructions. The 8255 handshake modes and host controls are not modeled.
+and reaches `0x13353b`, also confirmed by MAME. The latest native run passes
+that checkpoint and stops at `0x1335bb` (an untranslated `MOV.B` form) after
+256,790 instructions. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
@@ -155,3 +157,23 @@ under `build/mame-reference`, with the same working directory and NVRAM lookup
 as the interactive capture. A missing breakpoint, MAME error, or timeout
 makes the script fail. Adjust `-EmulatedSeconds` or `-TimeoutSeconds` if needed.
 Without `-Batch`, the script still pauses for interactive debugger commands.
+
+For routine checks after pulling the branch, use the same command every time:
+
+```powershell
+.\tools\capture-mame-trace.ps1 -Latest
+```
+
+`-Latest` selects the confirmed checkpoints and the current native stop PC
+from `tools/boot_checkpoints.json`. It needs no native compiler on Windows.
+The batch artifacts include a machine-readable `result.json`; send that file
+or the console output. The candidate is not promoted to confirmed until it
+has been observed in MAME. This checks reachability, not CPU lockstep.
+
+On a machine with the native build, the same plan can verify the native side
+using a local settings capture (not tracked):
+
+```sh
+make
+python3 tools/check_native_checkpoint.py build/mame-reference/ga2-settings.bin
+```

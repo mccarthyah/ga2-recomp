@@ -3,6 +3,7 @@ param(
     [ValidatePattern('^[0-9a-fA-F]{1,6}$')]
     [string]$StopPc = '1330ec',
     [switch]$Batch,
+    [switch]$Latest,
     [ValidatePattern('^[0-9a-fA-F]{1,6}$')]
     [string[]]$Checkpoint = @(),
     [switch]$Trace,
@@ -14,6 +15,22 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+if ($Latest) {
+    if ($PSBoundParameters.ContainsKey('StopPc') -or $PSBoundParameters.ContainsKey('Checkpoint')) {
+        throw '-Latest selects checkpoints automatically; do not combine it with -StopPc or -Checkpoint.'
+    }
+    $plan = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'boot_checkpoints.json') -Raw | ConvertFrom-Json
+    if ($plan.set -ne 'ga2' -or $plan.candidate -notmatch '^[0-9a-fA-F]{1,6}$') {
+        throw 'Invalid ga2 checkpoint plan.'
+    }
+    $StopPc = [string]$plan.candidate
+    $Checkpoint = @($plan.confirmed)
+    foreach ($pc in $Checkpoint) {
+        if ($pc -notmatch '^[0-9a-fA-F]{1,6}$') { throw 'Invalid confirmed checkpoint in plan.' }
+    }
+    $Batch = $true
+    Write-Host "Checking the latest native boot checkpoint: 0x$StopPc"
+}
 if (-not $MameDir) {
     foreach ($folder in @('mame', 'name')) {
         $candidate = Join-Path $root $folder
@@ -81,11 +98,22 @@ if ($Batch) {
     if ($started) { Write-Host 'MAME debugger script started.' }
     else { Write-Host 'MAME debugger script did not create its startup marker.' }
     $missing = @()
+    $results = @()
     foreach ($pc in $pcs) {
         $marker = Get-Item -LiteralPath (Join-Path $runDir "hit-$pc.bin") -ErrorAction SilentlyContinue
-        if ($null -ne $marker -and $marker.Length -eq 1) { Write-Host "HIT     0x$pc" }
+        $hit = $null -ne $marker -and $marker.Length -eq 1
+        $results += [ordered]@{ pc = $pc; hit = $hit }
+        if ($hit) { Write-Host "HIT     0x$pc" }
         else { Write-Host "NOT HIT 0x$pc"; $missing += $pc }
     }
+    [ordered]@{
+        set = 'ga2'
+        stop_pc = $pcs[-1]
+        script_started = $started
+        timed_out = $timedOut
+        exit_code = $exitCode
+        checkpoints = $results
+    } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDir 'result.json') -Encoding ASCII
     Write-Host "Artifacts: $runDir"
     if ($timedOut) { throw "MAME exceeded the $TimeoutSeconds-second wall-clock timeout." }
     if (($null -ne $exitCode -and $exitCode -ne 0) -or -not $started -or $missing.Count) {
