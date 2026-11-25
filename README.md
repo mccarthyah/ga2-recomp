@@ -133,3 +133,20 @@ The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
 shown above.
+
+### Run breakpoints unattended in PowerShell
+
+```powershell
+.\tools\capture-mame-trace.ps1 -Batch -StopPc 130582
+.\tools\capture-mame-trace.ps1 -Batch -Checkpoint 1331c3,1307ec,13368b,130ac8 -StopPc 130582 -Trace
+```
+
+Batch mode uses MAME's `none` debugger frontend. It records a marker when
+an address is reached, quits automatically at `-StopPc`, and reports `HIT`
+or `NOT HIT` for each address. `-Checkpoint` adds observations in the same
+run; they are not checked for order and must occur before the final stop.
+Add `-Trace` to retain the V60 instruction log. Each run writes new artifacts
+under `build/mame-reference`, with the same working directory and NVRAM lookup
+as the interactive capture. A missing breakpoint, MAME error, or timeout
+makes the script fail. Adjust `-EmulatedSeconds` or `-TimeoutSeconds` if needed.
+Without `-Batch`, the script still pauses for interactive debugger commands.
