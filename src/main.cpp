@@ -1,0 +1,65 @@
+#include "machine.h"
+#include <algorithm>
+#include <array>
+#include <exception>
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string_view>
+
+int main(int argc, char** argv) {
+    const bool check = argc == 2 && std::string_view(argv[1]) == "--check";
+    if (argc != 1 && !check) {
+        std::cerr << "Usage: ga2_boot [--check]\n";
+        return 2;
+    }
+    std::uint32_t pc = 0xfffff0;
+    try {
+        std::vector<std::uint8_t> image(0x200000);
+        std::ifstream file("build/program.bin", std::ios::binary);
+        if (!file.read(reinterpret_cast<char*>(image.data()), image.size()) ||
+            file.peek() != std::ifstream::traits_type::eof())
+            throw std::runtime_error("expected build/program.bin; run make from the repository root");
+        Machine machine(image);
+        if (check) {
+            std::fill_n(machine.work_ram.begin(), 0xa000, 0xa5);
+            std::fill_n(machine.work_ram.begin() + 0xac00, 0x5000, 0xa5);
+        }
+        const char* reason;
+        try {
+            reason = run_reset(machine);
+        } catch (...) {
+            pc = machine.pc;
+            throw;
+        }
+        std::cout << "Executed " << machine.executed << " native V60 operations\n"
+                  << std::hex << "Stopped at 0x" << machine.pc << ": " << reason << '\n'
+                  << "SBR=0x" << machine.pr[5] << " SP=0x" << machine.r[31]
+                  << " R25=0x" << machine.r[25] << " R10=0x" << machine.r[10] << '\n';
+        if (check && (machine.executed != 150353 || machine.pc != 0x1330ec ||
+                      machine.pr[5] != 0x100000 || machine.r[31] != 0x20fefc || machine.pr[0] != 0x210000 ||
+                      machine.pr[2] != 0x20fe00 || machine.psw != 1 ||
+                      machine.r[25] != 0x208000 || machine.r[10] != 0x1005a8 ||
+                      machine.r[11] != 0xc00000 || machine.r[1] != 0 ||
+                      machine.unmapped_writes != 16 ||
+                      machine.irq_control != std::array<std::uint8_t, 16>{
+                          0, 1, 2, 3, 4, 0, 0x0e, 0, 0xd0, 7, 0x88, 0x13} ||
+                      machine.work_ram[0xfff8] != 0x5b ||
+                      machine.work_ram[0xfff9] != 0x05 ||
+                      machine.work_ram[0xfffa] != 0x10 ||
+                      machine.io_latches[14] != 0x84 || machine.io_latches[15] != 0xc8 ||
+                      machine.ppi_latches[3] != 0x93 ||
+                      machine.read32(machine.r[31]) != 0x1008d2 ||
+                      std::any_of(machine.work_ram.begin(), machine.work_ram.begin() + 0xa000,
+                                  [](auto value) { return value != 0; }) ||
+                      std::any_of(machine.work_ram.begin() + 0xac00, machine.work_ram.begin() + 0xfc00,
+                                  [](auto value) { return value != 0; }) ||
+                      std::string_view(reason) != "opcode 0x38")) {
+            std::cerr << "Reset smoke check failed\n";
+            return 1;
+        }
+    } catch (const std::exception& error) {
+        std::cerr << "Runtime failure at 0x" << std::hex << pc << ": " << error.what() << '\n';
+        return 1;
+    }
+}
