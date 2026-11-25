@@ -218,3 +218,9 @@ it does not require another manual debugger session.
 
 This traces the V60 from the first hit of the polling branch through its exit,
 without tracing the earlier boot. The artifact is `ga2-v60.log`.
+
+The Windows reference trace confirms timer IRQ `0x44` at `0x100750`,
+then IRQ `0x40` at `0x1005a8`. The latter clears bit 0 of `0x20ac08`
+at `0x1005ae`, completes the handler, and resumes the poll, which exits
+at `0x13350d`. Native IRQ frame entry and `CLR1` are implemented and tested;
+board IRQ scheduling and static handler dispatch are not wired up yet.

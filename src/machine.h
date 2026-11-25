@@ -329,10 +329,11 @@ struct Machine {
         psw = (psw & ~15u) | word_sz(result) | (carry ? 8u : 0u);
     }
 
-    void set_bit_at(std::uint32_t address, unsigned bit) {
+    void set_bit_at(std::uint32_t address, unsigned bit, bool set = true) {
         const auto value = read32(address);
         test_bit(value, bit);
-        write32(address, value | (1u << bit));
+        const auto mask = 1u << bit;
+        write32(address, set ? value | mask : value & ~mask);
     }
 
     void test_bit(std::uint32_t value, unsigned bit) {
@@ -451,10 +452,26 @@ struct Machine {
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
     }
 
+    // Deliver an already acknowledged board IRQ. Timing and arbitration belong
+    // to the board scheduler; vector is the full CPU vector (e.g. 0x40).
+    bool enter_maskable_interrupt(std::uint8_t vector) {
+        if (!(psw & 0x40000u)) return false;
+        const auto saved_psw = psw;
+        write_psw((psw & ~0x2b070000u) | 0x90000000u);
+        push32(saved_psw);
+        push32(pc);
+        pc = read32((pr[5] & ~0xfffu) + 4u * vector) & 0xffffffu;
+        return true;
+    }
+
     void return_from_exception(unsigned frame_size) {
         pc = pop32() & 0xffffff;
         const auto next_psw = pop32();
         r[31] += frame_size;
+        write_psw(next_psw);
+    }
+
+    void write_psw(std::uint32_t next_psw) {
         const auto stack_bank = [](std::uint32_t status) {
             return (status & 0x10000000) ? 0u : 1u + ((status >> 24) & 3u);
         };

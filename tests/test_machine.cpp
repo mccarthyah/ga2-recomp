@@ -28,6 +28,25 @@ int main() {
     machine.test_word(0);
     assert(machine.psw == 1);
 
+    machine.set_bit_at(0x200000, 31, false);
+    assert(machine.read32(0x200000) == 0 && machine.psw == 8);
+
+    // Entry banks the stack, clears IE and pushes a frame RETIS can restore.
+    Machine irq(rom);
+    irq.pr[0] = 0x210000;
+    irq.pr[5] = 0x200123;
+    irq.r[31] = 0x20fefc;
+    irq.pc = 0x13350b;
+    irq.psw = 3;
+    assert(!irq.enter_maskable_interrupt(0x40));
+    irq.write32(0x200100, 0x1005a8);
+    irq.psw |= 0x40000;
+    assert(irq.enter_maskable_interrupt(0x40));
+    assert(irq.pc == 0x1005a8 && irq.r[31] == 0x20fff8 && irq.psw == 0x90000003);
+    assert(irq.read32(0x20fff8) == 0x13350b && irq.read32(0x20fffc) == 0x40003);
+    irq.return_from_exception(0);
+    assert(irq.pc == 0x13350b && irq.r[31] == 0x20fefc && irq.psw == 0x40003);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);
