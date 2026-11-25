@@ -23,6 +23,8 @@ struct Machine {
     std::array<std::uint32_t, 29> pr{};
     std::array<std::uint8_t, 0x10000> work_ram{};
     std::array<std::uint8_t, 0x2000> sound_shared{};
+    std::array<std::uint8_t, 0x20000> video_ram{};
+    std::array<std::uint8_t, 0x80> mixer_regs{};
     std::array<std::uint8_t, 16> io_latches{};
     std::array<std::uint8_t, 4> ppi_latches{};
     std::array<std::uint8_t, 128> eeprom_seed{};
@@ -43,6 +45,8 @@ struct Machine {
         if (address < 0x200000) return rom[address];
         if (address >= 0xf00000) return rom[address - 0xf00000];
         if (address < 0x300000) return work_ram[address & 0xffff];
+        if ((address >> 20) == 3) return video_ram[address & 0x1ffff];
+        if ((address & 0xf10000) == 0x610000) return mixer_regs[address & 0x7f];
         if ((address >> 20) == 7) return sound_shared[address & 0x1fff];
         if ((address & 0xf00060) == 0xc00000) {
             if (address & 1) return 0xff;
@@ -65,6 +69,10 @@ struct Machine {
         address &= 0xffffff;
         if (address >= 0x200000 && address < 0x300000) {
             work_ram[address & 0xffff] = value;
+        } else if ((address >> 20) == 3) {
+            video_ram[address & 0x1ffff] = value;
+        } else if ((address & 0xf10000) == 0x610000) {
+            mixer_regs[address & 0x7f] = value;
         } else if ((address >> 20) == 7) {
             sound_shared[address & 0x1fff] = value;
         } else if ((address & 0xf00060) == 0xc00000) {
@@ -113,6 +121,18 @@ struct Machine {
 
     static unsigned half_sz(std::uint16_t value) {
         return (value == 0 ? 1u : 0u) | ((value >> 14) & 2u);
+    }
+
+    void and_half(unsigned dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(r[dest] & source);
+        set_half(dest, value);
+        psw = (psw & ~7u) | half_sz(value);
+    }
+
+    void load_postincrement_half(unsigned source, unsigned dest) {
+        const auto value = read16(r[source]);
+        r[source] += 2;
+        r[dest] = value;
     }
 
     void xor_half(unsigned dest, std::uint16_t source) {
@@ -171,6 +191,11 @@ struct Machine {
         const auto value = read32(r[31]);
         r[31] += 4;
         return value;
+    }
+
+    void test_byte(std::uint8_t value) {
+        psw &= ~8u;
+        set_logic_byte_flags(value);
     }
 
     void set_logic_byte_flags(std::uint8_t value) {
@@ -257,6 +282,17 @@ struct Machine {
         const auto address = r[dest];
         r[dest] += 2;
         write16(address, value);
+    }
+
+    void move_half_string(std::uint32_t source, unsigned source_len,
+                          std::uint32_t dest, unsigned dest_len, bool descending) {
+        const auto count = std::min(source_len, dest_len);
+        for (unsigned i = 0; i < count; ++i) {
+            const auto offset = 2 * (descending ? count - 1 - i : i);
+            write16(dest + offset, read16(source + offset));
+        }
+        r[28] = source + 2 * (descending ? source_len - count - 1 : count);
+        r[27] = dest + 2 * (descending ? dest_len - count - 1 : count);
     }
 
     void write16(std::uint32_t address, std::uint16_t value) {

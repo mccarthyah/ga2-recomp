@@ -69,10 +69,28 @@ def lift_instruction(rom, pc, return_targets=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x63, 0x64, 0x65, 0x75):
+    if opcode in (0x63, 0x64, 0x65, 0x66, 0x75):
         target = (pc + take(2 if opcode == 0x75 else 1, signed=True)) & MASK
-        condition = {0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x75: '!(s.psw & 1)'}[opcode]
+        condition = {0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x75: '!(s.psw & 1)'}[opcode]
         return cursor, '', (target, condition)
+    if opcode == 0x5a:
+        sub = take()
+        if sub in (0x88, 0x89):
+            src = cpp_address(take())
+            src_len = take()
+            dest = cpp_address(take())
+            dest_len = take()
+            if src_len < 0x80 and dest_len < 0x80:
+                descending = 'true' if sub == 0x89 else 'false'
+                return cursor, f's.move_half_string({src}, {src_len}, {dest}, {dest_len}, {descending});'
+    if opcode == 0xf0:
+        src = cpp_address(take())
+        return cursor, f's.test_byte(s.read8({src}));'
+    if opcode == 0xa2:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and mode == 0xf4:
+            value = take(2)
+            return cursor, f's.and_half({flags & 31}, {hx(value)});'
     if opcode in (0x0d, 0x1b):
         flags, mode = take(), take()
         if flags >> 5 == 1:
@@ -85,6 +103,8 @@ def lift_instruction(rom, pc, return_targets=None):
             if opcode == 0x0d:
                 return cursor, f's.r[{reg}] = {value};'
             return cursor, f's.set_half({reg}, {value});'
+        if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.set_half({mode & 31}, s.r[{flags & 31}]);'
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 4:
             dest = mode & 31
             return cursor, f's.store_postincrement_half({flags & 31}, {dest});'
@@ -175,6 +195,8 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.xor_word({flags & 31}, {mode & 31});'
     if opcode == 0x1d:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, f's.load_postincrement_half({mode & 31}, {flags & 31});'
         if 0x20 <= flags <= 0x3f and mode == 0xf4:
             value = take(2)
             return cursor, f's.r[{flags & 31}] = {hx(value)};'

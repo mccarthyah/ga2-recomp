@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
         if (machine.eeprom_command_bits != 0)
             std::cout << std::dec << "EEPROM command bits: " << machine.eeprom_command_bits
                       << std::hex << "; DI bits: 0x" << machine.eeprom_command << "; first port sample: 0x" << machine.eeprom_first_sample << '\n';
-        if (machine.pc == 0x130114)
+        if (machine.pc == 0x130178)
             std::cout << std::hex << "Settings checksum: computed 0x" << (machine.r[0] & 0xffff)
                       << "; saved 0x" << machine.read16(0x20b308) << '\n';
         const auto post_clear = [&machine, &image] {
@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
             }
             return true;
         };
-        if (check && (machine.executed != 178607 || machine.pc != 0x130114 ||
+        if (check && (machine.executed != 178609 || machine.pc != 0x130178 ||
                       machine.pr[5] != 0x100000 || machine.r[31] != 0x20fef8 || machine.pr[0] != 0x210000 ||
                       machine.pr[2] != 0x20fe00 || machine.psw != 0 || (machine.r[0] & 0xffff) != 0x1f37 ||
                       machine.r[25] != 0x208000 || machine.r[10] != 0x1005a8 ||
@@ -83,7 +83,7 @@ int main(int argc, char** argv) {
                       !post_clear() || machine.io_latches[3] != 0 ||
                       machine.eeprom_command_bits != 9 || machine.eeprom_command != 0x1bf ||
                       machine.eeprom_first_sample != 0x7f || machine.read32(0x20b300) != 0x41323353 ||
-                      std::string_view(reason) != "opcode 0x5a")) {
+                      std::string_view(reason) != "opcode 0xdc")) {
             std::cerr << "Reset smoke check failed\n";
             return 1;
         }

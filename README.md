@@ -16,8 +16,8 @@ To use another local copy of the same ROM revision, pass `ROM=/path/to/ga2.zip`.
 Expected output:
 
 ```text
-Executed 178607 native V60 operations
-Stopped at 0x130114: opcode 0x5a
+Executed 178609 native V60 operations
+Stopped at 0x130178: opcode 0xdc
 SBR=0x100000 SP=0x20fef8 R25=0x208000 R10=0x1005a8
 EEPROM command bits: 9; DI bits: 0x1bf; first port sample: 0x7f
 Settings checksum: computed 0x1f37; saved 0x0
@@ -91,7 +91,7 @@ The ROM layout and instruction semantics were cross-checked against MAME's [Syst
 
 ## Next milestone
 
-The native path now executes the I/O control read-modify-write and the early sound shared-RAM routines, then loads all 64 words from a read-only 93C46 model seeded with the ROM's `S32A` settings template. The first port sample (`0x7f`) and first word (`0x3353`) match the Windows MAME 0.289 observations. The rest of the template has not been compared to that installation's NVRAM. The built-in seed overlays EEPROM word 2 with `0xfc9f` from the board ROM, matching the reference reading and skipping the board-word update. The game then checks the settings checksum and the built-in seed takes the mismatch branch, stopping at an untranslated string instruction at `0x130114`. A captured settings image is needed to compare the reference checksum path. EEPROM programming and persistence are not implemented. The sound RAM is modeled, but the Z80 does not run. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
+The native path now executes the I/O control read-modify-write and the early sound shared-RAM routines, then loads all 64 words from a read-only 93C46 model seeded with the ROM's `S32A` settings template. The first port sample (`0x7f`) and first word (`0x3353`) match the Windows MAME 0.289 observations. The rest of the template has not been compared to that installation's NVRAM. The built-in seed overlays EEPROM word 2 with `0xfc9f` from the board ROM, matching the reference reading and skipping the board-word update. The game then checks the settings checksum and the built-in seed takes the mismatch branch, copying the ROM defaults into RAM and stopping at an untranslated `0xdc` at `0x130178`. A captured settings image is needed to compare the reference checksum path. EEPROM programming and persistence are not implemented. The sound RAM is modeled, but the Z80 does not run. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
 
 ### Capture the Windows reference trace
 
@@ -122,7 +122,9 @@ from the repository root after `make`. The native runner does not write back
 settings to the dump.
 
 A reference dump from MAME 0.289 passed the native settings checksum and
-advanced through the next initialization routine to `0x1331c3` (`TEST.B`,
-not yet translated), after 178,581 native instructions. The dump is not
+reached `0x1331c3` in both MAME and the native build. The native runner now
+continues through the first video and mixer register copies and stops at
+`0x1307ec` (an untranslated `MOV.H` form), after 178,622 instructions.
+The video model stores register and RAM writes but does not render frames. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
 shown above.
