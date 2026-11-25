@@ -300,6 +300,52 @@ struct Machine {
         write8(dest, value);
     }
 
+    static unsigned word_sz(std::uint32_t value) {
+        return (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
+    }
+
+    void rotate_word(unsigned dest, int count, bool through_carry) {
+        auto value = r[dest];
+        bool carry = count != 0 && (psw & 8);
+        for (int i = 0; i < (count < 0 ? -count : count); ++i) {
+            const bool shifted = count < 0 ? (value & 1) : (value >> 31);
+            const auto incoming = std::uint32_t(through_carry ? carry : shifted);
+            value = count < 0 ? (value >> 1) | (incoming << 31) : (value << 1) | incoming;
+            carry = shifted;
+        }
+        r[dest] = value;
+        psw = (psw & ~15u) | word_sz(value) | (carry ? 8u : 0u);
+    }
+
+    void or_word(unsigned dest, std::uint32_t source) {
+        r[dest] |= source;
+        psw = (psw & ~7u) | word_sz(r[dest]);
+    }
+
+    void multiply_unsigned_word(unsigned dest, std::uint32_t source) {
+        const auto product = std::uint64_t(r[dest]) * source;
+        r[dest] = static_cast<std::uint32_t>(product);
+        psw = (psw & ~7u) | word_sz(r[dest]) | ((product >> 32) ? 4u : 0u);
+    }
+
+    static std::uint32_t reversed_word(std::uint32_t source) {
+        return (source << 24) | ((source & 0xff00) << 8)
+            | ((source >> 8) & 0xff00) | (source >> 24);
+    }
+
+    void reverse_word_bytes(unsigned dest, std::uint32_t source) {
+        r[dest] = reversed_word(source);
+    }
+
+    void store_reversed_word(unsigned source, unsigned dest) {
+        store_postincrement_word_value(reversed_word(r[source]), dest);
+    }
+
+    void and_word(unsigned dest, std::uint32_t source) {
+        const auto value = (r[dest] &= source);
+        psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
+    }
+
     void not_word(unsigned dest, std::uint32_t source) {
         const auto value = ~source;
         r[dest] = value;

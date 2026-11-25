@@ -89,6 +89,9 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.move_{width}_string({src}, {src_len}, {dest}, {dest_len}, {descending});'
     if opcode == 0x0b:
         flags, mode = take(), take()
+        if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take() if mode == 0xf4 else mode - 0xe0
+            return cursor, f's.set_half({flags & 31}, {hx(value)});'
         if flags == 0xe0 and mode >> 5 == 4:
             dest = take()
             if dest >> 5 == 4:
@@ -102,6 +105,13 @@ def lift_instruction(rom, pc, return_targets=None):
     if opcode == 0xf0:
         src = cpp_address(take())
         return cursor, f's.test_byte(s.read8({src}));'
+    if opcode == 0xa4:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take(4) if mode == 0xf4 else mode - 0xe0
+            return cursor, f's.and_word({flags & 31}, {hx(value)});'
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.and_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0xa2:
         flags, mode = take(), take()
         if flags >> 5 == 1 and mode == 0xf4:
@@ -190,6 +200,21 @@ def lift_instruction(rom, pc, return_targets=None):
         source = take(4)
         dest = cpp_address(take())
         return cursor, f's.compare_word(s.read32({dest}), {hx(source)});'
+    if opcode in (0x8c, 0x95, 0x2c):
+        flags, mode = take(), take()
+        helper = {0x8c: 'or_word', 0x95: 'multiply_unsigned_word', 0x2c: 'reverse_word_bytes'}[opcode]
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.{helper}({mode & 31}, s.r[{flags & 31}]);'
+        if opcode == 0x2c and flags >> 5 == 2 and mode >> 5 == 4:
+            return cursor, f's.store_reversed_word({flags & 31}, {mode & 31});'
+        if opcode == 0x95 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            return cursor, f's.{helper}({flags & 31}, {hx(mode - 0xe0)});'
+    if opcode in (0x8d, 0x9d):
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            count = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            through = 'true' if opcode == 0x9d else 'false'
+            return cursor, f's.rotate_word({flags & 31}, {count}, {through});'
     if opcode == 0xd9:
         mode = take()
         if mode >> 5 == 3:
@@ -229,6 +254,8 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.xor_word({flags & 31}, {mode & 31});'
     if opcode == 0x1d:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.r[{mode & 31}] = static_cast<std::uint16_t>(s.r[{flags & 31}]);'
         if flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.load_postincrement_half({mode & 31}, {flags & 31});'
         if 0x20 <= flags <= 0x3f and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
@@ -246,6 +273,11 @@ def lift_instruction(rom, pc, return_targets=None):
         if 0x20 <= flags <= 0x3f:
             source = cpp_address(take())
             return cursor, f's.r[{flags & 31}] = {source};'
+        if flags >> 5 == 3:
+            index, base = take(), take()
+            if index >> 5 == 6 and base >> 5 == 3:
+                width = {0x40: 1, 0x42: 2, 0x44: 4}[opcode]
+                return cursor, f's.r[{flags & 31}] = s.r[{base & 31}] + {width}u * s.r[{index & 31}];'
         if flags == 0x80:
             source = cpp_address(take())
             dest = cpp_address(take())
@@ -259,6 +291,8 @@ def lift_instruction(rom, pc, return_targets=None):
         raise Unsupported('MOVEAB format')
     if opcode == 0x2d:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.r[{mode & 31}] = s.r[{flags & 31}];'
         if flags <= 0x1f:
             dest = cpp_address(mode)
             return cursor, f's.write32({dest}, s.r[{flags}]);'
@@ -318,6 +352,11 @@ def lift_instruction(rom, pc, return_targets=None):
             src = cpp_address(mode)
             dest = cpp_address(take())
             return cursor, f's.write8({dest}, s.read8({src}));'
+    if opcode == 0xc7:
+        flags = take()
+        if flags >> 5 == 3:
+            target = (pc + take(2, signed=True)) & MASK
+            return cursor, '', (target, f'--s.r[{flags & 31}] != 0 && !(s.psw & 9)')
     if opcode == 0xc6:
         flags = take()
         if flags >> 5 == 5:

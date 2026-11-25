@@ -16,6 +16,20 @@ int main() {
     machine.write16(0x600004, 0x1234);
     assert(machine.read16(0x604004) == 0x1234);
 
+    machine.r[4] = 0x80000000;
+    machine.psw = 8;
+    machine.rotate_word(4, 1, true);
+    assert(machine.r[4] == 1 && (machine.psw & 15) == 8);
+    machine.rotate_word(4, -1, false);
+    assert(machine.r[4] == 0x80000000 && (machine.psw & 15) == 10);
+    machine.r[4] = 0xffffffff;
+    machine.multiply_unsigned_word(4, 2);
+    assert(machine.r[4] == 0xfffffffe && (machine.psw & 15) == 14);
+    machine.r[4] = 0x12345678;
+    machine.r[5] = 0x200020;
+    machine.store_reversed_word(4, 5);
+    assert(machine.read32(0x200020) == 0x78563412 && machine.r[5] == 0x200024);
+
     // Sprite control is on the low byte lane; sprite-list RAM is mirrored.
     machine.write16(0x5abc04, 0x1234);
     assert(machine.sprite_control[2] == 0x34 && machine.sprite_control[3] == 0);
