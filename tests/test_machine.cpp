@@ -47,6 +47,23 @@ int main() {
     irq.return_from_exception(0);
     assert(irq.pc == 0x13350b && irq.r[31] == 0x20fefc && irq.psw == 0x40003);
 
+    irq.push_multiple(5);
+    irq.r[0] = 123;
+    irq.r[2] = 456;
+    irq.pop_multiple(5);
+    assert(irq.r[0] == 0 && irq.r[2] == 0 && irq.r[31] == 0x20fefc);
+
+    irq.irq_control[6] = 1; // mask vblank start, not the timer
+    irq.next_vblank = 1;
+    irq.irq_deadline[1] = 8;
+    irq.irq_control[4] = 4;
+    irq.write32(0x200110, 0x100750);
+    irq.executed = 1;
+    assert(irq.poll_board_interrupt() && irq.pc == 0x100750);
+    assert(irq.irq_control[7] == 0x11);
+    irq.write8(0xd00007, 0xef);
+    assert(irq.irq_control[7] == 1);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);

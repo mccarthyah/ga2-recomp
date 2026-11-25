@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
                       machine.r[11] != 0x20b380 || machine.r[1] != 0 ||
                       machine.unmapped_writes != 16 ||
                       machine.irq_control != std::array<std::uint8_t, 16>{
-                          0, 1, 2, 3, 4, 0, 0x0e, 0, 0xd0, 7, 0x88, 0x13} ||
+                          0, 1, 2, 3, 4, 0, 0x0e, 0x13, 0xd0, 7, 0x88, 0x13} ||
                       machine.work_ram[0xfff8] != 0x5b ||
                       machine.work_ram[0xfff9] != 0x05 ||
                       machine.work_ram[0xfffa] != 0x10 ||

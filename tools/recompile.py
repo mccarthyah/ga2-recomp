@@ -69,9 +69,9 @@ def lift_instruction(rom, pc, return_targets=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x75):
-        target = (pc + take(2 if opcode == 0x75 else 1, signed=True)) & MASK
-        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x75: '!(s.psw & 1)'}[opcode]
+    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x74, 0x75):
+        target = (pc + take(2 if opcode in (0x74, 0x75) else 1, signed=True)) & MASK
+        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x58, 0x5a):
         sub = take()
@@ -102,9 +102,11 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.write16({dest}, s.read8({src}));'
         if flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.load_postincrement_zero_half({mode & 31}, {flags & 31});'
-    if opcode in (0x87, 0x97, 0xa7) and take() == 0x80:
-        mode = take()
-        if 0xe0 <= mode <= 0xef:
+    if opcode in (0x87, 0x97, 0xa7):
+        flags, mode = take(), take()
+        if opcode == 0x87 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            return cursor, f's.test_bit(s.r[{flags & 31}], {mode - 0xe0});'
+        if flags == 0x80 and 0xe0 <= mode <= 0xef:
             dest = cpp_address(take())
             if opcode == 0x97:
                 return cursor, f's.set_bit_at({dest}, {mode - 0xe0});'
@@ -148,6 +150,8 @@ def lift_instruction(rom, pc, return_targets=None):
             if opcode == 0x0d:
                 return cursor, f's.r[{reg}] = {value};'
             return cursor, f's.set_half({reg}, {value});'
+        if opcode == 0x0d and flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, f's.r[{flags & 31}] = s.read_byte_postincrement({mode & 31});'
         if opcode == 0x1b and flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.load_postincrement_mov_half({mode & 31}, {flags & 31});'
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 3:
@@ -202,6 +206,11 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.not_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0x38:
         flags = take()
+        if flags == 0x80:
+            mode = take()
+            if 0xe0 <= mode <= 0xef:
+                dest = cpp_address(take())
+                return cursor, f's.not_byte_at({dest}, {hx(mode - 0xe0)});'
         if flags >> 5 == 2:
             mode = take()
             if mode >> 5 == 3:
@@ -259,8 +268,21 @@ def lift_instruction(rom, pc, return_targets=None):
     if opcode == 0xd8:
         dest = cpp_address(take())
         return cursor, f's.increment_byte_at({dest});'
+    if opcode == 0xf3:
+        mode = take()
+        if mode >> 5 == 3:
+            return cursor, f's.test_half(s.r[{mode & 31}]);'
+    if opcode == 0xda:
+        dest = cpp_address(take())
+        return cursor, f's.increment_half_at({dest});'
+    if opcode == 0xf5:
+        mode = take()
+        if mode >> 5 == 3:
+            return cursor, f's.test_word(s.r[{mode & 31}]);'
     if opcode == 0xf1:
         mode = take()
+        if mode >> 5 == 4:
+            return cursor, f's.test_byte(s.read_byte_postincrement({mode & 31}));'
         if mode >> 5 == 3:
             return cursor, f's.test_byte(s.r[{mode & 31}]);'
     if opcode == 0xdd:
@@ -430,6 +452,9 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.write8({dest}, s.read8({src}));'
     if opcode == 0xc7:
         flags = take()
+        if flags >> 5 == 5:
+            target = (pc + take(2, signed=True)) & MASK
+            return cursor, '', (target, f's.r[{flags & 31}] == 0')
         if flags >> 5 == 3:
             target = (pc + take(2, signed=True)) & MASK
             return cursor, '', (target, f'--s.r[{flags & 31}] != 0 && !(s.psw & 9)')
@@ -438,6 +463,10 @@ def lift_instruction(rom, pc, return_targets=None):
         if flags >> 5 == 5:
             target = (pc + take(2, signed=True)) & MASK
             return cursor, '', (target, f'--s.r[{flags & 31}] != 0')
+    if opcode in (0xec, 0xe4) and take() == 0xf4:
+        mask = take(4)
+        helper = 'push_multiple' if opcode == 0xec else 'pop_multiple'
+        return cursor, f's.{helper}({hx(mask)});'
     if opcode in (0xef, 0xe7):
         mode = take()
         if mode >> 5 == 3:
@@ -459,14 +488,14 @@ def lift_instruction(rom, pc, return_targets=None):
     raise Unsupported(f'opcode 0x{opcode:02x}')
 
 
-def emit(rom, return_targets=None):
+def emit(rom, return_targets=None, irq_targets=()):
     def label(pc):
         return f'pc_{pc:06x}'
 
     lines = ['// Generated by tools/recompile.py; do not edit.',
              '#include "machine.h"', 'const char* run_reset(Machine& s) {',
              f'    goto {label(RESET)};']
-    pending, seen, continuations = [RESET], set(), set()
+    pending, seen, continuations = [*irq_targets, RESET], set(), set()
     has_dispatch = False
     while pending:
         pc = pending.pop()
@@ -477,6 +506,8 @@ def emit(rom, return_targets=None):
         if len(seen) > 4096:
             lines.append('    return "translation limit reached";')
             continue
+        if irq_targets:
+            lines.append('    if (s.poll_board_interrupt()) goto dispatch_irq;')
         try:
             next_pc, statement, *edges = lift_instruction(rom, pc, return_targets)
         except Unsupported as error:
@@ -494,7 +525,7 @@ def emit(rom, return_targets=None):
             pending.append(target)
         if next_pc is None:
             has_dispatch = True
-            lines.append('    goto dispatch_return;')
+            lines.append('    goto dispatch_irq_resume;' if irq_targets and statement.startswith('s.return_from_exception') else '    goto dispatch_return;')
             continue
         next_pc &= MASK
         pending.append(next_pc)
@@ -504,6 +535,15 @@ def emit(rom, return_targets=None):
         for target in sorted(continuations):
             lines.append(f'    case {hx(target)}: goto {label(target)};')
         lines.extend(('    default: return "untranslated return target";', '    }'))
+    if irq_targets:
+        lines.extend(('dispatch_irq:', '    switch (s.pc) {'))
+        for target in sorted(set(irq_targets)):
+            lines.append(f'    case {hx(target)}: goto {label(target)};')
+        lines.extend(('    default: return "untranslated interrupt vector";', '    }',
+                      'dispatch_irq_resume:', '    switch (s.pc) {'))
+        for target in sorted(seen):
+            lines.append(f'    case {hx(target)}: goto {label(target)};')
+        lines.extend(('    default: return "untranslated exception return target";', '    }'))
     return '\n'.join([*lines, '}', ''])
 
 
@@ -515,7 +555,9 @@ def main():
     args = parser.parse_args()
     try:
         rom = load_program(args.zip)
-        args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS), encoding='utf-8')
+        args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,
+                                        tuple(int.from_bytes(rom[i:i+4], "little")
+                                              for i in range(0x100100, 0x100114, 4))), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:

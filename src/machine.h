@@ -46,6 +46,11 @@ struct Machine {
     std::uint32_t psw = 0x10000000;
     std::uint32_t pc = 0xfffff0;
     std::uint32_t executed = 0;
+    // Temporary timing scale: eight estimated V60 clocks per lifted operation.
+    static constexpr std::uint64_t frame_clocks = 16107950 / 60;
+    std::uint64_t next_vblank = frame_clocks * 224 / 262;
+    std::uint64_t next_frame = frame_clocks;
+    std::array<std::uint64_t, 2> irq_deadline{};
     std::uint32_t budget = 500000;
     std::uint32_t unmapped_writes = 0;
 
@@ -85,6 +90,7 @@ struct Machine {
             if (!v25_started) throw ProtectionUnavailable{};
             return v25_shared[(address - 0xa00000) >> 1];
         }
+        if (address >= 0xd00000 && address < 0xd80000) return 0xff;
         throw std::runtime_error("unmodeled program-bus read");
     }
 
@@ -138,7 +144,18 @@ struct Machine {
             const auto reg = address & 15;
             if (reg >= 12) ++sound_irq_requests;
             else if (reg == 7) irq_control[reg] &= value;
-            else irq_control[reg] = value;
+            else {
+                irq_control[reg] = value;
+                if (reg >= 8) {
+                    const auto base = reg & ~1u;
+                    const auto duration = irq_control[base] | ((irq_control[base + 1] & 15u) << 8);
+                    if (duration) {
+                        const auto ticks = base == 8 ? 2048ull * duration
+                            : 256ull * duration * 16107950 / 3125000;
+                        irq_deadline[(base - 8) / 2] = 8ull * executed + ticks;
+                    }
+                }
+            }
         } else if (address >= 0xe00000 && address < 0xf00000) {
             ++unmapped_writes; // System 32 leaves this range unmapped.
         } else {
@@ -157,6 +174,18 @@ struct Machine {
 
     static unsigned half_sz(std::uint16_t value) {
         return (value == 0 ? 1u : 0u) | ((value >> 14) & 2u);
+    }
+
+    void test_half(std::uint16_t value) {
+        psw = (psw & ~15u) | half_sz(value);
+    }
+
+    void increment_half_at(std::uint32_t address) {
+        const auto before = read16(address);
+        const auto value = static_cast<std::uint16_t>(before + 1);
+        psw = (psw & ~15u) | half_sz(value) | (before == 0x7fff ? 4u : 0u)
+            | (before == 0xffff ? 8u : 0u);
+        write16(address, value);
     }
 
     void add_half(unsigned dest, std::uint16_t source) {
@@ -450,6 +479,40 @@ struct Machine {
     void xor_word(unsigned source, unsigned dest) {
         const auto value = (r[dest] ^= r[source]);
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
+    }
+
+    void push_multiple(std::uint32_t mask) {
+        if (mask >> 31) push32(psw);
+        for (int i = 30; i >= 0; --i)
+            if (mask & (1u << i)) push32(r[i]);
+    }
+
+    void pop_multiple(std::uint32_t mask) {
+        for (unsigned i = 0; i < 31; ++i)
+            if (mask & (1u << i)) r[i] = pop32();
+        if (mask >> 31) write_psw((psw & 0xffff0000u) | (pop32() & 0xffffu));
+    }
+
+    bool poll_board_interrupt() {
+        const auto clocks = 8ull * executed;
+        if (clocks >= next_vblank) {
+            irq_control[7] |= 1;
+            next_vblank += frame_clocks;
+        }
+        if (clocks >= next_frame) {
+            irq_control[7] |= 2;
+            next_frame += frame_clocks;
+        }
+        for (unsigned i = 0; i < irq_deadline.size(); ++i) {
+            if (irq_deadline[i] && clocks >= irq_deadline[i]) {
+                irq_deadline[i] = 0;
+                irq_control[7] |= 8u << i;
+            }
+        }
+        const auto pending = irq_control[7] & ~irq_control[6];
+        for (unsigned i = 0; i < 5; ++i)
+            if (pending & (1u << i)) return enter_maskable_interrupt(0x40 + irq_control[i]);
+        return false;
     }
 
     // Deliver an already acknowledged board IRQ. Timing and arbitration belong
