@@ -141,8 +141,9 @@ shown above.
 .\tools\capture-mame-trace.ps1 -Batch -Checkpoint 1331c3,1307ec,13368b,130ac8 -StopPc 130582 -Trace
 ```
 
-Batch mode uses MAME's `none` debugger frontend. It records a marker when
-an address is reached, quits automatically at `-StopPc`, and reports `HIT`
+Batch mode uses MAME's Windows debugger frontend, which may briefly open a
+window but does not require interaction. It records a startup marker and a
+marker when each address is reached, and quits automatically at `-StopPc`, and reports `HIT`
 or `NOT HIT` for each address. `-Checkpoint` adds observations in the same
 run; they are not checked for order and must occur before the final stop.
 Add `-Trace` to retain the V60 instruction log. Each run writes new artifacts

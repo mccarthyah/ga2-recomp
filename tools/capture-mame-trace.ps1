@@ -46,7 +46,7 @@ if ($Batch) {
     $runDir = Join-Path $output $runName
     New-Item -ItemType Directory -Path $runDir | Out-Null
     $commands = Join-Path $runDir 'capture.cmd.txt'
-    $scriptLines = @('focus :mainpcb:maincpu')
+    $scriptLines = @('focus :mainpcb:maincpu', "save $runName/script-started.bin,fffff0,1")
     if ($Trace) { $scriptLines += "trace $runName/ga2-v60.log,:mainpcb:maincpu" }
     for ($i = 0; $i -lt $pcs.Count; $i++) {
         $pc = $pcs[$i]
@@ -55,13 +55,15 @@ if ($Batch) {
         if ($i -eq $pcs.Count - 1) {
             if ($Trace) { $action += '; trace off,:mainpcb:maincpu' }
             $action += '; quit'
+        } else {
+            $action += '; go'
         }
         $scriptLines += "bpset $pc,1,{$action}"
     }
     $scriptLines += 'go'
     $scriptLines | Set-Content -LiteralPath $commands -Encoding ASCII
-    $mameArgs = @('-rompath', ('"' + $romDir + '"'), '-debug', '-debugger', 'none',
-        '-debugscript', ('"' + $commands + '"'), '-skip_gameinfo', '-video', 'none',
+    $mameArgs = @('-rompath', ('"' + $romDir + '"'), '-debug', '-debugger', 'windows',
+        '-debugscript', ('"' + $commands + '"'), '-skip_gameinfo',
         '-sound', 'none', '-nothrottle', '-seconds_to_run', $EmulatedSeconds, 'ga2')
     $proc = Start-Process -FilePath $exe -ArgumentList $mameArgs -WorkingDirectory $output `
         -RedirectStandardOutput (Join-Path $runDir 'mame.stdout.txt') `
@@ -75,6 +77,9 @@ if ($Batch) {
         $proc.WaitForExit()
     }
     $exitCode = $proc.ExitCode
+    $started = Test-Path -LiteralPath (Join-Path $runDir 'script-started.bin') -PathType Leaf
+    if ($started) { Write-Host 'MAME debugger script started.' }
+    else { Write-Host 'MAME debugger script did not create its startup marker.' }
     $missing = @()
     foreach ($pc in $pcs) {
         $marker = Get-Item -LiteralPath (Join-Path $runDir "hit-$pc.bin") -ErrorAction SilentlyContinue
@@ -83,7 +88,7 @@ if ($Batch) {
     }
     Write-Host "Artifacts: $runDir"
     if ($timedOut) { throw "MAME exceeded the $TimeoutSeconds-second wall-clock timeout." }
-    if (($null -ne $exitCode -and $exitCode -ne 0) -or $missing.Count) {
+    if (($null -ne $exitCode -and $exitCode -ne 0) -or -not $started -or $missing.Count) {
         $stderrPath = Join-Path $runDir 'mame.stderr.txt'
         if (Test-Path -LiteralPath $stderrPath) {
             Get-Content -LiteralPath $stderrPath -Tail 12 | ForEach-Object { Write-Host $_ }
@@ -91,6 +96,7 @@ if ($Batch) {
         if ($null -ne $exitCode -and $exitCode -ne 0) {
             throw "MAME exited with code $exitCode. See mame.stderr.txt in the artifacts folder."
         }
+        if (-not $started) { throw 'The MAME debugger script did not start. See the artifacts folder.' }
         throw 'Not all checkpoints were reached before MAME exited. See the NOT HIT lines above.'
     }
     if ($null -eq $exitCode) {
