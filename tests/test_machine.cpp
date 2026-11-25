@@ -12,6 +12,10 @@ int main() {
     try { machine.read8(0xa00100); }
     catch (const ProtectionUnavailable&) { intercepted = true; }
     assert(intercepted);
+    machine.v25_started = true;
+    machine.write16(0xa00100, 0xaa42);
+    assert(machine.v25_shared[0x80] == 0x42);
+    assert(machine.read16(0xa00100) == 0xff42);
 
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.

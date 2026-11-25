@@ -220,6 +220,9 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.write8({dest}, {value});'
     if opcode == 0xb8:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, (f'{{ const auto value = s.read_byte_postincrement({mode & 31}); '
+                            f's.compare_byte(s.r[{flags & 31}], value); }}')
         if flags == 0x80 or flags >> 5 == 1:
             if mode == 0xf4 or 0xe0 <= mode <= 0xef:
                 src = hx(take() if mode == 0xf4 else mode - 0xe0)

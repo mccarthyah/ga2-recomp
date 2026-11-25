@@ -16,8 +16,13 @@ build/reset.cpp build/program.bin &: tools/recompile.py tools/ga2_rom.py tools/g
 	mv build/program.bin.tmp build/program.bin
 	rm -f build/reset.cpp.tmp
 
-build/ga2_boot: src/main.cpp src/machine.h build/reset.cpp
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc src/main.cpp build/reset.cpp $(LDFLAGS) -o $@
+build/v25_startup.h: tools/lift_v25_startup.py tools/ga2_v25.py tools/ga2_rom.py tools/ga2_manifest.json $(ROM) FORCE | build
+	$(PYTHON) tools/lift_v25_startup.py "$(ROM)" $@.tmp
+	cmp -s $@.tmp $@ || mv $@.tmp $@
+	rm -f $@.tmp
+
+build/ga2_boot: src/main.cpp src/machine.h build/reset.cpp build/v25_startup.h
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc -Ibuild src/main.cpp build/reset.cpp $(LDFLAGS) -o $@
 
 run: all
 	./build/ga2_boot

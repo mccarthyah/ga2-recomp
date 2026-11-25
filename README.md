@@ -136,8 +136,9 @@ executes the next input-state update and interrupt timer register writes,
 and reaches `0x13353b`, also confirmed by MAME. The latest native run passes
 that checkpoint and `0x1335bb` (also confirmed in MAME). The captured-settings
 run now reaches `0x1009e3` after 257,163 instructions, where it first reads
-the V25 protection response at `0xa00100`. The native build stops rather
-than substituting a response for the protection processor. The 8255 handshake modes and host controls are not modeled.
+the V25 protection response at `0xa00100`. It now reads V25-initialized shared
+RAM, passes the first comparison, and stops at untranslated opcode `0x84`
+at `0x1009eb` after 257,166 instructions. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
@@ -195,10 +196,11 @@ python3 tools/ga2_v25.py --capture path/to/v25-shared.bin
 The analyzer checks the V25 reset far jump (`0xffff0` to `0x00400`) and
 recognizes the encoded copy routine at `0x00504`: it copies 48 bytes starting
 at `0x0051d` to `ES:0080`. The MAME snapshot matched all 48 expected low-lane
-bytes and all 48 disconnected high-lane bytes. The analyzer only checks the
-leaf routine; it does not run the V25 reset-to-call path or model concurrent
-V25 operation. The native runner still stops at the protection boundary, and
-the reference dump is not tracked or consumed by the native runtime.
+bytes and all 48 disconnected high-lane bytes. The uploaded instruction trace confirms a peripheral setup call, a shared-RAM
+clear, two ROM-to-RAM copies, and an idle loop at `0x00422`. The native build
+statically lifts the shared-RAM effects at build time from the verified V25 ROM
+and runs them before the V60. It does not model the internal peripheral writes,
+concurrent timing, or V25 interrupts. No reference dump is used for V25 startup.
 
 The verified V25 startup prefix sets `SS:SP` to `1000:0800` and calls
 `0x00424`. To capture the instructions actually executed between reset and

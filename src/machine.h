@@ -25,6 +25,8 @@ struct Machine {
     std::array<std::uint32_t, 29> pr{};
     std::array<std::uint8_t, 0x10000> work_ram{};
     std::array<std::uint8_t, 0x2000> sound_shared{};
+    std::array<std::uint8_t, 0x800> v25_shared{};
+    bool v25_started = false;
     std::array<std::uint8_t, 0x20000> video_ram{};
     std::array<std::uint8_t, 0x80> mixer_regs{};
     std::array<std::uint8_t, 0x20000> sprite_ram{};
@@ -80,7 +82,8 @@ struct Machine {
         }
         if (address >= 0xa00000 && address <= 0xa00fff) {
             if (address & 1) return 0xff;
-            throw ProtectionUnavailable{};
+            if (!v25_started) throw ProtectionUnavailable{};
+            return v25_shared[(address - 0xa00000) >> 1];
         }
         throw std::runtime_error("unmodeled program-bus read");
     }
@@ -102,7 +105,10 @@ struct Machine {
         } else if ((address >> 20) == 7) {
             sound_shared[address & 0x1fff] = value;
         } else if (address >= 0xa00000 && address <= 0xa00fff) {
-            if (!(address & 1)) throw ProtectionUnavailable{};
+            if (!(address & 1)) {
+                if (!v25_started) throw ProtectionUnavailable{};
+                v25_shared[(address - 0xa00000) >> 1] = value;
+            }
         } else if ((address & 0xf00060) == 0xc00000) {
             if (!(address & 1)) {
                 const auto reg = (address >> 1) & 15;

@@ -1,5 +1,6 @@
 #include "machine.h"
 #include <algorithm>
+#include "v25_startup.h"
 #include <array>
 #include <exception>
 #include <iostream>
@@ -22,6 +23,7 @@ int main(int argc, char** argv) {
             file.peek() != std::ifstream::traits_type::eof())
             throw std::runtime_error("expected build/program.bin; run make from the repository root");
         Machine machine(image);
+        v25_startup(machine);
         if (custom_seed) {
             std::ifstream seed(argv[2], std::ios::binary);
             if (!seed.read(reinterpret_cast<char*>(machine.eeprom_seed.data()), machine.eeprom_seed.size()) ||
@@ -29,6 +31,10 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("EEPROM seed must be exactly 128 bytes");
         }
         if (check) {
+            for (unsigned i = 0; i < 48; ++i) {
+                if (machine.read16(0xa00100 + 2 * i) != (0xff00u | image[0x1009ff + i]))
+                    throw std::runtime_error("V25 startup wake response differs from V60 verification table");
+            }
             std::fill_n(machine.work_ram.begin(), 0xa000, 0xa5);
             std::fill_n(machine.work_ram.begin() + 0xac00, 0x5000, 0xa5);
         }
