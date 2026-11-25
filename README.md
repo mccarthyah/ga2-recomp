@@ -199,3 +199,9 @@ bytes and all 48 disconnected high-lane bytes. The analyzer only checks the
 leaf routine; it does not run the V25 reset-to-call path or model concurrent
 V25 operation. The native runner still stops at the protection boundary, and
 the reference dump is not tracked or consumed by the native runtime.
+
+The verified V25 startup prefix sets `SS:SP` to `1000:0800` and calls
+`0x00424`. To capture the instructions actually executed between reset and
+V60's shared-RAM read, run `capture-mame-trace.ps1 -Latest -TraceV25` on
+Windows. This saves `ga2-v25.log` in the printed batch artifacts directory;
+it does not require another manual debugger session.

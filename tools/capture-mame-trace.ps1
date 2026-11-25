@@ -7,6 +7,7 @@ param(
     [ValidatePattern('^[0-9a-fA-F]{1,6}$')]
     [string[]]$Checkpoint = @(),
     [switch]$Trace,
+    [switch]$TraceV25,
     [ValidateRange(1, 300)]
     [int]$EmulatedSeconds = 15,
     [ValidateRange(5, 600)]
@@ -71,6 +72,7 @@ if ($Batch) {
     $commands = Join-Path $runDir 'capture.cmd.txt'
     $scriptLines = @('focus :mainpcb:maincpu', "save $runName/script-started.bin,fffff0,1")
     if ($Trace) { $scriptLines += "trace $runName/ga2-v60.log,:mainpcb:maincpu" }
+    if ($TraceV25) { $scriptLines += "trace $runName/ga2-v25.log,:mainpcb:mcu" }
     for ($i = 0; $i -lt $pcs.Count; $i++) {
         $pc = $pcs[$i]
         # Only the breakpoint action can create this one-byte marker.
@@ -80,6 +82,7 @@ if ($Batch) {
                 $action += "; save $runName/$($capture.filename),$($capture.address),$($capture.length)"
             }
             if ($Trace) { $action += '; trace off,:mainpcb:maincpu' }
+            if ($TraceV25) { $action += '; trace off,:mainpcb:mcu' }
             $action += '; quit'
         } else {
             $action += '; go'
@@ -121,6 +124,12 @@ if ($Batch) {
         $captureOk = $null -ne $file -and $file.Length -eq [Convert]::ToInt32($capture.length, 16)
         if ($captureOk) { Write-Host "Captured: $($capture.filename) ($($file.Length) bytes)" }
     }
+    $v25TraceOk = $null
+    if ($TraceV25) {
+        $log = Get-Item -LiteralPath (Join-Path $runDir 'ga2-v25.log') -ErrorAction SilentlyContinue
+        $v25TraceOk = $null -ne $log -and $log.Length -gt 0
+        if ($v25TraceOk) { Write-Host "Captured: ga2-v25.log ($($log.Length) bytes)" }
+    }
     [ordered]@{
         set = 'ga2'
         stop_pc = $pcs[-1]
@@ -130,6 +139,7 @@ if ($Batch) {
         checkpoints = $results
         capture = $capture
         capture_ok = $captureOk
+        v25_trace_ok = $v25TraceOk
     } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDir 'result.json') -Encoding ASCII
     Write-Host "Artifacts: $runDir"
     if ($timedOut) { throw "MAME exceeded the $TimeoutSeconds-second wall-clock timeout." }
@@ -145,12 +155,13 @@ if ($Batch) {
         throw 'Not all checkpoints were reached before MAME exited. See the NOT HIT lines above.'
     }
     if ($captureOk -eq $false) { throw "Expected memory capture $($capture.filename) was not saved." }
+    if ($v25TraceOk -eq $false) { throw 'Expected a nonempty V25 instruction trace.' }
     if ($null -eq $exitCode) {
         Write-Warning 'Windows did not report an exit code; all breakpoint markers were verified.'
     }
     return
 }
-if ($Checkpoint.Count -or $Trace) { throw '-Checkpoint and -Trace require -Batch.' }
+if ($Checkpoint.Count -or $Trace -or $TraceV25) { throw '-Checkpoint, -Trace, and -TraceV25 require -Batch or -Latest.' }
 
 $commands = Join-Path $output 'capture.cmd.txt'
 $traceName = if ($StopPc -eq '1330ec') { 'ga2-v60-reset.log' } else { "ga2-v60-$StopPc.log" }

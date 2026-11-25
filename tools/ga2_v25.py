@@ -31,6 +31,23 @@ def unscramble(raw):
 
 
 
+def inspect_bootstrap(v25_data, entry):
+    """Decode the verified V25 startup prefix through its first near call."""
+    code = v25_data[entry:entry + 12]
+    # Decode only opcode bytes. In particular ModR/M and immediates stay raw.
+    if (len(code) != 12 or code[:2] != b'\x1f\x9d' or code[4:6] != b'\xf2\xd0'
+            or code[6] != 0x7f or code[9] != 0x35):
+        raise ValueError('unrecognized V25 bootstrap prefix')
+    segment = int.from_bytes(code[2:4], 'little')
+    stack_pointer = int.from_bytes(code[7:9], 'little')
+    relative = int.from_bytes(code[10:12], 'little', signed=True)
+    # The validated reset jump enters segment zero.
+    return {'instructions': ['CLI', 'MOV AX,imm16', 'MOV SS,AX', 'MOV SP,imm16', 'CALL rel16'],
+            'stack_segment': segment, 'stack_pointer_before_call': stack_pointer,
+            'first_call_target': (entry + len(code) + relative) & 0xffff,
+            'first_call_return_pc': entry + len(code)}
+
+
 def lift_wake_copy(v25_data):
     """Evaluate the straight-line setup and counted copy at V25 PC 0x504.
 
@@ -51,11 +68,16 @@ def lift_wake_copy(v25_data):
     return source, dest, v25_data[source:source + count]
 
 def inspect(program, v25_data, capture=None):
+    if len(v25_data) != 0x10000:
+        raise ValueError('expected a 64 KiB V25 data image')
     if v25_data[0xfff0] != 0x02:  # ga2 opcode table: 0x02 -> 0xea (far JMP)
         raise ValueError('unexpected V25 reset opcode')
     offset = int.from_bytes(v25_data[0xfff1:0xfff3], 'little')
     segment = int.from_bytes(v25_data[0xfff3:0xfff5], 'little')
-    entry = ((segment << 4) + offset) & 0xfffff
+    if segment != 0:
+        raise ValueError('unexpected V25 reset code segment')
+    entry = offset
+    bootstrap = inspect_bootstrap(v25_data, entry)
     expected = program[WAKE_TABLE:WAKE_TABLE + WAKE_SIZE]
     if len(expected) != WAKE_SIZE:
         raise ValueError('V60 ROM is too short for the wake-up table')
@@ -72,7 +94,7 @@ def inspect(program, v25_data, capture=None):
         mismatches.sort()
     return {'reference': REFERENCE, 'reset_bus_pc': 0xffff0, 'reset_rom_offset': 0xfff0,
             'reset_raw_bytes': v25_data[0xfff0:0xfff5].hex(' '), 'reset_decoded_opcode': 0xea,
-            'entry_pc': entry, 'v25_wake_copy_pc': 0x504, 'v25_wake_table_offset': v25_offset,
+            'entry_pc': entry, 'bootstrap': bootstrap, 'v25_wake_copy_pc': 0x504, 'v25_wake_table_offset': v25_offset,
             'v25_wake_es_offset': shared_offset, 'v60_wake_table_pc': WAKE_TABLE,
             'capture_mismatch_bus_addresses': mismatches}
 
