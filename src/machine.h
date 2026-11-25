@@ -123,7 +123,10 @@ struct Machine {
     }
 
     void compare_half(unsigned dest, std::uint16_t source) {
-        const auto lhs = static_cast<std::uint16_t>(r[dest]);
+        compare_half_values(static_cast<std::uint16_t>(r[dest]), source);
+    }
+
+    void compare_half_values(std::uint16_t lhs, std::uint16_t source) {
         const auto result = static_cast<std::uint16_t>(lhs - source);
         const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x8000) != 0;
         psw = (psw & ~15u) | half_sz(result) | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);

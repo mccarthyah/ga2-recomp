@@ -43,13 +43,17 @@ int main(int argc, char** argv) {
                       << std::hex << "; DI bits: 0x" << machine.eeprom_command << "; first port sample: 0x" << machine.eeprom_first_sample << '\n';
         const auto post_clear = [&machine, &image] {
             for (unsigned i = 0xac00; i < 0xfc00; ++i) {
+                if (i == 0xb304 || i == 0xb305) {
+                    if (machine.work_ram[i] != image[0x9fff6 + i - 0xb304]) return false;
+                    continue;
+                }
                 const auto expected = i >= 0xb300 && i < 0xb380
                     ? image[0x1302f0 + i - 0xb300] : i == 0xac3f ? 0x84 : i == 0xb381 ? 1 : 0;
                 if (machine.work_ram[i] != expected) return false;
             }
             return true;
         };
-        if (check && (machine.executed != 174916 || machine.pc != 0x1300bc ||
+        if (check && (machine.executed != 175268 || machine.pc != 0x1300d8 ||
                       machine.pr[5] != 0x100000 || machine.r[31] != 0x20fef8 || machine.pr[0] != 0x210000 ||
                       machine.pr[2] != 0x20fe00 || machine.psw != 1 ||
                       machine.r[25] != 0x208000 || machine.r[10] != 0x1005a8 ||
@@ -67,9 +71,9 @@ int main(int argc, char** argv) {
                       std::any_of(machine.work_ram.begin(), machine.work_ram.begin() + 0xa000,
                                   [](auto value) { return value != 0; }) ||
                       !post_clear() || machine.io_latches[3] != 0 ||
-                      machine.eeprom_command_bits != 9 || machine.eeprom_command != 0x1bf ||
+                      machine.eeprom_command_bits != 9 || machine.eeprom_command != 0x186 ||
                       machine.eeprom_first_sample != 0x7f || machine.read32(0x20b300) != 0x41323353 ||
-                      std::string_view(reason) != "opcode 0xba")) {
+                      std::string_view(reason) != "opcode 0xd1")) {
             std::cerr << "Reset smoke check failed\n";
             return 1;
         }

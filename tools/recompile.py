@@ -67,8 +67,8 @@ def lift_instruction(rom, pc, return_targets=None):
         return target & MASK, f's.push32({hx(cursor)});', (cursor & MASK, None)
     if opcode == 0xca:
         return None, 's.pc = s.pop32() & 0xffffffu;'
-    if opcode == 0x6a:
-        return (pc + take(1, signed=True)) & MASK, '/* relative branch */'
+    if opcode in (0x6a, 0x7a):
+        return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
     if opcode in (0x63, 0x64, 0x65):
         target = (pc + take(1, signed=True)) & MASK
         condition = {0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)'}[opcode]
@@ -88,12 +88,23 @@ def lift_instruction(rom, pc, return_targets=None):
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 4:
             dest = mode & 31
             return cursor, f's.store_postincrement_half({flags & 31}, {dest});'
+        if opcode == 0x1b and flags == 0x80:
+            src = cpp_address(mode)
+            dest = cpp_address(take())
+            return cursor, f's.write16({dest}, s.read16({src}));'
         if opcode == 0x1b and flags <= 0x1f:
             dest = cpp_address(mode)
             return cursor, f's.write16({dest}, s.r[{flags}]);'
     if opcode in (0xb2, 0xab, 0xba):
         flags, mode = take(), take()
         reg = flags & 31
+        if opcode == 0xba and flags == 0x80:
+            src = cpp_address(mode)
+            dest = cpp_address(take())
+            return cursor, f's.compare_half_values(s.read16({dest}), s.read16({src}));'
+        if opcode == 0xba and flags >> 5 == 1:
+            src = cpp_address(mode)
+            return cursor, f's.compare_half_values(s.r[{reg}], s.read16({src}));'
         if opcode in (0xb2, 0xba) and flags >> 5 == 2 and mode >> 5 == 3:
             if opcode == 0xb2:
                 return cursor, f's.xor_half({mode & 31}, s.r[{reg}]);'
