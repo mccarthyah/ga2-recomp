@@ -16,9 +16,10 @@ To use another local copy of the same ROM revision, pass `ROM=/path/to/ga2.zip`.
 Expected output:
 
 ```text
-Executed 150353 native V60 operations
-Stopped at 0x1330ec: opcode 0x38
-SBR=0x100000 SP=0x20fefc R25=0x208000 R10=0x1005a8
+Executed 153100 native V60 operations
+Stopped at 0x1301c7: 93C46 EEPROM data-out is not implemented
+SBR=0x100000 SP=0x20fef0 R25=0x208000 R10=0x1005a8
+EEPROM clocks while selected: 10; DI bits: 0x180
 ```
 
 ## Verify and prepare the ROM set
@@ -83,13 +84,13 @@ smoke-test build still uses Make and has no graphical frontend.
 2. The lifter starts at the V60 reset PC (`0xfffff0` on the 24-bit bus) and follows reachable fallthrough and branch targets. It emits native labels and branches, including the backward `DBR` edges in the two initialization loops. The runner has an instruction budget to bound loops.
 3. The runtime models program ROM, mirrored work RAM, and the interrupt control register bytes used by this reset path. It counts and discards writes into the board's unmapped `0xe00000` window. Interrupt scheduling and delivery are not modeled.
 4. The first two loops write 16 bytes to unmapped space and 12 bytes to interrupt control. `RETIS` then restores the guest PC and PSW and selects the new stack bank. The runner executes the startup delay, calls two work-RAM clearing loops, and reaches initial I/O configuration writes. Calls push real guest return addresses; returns dispatch only to statically translated continuations.
-5. The next instruction is a `NOTB` that reads the service-input port. The runtime records the initial 315-5296 and 8255 register writes but does not implement either device's input or output behavior. `--check` seeds and verifies both cleared RAM ranges and checks stack banking, return state, interrupt control, and the I/O writes.
+5. The runner now reads the 315-5296 service port in its idle configuration, inverts and masks the result, and stores it in work RAM. MAME 0.289 reported a low byte of zero after both instructions with controls released. Other input behavior remains unimplemented. `--check` seeds and verifies both cleared RAM ranges and checks stack banking, return state, interrupt control, and the I/O writes.
 
 The ROM layout and instruction semantics were cross-checked against MAME's [System 32 driver](https://github.com/mamedev/mame/blob/master/src/mame/sega/segas32.cpp) and [V60 core](https://github.com/mamedev/mame/tree/master/src/devices/cpu/v60). The tests cover chip layout and validation, reset mirroring, jump following, PC-relative addressing, and cycle detection.
 
 ## Next milestone
 
-Implement the 315-5296 service-input behavior and translate the service-test branch, then continue through the remaining board initialization. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
+The native path now executes the I/O control read-modify-write and the early sound shared-RAM routines, then clocks out the V60’s first serial EEPROM command and stops at the first read of its data-out pin (`0x1301c7`). The recorded sequence is a leading zero followed by the 93C46 READ command for word zero. Implement and verify the EEPROM response against MAME before trusting later control flow. The sound RAM is modeled, but the Z80 does not run. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
 
 ### Capture the Windows reference trace
 
@@ -106,3 +107,7 @@ then close MAME when the debugger stops at `001330EC`. Send
 `build/mame-reference/ga2-v60-reset.log` or the debugger error if it does not
 stop there. No ROM upload is needed. The capture script has not yet been
 run against the Windows installation.
+
+For the EEPROM checkpoint, use `-StopPc 1301c7`. At the breakpoint, enter
+`s`, then `print r0 & ff` in the MAME debugger and record the result. The
+trace for this run is `build/mame-reference/ga2-v60-1301c7.log`.

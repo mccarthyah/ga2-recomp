@@ -47,6 +47,19 @@ class RecompileTests(unittest.TestCase):
         self.assertIn('s.r[0] = 0x10000u;', source)
         self.assertIn('goto pc_fffff9;', source)
 
+    def test_boot_operand_forms(self):
+        cases = (
+            ('2d 80 f4 00 01 00 00 39 80 33', 's.write32((s.r[25] + 0x3380u), 0x100u);'),
+            ('2d e0 82 83', 's.copy_word_postincrement(2, 3);'),
+            ('b2 60 82', 's.xor_half_postincrement(0, 2);'),
+            ('ab 20 f4 ff', 's.shift_half(0, -1);'),
+            ('09 22 6d', 's.set_byte(2, s.read8(s.r[13]));'),
+        )
+        for encoded, statement in cases:
+            with self.subTest(encoded=encoded):
+                data = bytes.fromhex(encoded)
+                self.assertEqual(rc.lift_instruction(data, 0), (len(data), statement))
+
     def test_dbr_emits_both_edges(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffffb] = bytes.fromhex('09 e0 8a 8b c6 a1 fc ff fa 00 00')

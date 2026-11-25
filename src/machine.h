@@ -4,6 +4,8 @@
 #include <span>
 #include <stdexcept>
 
+struct EepromDataUnavailable {};
+
 struct Machine {
     explicit Machine(std::span<const std::uint8_t> program) : rom(program) {
         if (rom.size() != 0x200000)
@@ -19,6 +21,8 @@ struct Machine {
     std::array<std::uint8_t, 0x2000> sound_shared{};
     std::array<std::uint8_t, 16> io_latches{};
     std::array<std::uint8_t, 4> ppi_latches{};
+    unsigned eeprom_command_bits = 0;
+    std::uint32_t eeprom_command = 0;
     std::uint32_t sound_irq_requests = 0;
     std::array<std::uint8_t, 16> irq_control{};
     std::uint32_t psw = 0x10000000;
@@ -33,6 +37,20 @@ struct Machine {
         if (address >= 0xf00000) return rom[address - 0xf00000];
         if (address < 0x300000) return work_ram[address & 0xffff];
         if ((address >> 20) == 7) return sound_shared[address & 0x1fff];
+        if ((address & 0xf00060) == 0xc00000) {
+            if (address & 1) return 0xff;
+            const auto reg = (address >> 1) & 15;
+            if (reg == 12 || reg == 14) return io_latches[14];
+            if (reg == 13 || reg == 15) return io_latches[15];
+            if (reg >= 8) return static_cast<std::uint8_t>("SEGA"[reg - 8]);
+            if (io_latches[15] & (1u << reg)) return io_latches[reg];
+            if (reg == 5) {
+                // SERVICE34_A bit 7 is EEPROM DO, not an active-low input.
+                if ((io_latches[15] & 8) && (io_latches[3] & 0x20))
+                    throw EepromDataUnavailable{};
+                return 0xff;
+            }
+        }
         throw std::runtime_error("unmodeled program-bus read");
     }
 
@@ -43,7 +61,21 @@ struct Machine {
         } else if ((address >> 20) == 7) {
             sound_shared[address & 0x1fff] = value;
         } else if ((address & 0xf00060) == 0xc00000) {
-            if (!(address & 1)) io_latches[(address >> 1) & 15] = value;
+            if (!(address & 1)) {
+                const auto reg = (address >> 1) & 15;
+                if (reg == 3 && (io_latches[15] & 8)) {
+                    const auto old = io_latches[3];
+                    if ((value & 0x20) && !(old & 0x20)) {
+                        eeprom_command = 0;
+                        eeprom_command_bits = 0;
+                    }
+                    if ((value & 0x60) == 0x60 && !(old & 0x40)) {
+                        eeprom_command = (eeprom_command << 1) | (value >> 7);
+                        ++eeprom_command_bits;
+                    }
+                }
+                io_latches[reg] = value;
+            }
         } else if ((address & 0xf00078) == 0xc00060) {
             if (!(address & 1)) ppi_latches[(address >> 1) & 3] = value;
         } else if (address >= 0xd00000 && address < 0xd80000) {
@@ -56,6 +88,54 @@ struct Machine {
         } else {
             throw std::runtime_error("unmodeled program-bus write");
         }
+    }
+
+    std::uint16_t read16(std::uint32_t address) const {
+        const auto low = read8(address);
+        return low | (std::uint16_t(read8(address + 1)) << 8);
+    }
+
+    void set_half(unsigned dest, std::uint16_t value) {
+        r[dest] = (r[dest] & 0xffff0000u) | value;
+    }
+
+    static unsigned half_sz(std::uint16_t value) {
+        return (value == 0 ? 1u : 0u) | ((value >> 14) & 2u);
+    }
+
+    void xor_half(unsigned dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(r[dest] ^ source);
+        set_half(dest, value);
+        psw = (psw & ~7u) | half_sz(value);
+    }
+
+    void xor_half_postincrement(unsigned dest, unsigned source) {
+        const auto value = read16(r[source]);
+        r[source] += 2;
+        xor_half(dest, value);
+    }
+
+    void compare_half(unsigned dest, std::uint16_t source) {
+        const auto lhs = static_cast<std::uint16_t>(r[dest]);
+        const auto result = static_cast<std::uint16_t>(lhs - source);
+        const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x8000) != 0;
+        psw = (psw & ~15u) | half_sz(result) | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
+    }
+
+    void shift_half(unsigned dest, int count) {
+        const auto value = std::uint32_t(r[dest] & 0xffff);
+        bool carry = false;
+        std::uint16_t result = value;
+        if (count > 0) {
+            carry = count <= 16 && ((value >> (16 - count)) & 1);
+            result = count < 16 ? static_cast<std::uint16_t>(value << count) : 0;
+        } else if (count < 0) {
+            const auto right = -count;
+            carry = right <= 16 && ((value >> (right - 1)) & 1);
+            result = right < 16 ? static_cast<std::uint16_t>(value >> right) : 0;
+        }
+        set_half(dest, result);
+        psw = (psw & ~15u) | half_sz(result) | (carry ? 8u : 0u);
     }
 
     std::uint32_t read32(std::uint32_t address) const {
@@ -78,6 +158,34 @@ struct Machine {
         return value;
     }
 
+    void set_logic_byte_flags(std::uint8_t value) {
+        psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 6) & 2u);
+    }
+
+    void set_byte(unsigned dest, std::uint8_t value) {
+        r[dest] = (r[dest] & ~0xffu) | value;
+    }
+
+    void add_byte(unsigned dest, std::uint8_t source) {
+        const auto lhs = static_cast<std::uint8_t>(r[dest]);
+        const unsigned sum = unsigned(lhs) + source;
+        const auto value = static_cast<std::uint8_t>(sum);
+        const bool overflow = (~(lhs ^ source) & (lhs ^ value) & 0x80) != 0;
+        logic_byte(dest, value);
+        psw = (psw & ~8u) | (sum > 0xff ? 8u : 0u) | (overflow ? 4u : 0u);
+    }
+
+    void logic_byte(unsigned dest, std::uint8_t value) {
+        set_byte(dest, value);
+        set_logic_byte_flags(value);
+    }
+
+    void or_byte_at(std::uint32_t dest, std::uint8_t mask) {
+        const auto value = static_cast<std::uint8_t>(read8(dest) | mask);
+        set_logic_byte_flags(value);
+        write8(dest, value);
+    }
+
     void xor_word(unsigned source, unsigned dest) {
         const auto value = (r[dest] ^= r[source]);
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
@@ -97,13 +205,27 @@ struct Machine {
         psw = next_psw;
     }
 
+    void write16(std::uint32_t address, std::uint16_t value) {
+        write8(address, static_cast<std::uint8_t>(value));
+        write8(address + 1, static_cast<std::uint8_t>(value >> 8));
+    }
+
+    void copy_word_postincrement(unsigned source, unsigned dest) {
+        const auto value = read32(r[source]);
+        r[source] += 4;
+        store_postincrement_word_value(value, dest);
+    }
+
     void write32(std::uint32_t address, std::uint32_t value) {
         for (unsigned i = 0; i < 4; ++i)
             write8(address + i, static_cast<std::uint8_t>(value >> (8 * i)));
     }
 
     void store_postincrement_word(unsigned source, unsigned dest) {
-        const auto value = r[source];
+        store_postincrement_word_value(r[source], dest);
+    }
+
+    void store_postincrement_word_value(std::uint32_t value, unsigned dest) {
         const auto address = r[dest];
         r[dest] += 4;
         write32(address, value);
