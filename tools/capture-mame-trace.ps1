@@ -66,11 +66,15 @@ if ($Batch) {
     $proc = Start-Process -FilePath $exe -ArgumentList $mameArgs -WorkingDirectory $output `
         -RedirectStandardOutput (Join-Path $runDir 'mame.stdout.txt') `
         -RedirectStandardError (Join-Path $runDir 'mame.stderr.txt') -PassThru
+    # Windows PowerShell can lose ExitCode after the process exits unless
+    # the Process object has acquired and retained a native handle.
+    try { $null = $proc.Handle } catch { Write-Verbose 'MAME exited before its handle could be retained.' }
     $timedOut = -not $proc.WaitForExit($TimeoutSeconds * 1000)
     if ($timedOut) {
         Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
         $proc.WaitForExit()
     }
+    $exitCode = $proc.ExitCode
     $missing = @()
     foreach ($pc in $pcs) {
         $marker = Get-Item -LiteralPath (Join-Path $runDir "hit-$pc.bin") -ErrorAction SilentlyContinue
@@ -79,8 +83,19 @@ if ($Batch) {
     }
     Write-Host "Artifacts: $runDir"
     if ($timedOut) { throw "MAME exceeded the $TimeoutSeconds-second wall-clock timeout." }
-    if ($proc.ExitCode -ne 0) { throw "MAME exited with code $($proc.ExitCode). See mame.stderr.txt." }
-    if ($missing.Count) { throw 'Not all checkpoints were reached before MAME exited.' }
+    if (($null -ne $exitCode -and $exitCode -ne 0) -or $missing.Count) {
+        $stderrPath = Join-Path $runDir 'mame.stderr.txt'
+        if (Test-Path -LiteralPath $stderrPath) {
+            Get-Content -LiteralPath $stderrPath -Tail 12 | ForEach-Object { Write-Host $_ }
+        }
+        if ($null -ne $exitCode -and $exitCode -ne 0) {
+            throw "MAME exited with code $exitCode. See mame.stderr.txt in the artifacts folder."
+        }
+        throw 'Not all checkpoints were reached before MAME exited. See the NOT HIT lines above.'
+    }
+    if ($null -eq $exitCode) {
+        Write-Warning 'Windows did not report an exit code; all breakpoint markers were verified.'
+    }
     return
 }
 if ($Checkpoint.Count -or $Trace) { throw '-Checkpoint and -Trace require -Batch.' }
