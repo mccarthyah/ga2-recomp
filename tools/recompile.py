@@ -278,6 +278,9 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.add_half({flags & 31}, {hx(mode - 0xe0)});'
     if opcode in (0x80, 0x84):
         flags, mode = take(), take()
+        if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            width = 'byte' if opcode == 0x80 else 'word'
+            return cursor, f's.add_{width}({flags & 31}, {hx(mode - 0xe0)});'
         if flags >> 5 == 2 and mode >> 5 == 3:
             width = 'byte' if opcode == 0x80 else 'word'
             return cursor, f's.add_{width}({mode & 31}, s.r[{flags & 31}]);'
@@ -311,6 +314,13 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.r[{flags & 31}] = {hx(value)};'
     if opcode == 0xd6:
         return direct_address(take()) & MASK, '/* direct jump */'
+    if opcode == 0x13 and take() == 0x80 and take() == 0xf4:
+        value = take(4)
+        if take() == 0xf4:
+            mask = take(4)
+            # Only the interrupt-enable field; interrupt delivery is not modeled.
+            if mask == 0x40000:
+                return cursor, f's.psw = (s.psw & ~{hx(mask)}) | {hx(value & mask)};'
     if opcode == 0x12 and take() == 0x80 and take() == 0xf4:
         value, dest = take(4), take()
         if 0xe0 <= dest <= 0xef:

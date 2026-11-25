@@ -4,6 +4,12 @@ from tools import recompile as rc
 
 
 class RecompileTests(unittest.TestCase):
+    def test_v25_check_loop_and_interrupt_enable(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('84 2a e2'), 0),
+                         (3, 's.add_word(10, 0x2u);'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('13 80 f4 00 00 04 00 f4 00 00 04 00'), 0),
+                         (12, 's.psw = (s.psw & ~0x40000u) | 0x40000u;'))
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')

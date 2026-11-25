@@ -137,8 +137,9 @@ and reaches `0x13353b`, also confirmed by MAME. The latest native run passes
 that checkpoint and `0x1335bb` (also confirmed in MAME). The captured-settings
 run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
-RAM, passes the first comparison, and stops at untranslated opcode `0x84`
-at `0x1009eb` after 257,166 instructions. The 8255 handshake modes and host controls are not modeled.
+RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
+and returns from the protection check. It stops at untranslated opcode `0x97`
+at `0x1334e9` after 257,406 instructions. Interrupt delivery is not modeled. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
