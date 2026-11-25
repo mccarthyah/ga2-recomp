@@ -17,6 +17,17 @@ int main() {
     assert(machine.v25_shared[0x80] == 0x42);
     assert(machine.read16(0xa00100) == 0xff42);
 
+    // SET1 reports the old bit, even though it writes the new value.
+    machine.psw = 6;
+    machine.set_bit_at(0x200000, 31);
+    assert(machine.read32(0x200000) == 0x80000000u && machine.psw == 7);
+    machine.set_bit_at(0x200000, 31);
+    assert(machine.psw == 14);
+    machine.test_word(machine.read32(0x200000));
+    assert(machine.psw == 2);
+    machine.test_word(0);
+    assert(machine.psw == 1);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);

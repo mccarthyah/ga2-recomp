@@ -257,6 +257,10 @@ struct Machine {
         return value;
     }
 
+    void test_word(std::uint32_t value) {
+        psw = (psw & ~15u) | word_sz(value);
+    }
+
     void test_byte(std::uint8_t value) {
         psw &= ~8u;
         set_logic_byte_flags(value);
@@ -323,6 +327,12 @@ struct Machine {
         }
         r[dest] = result;
         psw = (psw & ~15u) | word_sz(result) | (carry ? 8u : 0u);
+    }
+
+    void set_bit_at(std::uint32_t address, unsigned bit) {
+        const auto value = read32(address);
+        test_bit(value, bit);
+        write32(address, value | (1u << bit));
     }
 
     void test_bit(std::uint32_t value, unsigned bit) {

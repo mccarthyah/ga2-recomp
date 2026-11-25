@@ -102,14 +102,17 @@ def lift_instruction(rom, pc, return_targets=None):
             return cursor, f's.write16({dest}, s.read8({src}));'
         if flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.load_postincrement_zero_half({mode & 31}, {flags & 31});'
-    if opcode == 0x87 and take() == 0x80:
+    if opcode in (0x87, 0x97) and take() == 0x80:
         mode = take()
         if 0xe0 <= mode <= 0xef:
             dest = cpp_address(take())
+            if opcode == 0x97:
+                return cursor, f's.set_bit_at({dest}, {mode - 0xe0});'
             return cursor, f's.test_bit(s.read32({dest}), {mode - 0xe0});'
-    if opcode == 0xf0:
+    if opcode in (0xf0, 0xf4):
         src = cpp_address(take())
-        return cursor, f's.test_byte(s.read8({src}));'
+        return cursor, (f's.test_byte(s.read8({src}));' if opcode == 0xf0
+                        else f's.test_word(s.read32({src}));')
     if opcode == 0xa4:
         flags, mode = take(), take()
         if flags >> 5 == 3 and mode >> 5 == 4:
