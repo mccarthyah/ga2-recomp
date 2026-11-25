@@ -23,6 +23,8 @@ struct Machine {
     std::array<std::uint8_t, 4> ppi_latches{};
     unsigned eeprom_command_bits = 0;
     std::uint32_t eeprom_command = 0;
+    bool eeprom_dummy = true;
+    unsigned eeprom_first_sample = 0x100;
     std::uint32_t sound_irq_requests = 0;
     std::array<std::uint8_t, 16> irq_control{};
     std::uint32_t psw = 0x10000000;
@@ -31,7 +33,7 @@ struct Machine {
     std::uint32_t budget = 500000;
     std::uint32_t unmapped_writes = 0;
 
-    std::uint8_t read8(std::uint32_t address) const {
+    std::uint8_t read8(std::uint32_t address) {
         address &= 0xffffff;
         if (address < 0x200000) return rom[address];
         if (address >= 0xf00000) return rom[address - 0xf00000];
@@ -47,7 +49,7 @@ struct Machine {
             if (reg == 5) {
                 // SERVICE34_A bit 7 is EEPROM DO, not an active-low input.
                 if ((io_latches[15] & 8) && (io_latches[3] & 0x20))
-                    throw EepromDataUnavailable{};
+                    return read_eeprom_port();
                 return 0xff;
             }
         }
@@ -68,10 +70,15 @@ struct Machine {
                     if ((value & 0x20) && !(old & 0x20)) {
                         eeprom_command = 0;
                         eeprom_command_bits = 0;
+                        eeprom_dummy = true;
                     }
                     if ((value & 0x60) == 0x60 && !(old & 0x40)) {
-                        eeprom_command = (eeprom_command << 1) | (value >> 7);
-                        ++eeprom_command_bits;
+                        if (eeprom_command_bits == 9) {
+                            eeprom_dummy = false;
+                        } else if (eeprom_command_bits != 0 || (value & 0x80)) {
+                            eeprom_command = (eeprom_command << 1) | (value >> 7);
+                            ++eeprom_command_bits;
+                        }
                     }
                 }
                 io_latches[reg] = value;
@@ -90,7 +97,7 @@ struct Machine {
         }
     }
 
-    std::uint16_t read16(std::uint32_t address) const {
+    std::uint16_t read16(std::uint32_t address) {
         const auto low = read8(address);
         return low | (std::uint16_t(read8(address + 1)) << 8);
     }
@@ -138,7 +145,7 @@ struct Machine {
         psw = (psw & ~15u) | half_sz(result) | (carry ? 8u : 0u);
     }
 
-    std::uint32_t read32(std::uint32_t address) const {
+    std::uint32_t read32(std::uint32_t address) {
         std::uint32_t value = 0;
         for (unsigned i = 0; i < 4; ++i)
             value |= std::uint32_t(read8(address + i)) << (8 * i);
@@ -164,6 +171,24 @@ struct Machine {
 
     void set_byte(unsigned dest, std::uint8_t value) {
         r[dest] = (r[dest] & ~0xffu) | value;
+    }
+
+    void add_word(unsigned dest, std::uint32_t source) {
+        const auto lhs = r[dest];
+        const auto result = lhs + source;
+        const bool overflow = (~(lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;
+        r[dest] = result;
+        psw = (psw & ~15u) | (result == 0 ? 1u : 0u) | ((result >> 30) & 2u)
+            | (overflow ? 4u : 0u) | (result < lhs ? 8u : 0u);
+    }
+
+    void shift_word_right(unsigned dest, unsigned count) {
+        const auto value = r[dest];
+        const bool carry = count <= 32 && ((value >> (count - 1)) & 1);
+        const auto result = count < 32 ? value >> count : 0u;
+        r[dest] = result;
+        psw = (psw & ~15u) | (result == 0 ? 1u : 0u) | ((result >> 30) & 2u)
+            | (carry ? 8u : 0u);
     }
 
     void add_byte(unsigned dest, std::uint8_t source) {
@@ -238,6 +263,15 @@ struct Machine {
     }
 
 private:
+    std::uint8_t read_eeprom_port() {
+        // Sequential READ against an erased 93C46; no programming or persistence.
+        if (eeprom_command_bits != 9 || (eeprom_command >> 6) != 6)
+            throw EepromDataUnavailable{};
+        const std::uint8_t sample = eeprom_dummy ? 0x7f : 0xff;
+        if (eeprom_first_sample == 0x100) eeprom_first_sample = sample;
+        return sample;
+    }
+
     std::span<const std::uint8_t> rom;
 };
 

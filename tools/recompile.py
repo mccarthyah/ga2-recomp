@@ -111,10 +111,17 @@ def lift_instruction(rom, pc, return_targets=None):
         if flags >> 5 == 1:
             source = cpp_address(take())
             return cursor, f's.logic_byte({flags & 31}, ~s.read8({source}));'
-    if opcode == 0x80:
+    if opcode == 0xad:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and mode == 0xf4:
+            count = take(signed=True)
+            if count < 0:
+                return cursor, f's.shift_word_right({flags & 31}, {-count});'
+    if opcode in (0x80, 0x84):
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
-            return cursor, f's.add_byte({mode & 31}, s.r[{flags & 31}]);'
+            width = 'byte' if opcode == 0x80 else 'word'
+            return cursor, f's.add_{width}({mode & 31}, s.r[{flags & 31}]);'
     if opcode in (0xa0, 0x88, 0xb0):
         flags, mode = take(), take()
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):

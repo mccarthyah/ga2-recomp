@@ -16,10 +16,10 @@ To use another local copy of the same ROM revision, pass `ROM=/path/to/ga2.zip`.
 Expected output:
 
 ```text
-Executed 153100 native V60 operations
-Stopped at 0x1301c7: 93C46 EEPROM data-out is not implemented
-SBR=0x100000 SP=0x20fef0 R25=0x208000 R10=0x1005a8
-EEPROM clocks while selected: 10; DI bits: 0x180
+Executed 153301 native V60 operations
+Stopped at 0x13015c: opcode 0xd9
+SBR=0x100000 SP=0x20fef4 R25=0x208000 R10=0x1005a8
+EEPROM command bits: 9; DI bits: 0x180; first port sample: 0x7f
 ```
 
 ## Verify and prepare the ROM set
@@ -90,7 +90,7 @@ The ROM layout and instruction semantics were cross-checked against MAME's [Syst
 
 ## Next milestone
 
-The native path now executes the I/O control read-modify-write and the early sound shared-RAM routines, then clocks out the V60’s first serial EEPROM command and stops at the first read of its data-out pin (`0x1301c7`). The recorded sequence is a leading zero followed by the 93C46 READ command for word zero. Implement and verify the EEPROM response against MAME before trusting later control flow. The sound RAM is modeled, but the Z80 does not run. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
+The native path now executes the I/O control read-modify-write and the early sound shared-RAM routines, then reads word zero from a read-only, erased 93C46 model. The first port sample (`0x7f`) matches the Windows MAME 0.289 observation; the complete word has not yet been checked against MAME. EEPROM programming and persistence are not implemented. The next untranslated instruction is `INC.B` at `0x13015c`. The sound RAM is modeled, but the Z80 does not run. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
 
 ### Capture the Windows reference trace
 
