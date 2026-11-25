@@ -7,6 +7,8 @@ param(
     [ValidatePattern('^[0-9a-fA-F]{1,6}$')]
     [string[]]$Checkpoint = @(),
     [switch]$Trace,
+    [ValidatePattern('^[0-9a-fA-F]{1,6}$')]
+    [string]$TraceFromPc,
     [switch]$TraceV25,
     [ValidateRange(1, 300)]
     [int]$EmulatedSeconds = 15,
@@ -37,6 +39,13 @@ if ($Latest) {
     }
     $Batch = $true
     Write-Host "Checking the latest native boot checkpoint: 0x$StopPc"
+}
+if ($TraceFromPc) {
+    $TraceFromPc = $TraceFromPc.ToLowerInvariant().PadLeft(6, '0')
+    $starts = @($Checkpoint | ForEach-Object { $_.ToLowerInvariant().PadLeft(6, '0') })
+    if (-not $Batch -or -not $Trace -or $TraceFromPc -notin $starts) {
+        throw '-TraceFromPc requires batch tracing and must name an intermediate checkpoint.'
+    }
 }
 if (-not $MameDir) {
     foreach ($folder in @('mame', 'name')) {
@@ -71,7 +80,8 @@ if ($Batch) {
     New-Item -ItemType Directory -Path $runDir | Out-Null
     $commands = Join-Path $runDir 'capture.cmd.txt'
     $scriptLines = @('focus :mainpcb:maincpu', "save $runName/script-started.bin,fffff0,1")
-    if ($Trace) { $scriptLines += "trace $runName/ga2-v60.log,:mainpcb:maincpu" }
+    $traceCommand = "trace $runName/ga2-v60.log,:mainpcb:maincpu"
+    if ($Trace -and -not $TraceFromPc) { $scriptLines += $traceCommand }
     if ($TraceV25) {
         # focus ignores the other CPUs. Re-enable V25 hooks without changing
         # the visible CPU used for the V60 breakpoints.
@@ -92,7 +102,12 @@ if ($Batch) {
         } else {
             $action += '; go'
         }
-        $scriptLines += "bpset $pc,1,{$action}"
+        if ($pc -eq $TraceFromPc) {
+            $scriptLines += 'do temp0=0'
+            $scriptLines += "bpset $pc,!temp0,{do temp0=1; $traceCommand; $action}"
+        } else {
+            $scriptLines += "bpset $pc,1,{$action}"
+        }
     }
     $scriptLines += 'go'
     $scriptLines | Set-Content -LiteralPath $commands -Encoding ASCII
@@ -129,6 +144,12 @@ if ($Batch) {
         $captureOk = $null -ne $file -and $file.Length -eq [Convert]::ToInt32($capture.length, 16)
         if ($captureOk) { Write-Host "Captured: $($capture.filename) ($($file.Length) bytes)" }
     }
+    $v60TraceOk = $null
+    if ($Trace) {
+        $log = Get-Item -LiteralPath (Join-Path $runDir 'ga2-v60.log') -ErrorAction SilentlyContinue
+        $v60TraceOk = $null -ne $log -and $log.Length -gt 0
+        if ($v60TraceOk) { Write-Host "Captured: ga2-v60.log ($($log.Length) bytes)" }
+    }
     $v25TraceOk = $null
     if ($TraceV25) {
         $log = Get-Item -LiteralPath (Join-Path $runDir 'ga2-v25.log') -ErrorAction SilentlyContinue
@@ -144,6 +165,7 @@ if ($Batch) {
         checkpoints = $results
         capture = $capture
         capture_ok = $captureOk
+        v60_trace_ok = $v60TraceOk
         v25_trace_ok = $v25TraceOk
     } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDir 'result.json') -Encoding ASCII
     Write-Host "Artifacts: $runDir"
@@ -160,6 +182,7 @@ if ($Batch) {
         throw 'Not all checkpoints were reached before MAME exited. See the NOT HIT lines above.'
     }
     if ($captureOk -eq $false) { throw "Expected memory capture $($capture.filename) was not saved." }
+    if ($v60TraceOk -eq $false) { throw 'Expected a nonempty V60 instruction trace.' }
     if ($v25TraceOk -eq $false) { throw 'Expected a nonempty V25 instruction trace.' }
     if ($null -eq $exitCode) {
         Write-Warning 'Windows did not report an exit code; all breakpoint markers were verified.'

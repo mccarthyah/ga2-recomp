@@ -138,7 +138,7 @@ that checkpoint and `0x1335bb` (also confirmed in MAME). The captured-settings
 run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
-and returns from the protection check. It passes the MAME-confirmed `0x1334e9` and polls work RAM at `0x13350b`
+and returns from the protection check. It passes the MAME-confirmed `0x1334e9` and polls work RAM at the MAME-confirmed `0x13350b`
 until the 500,000-operation budget runs out. Interrupt delivery is not modeled;
 the source of the reference write that releases the poll is not yet verified. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
@@ -209,3 +209,12 @@ The verified V25 startup prefix sets `SS:SP` to `1000:0800` and calls
 V60's shared-RAM read, run `capture-mame-trace.ps1 -Latest -TraceV25` on
 Windows. This saves `ga2-v25.log` in the printed batch artifacts directory;
 it does not require another manual debugger session.
+
+### Trace the boot poll exit
+
+```powershell
+.\tools\capture-mame-trace.ps1 -Batch -Checkpoint 13350b -StopPc 13350d -Trace -TraceFromPc 13350b
+```
+
+This traces the V60 from the first hit of the polling branch through its exit,
+without tracing the earlier boot. The artifact is `ga2-v60.log`.
