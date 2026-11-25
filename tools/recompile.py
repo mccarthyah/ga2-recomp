@@ -1,37 +1,17 @@
 #!/usr/bin/env python3
 """Lift the supported V60 reset path into native C++ statements."""
 import argparse
-import hashlib
 from pathlib import Path
 import zipfile
 
-CHIPS = {
-    'epr-14961b.ic17': (0x20000, 'dc9d1f01770bd23ba5959e300badbc5093a149bc'),
-    'epr-14958b.ic8': (0x20000, '5e5f457548906453eaa8d326c353b47353eab73d'),
-    'epr-15148b.ic18': (0x40000, 'a9d60f801c12fd067e5ad1801a92c84edd13bd08'),
-    'epr-15147b.ic9': (0x40000, '125ffd13204f48be23e20b281c42c2307888c40b'),
-}
-RESET = 0xfffff0
-# The reset routine pushes this ROM address before RETIS. The runtime still
-# reads the actual address from guest RAM and rejects untranslated targets.
+if __package__:
+    from .ga2_rom import MASK, RESET, load_program, program_offset
+else:
+    from ga2_rom import MASK, RESET, load_program, program_offset
+
+# The runtime reads the actual address from the guest stack and rejects
+# untranslated targets. This continuation seeds static discovery.
 GA2_EXCEPTION_CONTINUATIONS = {0x100559: 0x10055b}
-MASK = 0xffffff
-
-
-def load_program(path):
-    chips = []
-    with zipfile.ZipFile(path) as archive:
-        for name, (size, digest) in CHIPS.items():
-            if archive.getinfo(name).file_size != size:
-                raise ValueError(f'{name}: wrong size')
-            data = archive.read(name)
-            if hashlib.sha1(data).hexdigest() != digest:
-                raise ValueError(f'{name}: wrong SHA-1 for supported ga2 set')
-            chips.append(data)
-    first, second, even, odd = chips
-    interleaved = bytearray(0x80000)
-    interleaved[::2], interleaved[1::2] = even, odd
-    return first * 4 + second * 4 + bytes(interleaved) * 2
 
 
 class Unsupported(ValueError):
@@ -39,12 +19,10 @@ class Unsupported(ValueError):
 
 
 def rom_offset(address):
-    address &= MASK
-    if address >= 0xf00000:
-        return address - 0xf00000
-    if address < 0x200000:
-        return address
-    raise Unsupported(f'non-ROM instruction address 0x{address:06x}')
+    try:
+        return program_offset(address)
+    except ValueError as error:
+        raise Unsupported(str(error)) from error
 
 
 def hx(value):

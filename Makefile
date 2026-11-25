@@ -3,14 +3,14 @@ CXX ?= c++
 CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 ROM ?= ga2.zip
 
-.PHONY: all run test clean FORCE
+.PHONY: all run test prep verify clean FORCE
 all: build/ga2_boot build/program.bin
 
 build:
 	mkdir -p $@
 
 # Revalidate even if ROM points to a different archive with an older timestamp.
-build/reset.cpp build/program.bin &: tools/recompile.py $(ROM) FORCE | build
+build/reset.cpp build/program.bin &: tools/recompile.py tools/ga2_rom.py tools/ga2_manifest.json $(ROM) FORCE | build
 	$(PYTHON) tools/recompile.py "$(ROM)" build/reset.cpp.tmp --image build/program.bin.tmp
 	cmp -s build/reset.cpp.tmp build/reset.cpp || mv build/reset.cpp.tmp build/reset.cpp
 	mv build/program.bin.tmp build/program.bin
@@ -23,8 +23,15 @@ run: all
 	./build/ga2_boot
 
 test: all
+	$(PYTHON) tools/prep_ga2.py "$(ROM)" --verify-only
 	$(PYTHON) -m unittest discover -s tests
 	./build/ga2_boot --check
+
+prep:
+	$(PYTHON) tools/prep_ga2.py "$(ROM)"
+
+verify:
+	$(PYTHON) tools/prep_ga2.py "$(ROM)" --verify-only
 
 clean:
 	rm -rf build

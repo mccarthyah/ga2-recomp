@@ -21,9 +21,65 @@ Stopped at 0x1330ec: opcode 0x38
 SBR=0x100000 SP=0x20fefc R25=0x208000 R10=0x1005a8
 ```
 
+## Verify and prepare the ROM set
+
+The Python toolkit works without a C++ compiler, including on Windows:
+
+```sh
+python tools/prep_ga2.py ga2.zip --verify-only
+python tools/prep_ga2.py ga2.zip --output build/roms
+```
+
+On systems with GNU Make, `make verify` and `make prep` are shortcuts. The
+manifest is pinned to the [MAME System 32 driver revision][mame-driver] and
+checks the size, CRC32, and SHA-1 of all 19 chips in the World, Rev B set.
+The archive is read directly and is not modified. `build/roms/report.json`
+records source provenance, chip placements, ROM windows, reset bytes, and
+hashes of the generated images. The images are:
+
+| Image | Contents |
+| --- | --- |
+| `ga2_v60.bin` | 2 MiB V60 program region, shared with the native lifter |
+| `ga2_v25.bin` | Raw 64 KiB NEC V25 protection ROM |
+| `ga2_z80.bin` | Raw 64 KiB Z80 program ROM |
+| `ga2_sound.bin` | 4 MiB sound ROM region with program reloads and sample banks |
+| `ga2_tiles.bin` | 4 MiB tile ROM region |
+| `ga2_sprites.bin` | 16 MiB sprite ROM region in canonical ROM-load byte order, before host endianness conversions |
+
+### Mapping corrections
+
+- `ic17` and `ic8` each repeat four times, consecutively, starting at `0x000000`
+  and `0x080000` respectively. They are not even/odd lanes. `ic18` and `ic9`
+  are the even and odd lanes at `0x100000`; that pair repeats at `0x180000`.
+- The bus window `0xf00000–0xffffff` aliases the **first** MiB of the region.
+  The V60 fetches an instruction at `0xfffff0` (region offset `0x0ffff0`), not
+  a pointer. Its bytes `d6 f3 06 05 10 00` decode as `JMP 0x100506`.
+- MAME configures `ga2_opcode_table` on the **NEC V25**, not the V60. No
+  V60 decryption is applied, and the toolkit does not rewrite the raw V25
+  ROM. The V60 side of the MB8421 dual-port RAM is at `0xa00000–0xa00fff`
+  on the low byte lane, not in work RAM. The V25 side maps at
+  `0x10000–0x1ffff` in its own address space.
+
+[mame-driver]: https://github.com/mamedev/mame/blob/8cbf055b65859b7c60bc82f233dfdd0d2b3d9c06/src/mame/sega/segas32.cpp
+
+### Reference baseline (not yet captured)
+
+With a local MAME installation and the archive in the repository root, start
+with `mame -rompath . -verifyroms ga2`, then `mame -rompath . ga2 -debug` to
+capture the V60 reset and early I/O trace. Record the MAME version, ROM revision,
+and input settings with any trace. The reset smoke test currently checks
+expected landmarks; it is not MAME lockstep.
+
+[arcade-decomp](https://github.com/cheviman/arcade-decomp) documents a V60
+frontend and `s32ref`; it is a candidate for reference tooling, but has not
+been built or adapted for `ga2` here. [Model 1 Recomps](https://github.com/svera/model1-recomps)
+is a reference for a different Sega board, not a drop-in System 32 runtime.
+Windows with C++/CMake and SDL3 is a candidate host target; the current native
+smoke-test build still uses Make and has no graphical frontend.
+
 ## How it works
 
-1. `tools/recompile.py` checks the four main CPU chips by size and SHA-1, then assembles the 2 MiB program region with the board's interleaving and mirrors.
+1. `tools/recompile.py` checks the four main CPU chips by size, CRC32, and SHA-1, then assembles the 2 MiB program region with the board's interleaving and mirrors.
 2. The lifter starts at the V60 reset PC (`0xfffff0` on the 24-bit bus) and follows reachable fallthrough and branch targets. It emits native labels and branches, including the backward `DBR` edges in the two initialization loops. The runner has an instruction budget to bound loops.
 3. The runtime models program ROM, mirrored work RAM, and the interrupt control register bytes used by this reset path. It counts and discards writes into the board's unmapped `0xe00000` window. Interrupt scheduling and delivery are not modeled.
 4. The first two loops write 16 bytes to unmapped space and 12 bytes to interrupt control. `RETIS` then restores the guest PC and PSW and selects the new stack bank. The runner executes the startup delay, calls two work-RAM clearing loops, and reaches initial I/O configuration writes. Calls push real guest return addresses; returns dispatch only to statically translated continuations.
@@ -34,3 +90,19 @@ The ROM layout and instruction semantics were cross-checked against MAME's [Syst
 ## Next milestone
 
 Implement the 315-5296 service-input behavior and translate the service-test branch, then continue through the remaining board initialization. A verified title or service menu also needs video output, input, and enough interrupt and protection-device behavior to reach the corresponding game code. This build does not show a menu or render frames.
+
+### Capture the Windows reference trace
+
+MAME 0.289 on Windows has been reported to verify `ga2.zip` and reach attract
+mode. To capture the early boot trace, run from the project folder in PowerShell:
+
+```powershell
+.\tools\capture-mame-trace.ps1
+```
+
+The script checks project subfolders `mame` and `name` for `mame.exe`; override
+with `-MameDir .\other-folder` if needed. Dismiss any MAME startup prompt,
+then close MAME when the debugger stops at `001330EC`. Send
+`build/mame-reference/ga2-v60-reset.log` or the debugger error if it does not
+stop there. No ROM upload is needed. The capture script has not yet been
+run against the Windows installation.

@@ -1,31 +1,9 @@
-import hashlib
-import tempfile
 import unittest
-from pathlib import Path
-from unittest.mock import patch
-import zipfile
 
 from tools import recompile as rc
 
 
 class RecompileTests(unittest.TestCase):
-    def test_layout_and_hash_validation(self):
-        names = list(rc.CHIPS)
-        chips = [b'a' * 0x20000, b'b' * 0x20000,
-                 b'c' * 0x40000, b'd' * 0x40000]
-        manifest = {name: (len(data), hashlib.sha1(data).hexdigest())
-                    for name, data in zip(names, chips)}
-        with tempfile.TemporaryDirectory() as directory, patch.object(rc, 'CHIPS', manifest):
-            path = Path(directory) / 'test.zip'
-            with zipfile.ZipFile(path, 'w') as archive:
-                for name, data in zip(names, chips):
-                    archive.writestr(name, data)
-            rom = rc.load_program(path)
-            self.assertEqual(rom, b'a' * 0x80000 + b'b' * 0x80000 + b'cd' * 0x80000)
-            manifest[names[0]] = (len(chips[0]), '0' * 40)
-            with self.assertRaisesRegex(ValueError, 'wrong SHA-1'):
-                rc.load_program(path)
-
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')
