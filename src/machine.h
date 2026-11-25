@@ -25,6 +25,7 @@ struct Machine {
     std::array<std::uint8_t, 0x2000> sound_shared{};
     std::array<std::uint8_t, 0x20000> video_ram{};
     std::array<std::uint8_t, 0x80> mixer_regs{};
+    std::array<std::uint16_t, 0x4000> palette_ram{};
     std::array<std::uint8_t, 16> io_latches{};
     std::array<std::uint8_t, 4> ppi_latches{};
     std::array<std::uint8_t, 128> eeprom_seed{};
@@ -46,6 +47,10 @@ struct Machine {
         if (address >= 0xf00000) return rom[address - 0xf00000];
         if (address < 0x300000) return work_ram[address & 0xffff];
         if ((address >> 20) == 3) return video_ram[address & 0x1ffff];
+        if ((address & 0xf10000) == 0x600000) {
+            const auto value = palette_bus_word(address, (address >> 1) & 0x3fff);
+            return static_cast<std::uint8_t>(value >> (8 * (address & 1)));
+        }
         if ((address & 0xf10000) == 0x610000) return mixer_regs[address & 0x7f];
         if ((address >> 20) == 7) return sound_shared[address & 0x1fff];
         if ((address & 0xf00060) == 0xc00000) {
@@ -71,6 +76,8 @@ struct Machine {
             work_ram[address & 0xffff] = value;
         } else if ((address >> 20) == 3) {
             video_ram[address & 0x1ffff] = value;
+        } else if ((address & 0xf10000) == 0x600000) {
+            write_palette_byte(address, value);
         } else if ((address & 0xf10000) == 0x610000) {
             mixer_regs[address & 0x7f] = value;
         } else if ((address >> 20) == 7) {
@@ -127,6 +134,12 @@ struct Machine {
         const auto value = static_cast<std::uint16_t>(r[dest] & source);
         set_half(dest, value);
         psw = (psw & ~7u) | half_sz(value);
+    }
+
+    void load_postincrement_mov_half(unsigned source, unsigned dest) {
+        const auto value = read16(r[source]);
+        r[source] += 2;
+        set_half(dest, value);
     }
 
     void load_postincrement_half(unsigned source, unsigned dest) {
@@ -252,6 +265,12 @@ struct Machine {
         set_logic_byte_flags(value);
     }
 
+    void not_byte_at(std::uint32_t dest, std::uint8_t source) {
+        const auto value = static_cast<std::uint8_t>(~source);
+        set_logic_byte_flags(value);
+        write8(dest, value);
+    }
+
     void or_byte_at(std::uint32_t dest, std::uint8_t mask) {
         const auto value = static_cast<std::uint8_t>(read8(dest) | mask);
         set_logic_byte_flags(value);
@@ -286,13 +305,12 @@ struct Machine {
 
     void move_half_string(std::uint32_t source, unsigned source_len,
                           std::uint32_t dest, unsigned dest_len, bool descending) {
-        const auto count = std::min(source_len, dest_len);
-        for (unsigned i = 0; i < count; ++i) {
-            const auto offset = 2 * (descending ? count - 1 - i : i);
-            write16(dest + offset, read16(source + offset));
-        }
-        r[28] = source + 2 * (descending ? source_len - count - 1 : count);
-        r[27] = dest + 2 * (descending ? dest_len - count - 1 : count);
+        move_string<2>(source, source_len, dest, dest_len, descending);
+    }
+
+    void move_byte_string(std::uint32_t source, unsigned source_len,
+                          std::uint32_t dest, unsigned dest_len, bool descending) {
+        move_string<1>(source, source_len, dest, dest_len, descending);
     }
 
     void write16(std::uint32_t address, std::uint16_t value) {
@@ -334,6 +352,53 @@ struct Machine {
     }
 
 private:
+    template<unsigned Width>
+    void move_string(std::uint32_t source, unsigned source_len,
+                     std::uint32_t dest, unsigned dest_len, bool descending) {
+        const auto count = std::min(source_len, dest_len);
+        if (count > 0x100000) throw std::runtime_error("string transfer exceeds runtime limit");
+        for (unsigned i = 0; i < count; ++i) {
+            const auto offset = Width * (descending ? count - 1 - i : i);
+            if constexpr (Width == 2) write16(dest + offset, read16(source + offset));
+            else write8(dest + offset, read8(source + offset));
+        }
+        r[28] = source + Width * (descending ? source_len - count - 1 : count);
+        r[27] = dest + Width * (descending ? dest_len - count - 1 : count);
+    }
+
+    // The upper palette aperture rearranges the low bit of each RGB555 channel.
+    static constexpr std::uint16_t palette_repack(std::uint16_t word, bool to_bus) {
+        unsigned result = word & 0x8000;
+        for (unsigned i = 0; i < 3; ++i) {
+            if (to_bus) {
+                const auto channel = (word >> (5 * i)) & 31;
+                result |= ((channel & 1) << (12 + i)) | ((channel >> 1) << (4 * i));
+            } else {
+                const auto low = (word >> (12 + i)) & 1;
+                const auto high = (word >> (4 * i)) & 15;
+                result |= ((high << 1) | low) << (5 * i);
+            }
+        }
+        return static_cast<std::uint16_t>(result);
+    }
+
+    std::uint16_t palette_bus_word(std::uint32_t address, unsigned index) const {
+        const auto value = palette_ram[index];
+        return (address & 0x8000) ? palette_repack(value, true) : value;
+    }
+
+    void write_palette_byte(std::uint32_t address, std::uint8_t value) {
+        const auto index = (address >> 1) & 0x3fff;
+        const auto shift = 8 * (address & 1);
+        const auto merge = [&](unsigned slot) {
+            const auto old = palette_bus_word(address, slot);
+            const auto word = static_cast<std::uint16_t>((old & ~(0xffu << shift)) | (unsigned(value) << shift));
+            palette_ram[slot] = (address & 0x8000) ? palette_repack(word, false) : word;
+        };
+        merge(index);
+        if ((mixer_regs[0x4e] & 0x80) || (mixer_regs[0x4f] & 0x08)) merge(index ^ 0x2000);
+    }
+
     std::uint8_t read_eeprom_port() {
         // Seed the read-only 93C46 from the game ROM settings template.
         if (eeprom_command_bits != 9 || (eeprom_command >> 6) != 6)

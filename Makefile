@@ -22,9 +22,13 @@ build/ga2_boot: src/main.cpp src/machine.h build/reset.cpp
 run: all
 	./build/ga2_boot
 
-test: all
+build/test_machine: tests/test_machine.cpp src/machine.h | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc $< $(LDFLAGS) -o $@
+
+test: all build/test_machine
 	$(PYTHON) tools/prep_ga2.py "$(ROM)" --verify-only
 	$(PYTHON) -m unittest discover -s tests
+	./build/test_machine
 	./build/ga2_boot --check
 
 prep:

@@ -73,16 +73,20 @@ def lift_instruction(rom, pc, return_targets=None):
         target = (pc + take(2 if opcode == 0x75 else 1, signed=True)) & MASK
         condition = {0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x75: '!(s.psw & 1)'}[opcode]
         return cursor, '', (target, condition)
-    if opcode == 0x5a:
+    if opcode in (0x58, 0x5a):
         sub = take()
         if sub in (0x88, 0x89):
+            def length():
+                encoded = take()
+                return f's.r[{encoded & 31}]' if encoded & 0x80 else str(encoded)
+
             src = cpp_address(take())
-            src_len = take()
+            src_len = length()
             dest = cpp_address(take())
-            dest_len = take()
-            if src_len < 0x80 and dest_len < 0x80:
-                descending = 'true' if sub == 0x89 else 'false'
-                return cursor, f's.move_half_string({src}, {src_len}, {dest}, {dest_len}, {descending});'
+            dest_len = length()
+            descending = 'true' if sub == 0x89 else 'false'
+            width = 'half' if opcode == 0x5a else 'byte'
+            return cursor, f's.move_{width}_string({src}, {src_len}, {dest}, {dest_len}, {descending});'
     if opcode == 0xf0:
         src = cpp_address(take())
         return cursor, f's.test_byte(s.read8({src}));'
@@ -103,6 +107,8 @@ def lift_instruction(rom, pc, return_targets=None):
             if opcode == 0x0d:
                 return cursor, f's.r[{reg}] = {value};'
             return cursor, f's.set_half({reg}, {value});'
+        if opcode == 0x1b and flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, f's.load_postincrement_mov_half({mode & 31}, {flags & 31});'
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.set_half({mode & 31}, s.r[{flags & 31}]);'
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 4:
@@ -142,6 +148,9 @@ def lift_instruction(rom, pc, return_targets=None):
         return cursor, '/* nop */'
     if opcode == 0x38:
         flags = take()
+        if flags <= 0x1f:
+            dest = cpp_address(take())
+            return cursor, f's.not_byte_at({dest}, s.r[{flags}]);'
         if flags >> 5 == 1:
             source = cpp_address(take())
             return cursor, f's.logic_byte({flags & 31}, ~s.read8({source}));'
@@ -197,8 +206,8 @@ def lift_instruction(rom, pc, return_targets=None):
         flags, mode = take(), take()
         if flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.load_postincrement_half({mode & 31}, {flags & 31});'
-        if 0x20 <= flags <= 0x3f and mode == 0xf4:
-            value = take(2)
+        if 0x20 <= flags <= 0x3f and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take(2) if mode == 0xf4 else mode - 0xe0
             return cursor, f's.r[{flags & 31}] = {hx(value)};'
     if opcode == 0xd6:
         return direct_address(take()) & MASK, '/* direct jump */'
@@ -207,7 +216,7 @@ def lift_instruction(rom, pc, return_targets=None):
         if 0xe0 <= dest <= 0xef:
             return cursor, f's.pr[{dest - 0xe0}] = {hx(value)};'
         raise Unsupported('LDPR selector mode')
-    if opcode in (0x40, 0x42):
+    if opcode in (0x40, 0x42, 0x44):
         flags = take()
         if 0x20 <= flags <= 0x3f:
             source = cpp_address(take())
