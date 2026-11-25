@@ -394,6 +394,9 @@ def lift_instruction(rom, pc, return_targets=None):
                 return cursor, f's.copy_postincrement({src & 31}, {dst & 31});'
         if flags == 0xc0:
             mode = take()
+            if mode >> 5 == 4:
+                dest = cpp_address(take())
+                return cursor, f'{{ const auto value = s.read_byte_postincrement({mode & 31}); s.write8({dest}, value); }}'
             if mode >> 5 == 6:
                 base = cpp_address(take())
                 dest = cpp_address(take())

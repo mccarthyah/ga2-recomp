@@ -35,6 +35,8 @@ int main(int argc, char** argv) {
         const char* reason;
         try {
             reason = run_reset(machine);
+        } catch (const ProtectionUnavailable&) {
+            reason = "V25 protection dual-port RAM is not implemented";
         } catch (const EepromDataUnavailable&) {
             reason = "unsupported 93C46 EEPROM command";
         } catch (...) {

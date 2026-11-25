@@ -133,8 +133,10 @@ passes that checkpoint, reads idle controls through the 8255 mode-0 input
 path. MAME also reached `0x1333cc`. The native runner now passes that checkpoint,
 executes the next input-state update and interrupt timer register writes,
 and reaches `0x13353b`, also confirmed by MAME. The latest native run passes
-that checkpoint and stops at `0x1335bb` (an untranslated `MOV.B` form) after
-256,790 instructions. The 8255 handshake modes and host controls are not modeled.
+that checkpoint and `0x1335bb` (also confirmed in MAME). The captured-settings
+run now reaches `0x1009e3` after 257,163 instructions, where it first reads
+the V25 protection response at `0xa00100`. The native build stops rather
+than substituting a response for the protection processor. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
@@ -177,3 +179,8 @@ using a local settings capture (not tracked):
 make
 python3 tools/check_native_checkpoint.py build/mame-reference/ga2-settings.bin
 ```
+
+The current latest plan also saves `v25-shared.bin` at the final breakpoint:
+96 bytes of the V60 bus window starting at `0xa00100`. This includes both
+byte lanes; the protection device is wired to the low lane. It is a reference
+snapshot for validating the V25 implementation, not a native runtime input.

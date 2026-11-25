@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 struct EepromDataUnavailable {};
+struct ProtectionUnavailable {};
 
 struct Machine {
     explicit Machine(std::span<const std::uint8_t> program) : rom(program) {
@@ -77,6 +78,10 @@ struct Machine {
             if (address & 1) return 0xff;
             return read_ppi((address >> 1) & 3);
         }
+        if (address >= 0xa00000 && address <= 0xa00fff) {
+            if (address & 1) return 0xff;
+            throw ProtectionUnavailable{};
+        }
         throw std::runtime_error("unmodeled program-bus read");
     }
 
@@ -96,6 +101,8 @@ struct Machine {
             mixer_regs[address & 0x7f] = value;
         } else if ((address >> 20) == 7) {
             sound_shared[address & 0x1fff] = value;
+        } else if (address >= 0xa00000 && address <= 0xa00fff) {
+            if (!(address & 1)) throw ProtectionUnavailable{};
         } else if ((address & 0xf00060) == 0xc00000) {
             if (!(address & 1)) {
                 const auto reg = (address >> 1) & 15;
@@ -491,10 +498,14 @@ struct Machine {
         write8(address, value);
     }
 
-    void load_postincrement_byte(unsigned source, unsigned dest) {
+    std::uint8_t read_byte_postincrement(unsigned source) {
         const auto value = read8(r[source]);
         ++r[source];
-        set_byte(dest, value);
+        return value;
+    }
+
+    void load_postincrement_byte(unsigned source, unsigned dest) {
+        set_byte(dest, read_byte_postincrement(source));
     }
 
     void load_postincrement_zero_half(unsigned source, unsigned dest) {

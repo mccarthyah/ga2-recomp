@@ -49,6 +49,8 @@ class RecompileTests(unittest.TestCase):
 
     def test_boot_operand_forms(self):
         cases = (
+            ('09 c0 8b 2a ff d9',
+             '{ const auto value = s.read_byte_postincrement(11); s.write8((s.r[10] + 0xffffd9ffu), value); }'),
             ('2d 62 8a', 's.r[2] = s.read_word_postincrement(10);'),
             ('40 61 c1 f2 b7 20 00 00', 's.r[1] = 0x20b7u + 1u * s.r[1];'),
             ('d8 0a 20', 's.increment_byte_at((s.r[10] + 0x20u));'),

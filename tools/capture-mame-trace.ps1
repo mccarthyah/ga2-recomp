@@ -15,6 +15,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+$capture = $null
 if ($Latest) {
     if ($PSBoundParameters.ContainsKey('StopPc') -or $PSBoundParameters.ContainsKey('Checkpoint')) {
         throw '-Latest selects checkpoints automatically; do not combine it with -StopPc or -Checkpoint.'
@@ -27,6 +28,11 @@ if ($Latest) {
     $Checkpoint = @($plan.confirmed)
     foreach ($pc in $Checkpoint) {
         if ($pc -notmatch '^[0-9a-fA-F]{1,6}$') { throw 'Invalid confirmed checkpoint in plan.' }
+    }
+    $capture = $plan.capture
+    if ($null -ne $capture -and ($capture.address -notmatch '^[0-9a-fA-F]{1,6}$' -or
+        $capture.length -notmatch '^[0-9a-fA-F]{1,4}$' -or $capture.filename -notmatch '^[a-zA-Z0-9_-]+[.]bin$')) {
+        throw 'Invalid memory capture in checkpoint plan.'
     }
     $Batch = $true
     Write-Host "Checking the latest native boot checkpoint: 0x$StopPc"
@@ -70,6 +76,9 @@ if ($Batch) {
         # Only the breakpoint action can create this one-byte marker.
         $action = "save $runName/hit-$pc.bin,$pc,1"
         if ($i -eq $pcs.Count - 1) {
+            if ($null -ne $capture) {
+                $action += "; save $runName/$($capture.filename),$($capture.address),$($capture.length)"
+            }
             if ($Trace) { $action += '; trace off,:mainpcb:maincpu' }
             $action += '; quit'
         } else {
@@ -106,6 +115,12 @@ if ($Batch) {
         if ($hit) { Write-Host "HIT     0x$pc" }
         else { Write-Host "NOT HIT 0x$pc"; $missing += $pc }
     }
+    $captureOk = $null
+    if ($null -ne $capture) {
+        $file = Get-Item -LiteralPath (Join-Path $runDir $capture.filename) -ErrorAction SilentlyContinue
+        $captureOk = $null -ne $file -and $file.Length -eq [Convert]::ToInt32($capture.length, 16)
+        if ($captureOk) { Write-Host "Captured: $($capture.filename) ($($file.Length) bytes)" }
+    }
     [ordered]@{
         set = 'ga2'
         stop_pc = $pcs[-1]
@@ -113,6 +128,8 @@ if ($Batch) {
         timed_out = $timedOut
         exit_code = $exitCode
         checkpoints = $results
+        capture = $capture
+        capture_ok = $captureOk
     } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDir 'result.json') -Encoding ASCII
     Write-Host "Artifacts: $runDir"
     if ($timedOut) { throw "MAME exceeded the $TimeoutSeconds-second wall-clock timeout." }
@@ -127,6 +144,7 @@ if ($Batch) {
         if (-not $started) { throw 'The MAME debugger script did not start. See the artifacts folder.' }
         throw 'Not all checkpoints were reached before MAME exited. See the NOT HIT lines above.'
     }
+    if ($captureOk -eq $false) { throw "Expected memory capture $($capture.filename) was not saved." }
     if ($null -eq $exitCode) {
         Write-Warning 'Windows did not report an exit code; all breakpoint markers were verified.'
     }

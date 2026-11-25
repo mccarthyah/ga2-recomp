@@ -6,6 +6,13 @@ int main() {
     const std::vector<std::uint8_t> rom(0x200000);
     Machine machine(rom);
 
+    machine.write8(0xa00101, 0x42); // disconnected high byte lane
+    assert(machine.read8(0xa00101) == 0xff);
+    bool intercepted = false;
+    try { machine.read8(0xa00100); }
+    catch (const ProtectionUnavailable&) { intercepted = true; }
+    assert(intercepted);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);
