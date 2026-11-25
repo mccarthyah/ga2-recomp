@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <span>
@@ -10,6 +11,9 @@ struct Machine {
     explicit Machine(std::span<const std::uint8_t> program) : rom(program) {
         if (rom.size() != 0x200000)
             throw std::runtime_error("expected a 2 MiB program image");
+        std::copy_n(rom.begin() + 0x1302f0, eeprom_seed.size(), eeprom_seed.begin());
+        // The already-booted reference has the board ROM word at EEPROM index 2.
+        std::copy_n(rom.begin() + 0x9fff6, 2, eeprom_seed.begin() + 4);
         pr[7] = 0x70;     // SYCW
         pr[8] = 0xe000;   // TKCW
         pr[15] = 0xf002;  // PSW2
@@ -21,6 +25,7 @@ struct Machine {
     std::array<std::uint8_t, 0x2000> sound_shared{};
     std::array<std::uint8_t, 16> io_latches{};
     std::array<std::uint8_t, 4> ppi_latches{};
+    std::array<std::uint8_t, 128> eeprom_seed{};
     unsigned eeprom_command_bits = 0;
     std::uint32_t eeprom_command = 0;
     int eeprom_bit = -1; // READ dummy zero, followed by data MSB first
@@ -273,6 +278,12 @@ struct Machine {
         write32(address, value);
     }
 
+    void load_postincrement_byte(unsigned source, unsigned dest) {
+        const auto value = read8(r[source]);
+        ++r[source];
+        set_byte(dest, value);
+    }
+
     void copy_postincrement(unsigned source, unsigned dest) {
         const auto value = read8(r[source]);
         ++r[source];
@@ -284,12 +295,11 @@ private:
         // Seed the read-only 93C46 from the game ROM settings template.
         if (eeprom_command_bits != 9 || (eeprom_command >> 6) != 6)
             throw EepromDataUnavailable{};
-        constexpr unsigned defaults = 0x1302f0; // World Rev B, 64 little-endian words ("S32A").
         bool data_out = false;
         if (eeprom_bit >= 0) {
             const auto word = ((eeprom_command & 63) + unsigned(eeprom_bit) / 16) & 63;
-            const auto byte = defaults + 2 * word + (eeprom_bit % 16 < 8);
-            data_out = (rom[byte] >> (7 - (eeprom_bit % 8))) & 1;
+            const auto byte = 2 * word + (eeprom_bit % 16 < 8);
+            data_out = (eeprom_seed[byte] >> (7 - (eeprom_bit % 8))) & 1;
         }
         const std::uint8_t sample = data_out ? 0xff : 0x7f;
         if (eeprom_first_sample == 0x100) eeprom_first_sample = sample;

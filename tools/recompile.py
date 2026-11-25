@@ -207,6 +207,10 @@ def lift_instruction(rom, pc, return_targets=None):
         raise Unsupported('MOVW format')
     if opcode == 0x09:
         flags = take()
+        if flags >> 5 == 3:
+            mode = take()
+            if mode >> 5 == 4:
+                return cursor, f's.load_postincrement_byte({mode & 31}, {flags & 31});'
         if flags >> 5 == 2:
             mode = take()
             if mode >> 5 == 3:

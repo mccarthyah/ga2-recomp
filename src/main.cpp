@@ -9,8 +9,9 @@
 
 int main(int argc, char** argv) {
     const bool check = argc == 2 && std::string_view(argv[1]) == "--check";
-    if (argc != 1 && !check) {
-        std::cerr << "Usage: ga2_boot [--check]\n";
+    const bool custom_seed = argc == 3 && std::string_view(argv[1]) == "--eeprom";
+    if (argc != 1 && !check && !custom_seed) {
+        std::cerr << "Usage: ga2_boot [--check | --eeprom <128-byte RAM dump>]\n";
         return 2;
     }
     std::uint32_t pc = 0xfffff0;
@@ -21,6 +22,12 @@ int main(int argc, char** argv) {
             file.peek() != std::ifstream::traits_type::eof())
             throw std::runtime_error("expected build/program.bin; run make from the repository root");
         Machine machine(image);
+        if (custom_seed) {
+            std::ifstream seed(argv[2], std::ios::binary);
+            if (!seed.read(reinterpret_cast<char*>(machine.eeprom_seed.data()), machine.eeprom_seed.size()) ||
+                seed.peek() != std::ifstream::traits_type::eof())
+                throw std::runtime_error("EEPROM seed must be exactly 128 bytes");
+        }
         if (check) {
             std::fill_n(machine.work_ram.begin(), 0xa000, 0xa5);
             std::fill_n(machine.work_ram.begin() + 0xac00, 0x5000, 0xa5);
@@ -41,6 +48,9 @@ int main(int argc, char** argv) {
         if (machine.eeprom_command_bits != 0)
             std::cout << std::dec << "EEPROM command bits: " << machine.eeprom_command_bits
                       << std::hex << "; DI bits: 0x" << machine.eeprom_command << "; first port sample: 0x" << machine.eeprom_first_sample << '\n';
+        if (machine.pc == 0x130114)
+            std::cout << std::hex << "Settings checksum: computed 0x" << (machine.r[0] & 0xffff)
+                      << "; saved 0x" << machine.read16(0x20b308) << '\n';
         const auto post_clear = [&machine, &image] {
             for (unsigned i = 0xac00; i < 0xfc00; ++i) {
                 if (i == 0xb304 || i == 0xb305) {
@@ -53,9 +63,9 @@ int main(int argc, char** argv) {
             }
             return true;
         };
-        if (check && (machine.executed != 175268 || machine.pc != 0x1300d8 ||
+        if (check && (machine.executed != 178607 || machine.pc != 0x130114 ||
                       machine.pr[5] != 0x100000 || machine.r[31] != 0x20fef8 || machine.pr[0] != 0x210000 ||
-                      machine.pr[2] != 0x20fe00 || machine.psw != 1 ||
+                      machine.pr[2] != 0x20fe00 || machine.psw != 0 || (machine.r[0] & 0xffff) != 0x1f37 ||
                       machine.r[25] != 0x208000 || machine.r[10] != 0x1005a8 ||
                       machine.r[11] != 0x20b380 || machine.r[1] != 0 ||
                       machine.unmapped_writes != 16 ||
@@ -71,9 +81,9 @@ int main(int argc, char** argv) {
                       std::any_of(machine.work_ram.begin(), machine.work_ram.begin() + 0xa000,
                                   [](auto value) { return value != 0; }) ||
                       !post_clear() || machine.io_latches[3] != 0 ||
-                      machine.eeprom_command_bits != 9 || machine.eeprom_command != 0x186 ||
+                      machine.eeprom_command_bits != 9 || machine.eeprom_command != 0x1bf ||
                       machine.eeprom_first_sample != 0x7f || machine.read32(0x20b300) != 0x41323353 ||
-                      std::string_view(reason) != "opcode 0xd1")) {
+                      std::string_view(reason) != "opcode 0x5a")) {
             std::cerr << "Reset smoke check failed\n";
             return 1;
         }
