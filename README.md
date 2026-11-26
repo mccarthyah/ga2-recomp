@@ -235,3 +235,6 @@ reproduce the reference IRQ arrival order. It is not cycle-accurate.
 
 Uploadable traces and snapshots end in `.txt`. Files ending in `.bin.txt`
 remain raw binary; do not open and resave them in a text editor.
+
+When using `-TraceFromPc`, the final breakpoint is ignored until the trace
+starts, so an earlier visit to the same stop address cannot end the capture.

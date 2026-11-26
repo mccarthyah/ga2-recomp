@@ -105,6 +105,9 @@ if ($Batch) {
         if ($pc -eq $TraceFromPc) {
             $scriptLines += 'do temp0=0'
             $scriptLines += "bpset $pc,!temp0,{do temp0=1; $traceCommand; $action}"
+        } elseif ($TraceFromPc -and $i -eq $pcs.Count - 1) {
+            # Ignore early hits of the stop PC before tracing has started.
+            $scriptLines += "bpset $pc,temp0,{$action}"
         } else {
             $scriptLines += "bpset $pc,1,{$action}"
         }
