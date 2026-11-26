@@ -361,3 +361,18 @@ For manual browser play, click **Download debug report** if the guest stops,
 then upload the downloaded `ga2-debug.txt`. It records the input sequence
 since **Boot game**, including the input that hit the stop. Download it before
 restarting. Neither report includes ROM or EEPROM bytes.
+
+To share an automated batch through Git instead of uploading an attachment,
+add `--publish`:
+
+```powershell
+py -3 tools/stress_native_play.py build/ga2-settings.bin.txt --publish
+```
+
+This explicitly publishes input sequences and stop diagnostics to the project
+branch. It commits only `playtest-reports/ga2-debug.txt` (never ROMs, EEPROM,
+screenshots, or other staged paths) and pushes the active GA2 branch. It refuses
+to publish from another branch or overwrite uncommitted changes to that report.
+A batch with no stops leaves any previously published report alone. Private
+local testing remains the default. After a successful push, send the commit
+hash or just say the report was pushed.

@@ -77,6 +77,34 @@ def record_stop(exe, eeprom, output, seed, masks, result):
     return report
 
 
+PUBLISH_BRANCH = 'arena/f3888df2-ga2-recomp'
+PUBLISH_REPORT = Path('playtest-reports/ga2-debug.txt')
+
+
+def git(*args, capture=False):
+    return subprocess.run(['git', *args], cwd=ROOT, check=True, text=True,
+                          capture_output=capture).stdout
+
+
+def publish_report(bundle):
+    branch = git('branch', '--show-current', capture=True).strip()
+    if branch != PUBLISH_BRANCH:
+        raise ValueError(f'Publishing requires branch {PUBLISH_BRANCH}; current branch is {branch or "detached"}. No report was committed.')
+    path = PUBLISH_REPORT.as_posix()
+    if git('status', '--porcelain', '--', path, capture=True).strip():
+        raise ValueError(f'{path} already has local changes; save them before publishing.')
+    report = ROOT / PUBLISH_REPORT
+    report.parent.mkdir(parents=True, exist_ok=True)
+    data = bundle.read_bytes()
+    if not report.exists() or report.read_bytes() != data:
+        report.write_bytes(data)
+        git('add', '--', path)
+        git('commit', '--only', '-m', 'Report automated GA2 playtest stops', '--', path)
+    # Also retry a previous push if the report is already committed.
+    git('push', 'origin', PUBLISH_BRANCH)
+    print(f'Published only {path} on {PUBLISH_BRANCH}.', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
@@ -86,6 +114,8 @@ def main():
     parser.add_argument('--frames', type=int, default=4000)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/playtest')
     parser.add_argument('--replay', type=Path, help='replay inputs from a previous replay.txt')
+    parser.add_argument('--publish', action='store_true',
+                        help='commit and push only the text report to the active GA2 branch if stops are found')
     args = parser.parse_args()
     if not 1 <= args.runs <= 1000 or not 1 <= args.frames <= 100000:
         parser.error('expected 1–1000 runs and 1–100000 frames per run')
@@ -131,9 +161,12 @@ def main():
                 write_bundle()
         print(f'Finished: {stop_count} stopped run(s), {len(unique)} unique.', flush=True)
         if unique:
-            print(f'Upload this one file: {bundle.resolve()}', flush=True)
-        return int(stop_count != 0)
-    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+            if args.publish:
+                publish_report(bundle)
+            else:
+                print(f'Upload this one file: {bundle.resolve()}', flush=True)
+        return int(stop_count != 0 and not args.publish)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(2, f'Playtest runner failed: {error}\n')
 
 
