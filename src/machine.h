@@ -279,6 +279,12 @@ struct Machine {
         compare_half_values(static_cast<std::uint16_t>(r[dest]), source);
     }
 
+    void subtract_half(unsigned dest, std::uint16_t source) {
+        const auto lhs = static_cast<std::uint16_t>(r[dest]);
+        compare_half_values(lhs, source);
+        set_half(dest, static_cast<std::uint16_t>(lhs - source));
+    }
+
     void compare_half_values(std::uint16_t lhs, std::uint16_t source) {
         const auto result = static_cast<std::uint16_t>(lhs - source);
         const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x8000) != 0;
@@ -368,13 +374,20 @@ struct Machine {
             | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
     }
 
-    void add_word(unsigned dest, std::uint32_t source) {
-        const auto lhs = r[dest];
+    std::uint32_t add_word_values(std::uint32_t lhs, std::uint32_t source) {
         const auto result = lhs + source;
         const bool overflow = (~(lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;
-        r[dest] = result;
         psw = (psw & ~15u) | (result == 0 ? 1u : 0u) | ((result >> 30) & 2u)
             | (overflow ? 4u : 0u) | (result < lhs ? 8u : 0u);
+        return result;
+    }
+
+    void add_word(unsigned dest, std::uint32_t source) {
+        r[dest] = add_word_values(r[dest], source);
+    }
+
+    void add_word_at(std::uint32_t dest, std::uint32_t source) {
+        write32(dest, add_word_values(read32(dest), source));
     }
 
     void shift_byte(unsigned dest, int count) {
