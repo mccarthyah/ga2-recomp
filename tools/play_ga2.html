@@ -8,32 +8,61 @@
   h1 { font: bold clamp(1.4rem, 4vw, 2.4rem) Georgia, serif; color: #ffc36c; }
   canvas { display: block; width: 100%; image-rendering: pixelated; background: black; border: 1px solid #654739; }
   button, kbd { color: inherit; background: #322226; padding: .28em .6em; border: 1px solid #865946; border-radius: .3em; }
+  canvas:focus { outline: 2px solid #ffc36c; }
   button { cursor: pointer; font: inherit; padding: .6em 1em; }
 </style>
 <h1>Golden Axe: The Revenge of Death Adder</h1>
 <canvas width="416" height="224" tabindex="0" aria-label="Game display"></canvas>
 <p><button id="boot" type="button">Boot game</button> <button id="confirm" type="button" disabled>P1 Start / Confirm</button> <span id="status" role="status">Native System 32 recompilation · experimental graphics · no audio</span></p>
-<p><kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> Action buttons · <kbd>5</kbd> Coin</p>
+<p aria-label="On-screen movement">
+  <button type="button" data-input="128" disabled>← Left</button>
+  <button type="button" data-input="32" disabled>↑ Up</button>
+  <button type="button" data-input="16" disabled>↓ Down</button>
+  <button type="button" data-input="64" disabled>→ Right</button>
+  <output id="input">P1 sent: none</output>
+</p>
+<p>Click the game picture to focus it. <kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> Action buttons · <kbd>5</kbd> Coin</p>
 <script>
+(() => {
 const button = document.querySelector('#boot');
 const confirmButton = document.querySelector('#confirm');
-const status = document.querySelector('#status');
+const message = document.querySelector('#status');
+const indicator = document.querySelector('#input');
+const movementButtons = document.querySelectorAll('[data-input]');
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const image = ctx.createImageData(canvas.width, canvas.height);
 const keys = {KeyZ:1, KeyX:2, KeyC:4, ArrowDown:16, ArrowUp:32, ArrowRight:64, ArrowLeft:128, Enter:256, Digit5:512};
+const keyNames = {z:1, x:2, c:4, arrowdown:16, arrowup:32, arrowright:64, arrowleft:128, enter:256, '5':512};
+const labels = {1:'Z', 2:'X', 4:'C', 16:'Down', 32:'Up', 64:'Right', 128:'Left', 256:'Start', 512:'Coin'};
+function inputBit(event) {
+  return keyNames[event.key?.toLowerCase()] || keys[event.code] || 0;
+}
 let held = 0;
 const pulses = new Map();
 let active = false;
 window.addEventListener('keydown', event => {
-  if (!active || !keys[event.code]) return;
+  const bit = inputBit(event);
+  if (!active || !bit || event.altKey || event.ctrlKey || event.metaKey) return;
   event.preventDefault();
-  held |= keys[event.code];
-  if (!event.repeat) pulses.set(keys[event.code], 4);
-});
-window.addEventListener('keyup', event => { held &= ~(keys[event.code] || 0); });
-window.addEventListener('blur', () => { held = 0; pulses.clear(); });
-confirmButton.onclick = () => { pulses.set(256, 10); canvas.focus(); };
+  held |= bit;
+  if (!event.repeat) pulses.set(bit, bit === 256 ? 10 : 4);
+}, true);
+window.addEventListener('keyup', event => { held &= ~inputBit(event); }, true);
+function clearInput() { held = 0; pulses.clear(); }
+window.addEventListener('blur', clearInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
+canvas.onclick = () => canvas.focus();
+function tap(bit, frames) {
+  pulses.set(bit, frames);
+  canvas.focus();
+}
+confirmButton.onclick = () => tap(256, 10);
+for (const control of movementButtons) control.onclick = () => tap(Number(control.dataset.input), 12);
+function enableControls(enabled) {
+  confirmButton.disabled = !enabled;
+  for (const control of movementButtons) control.disabled = !enabled;
+}
 async function nextFrame(boot = false) {
   const started = performance.now();
   try {
@@ -50,25 +79,27 @@ async function nextFrame(boot = false) {
       image.data[j] = pixels[i]; image.data[j + 1] = pixels[i + 1]; image.data[j + 2] = pixels[i + 2]; image.data[j + 3] = 255;
     }
     ctx.putImageData(image, 0, 0);
-    confirmButton.disabled = false;
-    status.textContent = 'Live · At Player Select, press Enter to confirm.';
+    enableControls(true);
+    if (mask) indicator.textContent = 'P1 last sent: ' + Object.keys(labels).filter(bit => mask & bit).map(bit => labels[bit]).join(' + ');
+    message.textContent = 'Live · At Player Select, press Enter to confirm.';
     setTimeout(nextFrame, Math.max(0, 1000 / 60 - (performance.now() - started)));
   } catch (error) {
     active = false;
     button.disabled = false;
     button.textContent = 'Restart game';
-    confirmButton.disabled = true;
-    status.textContent = error.message;
+    enableControls(false);
+    message.textContent = error.message;
   }
 }
 button.onclick = () => {
-  held = 0;
-  pulses.clear();
+  clearInput();
+  indicator.textContent = 'P1 sent: none';
   active = true;
   canvas.focus();
   button.disabled = true;
-  status.textContent = 'Booting and inserting the first credit…';
+  message.textContent = 'Booting and inserting the first credit…';
   nextFrame(true);
 };
+})();
 </script>
 </html>
