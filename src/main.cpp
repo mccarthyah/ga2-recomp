@@ -67,6 +67,7 @@ int main(int argc, char** argv) {
                   << "SBR=0x" << machine.pr[5] << " SP=0x" << machine.r[31]
                   << " R25=0x" << machine.r[25] << " R10=0x" << machine.r[10] << '\n';
         if (machine.pc == 0x100ff7) std::cout << "Start dispatch index: 0x" << machine.r[2] << '\n';
+        if (machine.pc == 0x101056) std::cout << "Stage callback target: 0x" << machine.read32(machine.r[25] + 0x2d0c) << '\n';
         if (machine.pc == 0x132945)
             std::cout << std::hex << "Object callback target: 0x" << machine.read32(machine.r[20] + 2) << '\n';
         if (machine.boot_poll_tests) {

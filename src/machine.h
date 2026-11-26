@@ -313,6 +313,23 @@ struct Machine {
         psw = (psw & ~7u) | half_sz(result) | ((static_cast<std::uint32_t>(product) >> 16) ? 4u : 0u);
     }
 
+    void divide_half(unsigned dest, std::int16_t divisor) {
+        auto value = static_cast<std::int16_t>(r[dest]);
+        const bool overflow = value == -32768 && divisor == -1;
+        if (divisor && !overflow) value /= divisor;
+        set_half(dest, value);
+        psw = (psw & ~7u) | half_sz(value) | (overflow ? 4u : 0u);
+    }
+
+    void shift_half_signed_left(unsigned dest, unsigned count) {
+        const auto value = r[dest] & 0xffffu;
+        const auto upper = value >> (16 - count);
+        const auto result = static_cast<std::uint16_t>(value << count);
+        const bool overflow = upper != ((value & 0x8000) ? ((1u << count) - 1) : 0);
+        set_half(dest, result);
+        psw = (psw & ~15u) | half_sz(result) | ((upper & 1) << 3) | (overflow ? 4u : 0u);
+    }
+
     void shift_half_signed_right(unsigned dest, unsigned count) {
         const auto value = static_cast<std::uint16_t>(r[dest]);
         const auto result = static_cast<std::uint16_t>(static_cast<std::int16_t>(value) >> count);
