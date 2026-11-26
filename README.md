@@ -277,9 +277,8 @@ P1 coin and start lines on delivered vblanks 310–311 and 315–316, respective
 The coin pulse produces the guest-rendered `PRESS START BUTTON` and `Credit 1`.
 The scripted Start now leaves the attract update loop, resets the update
 counter, and takes the indexed stage-initialization call at `0x100ff7`.
-It passes the stage setup jump table and several object callbacks, then stops
-at untranslated opcode `0x50` at `0x64874` after 10,966,581 lifted operations.
-The partial tile preview is still blank at this checkpoint; a playable stage
-is not yet verified. To check the scripted path,
+It completes stage setup and runs 861 guest updates before reaching the
+40,000,000-operation diagnostic budget at `0x132ca4`. The partial compositor
+is not yet a playable frontend. To check the scripted path,
 run `python3 tools/check_native_checkpoint.py path/to/ga2-settings.bin.txt --coin-test`.
 This is a deterministic diagnostic, not interactive controls.

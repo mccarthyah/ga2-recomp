@@ -72,11 +72,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return f'{cpp_address(base)} + {width}u * s.r[{mode & 31}]'
 
     opcode = take()
-    if opcode == 0xe9 and pc == 0x100ff7 and take() == 0xc2 and take() == 0xf2:
+    if opcode == 0xe9 and pc in (0x100ff7, 0x101eb5) and take() == (0xc2 if pc == 0x100ff7 else 0xc0) and take() == 0xf2:
         base = (pc + take(4, signed=True)) & MASK
-        entries = tuple(base + 3 * i for i in range(14))
-        if base == 0x1026f8 and all(rom[rom_offset(entry)] == 0x7a for entry in entries):
-            edges = tuple((entry, f's.r[2] == {hx(entry - base)}') for entry in entries)
+        expected, count, index = (0x1026f8, 14, 2) if pc == 0x100ff7 else (0x1020aa, 8, 0)
+        entries = tuple(base + (3 if pc == 0x101eb5 else 0) + 3 * i for i in range(count))
+        if count and base == expected and all(rom[rom_offset(entry)] == 0x7a for entry in entries):
+            edges = tuple((entry, f's.r[{index}] == {hx(entry - base)}') for entry in entries)
             guard = ' || '.join(condition for _, condition in edges)
             return None, (f'if (!({guard})) {{ return "untranslated stage call target"; }} '
                           f's.push32({hx(cursor)});'), *edges, (cursor, None)
@@ -151,6 +152,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.set_half({flags & 31}, static_cast<std::int8_t>(s.read8({src})));'
     if opcode == 0x0b:
         flags, mode = take(), take()
+        if flags == 0x80 and mode == 0xf4:
+            value = take()
+            dest = cpp_address(take())
+            return cursor, f's.write16({dest}, {hx(value)});'
         if flags == 0xc0 and mode >> 5 == 6:
             base = cpp_address(take())
             dest = cpp_address(take())
@@ -220,6 +225,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.and_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0x8a:
         flags, mode = take(), take()
+        if flags <= 0x1f and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, f's.or_half_at({dest}, s.r[{flags}]);'
+        if flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.or_half({flags & 31}, s.read16({src}));'
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.or_half({mode & 31}, s.r[{flags & 31}]);'
         if flags == 0x80 and mode < 0x80:
@@ -290,6 +301,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.store_postincrement_half({flags & 31}, {dest});'
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 5:
             return cursor, f's.store_predecrement_half({flags & 31}, {mode & 31});'
+        if opcode == 0x1b and flags == 0xc0 and mode >> 5 == 5:
+            dest = cpp_address(take())
+            return cursor, (f'{{ s.r[{mode & 31}] -= 2; const auto value = s.read16(s.r[{mode & 31}]); '
+                            f's.write16({dest}, value); }}')
         if opcode == 0x1b and flags == 0xc0 and mode >> 5 == 4:
             dest = cpp_address(take())
             return cursor, (f'{{ const auto value = s.read_half_postincrement({mode & 31}); '
@@ -466,6 +481,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.r[{flags & 31}] = static_cast<std::int8_t>(s.read8({src}));'
     if opcode == 0xaa:
         flags, mode = take(), take()
+        if flags <= 0x1f and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, f's.subtract_half_at({dest}, s.r[{flags}]);'
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.subtract_half({mode & 31}, s.r[{flags & 31}]);'
         if flags >> 5 == 1 and mode == 0xf4:
@@ -476,6 +494,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.subtract_half({flags & 31}, s.read16({src}));'
     if opcode == 0xa8:
         flags, mode = take(), take()
+        if flags == 0x80 and 0xe0 <= mode <= 0xef:
+            dest = cpp_address(take())
+            return cursor, f's.subtract_byte_at({dest}, {mode - 0xe0});'
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.subtract_byte({mode & 31}, s.r[{flags & 31}]);'
         if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
@@ -545,6 +566,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.decrement_byte_at(--s.r[{mode & 31}]);'
         if mode >> 5 == 3:
             return cursor, f's.subtract_byte({mode & 31}, 1);'
+    if opcode == 0xd2:
+        dest = cpp_address(take())
+        return cursor, f's.decrement_byte_at({dest});'
     if opcode == 0xd3:
         mode = take()
         if mode >> 5 == 3:
@@ -685,6 +709,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.multiply_signed_word({mode & 31}, s.r[{flags & 31}]);'
+    if opcode == 0x50:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and 0xe1 <= mode <= 0xef:
+            reg = flags & 31
+            return cursor, f's.logic_byte({reg}, static_cast<std::int8_t>(s.r[{reg}]) % {mode - 0xe0});'
     if opcode == 0xa1:
         flags, mode = take(), take()
         if flags >> 5 == 1 and 0xe1 <= mode <= 0xef:
@@ -741,7 +770,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208):
+    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
             0x1329b0: (0, 0x7a, 3, 11, 10),
@@ -749,6 +778,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x130d5d: (4, 0x7a, 3, 10, 7),
             0x10399d: (0, 0x7a, 3, 34, 0x180b),
             0x064208: (0, 0x7a, 3, 7, 7),
+            0x101ed1: (0, 0x7a, 3, 3, 0x1eb),
+            0x101cb6: (0, 0x7a, 3, 4, 7),
+            0x1338cf: (0, 0x7a, 3, 3, 7),
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
@@ -879,9 +911,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             if mode >> 5 == 6:
                 src = indexed_address(mode, 1)
                 return cursor, f's.set_byte({flags & 31}, s.read8({src}));'
-            if mode >> 5 == 0:
+            if mode < 0x60:
                 pointer = cpp_address(mode)
-                offset = hx(take(signed=True) & 0xffffffff)
+                offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & 0xffffffff)
                 return cursor, f's.set_byte({flags & 31}, s.read8(s.read32({pointer}) + {offset}));'
             if mode >> 5 == 4:
                 return cursor, f's.load_postincrement_byte({mode & 31}, {flags & 31});'
@@ -1078,7 +1110,7 @@ def main():
                                         tuple(int.from_bytes(rom[i:i+4], "little")
                                               for i in range(0x100100, 0x100114, 4)),
                                         {pc: int.from_bytes(rom[slot:slot+4], "little")
-                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))} | {0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266), 0x132945: (0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764), 0x101056: 0x103f89}), encoding='utf-8')
+                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))} | {0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266), 0x132945: (0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764, 0x101e19, 0x101ca1, 0x64483, 0x105054, 0x105063), 0x101056: 0x103f89}), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:

@@ -300,6 +300,12 @@ struct Machine {
         set_half(dest, static_cast<std::uint16_t>(lhs - source));
     }
 
+    void subtract_half_at(std::uint32_t dest, std::uint16_t source) {
+        const auto lhs = read16(dest);
+        compare_half_values(lhs, source);
+        write16(dest, static_cast<std::uint16_t>(lhs - source));
+    }
+
     void compare_half_values(std::uint16_t lhs, std::uint16_t source) {
         const auto result = static_cast<std::uint16_t>(lhs - source);
         const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x8000) != 0;
@@ -507,9 +513,13 @@ struct Machine {
     }
 
     void decrement_byte_at(std::uint32_t dest) {
+        subtract_byte_at(dest, 1);
+    }
+
+    void subtract_byte_at(std::uint32_t dest, std::uint8_t source) {
         const auto before = read8(dest);
-        const auto value = static_cast<std::uint8_t>(before - 1);
-        compare_byte(before, 1);
+        const auto value = static_cast<std::uint8_t>(before - source);
+        compare_byte(before, source);
         write8(dest, value);
     }
 
