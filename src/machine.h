@@ -373,6 +373,11 @@ struct Machine {
         r[dest] = 0u - source;
     }
 
+    void subtract_word(unsigned dest, std::uint32_t source) {
+        compare_word(r[dest], source);
+        r[dest] -= source;
+    }
+
     void compare_word(std::uint32_t lhs, std::uint32_t source) {
         const auto result = lhs - source;
         const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;
@@ -600,7 +605,11 @@ struct Machine {
     }
 
     void xor_word(unsigned source, unsigned dest) {
-        const auto value = (r[dest] ^= r[source]);
+        logic_xor_word(dest, r[source]);
+    }
+
+    void logic_xor_word(unsigned dest, std::uint32_t source) {
+        const auto value = (r[dest] ^= source);
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
     }
 

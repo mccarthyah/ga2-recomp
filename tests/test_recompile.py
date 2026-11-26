@@ -54,7 +54,7 @@ class RecompileTests(unittest.TestCase):
         rom[0x130842:0x130850] = bytes.fromhex('6a 02') * 7
         target, _, *edges = rc.lift_instruction(rom, 0x13083b)
         self.assertIsNone(target)
-        self.assertEqual(edges, [(0x130842 + i, f's.r[2] == {i}u') for i in range(0, 14, 2)])
+        self.assertEqual(edges, [(0x130842 + i, f's.r[2] == 0x{i:x}u') for i in range(0, 14, 2)])
         rom[0x13084e] = 0xff
         with self.assertRaises(rc.Unsupported):
             rc.lift_instruction(rom, 0x13083b)

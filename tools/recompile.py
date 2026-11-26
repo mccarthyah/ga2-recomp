@@ -177,6 +177,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 return cursor, f's.or_half_at({dest}, {hx(value)});'
     if opcode == 0xa2:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.and_half({mode & 31}, s.r[{flags & 31}]);'
         if flags == 0x80 and mode == 0xf4:
             value = take(2)
             dest = cpp_address(take())
@@ -341,6 +343,18 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             dest = cpp_address(take())
             value = {0xe4: 's.psw & 1u', 0xea: '1u', 0xeb: '0u'}[cond]
             return cursor, f's.write8({dest}, {value});'
+    if opcode == 0xac:
+        flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.subtract_word({mode & 31}, s.r[{flags & 31}]);'
+    if opcode == 0x0c:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            return cursor, f's.r[{flags & 31}] = {hx(value & 0xffffffff)};'
+        if flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.r[{flags & 31}] = static_cast<std::int8_t>(s.read8({src}));'
     if opcode == 0xaa:
         flags, mode = take(), take()
         if flags >> 5 == 1 and mode < 0x80:
@@ -507,6 +521,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.divide_unsigned_extended({flags & 31}, {hx(mode - 0xe0)});'
     if opcode == 0xb4:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, (f'{{ const auto value = s.read_word_postincrement({mode & 31}); '
+                            f's.logic_xor_word({flags & 31}, value); }}')
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.xor_word({flags & 31}, {mode & 31});'
     if opcode == 0x1c:
@@ -532,13 +549,17 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4):
-        index, branch, stride, count = (2, 0x6a, 2, 7) if pc == 0x13083b else (0, 0x7a, 3, 3)
+    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0):
+        index, branch, stride, count, delta = {
+            0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
+            0x1329b0: (0, 0x7a, 3, 11, 10),
+        }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            entries = tuple(base + stride * i for i in range(count))
-            if base == pc + 7 and all(rom[rom_offset(entry)] == branch for entry in entries):
-                edges = tuple((entry, f's.r[{index}] == {stride * i}u') for i, entry in enumerate(entries))
+            start = base - 3 if pc == 0x1329b0 else base
+            entries = tuple(start + stride * i for i in range(count))
+            if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
+                edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
                 return None, "", *edges
     if opcode == 0xd6:
         return direct_address(take()) & MASK, '/* direct jump */'
@@ -604,6 +625,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.r[{flags & 31}] = s.read32({src});'
         if flags >> 5 == 2 and mode >> 5 == 4:
             return cursor, f's.store_postincrement_word({flags & 31}, {mode & 31});'
+        if flags == 0xa0 and mode < 0x80:
+            src = cpp_address(mode)
+            dest = take()
+            if dest >> 5 == 4:
+                return cursor, f's.store_postincrement_word_value(s.read32({src}), {dest & 31});'
         if flags == 0xc0 and mode >> 5 == 6:
             base = cpp_address(take())
             dest = cpp_address(take())
