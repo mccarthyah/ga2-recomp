@@ -139,7 +139,7 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x1008ab` after 2,579,148 lifted operations, after completing the sprite
+`0x1381d5` after 3,419,253 lifted operations, after completing the sprite
 command setup path reached via the MAME-confirmed `0x13299b`.
 The native runner takes the guarded call from `0x138068` to the trace-confirmed
 `0x1380b0` and completes its object setup routine. Native diagnostics
@@ -251,5 +251,5 @@ character data in video RAM, and palette RAM at the native stop. It is a
 standalone plane diagnostic, not composited video: transparent pixels are
 black, and layer enables, color offsets, blending, and sprite/background
 composition are not applied. The captured-settings run currently yields 322
-nontransparent pixels at `0x1008ab`. This does not establish a rendered title
+nontransparent pixels in the earlier `0x1008ab` snapshot. This does not establish a rendered title
 screen or menu.

@@ -63,9 +63,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
 
     def indexed_address(mode, width):
         base = take()
-        if mode >> 5 != 6 or base >> 5 != 3:
+        if mode >> 5 != 6 or base >= 0x80:
             raise Unsupported('indexed register-indirect operand')
-        return f's.r[{base & 31}] + {width}u * s.r[{mode & 31}]'
+        return f'{cpp_address(base)} + {width}u * s.r[{mode & 31}]'
 
     opcode = take()
     if opcode in (0xe8, 0x48):
@@ -227,6 +227,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.store_postincrement_half({flags & 31}, {dest});'
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 5:
             return cursor, f's.store_predecrement_half({flags & 31}, {mode & 31});'
+        if opcode == 0x1b and flags == 0xc0 and mode >> 5 == 6:
+            base = cpp_address(take())
+            dest = cpp_address(take())
+            return cursor, f's.write16({dest}, s.read16({base} + 2u * s.r[{mode & 31}]));'
         if opcode == 0x1b and flags == 0xa0 and 0xe0 <= mode <= 0xef:
             dest = take()
             if dest >> 5 == 4:
@@ -359,6 +363,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.r[{flags & 31}] = static_cast<std::int8_t>(s.read8({src}));'
     if opcode == 0xaa:
         flags, mode = take(), take()
+        if flags >> 5 == 1 and mode == 0xf4:
+            value = take(2)
+            return cursor, f's.subtract_half({flags & 31}, {hx(value)});'
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.subtract_half({flags & 31}, s.read16({src}));'
@@ -415,6 +422,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd0:
         dest = cpp_address(take())
         return cursor, f's.decrement_byte_at({dest});'
+    if opcode == 0xd1:
+        mode = take()
+        if mode >> 5 == 6:
+            dest = indexed_address(mode, 1)
+            return cursor, f's.decrement_byte_at({dest});'
+        if mode >> 5 == 3:
+            return cursor, f's.subtract_byte({mode & 31}, 1);'
     if opcode == 0xd8:
         dest = cpp_address(take())
         return cursor, f's.increment_byte_at({dest});'
@@ -657,6 +671,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             value = take(4) if mode == 0xf4 else mode - 0xe0
             dest = cpp_address(take())
             return cursor, f's.write32({dest}, {hx(value)});'
+        if flags == 0x80:
+            src = cpp_address(mode)
+            dest = cpp_address(take())
+            return cursor, f's.write32({dest}, s.read32({src}));'
         raise Unsupported('MOVW format')
     if opcode == 0x09:
         flags = take()
