@@ -710,7 +710,7 @@ def main():
                                         tuple(int.from_bytes(rom[i:i+4], "little")
                                               for i in range(0x100100, 0x100114, 4)),
                                         {pc: int.from_bytes(rom[slot:slot+4], "little")
-                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8))}), encoding='utf-8')
+                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))}), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:

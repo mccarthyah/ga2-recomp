@@ -139,11 +139,9 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x100b0f` after 431,882 lifted operations, past the MAME-confirmed `0x1019d8`.
-The new stop is another indirect call through the work-RAM routine pointer.
-The indexed jump there dispatches only to the seven validated ROM branch slots. Both traced indirect calls are
-statically dispatched: `0x100aea` to `0x100cc4` and `0x100aec` to `0x100d04`.
-Each call checks its runtime target against the verified ROM table entry. The 8255 handshake modes and host controls are not modeled.
+`0x138542` after 566,146 lifted operations. The traced indirect calls are
+statically dispatched: `0x100aea` to `0x100cc4`, and `0x100aec` and `0x100b0f`
+to `0x100d04`. Each call checks its runtime target against the ROM table entry. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path

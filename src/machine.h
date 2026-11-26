@@ -51,7 +51,7 @@ struct Machine {
     std::uint64_t next_vblank = frame_clocks * 224 / 262;
     std::uint64_t next_frame = frame_clocks;
     std::array<std::uint64_t, 2> irq_deadline{};
-    std::uint32_t budget = 500000;
+    std::uint32_t budget = 2000000;
     std::uint32_t unmapped_writes = 0;
 
     std::uint8_t read8(std::uint32_t address) {
