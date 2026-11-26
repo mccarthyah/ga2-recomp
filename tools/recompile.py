@@ -168,6 +168,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.and_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0x8a:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.or_half({mode & 31}, s.r[{flags & 31}]);'
         if mode == 0xf4 or 0xe0 <= mode <= 0xef:
             value = take(2) if mode == 0xf4 else mode - 0xe0
             if flags >> 5 == 1:
@@ -389,6 +391,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode in (0x8c, 0x95, 0x2c):
         flags, mode = take(), take()
         helper = {0x8c: 'or_word', 0x95: 'multiply_unsigned_word', 0x2c: 'reverse_word_bytes'}[opcode]
+        if opcode == 0x8c and flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, (f'{{ const auto value = s.read_word_postincrement({mode & 31}); '
+                            f's.or_word({flags & 31}, value); }}')
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.{helper}({mode & 31}, s.r[{flags & 31}]);'
         if opcode == 0x2c and flags >> 5 == 2 and mode >> 5 == 4:
@@ -453,6 +458,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.add_byte({mode & 31}, 1);'
     if opcode in (0xa9, 0xad):
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            width = 'byte' if opcode == 0xa9 else 'word'
+            return cursor, f's.shift_{width}({mode & 31}, static_cast<std::int8_t>(s.r[{flags & 31}]));'
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
             width = 'byte' if opcode == 0xa9 else 'word'
@@ -511,6 +519,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             dest = mode & 31
             operator = {0xa0: '&', 0x88: '|', 0xb0: '^'}[opcode]
             return cursor, f's.logic_byte({dest}, s.r[{dest}] {operator} s.r[{flags & 31}]);'
+    if opcode == 0x85:
+        flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.multiply_signed_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0xa5:
         flags, mode = take(), take()
         if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:

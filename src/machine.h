@@ -541,6 +541,12 @@ struct Machine {
         psw = (psw & ~7u) | word_sz(r[dest]);
     }
 
+    void multiply_signed_word(unsigned dest, std::uint32_t source) {
+        const auto product = std::int64_t(static_cast<std::int32_t>(r[dest])) * static_cast<std::int32_t>(source);
+        r[dest] = static_cast<std::uint32_t>(product);
+        psw = (psw & ~7u) | word_sz(r[dest]) | ((static_cast<std::uint64_t>(product) >> 32) ? 4u : 0u);
+    }
+
     void multiply_unsigned_word(unsigned dest, std::uint32_t source) {
         const auto product = std::uint64_t(r[dest]) * source;
         r[dest] = static_cast<std::uint32_t>(product);
