@@ -327,6 +327,11 @@ struct Machine {
         set_byte(dest, static_cast<std::uint8_t>(lhs - source));
     }
 
+    void negate_word(unsigned dest, std::uint32_t source) {
+        compare_word(0, source);
+        r[dest] = 0u - source;
+    }
+
     void compare_word(std::uint32_t lhs, std::uint32_t source) {
         const auto result = lhs - source;
         const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;

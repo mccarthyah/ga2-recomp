@@ -82,9 +82,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6e, 0x74, 0x75):
-        target = (pc + take(2 if opcode in (0x74, 0x75) else 1, signed=True)) & MASK
-        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)'}[opcode]
+    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6e, 0x74, 0x75, 0x78):
+        target = (pc + take(2 if opcode in (0x74, 0x75, 0x78) else 1, signed=True)) & MASK
+        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)', 0x78: 's.psw & 2'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x58, 0x5a):
         sub = take()
@@ -247,6 +247,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags <= 0x1f:
             dest = cpp_address(take())
             return cursor, f's.not_half_at({dest}, s.r[{flags}]);'
+    if opcode == 0x3d:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            return cursor, f's.negate_word({flags & 31}, {hx(mode - 0xe0)});'
     if opcode == 0x3c:
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 4:
@@ -374,8 +378,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.add_half({flags & 31}, {hx(mode - 0xe0)});'
     if opcode in (0x80, 0x84):
         flags, mode = take(), take()
-        if flags >> 5 == 1 and (0xe0 <= mode <= 0xef or (opcode == 0x80 and mode == 0xf4)):
-            value = take() if mode == 0xf4 else mode - 0xe0
+        if opcode == 0x84 and flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.add_word({flags & 31}, s.read32({src}));'
+        if flags >> 5 == 1 and (0xe0 <= mode <= 0xef or mode == 0xf4):
+            value = take(1 if opcode == 0x80 else 4) if mode == 0xf4 else mode - 0xe0
             width = 'byte' if opcode == 0x80 else 'word'
             return cursor, f's.add_{width}({flags & 31}, {hx(value)});'
         if flags >> 5 == 2 and mode >> 5 == 3:

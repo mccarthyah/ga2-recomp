@@ -42,6 +42,12 @@ class RecompileTests(unittest.TestCase):
         self.assertIn('s.read32(s.r[25] + 0x2ca0u)', code)
         self.assertIn('s.push32(0x4u)', code)
 
+    def test_word_add_and_negative_branch(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('84 3c f4 00 00 30 00'), 0),
+                         (7, 's.add_word(28, 0x300000u);'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('78 c7 00'), 0),
+                         (3, '', (0xc7, 's.psw & 2')))
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')
