@@ -38,6 +38,26 @@ def run(eeprom, exe, direction, *, selecting=False, action=False):
     return width, result.stdout[start:start + size]
 
 
+def check_alternate_characters(eeprom, exe):
+    # Up selects the previous portrait; Down pulses select the next two.
+    for direction, pulses in ((32, 1), (16, 1), (16, 2)):
+        masks = []
+        for frame in range(1300):
+            selecting = any(155 + 42 * i <= frame < 162 + 42 * i for i in range(pulses))
+            mask = direction if selecting else 256 if 260 <= frame < 270 else 65 if 850 <= frame < 1250 else 0
+            masks.append(str(mask | (0 if frame == 900 else 1024)))
+        result = subprocess.run(
+            [str(exe), '--play-stream', '--eeprom', str(eeprom)], cwd=ROOT,
+            input=('\n'.join(masks) + '\n').encode(), stdout=subprocess.PIPE, check=True, timeout=60)
+        begin = 900 + PPM_HEADER_SIZE
+        end = begin + 320 * 224 * 3
+        if (result.stdout[:900] != b'\n' * 900
+                or PPM_HEADERS.get(result.stdout[900:begin]) != 320
+                or result.stdout[end:] != b'\n' * 399
+                or len(set(result.stdout[begin:end])) < 16):
+            raise ValueError(f'Alternate character did not render Scene 1 ({direction=}, {pulses=})')
+
+
 def check_moving_magic(eeprom, exe, direction, cast):
     # Cast after approaching scene objects; casting in place misses the hit callback.
     masks = []
@@ -98,6 +118,7 @@ def main():
                 raise ValueError(f'Expected Scene 1 320-pixel video mode, got {width}')
         for direction, cast in ((64, 950), (96, 950), (80, 950), (96, 1200)):
             check_moving_magic(eeprom, exe, direction, cast)
+        check_alternate_characters(eeprom, exe)
         if args.dump:
             width, pixels = moving
             args.dump.write_bytes(f'P6\n{width} 224\n255\n'.encode() + pixels)
