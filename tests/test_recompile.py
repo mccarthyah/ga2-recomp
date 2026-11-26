@@ -16,6 +16,10 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('38 80 f4 10 f3 07 00 d0 00'), 0),
                          (9, 's.not_byte_at(0xd00007u, 0x10u);'))
 
+    def test_scaled_indexed_word_load(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('2d 61 c1 f2 0a 1a 00 00'), 0),
+                         (8, 's.r[1] = s.read32(0x1a0au + 4u * s.r[1]);'))
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')

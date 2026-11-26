@@ -489,6 +489,12 @@ struct Machine {
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
     }
 
+    void not_word_postincrement(unsigned source, unsigned dest) {
+        const auto value = ~r[source];
+        store_postincrement_word_value(value, dest);
+        psw = (psw & ~7u) | word_sz(value);
+    }
+
     void not_word(unsigned dest, std::uint32_t source) {
         const auto value = ~source;
         r[dest] = value;
