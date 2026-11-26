@@ -605,7 +605,7 @@ struct Machine {
         for (int i = 0; i < (count < 0 ? -count : count); ++i) {
             const bool shifted = count < 0 ? (value & 1) : (value >> 7);
             value = static_cast<std::uint8_t>(count < 0 ? (value >> 1) | (carry << 7)
-                                                       : (value << 1) | carry);
+                                                       : (value << 1) | static_cast<unsigned>(carry));
             carry = shifted;
         }
         logic_byte(dest, value);

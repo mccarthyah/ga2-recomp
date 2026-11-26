@@ -12,7 +12,7 @@ add_custom_command(
     OUTPUT "${generated_dir}/reset.cpp" "${generated_dir}/program.bin"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${generated_dir}"
     COMMAND "${Python3_EXECUTABLE}" "${tools}/recompile.py" "${GA2_ROM}"
-        "${generated_dir}/reset.cpp" --image "${generated_dir}/program.bin"
+        "${generated_dir}/reset.cpp" --image "${generated_dir}/program.bin" --partitioned
     DEPENDS "${GA2_ROM}" "${tools}/recompile.py" "${tools}/ga2_rom.py" "${tools}/ga2_manifest.json"
     VERBATIM)
 add_custom_command(

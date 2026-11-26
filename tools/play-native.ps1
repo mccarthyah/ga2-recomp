@@ -19,7 +19,7 @@ try {
     }
     if ($LASTEXITCODE -ne 0 -or -not $Python) { throw 'Install Python 3.10 or newer for Windows.' }
 
-    & cmake -S . -B build/cmake-win "-DPython3_EXECUTABLE=$Python" -DCMAKE_BUILD_TYPE=Release
+    & cmake -S . -B build/cmake-win "-DPython3_EXECUTABLE=$Python"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & cmake --build build/cmake-win --config Release --parallel
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
