@@ -275,6 +275,9 @@ This is not yet a playable or MAME-verified full frame.
 Add `--coin-test` to the captured-EEPROM run to pulse the board’s active-low
 P1 coin and start lines on delivered vblanks 310–311 and 315–316, respectively.
 The coin pulse produces the guest-rendered `PRESS START BUTTON` and `Credit 1`.
-The run continues through the scheduled Start pulse to `0x100fac` after
-10,960,030 lifted operations. A playable start or menu is not yet verified.
+The scripted Start now leaves the attract update loop, resets the update
+counter, and takes the indexed stage-initialization call at `0x100ff7`.
+It stops at untranslated opcode `0xa3` at `0x63e10` after 10,960,934 lifted
+operations; a playable stage is not yet verified. To check the scripted path,
+run `python3 tools/check_native_checkpoint.py path/to/ga2-settings.bin.txt --coin-test`.
 This is a deterministic diagnostic, not interactive controls.

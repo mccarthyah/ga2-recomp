@@ -306,6 +306,20 @@ struct Machine {
         psw = (psw & ~15u) | half_sz(result) | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
     }
 
+    void multiply_signed_half(unsigned dest, std::int16_t source) {
+        const auto product = std::int32_t(static_cast<std::int16_t>(r[dest])) * source;
+        const auto result = static_cast<std::uint16_t>(product);
+        set_half(dest, result);
+        psw = (psw & ~7u) | half_sz(result) | ((static_cast<std::uint32_t>(product) >> 16) ? 4u : 0u);
+    }
+
+    void shift_half_signed_right(unsigned dest, unsigned count) {
+        const auto value = static_cast<std::uint16_t>(r[dest]);
+        const auto result = static_cast<std::uint16_t>(static_cast<std::int16_t>(value) >> count);
+        set_half(dest, result);
+        psw = (psw & ~15u) | half_sz(result) | (((value >> (count - 1)) & 1u) << 3);
+    }
+
     void shift_half(unsigned dest, int count) {
         const auto value = std::uint32_t(r[dest] & 0xffff);
         bool carry = false;

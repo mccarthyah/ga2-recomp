@@ -13,10 +13,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path, help='128-byte settings dump from MAME')
     parser.add_argument('--exe', type=Path, default=root / 'build/ga2_boot')
+    parser.add_argument('--coin-test', action='store_true', help='verify the scripted coin/Start path')
     args = parser.parse_args()
     plan = json.loads(Path(__file__).with_name('boot_checkpoints.json').read_text(encoding='utf-8'))
+    command = [str(args.exe.resolve()), '--eeprom', str(args.eeprom.resolve())]
+    if args.coin_test:
+        plan = plan['coin_test']
+        command.append('--coin-test')
     try:
-        result = subprocess.run([str(args.exe.resolve()), '--eeprom', str(args.eeprom.resolve())],
+        result = subprocess.run(command,
                                 cwd=root, capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f'native run failed: {error}\n')
