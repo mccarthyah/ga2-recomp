@@ -321,6 +321,11 @@ struct Machine {
             | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
     }
 
+    void negate_byte_at(std::uint32_t dest, std::uint8_t source) {
+        compare_byte(0, source);
+        write8(dest, static_cast<std::uint8_t>(0u - source));
+    }
+
     void subtract_byte(unsigned dest, std::uint8_t source) {
         const auto lhs = static_cast<std::uint8_t>(r[dest]);
         compare_byte(lhs, source);
@@ -444,6 +449,19 @@ struct Machine {
         const bool carry = count > 0 ? (value & 1) != 0 : count < 0 && (value & 0x8000);
         set_half(dest, value);
         psw = (psw & ~15u) | half_sz(value) | (carry ? 8u : 0u);
+    }
+
+    void rotate_byte_through_carry(unsigned dest, int count) {
+        auto value = static_cast<std::uint8_t>(r[dest]);
+        bool carry = count != 0 && (psw & 8);
+        for (int i = 0; i < (count < 0 ? -count : count); ++i) {
+            const bool shifted = count < 0 ? (value & 1) : (value >> 7);
+            value = static_cast<std::uint8_t>(count < 0 ? (value >> 1) | (carry << 7)
+                                                       : (value << 1) | carry);
+            carry = shifted;
+        }
+        logic_byte(dest, value);
+        psw = (psw & ~8u) | (carry ? 8u : 0u);
     }
 
     void rotate_byte(unsigned dest, int count) {

@@ -73,6 +73,13 @@ int main() {
     machine.divide_unsigned_extended(0, 10);
     assert(machine.r[0] == 429496729 && machine.r[1] == 6 && machine.psw == 8);
 
+    machine.r[0] = 0x12340080;
+    machine.psw = 8;
+    machine.rotate_byte_through_carry(0, 1);
+    assert(machine.r[0] == 0x12340001 && machine.psw == 8);
+    machine.rotate_byte_through_carry(0, -1);
+    assert(machine.r[0] == 0x12340080 && machine.psw == 10);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);

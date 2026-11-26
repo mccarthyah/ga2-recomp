@@ -247,6 +247,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags <= 0x1f:
             dest = cpp_address(take())
             return cursor, f's.not_half_at({dest}, s.r[{flags}]);'
+    if opcode == 0x39 and take() == 0x80:
+        mode = take()
+        if 0xe0 <= mode <= 0xef:
+            dest = cpp_address(take())
+            return cursor, f's.negate_byte_at({dest}, {hx(mode - 0xe0)});'
     if opcode == 0x3d:
         flags, mode = take(), take()
         if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
@@ -316,12 +321,14 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.store_reversed_word({flags & 31}, {mode & 31});'
         if opcode == 0x95 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
             return cursor, f's.{helper}({flags & 31}, {hx(mode - 0xe0)});'
-    if opcode in (0x89, 0x8b, 0x8d, 0x9d):
+    if opcode in (0x89, 0x8b, 0x8d, 0x99, 0x9d):
         flags, mode = take(), take()
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
             if opcode == 0x89:
                 return cursor, f's.rotate_byte({flags & 31}, {count});'
+            if opcode == 0x99:
+                return cursor, f's.rotate_byte_through_carry({flags & 31}, {count});'
             if opcode == 0x8b:
                 return cursor, f's.rotate_half({flags & 31}, {count});'
             through = 'true' if opcode == 0x9d else 'false'
@@ -531,6 +538,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.set_byte({flags & 31}, s.read8({src}));'
         if flags == 0xe0:
             src, dst = take(), take()
+            if src >> 5 == 6 and dst >> 5 == 5:
+                pointer = cpp_address(0x20 | (dst & 31))
+                dest = take()
+                if dest >> 5 == 4:
+                    return cursor, (f'{{ const auto value = s.read8(s.read32({pointer}) + s.r[{src & 31}]); '
+                                    f's.write8(s.r[{dest & 31}]++, value); }}')
             if src >> 5 == dst >> 5 == 4:
                 return cursor, f's.copy_postincrement({src & 31}, {dst & 31});'
         if flags == 0xc0:
