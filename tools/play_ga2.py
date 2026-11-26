@@ -4,6 +4,7 @@ import argparse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = Path(__file__).with_name('play_ga2.html')
@@ -37,6 +38,14 @@ class Guest:
             self.process.terminate()
             self.process.wait()
             self.process = None
+
+
+class PlayServer(HTTPServer):
+    def handle_error(self, request, client_address):
+        # Browsers cancel requests on reload/navigation. Only suppress socket
+        # disconnects here; native subprocess errors are handled in do_POST.
+        if not isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            super().handle_error(request, client_address)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -96,7 +105,7 @@ def main():
             parser.error(f'{path} is missing; run make and make prep from the repository root')
     guest = Guest(eeprom)
     try:
-        with HTTPServer((args.host, args.port), Handler) as server:
+        with PlayServer((args.host, args.port), Handler) as server:
             server.guest = guest
             print(f'GA2 running at http://{args.host}:{server.server_port}', flush=True)
             server.serve_forever()
