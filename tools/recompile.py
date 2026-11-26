@@ -91,12 +91,17 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6c, 0x6e, 0x74, 0x75, 0x78):
+    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6c, 0x6d, 0x6e, 0x74, 0x75, 0x78):
         target = (pc + take(2 if opcode in (0x74, 0x75, 0x78) else 1, signed=True)) & MASK
-        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)', 0x78: 's.psw & 2'}[opcode]
+        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x6d: '!(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)', 0x78: 's.psw & 2'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x58, 0x5a):
         sub = take()
+        if opcode == 0x5a and sub == 0x9a:
+            src = cpp_address(take())
+            length, value = take(), take()
+            if length >= 0x80 and 0xe0 <= value <= 0xef:
+                return cursor, f's.skip_matching_halves({src}, s.r[{length & 31}], {hx(value - 0xe0)});'
         if sub in (0x88, 0x89):
             def length():
                 encoded = take()
@@ -280,6 +285,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return cursor, '/* nop */'
     if opcode == 0x3a:
         flags = take()
+        if flags >> 5 == 2:
+            mode = take()
+            if mode >> 5 == 3:
+                return cursor, f's.not_half({mode & 31}, s.r[{flags & 31}]);'
         if flags == 0x80:
             mode = take()
             if 0xe0 <= mode <= 0xef:
@@ -556,7 +565,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 width = {0x40: 1, 0x42: 2, 0x44: 4}[opcode]
                 pointer = cpp_address(0x20 | (base & 31))
                 return cursor, f's.r[{flags & 31}] = s.read32({pointer}) + {width}u * s.r[{index & 31}];'
-            if index >> 5 == 6 and (base >> 5 == 3 or base in (0xf2, 0xf3)):
+            if index >> 5 == 6 and (base < 0x80 or base in (0xf2, 0xf3)):
                 width = {0x40: 1, 0x42: 2, 0x44: 4}[opcode]
                 source = cpp_address(base)
                 return cursor, f's.r[{flags & 31}] = {source} + {width}u * s.r[{index & 31}];'

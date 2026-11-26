@@ -88,6 +88,13 @@ int main() {
     machine.divide_word(9, -1);
     assert(machine.r[9] == 0x80000000u && machine.psw == 14);
 
+    machine.write16(0x200022, 1);
+    machine.psw = 9;
+    machine.skip_matching_halves(0x200020, 3, 0);
+    assert(machine.r[27] == 1 && machine.r[28] == 0x200022 && machine.psw == 8);
+    machine.skip_matching_halves(0x200020, 1, 0);
+    assert(machine.r[27] == 1 && machine.r[28] == 0x200022 && machine.psw == 9);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);

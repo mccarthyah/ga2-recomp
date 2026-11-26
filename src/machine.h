@@ -215,6 +215,12 @@ struct Machine {
         write16(dest, add_half_values(read16(dest), source));
     }
 
+    void not_half(unsigned dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(~source);
+        psw = (psw & ~7u) | half_sz(value);
+        set_half(dest, value);
+    }
+
     void not_half_at(std::uint32_t dest, std::uint16_t source) {
         const auto value = static_cast<std::uint16_t>(~source);
         psw = (psw & ~7u) | half_sz(value);
@@ -677,6 +683,14 @@ struct Machine {
         const auto address = r[dest];
         r[dest] += 2;
         write16(address, value);
+    }
+
+    void skip_matching_halves(std::uint32_t source, std::uint32_t length, std::uint16_t value) {
+        std::uint32_t i = 0;
+        while (i < length && read16(source + i * 2) == value) ++i;
+        r[27] = i;
+        r[28] = source + i * 2;
+        psw = (psw & ~1u) | (i == length ? 1u : 0u);
     }
 
     void move_half_string(std::uint32_t source, unsigned source_len,

@@ -139,8 +139,8 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x1330a7` after 2,547,000 lifted operations, inside the object callback
-reached via `0x132945` → `0x138196` in the reference trace.
+`0x13299b` after 2,547,786 lifted operations, after returning from the
+trace-confirmed object callback at `0x138196`.
 The native runner takes the guarded call from `0x138068` to the trace-confirmed
 `0x1380b0` and completes its object setup routine. Native diagnostics
 show 67 poll exits, 69 vblank-start IRQ deliveries, and an update counter of 64.
