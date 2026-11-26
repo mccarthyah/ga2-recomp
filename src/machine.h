@@ -310,6 +310,12 @@ struct Machine {
             | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
     }
 
+    void subtract_byte(unsigned dest, std::uint8_t source) {
+        const auto lhs = static_cast<std::uint8_t>(r[dest]);
+        compare_byte(lhs, source);
+        set_byte(dest, static_cast<std::uint8_t>(lhs - source));
+    }
+
     void compare_word(std::uint32_t lhs, std::uint32_t source) {
         const auto result = lhs - source;
         const bool overflow = ((lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;
@@ -383,6 +389,13 @@ struct Machine {
         set_byte(dest, add_bytes(r[dest], source));
     }
 
+    void decrement_byte_at(std::uint32_t dest) {
+        const auto before = read8(dest);
+        const auto value = static_cast<std::uint8_t>(before - 1);
+        compare_byte(before, 1);
+        write8(dest, value);
+    }
+
     void increment_byte_at(std::uint32_t dest) {
         write8(dest, add_bytes(read8(dest), 1));
     }
@@ -394,6 +407,12 @@ struct Machine {
 
     void not_byte_at(std::uint32_t dest, std::uint8_t source) {
         const auto value = static_cast<std::uint8_t>(~source);
+        set_logic_byte_flags(value);
+        write8(dest, value);
+    }
+
+    void and_byte_at(std::uint32_t dest, std::uint8_t mask) {
+        const auto value = static_cast<std::uint8_t>(read8(dest) & mask);
         set_logic_byte_flags(value);
         write8(dest, value);
     }

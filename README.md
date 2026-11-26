@@ -139,7 +139,8 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x1331f9` (untranslated `0xd0`) after 263,716 lifted operations. The 8255 handshake modes and host controls are not modeled.
+`0x101362` (untranslated `0x3c`) after 389,329 lifted operations. It passes
+the MAME-confirmed `0x1331f9` and can acknowledge the timer IRQ. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path

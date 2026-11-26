@@ -10,6 +10,12 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('13 80 f4 00 00 04 00 f4 00 00 04 00'), 0),
                          (12, 's.psw = (s.psw & ~0x40000u) | 0x40000u;'))
 
+    def test_post_poll_operand_forms(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('09 60 15 ff 01'), 0),
+                         (5, 's.set_byte(0, s.read8(s.read32((s.r[21] + 0xffffffffu)) + 0x1u));'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('38 80 f4 10 f3 07 00 d0 00'), 0),
+                         (9, 's.not_byte_at(0xd00007u, 0x10u);'))
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')

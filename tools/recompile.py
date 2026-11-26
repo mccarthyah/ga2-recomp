@@ -208,9 +208,10 @@ def lift_instruction(rom, pc, return_targets=None):
         flags = take()
         if flags == 0x80:
             mode = take()
-            if 0xe0 <= mode <= 0xef:
+            if mode == 0xf4 or 0xe0 <= mode <= 0xef:
+                value = take() if mode == 0xf4 else mode - 0xe0
                 dest = cpp_address(take())
-                return cursor, f's.not_byte_at({dest}, {hx(mode - 0xe0)});'
+                return cursor, f's.not_byte_at({dest}, {hx(value)});'
         if flags >> 5 == 2:
             mode = take()
             if mode >> 5 == 3:
@@ -232,6 +233,11 @@ def lift_instruction(rom, pc, return_targets=None):
             dest = cpp_address(take())
             value = {0xe4: 's.psw & 1u', 0xea: '1u', 0xeb: '0u'}[cond]
             return cursor, f's.write8({dest}, {value});'
+    if opcode == 0xa8:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.subtract_byte({flags & 31}, s.read8({src}));'
     if opcode == 0xb8:
         flags, mode = take(), take()
         if flags >> 5 == 3 and mode >> 5 == 4:
@@ -265,6 +271,9 @@ def lift_instruction(rom, pc, return_targets=None):
                 return cursor, f's.rotate_byte({flags & 31}, {count});'
             through = 'true' if opcode == 0x9d else 'false'
             return cursor, f's.rotate_word({flags & 31}, {count}, {through});'
+    if opcode == 0xd0:
+        dest = cpp_address(take())
+        return cursor, f's.decrement_byte_at({dest});'
     if opcode == 0xd8:
         dest = cpp_address(take())
         return cursor, f's.increment_byte_at({dest});'
@@ -318,10 +327,11 @@ def lift_instruction(rom, pc, return_targets=None):
             reg = flags & 31
             operator = {0xa0: '&', 0x88: '|', 0xb0: '^'}[opcode]
             return cursor, f's.logic_byte({reg}, s.r[{reg}] {operator} {hx(value)});'
-        if opcode == 0x88 and flags == 0x80:
+        if opcode in (0xa0, 0x88) and flags == 0x80:
             if 0xe0 <= mode <= 0xef:
                 dest = cpp_address(take())
-                return cursor, f's.or_byte_at({dest}, {hx(mode - 0xe0)});'
+                helper = 'and_byte_at' if opcode == 0xa0 else 'or_byte_at'
+                return cursor, f's.{helper}({dest}, {hx(mode - 0xe0)});'
         if flags >> 5 == 2 and mode >> 5 == 3:
             dest = mode & 31
             operator = {0xa0: '&', 0x88: '|', 0xb0: '^'}[opcode]
@@ -401,8 +411,8 @@ def lift_instruction(rom, pc, return_targets=None):
             dest = take()
             if dest >> 5 == 4:
                 return cursor, f's.copy_word_postincrement({mode & 31}, {dest & 31});'
-        if flags == 0x80 and mode == 0xf4:
-            value = take(4)
+        if flags == 0x80 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take(4) if mode == 0xf4 else mode - 0xe0
             dest = cpp_address(take())
             return cursor, f's.write32({dest}, {hx(value)});'
         raise Unsupported('MOVW format')
@@ -410,6 +420,10 @@ def lift_instruction(rom, pc, return_targets=None):
         flags = take()
         if flags >> 5 == 3:
             mode = take()
+            if mode >> 5 == 0:
+                pointer = cpp_address(mode)
+                offset = hx(take(signed=True) & 0xffffffff)
+                return cursor, f's.set_byte({flags & 31}, s.read8(s.read32({pointer}) + {offset}));'
             if mode >> 5 == 4:
                 return cursor, f's.load_postincrement_byte({mode & 31}, {flags & 31});'
         if flags >> 5 == 2:
