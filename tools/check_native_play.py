@@ -10,7 +10,7 @@ from play_ga2 import FRAME_BYTES, PPM_HEADER, ROOT, default_exe
 
 def run(eeprom, exe, direction, *, selecting=False):
     masks = []
-    total = 120 if selecting else 1250 if direction in (16, 32) else 881
+    total = 120 if selecting else 1250 if direction in (16, 32, 80, 96) else 881
     for frame in range(total):
         if selecting:
             mask = direction if 15 <= frame < 85 else 256 if 100 <= frame < 110 else 0
@@ -66,6 +66,8 @@ def main():
             raise ValueError(f'Right did not move the hero far enough ({idle_x:g} → {moving_x:g})')
         if up_y > idle_y - 20 or down_y < idle_y + 20:
             raise ValueError(f'Expected vertical movement (up={up_y:g}, idle={idle_y:g}, down={down_y:g})')
+        for diagonal in (80, 96):
+            run(eeprom, exe, diagonal)
         if args.dump:
             args.dump.write_bytes(PPM_HEADER + moving)
     except (OSError, ValueError, subprocess.SubprocessError) as error:

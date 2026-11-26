@@ -347,11 +347,18 @@ struct Machine {
         psw = (psw & ~15u) | half_sz(result) | ((upper & 1) << 3) | (overflow ? 4u : 0u);
     }
 
-    void shift_half_signed_right(unsigned dest, unsigned count) {
-        const auto value = static_cast<std::uint16_t>(r[dest]);
+    std::uint16_t shift_half_signed_right_value(std::uint16_t value, unsigned count) {
         const auto result = static_cast<std::uint16_t>(static_cast<std::int16_t>(value) >> count);
-        set_half(dest, result);
         psw = (psw & ~15u) | half_sz(result) | (((value >> (count - 1)) & 1u) << 3);
+        return result;
+    }
+
+    void shift_half_signed_right(unsigned dest, unsigned count) {
+        set_half(dest, shift_half_signed_right_value(r[dest], count));
+    }
+
+    void shift_half_signed_right_at(std::uint32_t dest, unsigned count) {
+        write16(dest, shift_half_signed_right_value(read16(dest), count));
     }
 
     void shift_half(unsigned dest, int count) {
@@ -812,6 +819,14 @@ struct Machine {
         const auto address = r[dest];
         r[dest] += 2;
         write16(address, value);
+    }
+
+    void search_bytes(std::uint32_t source, std::uint32_t length, std::uint8_t value) {
+        std::uint32_t i = 0;
+        while (i < length && read8(source + i) != value) ++i;
+        r[27] = i;
+        r[28] = source + i;
+        psw = (psw & ~1u) | (i == length ? 1u : 0u);
     }
 
     void skip_matching_halves(std::uint32_t source, std::uint32_t length, std::uint16_t value) {

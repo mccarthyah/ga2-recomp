@@ -92,6 +92,12 @@ int main() {
 
     machine.write16(0x200022, 1);
     machine.psw = 9;
+    machine.write32(0x200040, 0x44332211);
+    machine.psw = 8;
+    machine.search_bytes(0x200040, 4, 0x33);
+    assert(machine.r[27] == 2 && machine.r[28] == 0x200042 && machine.psw == 8);
+    machine.search_bytes(0x200040, 4, 0xff);
+    assert(machine.r[27] == 4 && machine.r[28] == 0x200044 && machine.psw == 9);
     machine.skip_matching_halves(0x200020, 3, 0);
     assert(machine.r[27] == 1 && machine.r[28] == 0x200022 && machine.psw == 8);
     machine.skip_matching_halves(0x200020, 1, 0);
