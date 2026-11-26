@@ -29,7 +29,7 @@ def hx(value):
     return f'0x{value:x}u'
 
 
-def lift_instruction(rom, pc, return_targets=None):
+def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     """Return (fallthrough, C++ effects), optionally with a conditional edge."""
     cursor = pc
 
@@ -63,6 +63,14 @@ def lift_instruction(rom, pc, return_targets=None):
 
     opcode = take()
     if opcode in (0xe8, 0x48):
+        target = (indirect_calls or {}).get(pc)
+        if opcode == 0xe8 and target is not None:
+            mode = take()
+            if mode != 0x61:
+                raise Unsupported('unexpected indirect call operand')
+            return target, (f'if ((s.r[1] & 0xffffffu) != {hx(target)}) '
+                            '{ return "untranslated indirect call target"; } '
+                            f's.push32({hx(cursor)});'), (cursor, None)
         target = direct_address(take()) if opcode == 0xe8 else pc + take(2, signed=True)
         return target & MASK, f's.push32({hx(cursor)});', (cursor & MASK, None)
     if opcode == 0xca:
@@ -150,6 +158,10 @@ def lift_instruction(rom, pc, return_targets=None):
             if opcode == 0x0d:
                 return cursor, f's.r[{reg}] = {value};'
             return cursor, f's.set_half({reg}, {value});'
+        if opcode == 0x0d and flags >> 5 == 3 and mode >> 5 == 0:
+            pointer = cpp_address(mode)
+            offset = hx(take(signed=True) & 0xffffffff)
+            return cursor, f's.r[{flags & 31}] = s.read8(s.read32({pointer}) + {offset});'
         if opcode == 0x0d and flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, f's.r[{flags & 31}] = s.read_byte_postincrement({mode & 31});'
         if opcode == 0x1b and flags >> 5 == 3 and mode >> 5 == 4:
@@ -159,6 +171,11 @@ def lift_instruction(rom, pc, return_targets=None):
         if opcode == 0x1b and flags >> 5 == 2 and mode >> 5 == 4:
             dest = mode & 31
             return cursor, f's.store_postincrement_half({flags & 31}, {dest});'
+        if opcode == 0x1b and flags == 0xa0 and 0xe0 <= mode <= 0xef:
+            dest = take()
+            if dest >> 5 == 4:
+                return cursor, (f's.write16(s.r[{dest & 31}], {hx(mode - 0xe0)}); '
+                                f's.r[{dest & 31}] += 2;')
         if opcode == 0x1b and flags == 0x80:
             src = None
             if mode == 0xf4 or 0xe0 <= mode <= 0xef:
@@ -520,7 +537,7 @@ def lift_instruction(rom, pc, return_targets=None):
     raise Unsupported(f'opcode 0x{opcode:02x}')
 
 
-def emit(rom, return_targets=None, irq_targets=()):
+def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None):
     def label(pc):
         return f'pc_{pc:06x}'
 
@@ -541,7 +558,7 @@ def emit(rom, return_targets=None, irq_targets=()):
         if irq_targets:
             lines.append('    if (s.poll_board_interrupt()) goto dispatch_irq;')
         try:
-            next_pc, statement, *edges = lift_instruction(rom, pc, return_targets)
+            next_pc, statement, *edges = lift_instruction(rom, pc, return_targets, indirect_calls)
         except Unsupported as error:
             lines.append(f'    return "{error}";')
             continue
@@ -589,7 +606,8 @@ def main():
         rom = load_program(args.zip)
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,
                                         tuple(int.from_bytes(rom[i:i+4], "little")
-                                              for i in range(0x100100, 0x100114, 4))), encoding='utf-8')
+                                              for i in range(0x100100, 0x100114, 4)),
+                                        {0x100aea: int.from_bytes(rom[0x1024f4:0x1024f8], "little")}), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:

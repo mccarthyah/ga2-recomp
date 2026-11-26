@@ -20,6 +20,15 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('2d 61 c1 f2 0a 1a 00 00'), 0),
                          (8, 's.r[1] = s.read32(0x1a0au + 4u * s.r[1]);'))
 
+    def test_indirect_call_keeps_static_target_guard(self):
+        rom = bytes.fromhex('e8 61')
+        target, code, continuation = rc.lift_instruction(rom, 0, indirect_calls={0: 0x100cc4})
+        self.assertEqual((target, continuation), (0x100cc4, (2, None)))
+        self.assertIn('(s.r[1] & 0xffffffu) != 0x100cc4u', code)
+        self.assertIn('s.push32(0x2u)', code)
+        with self.assertRaises(rc.Unsupported):
+            rc.lift_instruction(rom, 0)
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')
