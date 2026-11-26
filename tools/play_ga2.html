@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Axe: The Revenge of Death Adder</title>
+<style>
+  body { color: #f5e8d0; background: #141013; font: 16px system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 832px; }
+  h1 { font: bold clamp(1.4rem, 4vw, 2.4rem) Georgia, serif; color: #ffc36c; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; background: black; border: 1px solid #654739; }
+  button, kbd { color: inherit; background: #322226; padding: .28em .6em; border: 1px solid #865946; border-radius: .3em; }
+  button { cursor: pointer; font: inherit; padding: .6em 1em; }
+</style>
+<h1>Golden Axe: The Revenge of Death Adder</h1>
+<canvas width="416" height="224" aria-label="Game display"></canvas>
+<p><button type="button">Boot game</button> <span id="status" role="status">Native System 32 recompilation · experimental graphics · no audio</span></p>
+<p><kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> Action buttons · <kbd>5</kbd> Coin</p>
+<script>
+const button = document.querySelector('button');
+const status = document.querySelector('#status');
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const image = ctx.createImageData(canvas.width, canvas.height);
+const keys = {KeyZ:1, KeyX:2, KeyC:4, ArrowDown:16, ArrowUp:32, ArrowRight:64, ArrowLeft:128, Enter:256, Digit5:512};
+let held = 0, pressed = 0;
+let active = false;
+window.addEventListener('keydown', event => {
+  if (!active || !keys[event.code]) return;
+  event.preventDefault();
+  held |= keys[event.code];
+  if (!event.repeat) pressed |= keys[event.code];
+});
+window.addEventListener('keyup', event => { held &= ~(keys[event.code] || 0); });
+window.addEventListener('blur', () => { held = pressed = 0; });
+async function nextFrame() {
+  const started = performance.now();
+  try {
+    const mask = held | pressed;
+    pressed = 0;
+    const result = await fetch('/frame', {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
+    if (!result.ok) throw new Error(await result.text());
+    const pixels = new Uint8Array(await result.arrayBuffer());
+    if (pixels.length * 4 !== image.data.length * 3) throw new Error('Incomplete frame');
+    for (let i = 0, j = 0; i < pixels.length; i += 3, j += 4) {
+      image.data[j] = pixels[i]; image.data[j + 1] = pixels[i + 1]; image.data[j + 2] = pixels[i + 2]; image.data[j + 3] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+    status.textContent = 'Live · At Player Select, press Enter to confirm.';
+    setTimeout(nextFrame, Math.max(0, 1000 / 60 - (performance.now() - started)));
+  } catch (error) {
+    active = false;
+    status.textContent = error.message;
+  }
+}
+button.onclick = () => {
+  active = true;
+  button.disabled = true;
+  status.textContent = 'Booting and inserting the first credit…';
+  nextFrame();
+};
+</script>
+</html>

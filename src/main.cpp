@@ -8,22 +8,67 @@
 #include <fstream>
 #include <vector>
 #include <string_view>
+#include <string>
+
+namespace {
+std::vector<std::uint8_t> load_graphics(const char* path, std::size_t size) {
+    std::vector<std::uint8_t> bytes(size);
+    std::ifstream source(path, std::ios::binary);
+    if (!source.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) ||
+        source.peek() != std::ifstream::traits_type::eof())
+        throw std::runtime_error(std::string("expected ") + path + "; run make prep");
+    return bytes;
+}
+
+int play_stream(Machine& machine) {
+    const auto tiles = load_graphics("build/roms/ga2_tiles.bin", 0x400000);
+    const auto sprites = load_graphics("build/roms/ga2_sprites.bin", 0x1000000);
+    machine.scripted_coin_start = true;
+    // Boot in bulk. After Start, every request advances one estimated video frame.
+    machine.budget = 11000000;
+    auto reason = run_reset(machine);
+    unsigned buttons;
+    while (std::string_view(reason) == "instruction budget exhausted" && std::cin >> buttons) {
+        if (buttons > 2047) throw std::runtime_error("invalid P1 input mask");
+        machine.io_inputs[0] = static_cast<std::uint8_t>(~buttons);
+        machine.live_service_pressed = (buttons & 256 ? 0x10 : 0) | (buttons & 512 ? 0x04 : 0);
+        machine.budget += Machine::frame_clocks / 8;
+        reason = run_reset(machine);
+        if (std::string_view(reason) != "instruction budget exhausted") break;
+        if (buttons & 1024) std::cout.put('\n');
+        else tile_preview::write_ppm(machine, tiles, std::cout, sprites);
+        std::cout.flush();
+    }
+    if (std::string_view(reason) == "instruction budget exhausted") return 0;
+    std::cerr << "Guest stopped at 0x" << std::hex << machine.pc << ": " << reason << '\n';
+    if (machine.pc == 0x64cc5) std::cerr << "Player callback target: 0x" << machine.r[3] << '\n';
+    if (machine.pc == 0x105b3c) std::cerr << "Index R3: 0x" << machine.r[3] << '\n';
+    if (machine.pc == 0x134c18) std::cerr << "Gameplay callback target: 0x" << machine.r[10] << '\n';
+    if (machine.pc == 0x6f776) std::cerr << "Actor callback target: 0x" << machine.r[11] << '\n';
+    if (machine.pc == 0x101056) std::cerr << "Stage callback target: 0x" << machine.read32(machine.r[25] + 0x2d0c) << '\n';
+    if (machine.pc == 0x132945)
+        std::cerr << "Object callback target: 0x" << machine.read32(machine.r[20] + 2) << '\n';
+    return 1;
+}
+} // namespace
 
 int main(int argc, char** argv) {
     bool check = false;
     bool coin_test = false;
+    bool stream = false;
     const char* seed_path = nullptr;
     const char* text_path = nullptr;
     const char* tile_path = nullptr;
     for (int i = 1; i < argc; ++i) {
         const std::string_view option = argv[i];
         if (option == "--check" && argc == 2) check = true;
+        else if (option == "--play-stream" && !stream) stream = true;
         else if (option == "--coin-test" && !coin_test) coin_test = true;
         else if (option == "--eeprom" && !seed_path && i + 1 < argc) seed_path = argv[++i];
         else if (option == "--dump-text" && !text_path && i + 1 < argc) text_path = argv[++i];
         else if (option == "--dump-tiles" && !tile_path && i + 1 < argc) tile_path = argv[++i];
         else {
-            std::cerr << "Usage: ga2_boot [--check | [--eeprom <RAM dump>] [--dump-text <PPM path>] [--dump-tiles <PPM path>] [--coin-test]]\n";
+            std::cerr << "Usage: ga2_boot [--check | [--eeprom <RAM dump>] [--dump-text <PPM path>] [--dump-tiles <PPM path>] [--coin-test | --play-stream]]\n";
             return 2;
         }
     }
@@ -42,6 +87,10 @@ int main(int argc, char** argv) {
             if (!seed.read(reinterpret_cast<char*>(machine.eeprom_seed.data()), machine.eeprom_seed.size()) ||
                 seed.peek() != std::ifstream::traits_type::eof())
                 throw std::runtime_error("EEPROM seed must be exactly 128 bytes");
+        }
+        if (stream) {
+            if (!seed_path) throw std::runtime_error("--play-stream requires --eeprom");
+            return play_stream(machine);
         }
         if (check) {
             for (unsigned i = 0; i < 48; ++i) {
@@ -95,16 +144,13 @@ int main(int argc, char** argv) {
                       << " nontransparent pixels; not a composited frame)\n";
         }
         if (tile_path) {
-            std::vector<std::uint8_t> tiles(0x400000);
-            std::ifstream source("build/roms/ga2_tiles.bin", std::ios::binary);
-            if (!source.read(reinterpret_cast<char*>(tiles.data()), tiles.size()) ||
-                source.peek() != std::ifstream::traits_type::eof())
-                throw std::runtime_error("expected build/roms/ga2_tiles.bin; run make prep");
+            const auto tiles = load_graphics("build/roms/ga2_tiles.bin", 0x400000);
+            const auto sprites = load_graphics("build/roms/ga2_sprites.bin", 0x1000000);
             std::ofstream preview(tile_path, std::ios::binary);
-            tile_preview::write_ppm(machine, tiles, preview);
+            tile_preview::write_ppm(machine, tiles, preview, sprites);
             preview.close();
             if (!preview) throw std::runtime_error("could not write tile preview PPM");
-            std::cout << "Partial tile composition: " << tile_path << '\n';
+            std::cout << "Partial video composition: " << tile_path << '\n';
         }
         const auto post_clear = [&machine, &image] {
             for (unsigned i = 0xac00; i < 0xfc00; ++i) {

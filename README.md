@@ -1,6 +1,6 @@
 # Golden Axe: The Revenge of Death Adder — static recompilation starter
 
-This targets the Sega System 32 arcade `ga2` set in `ga2.zip`. It is **not** a port of the Sega Genesis game *Golden Axe II*. The current milestone is a headless native reset-path smoke test, not a playable build.
+This targets the Sega System 32 arcade `ga2` set in `ga2.zip`. It is **not** a port of the Sega Genesis game *Golden Axe II*. The experimental native build can reach Player Select and start Scene 1 with live P1 controls. Stern’s movement is covered by a replay; later gameplay is not verified.
 
 ## Build and run
 
@@ -146,8 +146,8 @@ The native runner takes the guarded call from `0x138068` to the trace-confirmed
 show 67 poll exits, 69 vblank-start IRQ deliveries, and an update counter of 64.
 The earlier two-million-operation stop sampled an active polling loop, not a hang. The traced indirect calls are
 statically dispatched: `0x100aea` to `0x100cc4`, and `0x100aec` and `0x100b0f`
-to `0x100d04`. Each call checks its runtime target against the ROM table entry. The 8255 handshake modes and host controls are not modeled.
-The video model stores register and RAM writes but does not render frames.
+to `0x100d04`. Each call checks its runtime target against the ROM table entry. The 8255 handshake modes are not modeled.
+The partial renderer uses the guest video registers and RAM.
 Sprite status reads and renderer-side latching are not modeled. The dump is not
 tracked. The built-in seed still takes the separate checksum-mismatch path
 shown above.
@@ -254,31 +254,54 @@ composition are not applied. The captured-settings run currently yields 322
 nontransparent pixels in the earlier `0x1008ab` snapshot. This does not establish a rendered title
 screen or menu.
 
-### Dump a partial tile composition
+### Play the opening of Scene 1 (WSL)
+
+From the repo root in Ubuntu/WSL, with `ga2.zip` and your initialized 128-byte
+`ga2-settings.bin.txt` capture:
+
+```sh
+make -s && make -s prep && python3 tools/play_ga2.py build/ga2-settings.bin.txt
+```
+
+Open **http://localhost:8765** in your Windows browser. Click **Boot game**;
+the launcher inserts a credit and starts P1 automatically. At **Player Select**,
+press **Enter** to confirm Stern. After the *Rescue the villagers!* intro,
+use the **arrow keys** to move and **Z/X/C** for the three action buttons.
+**5** inserts another coin. Ctrl+C in the WSL terminal stops the launcher.
+This browser frontend uses Python’s standard library and the native binary;
+it does not require SDL, MAME, or GitHub CLI once built. The browser polls one
+estimated guest frame per request. This is a single-session local preview.
+
+To verify that movement comes from the guest, run the same selection twice:
+
+```sh
+python3 tools/check_native_play.py build/ga2-settings.bin.txt --dump build/ga2-scene1.ppm
+```
+
+The replay compares Stern’s rendered position at the same frame with no input
+and with Right held. The tested route is the default Stern selection into the
+opening of Scene 1, not a full-stage clear. Later code and other character paths
+may still stop at untranslated instructions or callbacks. The build is silent
+and timing and video are not hardware-accurate.
+
+### Dump a partial video composition
 
 ```sh
 make prep
 ./build/ga2_boot --eeprom path/to/ga2-settings.bin.txt --dump-tiles build/ga2-tiles.ppm
 ```
 
-This diagnostic composites the backdrop, text, and NBG0/NBG1 zooming tile
-planes using guest RAM, the prepared tile ROM, and mixer priority/palette
-registers. It omits sprites, NBG2/NBG3, bitmap, clipping, color offsets,
-blending, and display blanking. It is not a verified full frame or menu.
-
-The captured-settings run now reaches guest attract-mode graphics: a partial
-composition shows the fire background, `INSERT COIN(S)`, and `Credit 0`.
-This is not yet a playable or MAME-verified full frame.
+This diagnostic composites the guest backdrop, text, NBG0–3 and the live sprite
+list. It does not model sprite buffering, tile clipping, bitmap, color offsets,
+shadows, blending, or display blanking; it is not a pixel-verified MAME frame.
 
 ### Exercise coin input locally
 
 Add `--coin-test` to the captured-EEPROM run to pulse the board’s active-low
 P1 coin and start lines on delivered vblanks 310–311 and 315–316, respectively.
 The coin pulse produces the guest-rendered `PRESS START BUTTON` and `Credit 1`.
-The scripted Start now leaves the attract update loop, resets the update
-counter, and takes the indexed stage-initialization call at `0x100ff7`.
-It completes stage setup and runs 861 guest updates before reaching the
-40,000,000-operation diagnostic budget at `0x132ca4`. The partial compositor
-is not yet a playable frontend. To check the scripted path,
-run `python3 tools/check_native_checkpoint.py path/to/ga2-settings.bin.txt --coin-test`.
-This is a deterministic diagnostic, not interactive controls.
+The scripted Start reaches Player Select and runs 861 guest updates before
+reaching the 40,000,000-operation diagnostic budget at `0x132ca4`. It does not
+confirm the character; use `check_native_play.py` for that end-to-end path.
+To check the coin-only path, run
+`python3 tools/check_native_checkpoint.py path/to/ga2-settings.bin.txt --coin-test`.

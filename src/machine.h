@@ -52,12 +52,13 @@ struct Machine {
     std::uint64_t next_frame = frame_clocks;
     std::array<std::uint64_t, 2> irq_deadline{};
     bool scripted_coin_start = false;
+    unsigned live_service_pressed = 0;
     void update_scripted_inputs(unsigned frame) {
         if (!scripted_coin_start) return;
         constexpr unsigned coin1 = 0x04, start1 = 0x10;
         const unsigned pressed = (frame >= 310 && frame < 312 ? coin1 : 0)
             | (frame >= 315 && frame < 317 ? start1 : 0);
-        io_inputs[4] = (io_inputs[4] | coin1 | start1) & ~pressed;
+        io_inputs[4] = (io_inputs[4] | coin1 | start1) & ~(pressed | live_service_pressed);
     }
 
     std::uint32_t boot_poll_tests = 0;
@@ -300,6 +301,16 @@ struct Machine {
         set_half(dest, static_cast<std::uint16_t>(lhs - source));
     }
 
+    void negate_half(unsigned dest, std::uint16_t source) {
+        compare_half_values(0, source);
+        set_half(dest, static_cast<std::uint16_t>(0 - source));
+    }
+
+    void negate_half_at(std::uint32_t dest, std::uint16_t source) {
+        compare_half_values(0, source);
+        write16(dest, static_cast<std::uint16_t>(0 - source));
+    }
+
     void subtract_half_at(std::uint32_t dest, std::uint16_t source) {
         const auto lhs = read16(dest);
         compare_half_values(lhs, source);
@@ -439,6 +450,15 @@ struct Machine {
         return result;
     }
 
+    void add_carry_word(unsigned dest, std::uint32_t source) {
+        const auto lhs = r[dest];
+        const auto wide = std::uint64_t(lhs) + source + ((psw >> 3) & 1u);
+        const auto result = static_cast<std::uint32_t>(wide);
+        const bool overflow = (~(lhs ^ source) & (lhs ^ result) & 0x80000000u) != 0;
+        r[dest] = result;
+        psw = (psw & ~15u) | word_sz(result) | (overflow ? 4u : 0u) | (wide >> 32 ? 8u : 0u);
+    }
+
     void add_word(unsigned dest, std::uint32_t source) {
         r[dest] = add_word_values(r[dest], source);
     }
@@ -486,6 +506,12 @@ struct Machine {
         psw = (psw & ~15u) | word_sz(result) | (carry ? 8u : 0u);
     }
 
+    void toggle_bit_at(std::uint32_t address, unsigned bit) {
+        const auto value = read32(address);
+        test_bit(value, bit);
+        write32(address, value ^ (1u << bit));
+    }
+
     void set_bit_at(std::uint32_t address, unsigned bit, bool set = true) {
         if (bit >= 32) throw std::runtime_error("unmodeled bit index");
         const auto value = read32(address);
@@ -523,8 +549,18 @@ struct Machine {
         write8(dest, value);
     }
 
+    void add_byte_at(std::uint32_t dest, std::uint8_t source) {
+        write8(dest, add_bytes(read8(dest), source));
+    }
+
     void increment_byte_at(std::uint32_t dest) {
         write8(dest, add_bytes(read8(dest), 1));
+    }
+
+    void multiply_signed_byte(unsigned dest, std::uint32_t source) {
+        const auto product = static_cast<std::int8_t>(r[dest]) * static_cast<std::int8_t>(source);
+        logic_byte(dest, static_cast<std::uint8_t>(product));
+        if (static_cast<std::uint32_t>(product) >> 8) psw |= 4u;
     }
 
     void logic_byte(unsigned dest, std::uint8_t value) {
@@ -542,6 +578,12 @@ struct Machine {
         const auto value = static_cast<std::uint8_t>(read8(dest) & mask);
         set_logic_byte_flags(value);
         write8(dest, value);
+    }
+
+    void xor_byte_at(std::uint32_t dest, std::uint8_t source) {
+        const auto value = static_cast<std::uint8_t>(read8(dest) ^ source);
+        write8(dest, value);
+        set_logic_byte_flags(value);
     }
 
     void or_byte_at(std::uint32_t dest, std::uint8_t mask) {
@@ -645,6 +687,12 @@ struct Machine {
     void not_word_postincrement(unsigned source, unsigned dest) {
         const auto value = ~r[source];
         store_postincrement_word_value(value, dest);
+        psw = (psw & ~7u) | word_sz(value);
+    }
+
+    void not_word_at(std::uint32_t dest, std::uint32_t source) {
+        const auto value = ~source;
+        write32(dest, value);
         psw = (psw & ~7u) | word_sz(value);
     }
 

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Serve a browser display and P1 controls for the native GA2 build."""
+import argparse
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE = Path(__file__).with_name('play_ga2.html')
+PPM_HEADER = b'P6\n416 224\n255\n'
+FRAME_BYTES = 416 * 224 * 3
+
+
+class Guest:
+    def __init__(self, eeprom):
+        self.eeprom = eeprom
+        self.process = None
+
+    def step(self, mask):
+        if self.process is None:
+            self.process = subprocess.Popen(
+                [str(ROOT / 'build/ga2_boot'), '--play-stream', '--eeprom', str(self.eeprom)],
+                cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.process.stdin.write(f'{mask}\n'.encode('ascii'))
+        self.process.stdin.flush()
+        if self.process.stdout.read(len(PPM_HEADER)) != PPM_HEADER:
+            raise RuntimeError('Native game stopped. Check the server terminal for the guest PC.')
+        pixels = self.process.stdout.read(FRAME_BYTES)
+        if len(pixels) != FRAME_BYTES:
+            raise RuntimeError('Native game returned an incomplete frame.')
+        return pixels
+
+    def close(self):
+        if self.process is not None:
+            self.process.stdin.close()
+            self.process.stdout.close()
+            self.process.terminate()
+            self.process.wait()
+            self.process = None
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_request(self, code='-', size='-'):
+        if self.path != '/frame' or str(code) != '200':
+            super().log_request(code, size)
+
+    def send_data(self, status, content_type, data):
+        self.send_response(status)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == '/':
+            self.send_data(200, 'text/html; charset=utf-8', PAGE.read_bytes())
+        else:
+            self.send_error(404)
+
+    def do_POST(self):
+        if self.path != '/frame':
+            self.send_error(404)
+            return
+        # A cross-site form cannot set this header, and no CORS access is granted.
+        if self.headers.get('X-GA2-Frame') != '1':
+            self.send_error(403)
+            return
+        length = self.headers.get('Content-Length', '')
+        if length not in ('1', '2', '3', '4'):
+            self.send_error(400, 'Invalid input size')
+            return
+        data = self.rfile.read(int(length))
+        if not data.isdigit() or int(data) > 1023:
+            self.send_error(400, 'Invalid input mask')
+            return
+        try:
+            pixels = self.server.guest.step(int(data))
+        except (OSError, RuntimeError) as error:
+            self.send_data(503, 'text/plain; charset=utf-8', str(error).encode())
+            return
+        self.send_data(200, 'application/octet-stream', pixels)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('eeprom', type=Path, help='128-byte initialized MAME settings dump')
+    parser.add_argument('--host', default='127.0.0.1')
+    parser.add_argument('--port', type=int, default=8765)
+    args = parser.parse_args()
+    eeprom = args.eeprom.resolve()
+    if not eeprom.is_file() or eeprom.stat().st_size != 128:
+        parser.error('EEPROM dump must be exactly 128 bytes')
+    for path in ('build/ga2_boot', 'build/roms/ga2_tiles.bin', 'build/roms/ga2_sprites.bin'):
+        if not (ROOT / path).is_file():
+            parser.error(f'{path} is missing; run make and make prep from the repository root')
+    guest = Guest(eeprom)
+    try:
+        with HTTPServer((args.host, args.port), Handler) as server:
+            server.guest = guest
+            print(f'GA2 running at http://{args.host}:{server.server_port}', flush=True)
+            server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        guest.close()
+
+
+if __name__ == '__main__':
+    main()

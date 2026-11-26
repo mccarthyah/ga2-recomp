@@ -1,6 +1,9 @@
 PYTHON ?= python3
 CXX ?= c++
 CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
+# Optimizing the very large generated control-flow graph is expensive; keep
+# the renderer optimized and make the translated unit independently tunable.
+LIFT_CXXFLAGS ?= -O0
 ROM ?= ga2.zip
 
 .PHONY: all run test prep verify clean FORCE
@@ -21,13 +24,16 @@ build/v25_startup.h: tools/lift_v25_startup.py tools/ga2_v25.py tools/ga2_rom.py
 	cmp -s $@.tmp $@ || mv $@.tmp $@
 	rm -f $@.tmp
 
-build/ga2_boot: src/main.cpp src/machine.h src/text_layer.h src/tile_preview.h build/reset.cpp build/v25_startup.h
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc -Ibuild src/main.cpp build/reset.cpp $(LDFLAGS) -o $@
+build/reset.o: build/reset.cpp src/machine.h
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LIFT_CXXFLAGS) -std=c++20 -Isrc -Ibuild -c $< -o $@
+
+build/ga2_boot: src/main.cpp src/machine.h src/text_layer.h src/tile_preview.h src/sprite_preview.h build/reset.o build/v25_startup.h
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc -Ibuild src/main.cpp build/reset.o $(LDFLAGS) -o $@
 
 run: all
 	./build/ga2_boot
 
-build/test_machine: tests/test_machine.cpp src/machine.h src/text_layer.h src/tile_preview.h | build
+build/test_machine: tests/test_machine.cpp src/machine.h src/text_layer.h src/tile_preview.h src/sprite_preview.h | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc $< $(LDFLAGS) -o $@
 
 test: all build/test_machine

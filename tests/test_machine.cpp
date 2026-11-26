@@ -122,6 +122,22 @@ int main() {
     text.mixer_regs[0x20] = 1;
     assert(tile_preview::pixel(text, tiles, 0, 0) == 0x1a);
 
+    // A one-word ROM sprite exercises canonical byte order, transparency and the mixer.
+    text.write16(0x400000, 0x010a);
+    text.write16(0x400002, 0x0102);
+    text.write16(0x400004, 1);
+    text.write16(0x400006, 8);
+    text.write16(0x400008, 5);
+    text.write16(0x40000a, 10);
+    text.write16(0x40000e, 0x20);
+    text.write16(0x400010, 0xc000);
+    const std::array<std::uint8_t, 4> sprite_rom{0x12, 0, 0, 0};
+    const auto sprite_frame = sprite_preview::render(text, sprite_rom);
+    assert(sprite_frame[5 * 416 + 10] == 0x21 && sprite_frame[5 * 416 + 11] == 0x22);
+    assert(sprite_frame[5 * 416 + 12] == 0xffff);
+    text.mixer_regs[0] = 4;
+    assert(tile_preview::pixel(text, tiles, 10, 5, sprite_frame[5 * 416 + 10]) == 0x21);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);
