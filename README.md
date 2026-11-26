@@ -139,8 +139,9 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x101b51` after 390,134 lifted operations, past the MAME-confirmed
-`0x130b5b` and further video RAM initialization. The traced indirect call
+`0x100aec` after 391,681 lifted operations, past the video RAM initialization
+and return from the first indirect boot call. The next call reads its target
+from work RAM at `2CA0[R25]`. The traced indirect call
 at `0x100aea` is statically dispatched to `0x100cc4` from its ROM table slot;
 the native code rejects any other target at this site.
 It passes the MAME-confirmed `0x101362` and can acknowledge the timer IRQ. The 8255 handshake modes and host controls are not modeled.

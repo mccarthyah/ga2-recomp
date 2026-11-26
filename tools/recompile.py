@@ -77,9 +77,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x74, 0x75):
+    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x69, 0x74, 0x75):
         target = (pc + take(2 if opcode in (0x74, 0x75) else 1, signed=True)) & MASK
-        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)'}[opcode]
+        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x69: '!(s.psw & 2)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x58, 0x5a):
         sub = take()
@@ -200,6 +200,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode in (0xb2, 0xab, 0xba):
         flags, mode = take(), take()
         reg = flags & 31
+        if opcode == 0xb2 and flags == 0x80 and mode == 0xf4:
+            value = take(2)
+            dest = cpp_address(take())
+            return cursor, f's.xor_half_at({dest}, {hx(value)});'
         if opcode == 0xba and flags == 0x80:
             src = cpp_address(mode)
             dest = cpp_address(take())
@@ -226,9 +230,14 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return cursor, '/* nop */'
     if opcode == 0x3a:
         flags = take()
+        if flags == 0x80:
+            mode = take()
+            if 0xe0 <= mode <= 0xef:
+                dest = cpp_address(take())
+                return cursor, f's.not_half_at({dest}, {hx(mode - 0xe0)});'
         if flags <= 0x1f:
             dest = cpp_address(take())
-            return cursor, f's.neg_half_at({dest}, s.r[{flags}]);'
+            return cursor, f's.not_half_at({dest}, s.r[{flags}]);'
     if opcode == 0x3c:
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 4:
@@ -310,6 +319,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd8:
         dest = cpp_address(take())
         return cursor, f's.increment_byte_at({dest});'
+    if opcode == 0xf2:
+        src = cpp_address(take())
+        return cursor, f's.test_half(s.read16({src}));'
     if opcode == 0xf3:
         mode = take()
         if mode >> 5 == 3:

@@ -197,10 +197,9 @@ struct Machine {
         psw = (psw & ~15u) | half_sz(result) | (overflow ? 4u : 0u) | (sum > 0xffff ? 8u : 0u);
     }
 
-    void neg_half_at(std::uint32_t dest, std::uint16_t source) {
-        const auto value = static_cast<std::uint16_t>(0u - source);
-        psw = (psw & ~15u) | half_sz(value) | (source == 0x8000 ? 4u : 0u)
-            | (source != 0 ? 8u : 0u);
+    void not_half_at(std::uint32_t dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(~source);
+        psw = (psw & ~7u) | half_sz(value);
         write16(dest, value);
     }
 
@@ -232,6 +231,12 @@ struct Machine {
         const auto value = read16(r[source]);
         r[source] += 2;
         r[dest] = value;
+    }
+
+    void xor_half_at(std::uint32_t dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(read16(dest) ^ source);
+        psw = (psw & ~7u) | half_sz(value);
+        write16(dest, value);
     }
 
     void xor_half(unsigned dest, std::uint16_t source) {

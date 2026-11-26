@@ -121,8 +121,9 @@ int main() {
     machine.copy_byte_to_half_postincrement(19, 18);
     assert(machine.sprite_control[1] == 0x81);
     assert(machine.r[19] == 0x200011 && machine.r[18] == 0x500004);
-    machine.neg_half_at(0x400000, 0x8000);
-    assert(machine.read16(0x400000) == 0x8000 && (machine.psw & 15) == 14);
+    machine.psw = 12;
+    machine.not_half_at(0x400000, 0x8000);
+    assert(machine.read16(0x400000) == 0x7fff && (machine.psw & 15) == 8);
 
     machine.write8(0x200030, 0x7f);
     machine.increment_byte_at(0x200030);
