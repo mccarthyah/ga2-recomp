@@ -7,12 +7,14 @@ import re
 import subprocess
 import sys
 
+from play_ga2 import default_exe
+
 
 def main():
     root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path, help='128-byte settings dump from MAME')
-    parser.add_argument('--exe', type=Path, default=root / 'build/ga2_boot')
+    parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--coin-test', action='store_true', help='verify the scripted coin/Start path')
     args = parser.parse_args()
     plan = json.loads(Path(__file__).with_name('boot_checkpoints.json').read_text(encoding='utf-8'))

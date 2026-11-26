@@ -254,7 +254,32 @@ composition are not applied. The captured-settings run currently yields 322
 nontransparent pixels in the earlier `0x1008ab` snapshot. This does not establish a rendered title
 screen or menu.
 
-### Play the opening of Scene 1 (WSL)
+### Play the opening of Scene 1 (native Windows)
+
+Requires CMake 3.20+, Windows Python 3.10+, and a C++20 compiler. For MSVC,
+install Visual Studio 2022 or its Build Tools with **Desktop development with
+C++** (VS Code alone does not install the compiler). Keep `ga2.zip` at the repo
+root and your existing EEPROM capture at `build/ga2-settings.bin.txt`.
+
+From PowerShell in the repo root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play-native.ps1
+```
+
+This builds `build/native/ga2_boot.exe`, prepares the ROM data and launches the
+same browser frontend without WSL. The execution policy applies only to that
+PowerShell process. Open **http://127.0.0.1:8765/**. Click **Boot game**, then
+press **Enter** at Player Select to confirm Stern. Use **arrows** to move and
+**Z/X/C** for the action buttons. Add `-Test` to the command to run CTest and
+the movement replay instead. `-Eeprom` accepts a different capture path.
+
+For LAN play add `-ListenAddress 0.0.0.0` and browse to the Windows PC IP on
+port `8765`. Native Windows play does not need a WSL port forward, but Windows
+Firewall may still block inbound access. Only expose it to trusted devices:
+the browser frontend has no authentication and shares one session.
+
+### Play the opening of Scene 1 (Linux / WSL)
 
 From the repo root in Ubuntu/WSL, with `ga2.zip` and your initialized 128-byte
 `ga2-settings.bin.txt` capture:

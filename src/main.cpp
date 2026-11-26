@@ -10,6 +10,12 @@
 #include <string_view>
 #include <string>
 
+#ifdef _WIN32
+#include <cstdio>
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 namespace {
 std::vector<std::uint8_t> load_graphics(const char* path, std::size_t size) {
     std::vector<std::uint8_t> bytes(size);
@@ -21,6 +27,11 @@ std::vector<std::uint8_t> load_graphics(const char* path, std::size_t size) {
 }
 
 int play_stream(Machine& machine) {
+#ifdef _WIN32
+    // The PPM protocol contains raw RGB bytes, including literal LF bytes.
+    if (_setmode(_fileno(stdout), _O_BINARY) == -1)
+        throw std::runtime_error("could not set stdout to binary mode");
+#endif
     const auto tiles = load_graphics("build/roms/ga2_tiles.bin", 0x400000);
     const auto sprites = load_graphics("build/roms/ga2_sprites.bin", 0x1000000);
     machine.scripted_coin_start = true;

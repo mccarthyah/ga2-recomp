@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Serve a browser display and P1 controls for the native GA2 build."""
 import argparse
+import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import subprocess
@@ -12,15 +13,23 @@ PPM_HEADER = b'P6\n416 224\n255\n'
 FRAME_BYTES = 416 * 224 * 3
 
 
+def default_exe():
+    if os.name == 'nt':
+        return ROOT / 'build/native/ga2_boot.exe'
+    make_exe = ROOT / 'build/ga2_boot'
+    return make_exe if make_exe.is_file() else ROOT / 'build/native/ga2_boot'
+
+
 class Guest:
-    def __init__(self, eeprom):
+    def __init__(self, eeprom, exe):
         self.eeprom = eeprom
+        self.exe = exe
         self.process = None
 
     def step(self, mask):
         if self.process is None:
             self.process = subprocess.Popen(
-                [str(ROOT / 'build/ga2_boot'), '--play-stream', '--eeprom', str(self.eeprom)],
+                [str(self.exe), '--play-stream', '--eeprom', str(self.eeprom)],
                 cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.process.stdin.write(f'{mask}\n'.encode('ascii'))
         self.process.stdin.flush()
@@ -94,16 +103,18 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path, help='128-byte initialized MAME settings dump')
+    parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
     eeprom = args.eeprom.resolve()
     if not eeprom.is_file() or eeprom.stat().st_size != 128:
         parser.error('EEPROM dump must be exactly 128 bytes')
-    for path in ('build/ga2_boot', 'build/roms/ga2_tiles.bin', 'build/roms/ga2_sprites.bin'):
-        if not (ROOT / path).is_file():
-            parser.error(f'{path} is missing; run make and make prep from the repository root')
-    guest = Guest(eeprom)
+    exe = args.exe.resolve()
+    for path in (exe, ROOT / 'build/roms/ga2_tiles.bin', ROOT / 'build/roms/ga2_sprites.bin'):
+        if not path.is_file():
+            parser.error(f'{path} is missing; build and prepare the ROMs first (see README)')
+    guest = Guest(eeprom, exe)
     try:
         with PlayServer((args.host, args.port), Handler) as server:
             server.guest = guest
