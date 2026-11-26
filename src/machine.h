@@ -199,13 +199,20 @@ struct Machine {
         write16(address, value);
     }
 
-    void add_half(unsigned dest, std::uint16_t source) {
-        const auto lhs = static_cast<std::uint16_t>(r[dest]);
+    std::uint16_t add_half_values(std::uint16_t lhs, std::uint16_t source) {
         const unsigned sum = unsigned(lhs) + source;
         const auto result = static_cast<std::uint16_t>(sum);
         const bool overflow = (~(lhs ^ source) & (lhs ^ result) & 0x8000) != 0;
-        set_half(dest, result);
         psw = (psw & ~15u) | half_sz(result) | (overflow ? 4u : 0u) | (sum > 0xffff ? 8u : 0u);
+        return result;
+    }
+
+    void add_half(unsigned dest, std::uint16_t source) {
+        set_half(dest, add_half_values(r[dest], source));
+    }
+
+    void add_half_at(std::uint32_t dest, std::uint16_t source) {
+        write16(dest, add_half_values(read16(dest), source));
     }
 
     void not_half_at(std::uint32_t dest, std::uint16_t source) {
