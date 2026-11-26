@@ -80,6 +80,14 @@ int main() {
     machine.rotate_byte_through_carry(0, -1);
     assert(machine.r[0] == 0x12340080 && machine.psw == 10);
 
+    machine.r[9] = static_cast<std::uint32_t>(-19);
+    machine.psw = 12;
+    machine.divide_word(9, 6);
+    assert(machine.r[9] == 0xfffffffdu && machine.psw == 10);
+    machine.r[9] = 0x80000000u;
+    machine.divide_word(9, -1);
+    assert(machine.r[9] == 0x80000000u && machine.psw == 14);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);

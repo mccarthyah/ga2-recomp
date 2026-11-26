@@ -145,12 +145,15 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.and_word({flags & 31}, {hx(value)});'
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.and_word({mode & 31}, s.r[{flags & 31}]);'
-    if opcode == 0x8a and take() == 0x80:
-        mode = take()
+    if opcode == 0x8a:
+        flags, mode = take(), take()
         if mode == 0xf4 or 0xe0 <= mode <= 0xef:
             value = take(2) if mode == 0xf4 else mode - 0xe0
-            dest = cpp_address(take())
-            return cursor, f's.or_half_at({dest}, {hx(value)});'
+            if flags >> 5 == 1:
+                return cursor, f's.or_half({flags & 31}, {hx(value)});'
+            if flags == 0x80:
+                dest = cpp_address(take())
+                return cursor, f's.or_half_at({dest}, {hx(value)});'
     if opcode == 0xa2:
         flags, mode = take(), take()
         if flags == 0x80 and mode == 0xf4:
@@ -311,10 +314,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 src = f's.read8({cpp_address(mode)})'
             dest = f's.read8({cpp_address(take())})' if flags == 0x80 else f's.r[{flags & 31}]'
             return cursor, f's.compare_byte({dest}, {src});'
-    if opcode == 0xbc and take() == 0x80 and take() == 0xf4:
-        source = take(4)
-        dest = cpp_address(take())
-        return cursor, f's.compare_word(s.read32({dest}), {hx(source)});'
+    if opcode == 0xbc:
+        flags, mode = take(), take()
+        if mode == 0xf4 and (flags == 0x80 or flags >> 5 == 1):
+            source = take(4)
+            dest = f's.read32({cpp_address(take())})' if flags == 0x80 else f's.r[{flags & 31}]'
+            return cursor, f's.compare_word({dest}, {hx(source)});'
     if opcode in (0x8c, 0x95, 0x2c):
         flags, mode = take(), take()
         helper = {0x8c: 'or_word', 0x95: 'multiply_unsigned_word', 0x2c: 'reverse_word_bytes'}[opcode]
@@ -417,6 +422,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             dest = mode & 31
             operator = {0xa0: '&', 0x88: '|', 0xb0: '^'}[opcode]
             return cursor, f's.logic_byte({dest}, s.r[{dest}] {operator} s.r[{flags & 31}]);'
+    if opcode == 0xa5:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            return cursor, f's.divide_word({flags & 31}, {hx(mode - 0xe0)});'
     if opcode == 0xb6:
         flags, mode = take(), take()
         if flags >> 5 == 1 and (flags & 31) < 31 and 0xe1 <= mode <= 0xef:

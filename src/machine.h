@@ -203,6 +203,12 @@ struct Machine {
         write16(dest, value);
     }
 
+    void or_half(unsigned dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(r[dest] | source);
+        set_half(dest, value);
+        psw = (psw & ~7u) | half_sz(value);
+    }
+
     void or_half_at(std::uint32_t dest, std::uint16_t source) {
         const auto value = static_cast<std::uint16_t>(read16(dest) | source);
         psw = (psw & ~7u) | half_sz(value);
@@ -540,6 +546,13 @@ struct Machine {
         const auto value = ~source;
         r[dest] = value;
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
+    }
+
+    void divide_word(unsigned dest, std::int32_t divisor) {
+        const bool overflow = r[dest] == 0x80000000u && divisor == -1;
+        if (divisor && !overflow)
+            r[dest] = static_cast<std::int32_t>(r[dest]) / divisor;
+        psw = (psw & ~7u) | word_sz(r[dest]) | (overflow ? 4u : 0u);
     }
 
     void divide_unsigned_extended(unsigned dest, std::uint32_t divisor) {
