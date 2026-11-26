@@ -75,6 +75,7 @@ if ($Batch) {
     if (@($pcs | Select-Object -Unique).Count -ne $pcs.Count) {
         throw 'Each checkpoint must be distinct, including -StopPc.'
     }
+    if ($pcs.Count -gt 65) { throw 'At most 64 intermediate checkpoints are supported.' }
     $runName = 'batch-' + [guid]::NewGuid().ToString('N')
     $runDir = Join-Path $output $runName
     New-Item -ItemType Directory -Path $runDir | Out-Null
@@ -88,6 +89,9 @@ if ($Batch) {
         $scriptLines += 'observe :mainpcb:mcu'
         $scriptLines += "trace $runName/ga2-v25.log.txt,:mainpcb:mcu"
     }
+    # Stamp intermediate checkpoints once, even when they sit in hot loops.
+    # temp0 is reserved for the focused trace's start/stop gate.
+    $scriptLines += @('do temp1=0', 'do temp2=0')
     for ($i = 0; $i -lt $pcs.Count; $i++) {
         $pc = $pcs[$i]
         # Only the breakpoint action can create this one-byte marker.
@@ -108,6 +112,10 @@ if ($Batch) {
         } elseif ($TraceFromPc -and $i -eq $pcs.Count - 1) {
             # Ignore early hits of the stop PC before tracing has started.
             $scriptLines += "bpset $pc,temp0,{$action}"
+        } elseif ($i -lt $pcs.Count - 1) {
+            $register = if ($i -lt 32) { 'temp1' } else { 'temp2' }
+            $bit = (1L -shl ($i % 32)).ToString('x')
+            $scriptLines += "bpset $pc,!($register&$bit),{do $register=$register|$bit; $action}"
         } else {
             $scriptLines += "bpset $pc,1,{$action}"
         }
