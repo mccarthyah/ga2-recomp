@@ -19,6 +19,7 @@
   <button type="button" data-input="32" disabled>↑ Up</button>
   <button type="button" data-input="16" disabled>↓ Down</button>
   <button type="button" data-input="64" disabled>→ Right</button>
+  <a id="debug" download="ga2-debug.txt" hidden>Download debug report</a>
   <output id="input">P1 sent: none</output>
 </p>
 <p>Click the game picture to focus it. <kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> Attack · <kbd>X</kbd> Jump · <kbd>C</kbd> Magic · <kbd>5</kbd> Coin</p>
@@ -28,6 +29,8 @@ const button = document.querySelector('#boot');
 const confirmButton = document.querySelector('#confirm');
 const message = document.querySelector('#status');
 const indicator = document.querySelector('#input');
+const debugLink = document.querySelector('#debug');
+let debugUrl;
 const movementButtons = document.querySelectorAll('[data-input]');
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -72,7 +75,18 @@ async function nextFrame(boot = false) {
       if (frames === 1) pulses.delete(key); else pulses.set(key, frames - 1);
     }
     const result = await fetch(boot ? '/boot' : '/frame', {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
-    if (!result.ok) throw new Error(await result.text());
+    if (!result.ok) {
+      if (!result.headers.get('Content-Type')?.includes('application/json')) {
+        throw new Error(await result.text());
+      }
+      const failure = await result.json();
+      if (failure.replay) {
+        debugUrl = URL.createObjectURL(new Blob([JSON.stringify(failure.replay)], {type: 'text/plain'}));
+        debugLink.href = debugUrl;
+        debugLink.hidden = false;
+      }
+      throw new Error(failure.error);
+    }
     const width = Number(result.headers.get('X-GA2-Width')) || 416;
     if (width !== 320 && width !== 416) throw new Error('Invalid frame width');
     if (canvas.width !== width) {
@@ -98,6 +112,9 @@ async function nextFrame(boot = false) {
   }
 }
 button.onclick = () => {
+  if (debugUrl) URL.revokeObjectURL(debugUrl);
+  debugUrl = undefined;
+  debugLink.hidden = true;
   clearInput();
   indicator.textContent = 'P1 sent: none';
   active = true;

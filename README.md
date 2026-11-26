@@ -351,3 +351,13 @@ EEPROM and build. With a newer build, rerunning that report checks whether the
 previous failure is gone. This is a bounded input explorer, not a bot that
 understands the stage; it may get stuck or die. There is no invincibility mode
 or automatic detection of a guest that stops progressing but still emits frames.
+
+For a batch, upload only `build/playtest/ga2-debug.txt`: it collects one
+replay per distinct stop, including callback targets, and counts duplicates.
+`--replay` accepts this bundle as well as individual reports. Save or upload
+it before starting another batch, which replaces the bundle.
+
+For manual browser play, click **Download debug report** if the guest stops,
+then upload the downloaded `ga2-debug.txt`. It records the input sequence
+since **Boot game**, including the input that hit the stop. Download it before
+restarting. Neither report includes ROM or EEPROM bytes.

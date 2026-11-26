@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Serve a browser display and P1 controls for the native GA2 build."""
 import argparse
+import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -124,12 +125,21 @@ class Handler(BaseHTTPRequestHandler):
         if not data.isdigit() or int(data) > 1023:
             self.send_error(400, 'Invalid input mask')
             return
+        if self.path == '/boot':
+            self.server.inputs.clear()
+        mask = int(data)
+        if len(self.server.inputs) < 100001:
+            self.server.inputs.append(mask)
         try:
             if self.path == '/boot':
                 self.server.guest.close()
-            width, pixels = self.server.guest.step(int(data))
+            width, pixels = self.server.guest.step(mask)
         except (OSError, RuntimeError) as error:
-            self.send_data(503, 'text/plain; charset=utf-8', str(error).encode())
+            inputs = self.server.inputs
+            replay = {'seed': 0, 'source': 'browser', 'guest_error': str(error),
+                      'completed_frames': len(inputs) - 1, 'inputs': inputs} if len(inputs) <= 100000 else None
+            data = json.dumps({'error': str(error), 'replay': replay}).encode()
+            self.send_data(503, 'application/json; charset=utf-8', data)
             return
         self.send_data(200, 'application/octet-stream', pixels, width=width)
 
@@ -152,6 +162,7 @@ def main():
     try:
         with PlayServer((args.host, args.port), Handler) as server:
             server.guest = guest
+            server.inputs = []
             print(f'GA2 running at http://{args.host}:{server.server_port}', flush=True)
             server.serve_forever()
     except KeyboardInterrupt:

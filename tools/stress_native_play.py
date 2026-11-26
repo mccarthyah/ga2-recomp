@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import random
+import re
+import re
 import struct
 import subprocess
 import zlib
@@ -72,6 +74,8 @@ def record_stop(exe, eeprom, output, seed, masks, result):
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             print(f'Screenshot unavailable: {error}', flush=True)
 
+    return report
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -91,22 +95,44 @@ def main():
             raise ValueError('EEPROM capture must be 128 bytes')
         if args.replay:
             report = json.loads(args.replay.read_text(encoding='utf-8'))
-            masks = report['inputs']
-            if not isinstance(masks, list) or not 1 <= len(masks) <= 100000 or any(
-                    type(mask) is not int or not 0 <= mask <= 1023 for mask in masks):
-                raise ValueError('Invalid replay input masks')
-            scenarios = [(int(report['seed']), masks)]
+            scenarios = []
+            for entry in report.get('stops', [report]):
+                masks = entry['inputs']
+                if not isinstance(masks, list) or not 1 <= len(masks) <= 100000 or any(
+                        type(mask) is not int or not 0 <= mask <= 1023 for mask in masks):
+                    raise ValueError('Invalid replay input masks')
+                scenarios.append((int(entry['seed']), masks))
         else:
             scenarios = ((seed, scenario(seed, args.frames)) for seed in range(args.seed, args.seed + args.runs))
-        stops = 0
+        stop_count = 0
+        unique = {}
+        args.output.mkdir(parents=True, exist_ok=True)
+        bundle = args.output / 'ga2-debug.txt'
+
+        def write_bundle():
+            temporary = bundle.with_suffix('.tmp')
+            temporary.write_text(json.dumps({'format': 1, 'stops': list(unique.values())}, indent=2) + '\n', encoding='utf-8')
+            temporary.replace(bundle)
+
+        write_bundle()
         for seed, masks in scenarios:
             print(f'Seed {seed}: running {len(masks)} frames', flush=True)
             result = execute(exe, eeprom, masks)
             if result.returncode or result.stdout != b'\n' * len(masks):
-                record_stop(exe, eeprom, args.output, seed, masks, result)
-                stops += 1
-        print(f'Finished: {stops} stopped run(s).', flush=True)
-        return int(stops != 0)
+                stop_count += 1
+                error = result.stderr.decode(errors='replace').strip()
+                signature = '\n'.join(re.findall(r'^(?:Guest stopped|.*(?:callback|tail) target:).*$', error, re.MULTILINE)) or error or str(result.returncode)
+                if signature in unique:
+                    unique[signature]['occurrences'] += 1
+                    print('Duplicate stop; keeping the first replay.', flush=True)
+                else:
+                    unique[signature] = record_stop(exe, eeprom, args.output, seed, masks, result)
+                    unique[signature]['occurrences'] = 1
+                write_bundle()
+        print(f'Finished: {stop_count} stopped run(s), {len(unique)} unique.', flush=True)
+        if unique:
+            print(f'Upload this one file: {bundle.resolve()}', flush=True)
+        return int(stop_count != 0)
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         parser.exit(2, f'Playtest runner failed: {error}\n')
 
