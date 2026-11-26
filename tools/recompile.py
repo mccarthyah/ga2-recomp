@@ -184,6 +184,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.set_half({flags & 31}, static_cast<std::int8_t>(s.read8({src})));'
     if opcode == 0x0b:
         flags, mode = take(), take()
+        if flags == 0xc0 and mode >> 5 == 4:
+            dest = cpp_address(take())
+            return cursor, (f'{{ const auto value = s.read_byte_postincrement({mode & 31}); '
+                            f's.write16({dest}, value); }}')
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.set_half({mode & 31}, static_cast<std::uint8_t>(s.r[{flags & 31}]));'
         if flags <= 0x1f and mode < 0x80:
             dest = cpp_address(mode)
             return cursor, f's.write16({dest}, static_cast<std::uint8_t>(s.r[{flags}]));'
@@ -605,6 +611,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.r[{flags & 31}] = static_cast<std::int8_t>(s.read8({src}));'
     if opcode == 0xaa:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 6:
+            src = indexed_address(mode, 2)
+            return cursor, f's.subtract_half({flags & 31}, s.read16({src}));'
         if flags == 0x80 and mode == 0xf4:
             value = take(2)
             dest = cpp_address(take())
@@ -962,6 +971,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                             f'(s.read_half_postincrement({mode & 31}));')
     if opcode == 0x1d:
         flags, mode = take(), take()
+        if flags <= 0x1f and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, f's.write32({dest}, static_cast<std::uint16_t>(s.r[{flags}]));'
         if flags >> 5 == 3 and mode >> 5 == 6:
             src = indexed_address(mode, 2)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
@@ -975,7 +987,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1):
+    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
             0x1329b0: (0, 0x7a, 3, 11, 10),
@@ -993,6 +1005,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x105b3c: (3, 0x7a, 3, 14, 0x19fc),
             0x0729bc: (0, 0x7a, 3, 102, 0x1ff3),
             0x0732c1: (1, 0x7a, 3, 4, 0x1814),
+            0x11d148: (1, 0xd6, 6, 4, 7),
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
@@ -1402,10 +1415,11 @@ def main():
                        0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
                        0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b,
                        0x06fae6, 0x06fb78, 0x06fc7a, 0x06fbf6, 0x06fd03, 0x06fd7e,
-                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052),
+                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052, 0x135313, 0x11d070, 0x11d0d7, 0x11c948),
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
-            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf),
+            0x11c4ee: (0x073a89,),
+            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490),
             0x101056: (0x103f89, 0x102905, 0x102947, 0x104042),
         }
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,

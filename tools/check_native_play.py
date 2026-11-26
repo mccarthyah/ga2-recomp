@@ -38,6 +38,22 @@ def run(eeprom, exe, direction, *, selecting=False, action=False):
     return width, result.stdout[start:start + size]
 
 
+def check_moving_magic(eeprom, exe, direction, cast):
+    # Cast after approaching scene objects; casting in place misses the hit callback.
+    masks = []
+    for frame in range(cast + 500):
+        move = direction if 850 <= frame < cast + 120 else 0
+        spell = 4 if cast <= frame < cast + 10 else 0
+        mask = 256 if 100 <= frame < 110 else move | spell
+        masks.append(str(mask | 1024))
+    result = subprocess.run(
+        [str(exe), '--play-stream', '--eeprom', str(eeprom)],
+        cwd=ROOT, input=('\n'.join(masks) + '\n').encode(),
+        stdout=subprocess.PIPE, check=True, timeout=60)
+    if result.stdout != b'\n' * len(masks):
+        raise ValueError('Moving magic replay did not complete')
+
+
 def hero_position(frame):
     width, pixels = frame
     # At this replay checkpoint, Stern's blue kit is the only saturated blue
@@ -80,6 +96,8 @@ def main():
             width, _ = run(eeprom, exe, action, action=True)
             if width != 320:
                 raise ValueError(f'Expected Scene 1 320-pixel video mode, got {width}')
+        for direction, cast in ((64, 950), (96, 950), (80, 950), (96, 1200)):
+            check_moving_magic(eeprom, exe, direction, cast)
         if args.dump:
             width, pixels = moving
             args.dump.write_bytes(f'P6\n{width} 224\n255\n'.encode() + pixels)
