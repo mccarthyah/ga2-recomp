@@ -601,6 +601,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
             width = 'byte' if opcode == 0xa9 else 'word'
             return cursor, f's.shift_{width}({flags & 31}, {count});'
+    if opcode == 0xbd:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and mode == 0xf4:
+            count = take(signed=True)
+            if -32 < count < 0:
+                return cursor, f's.shift_word_signed_right({flags & 31}, {-count});'
     if opcode in (0x83, 0xbb):
         flags, mode = take(), take()
         if opcode == 0x83 and flags >> 5 == 2 and mode >> 5 == 3:
@@ -652,6 +658,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.add_{width}({mode & 31}, s.r[{flags & 31}]);'
     if opcode in (0xa0, 0x88, 0xb0):
         flags, mode = take(), take()
+        if opcode == 0x88 and flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            reg = flags & 31
+            return cursor, f's.logic_byte({reg}, s.r[{reg}] | s.read8({src}));'
         if opcode == 0x88 and flags >> 5 == 3 and mode >> 5 == 4:
             reg = flags & 31
             return cursor, (f'{{ const auto value = s.read_byte_postincrement({mode & 31}); '
@@ -675,6 +685,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.multiply_signed_word({mode & 31}, s.r[{flags & 31}]);'
+    if opcode == 0xa1:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and 0xe1 <= mode <= 0xef:
+            reg = flags & 31
+            return cursor, f's.logic_byte({reg}, static_cast<std::int8_t>(s.r[{reg}]) / {mode - 0xe0});'
     if opcode == 0xa3:
         flags, mode = take(), take()
         if flags >> 5 == 1 and mode == 0xf4:
@@ -697,6 +712,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.xor_word({flags & 31}, {mode & 31});'
     if opcode == 0x1c:
         flags, mode = take(), take()
+        if flags >> 5 == 1 and mode == 0xf4:
+            value = take(2, signed=True)
+            return cursor, f's.r[{flags & 31}] = {hx(value & 0xffffffff)};'
+        if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            return cursor, f's.r[{flags & 31}] = {mode - 0xe0};'
         if flags >> 5 == 3 and mode >> 5 == 6:
             src = indexed_address(mode, 2)
             return cursor, f's.r[{flags & 31}] = static_cast<std::int16_t>(s.read16({src}));'
@@ -721,13 +741,14 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d):
+    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
             0x1329b0: (0, 0x7a, 3, 11, 10),
             0x060153: (0, 0x7a, 3, 6, 7),
             0x130d5d: (4, 0x7a, 3, 10, 7),
             0x10399d: (0, 0x7a, 3, 34, 0x180b),
+            0x064208: (0, 0x7a, 3, 7, 7),
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
@@ -1057,7 +1078,7 @@ def main():
                                         tuple(int.from_bytes(rom[i:i+4], "little")
                                               for i in range(0x100100, 0x100114, 4)),
                                         {pc: int.from_bytes(rom[slot:slot+4], "little")
-                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))} | {0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266), 0x132945: (0x138196, 0x13847d, 0x1382e9)}), encoding='utf-8')
+                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))} | {0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266), 0x132945: (0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764), 0x101056: 0x103f89}), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:

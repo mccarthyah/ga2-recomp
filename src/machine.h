@@ -457,6 +457,13 @@ struct Machine {
         psw = (psw & ~8u) | (carry ? 8u : 0u);
     }
 
+    void shift_word_signed_right(unsigned dest, unsigned count) {
+        const auto value = r[dest];
+        const auto result = static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> count);
+        r[dest] = result;
+        psw = (psw & ~15u) | word_sz(result) | (((value >> (count - 1)) & 1u) << 3);
+    }
+
     void shift_word(unsigned dest, int count) {
         const auto value = r[dest];
         bool carry = false;
