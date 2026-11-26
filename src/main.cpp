@@ -55,6 +55,10 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x11c4ee) std::cerr << "Magic effect callback target: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x729bc) std::cerr << "Indexed jump offset: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x64748) std::cerr << "Object tail target: 0x" << machine.r[10] << '\n';
+    if (machine.pc == 0x92c1d) std::cerr << "Combat callback target: 0x" << machine.r[0] << '\n';
+    if (machine.pc == 0x7659d) std::cerr << "Combat tail target: 0x" << machine.r[10] << '\n';
+    if (machine.pc == 0x105315) std::cerr << "Combat tail target: 0x" << machine.r[10] << '\n';
+    if (machine.pc == 0x1117da) std::cerr << "Combat tail target: 0x" << machine.r[12] << '\n';
     if (machine.pc == 0x64cc5) std::cerr << "Player callback target: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x105b3c) std::cerr << "Index R3: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x134c18) std::cerr << "Gameplay callback target: 0x" << machine.r[10] << '\n';
