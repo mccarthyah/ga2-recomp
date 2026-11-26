@@ -215,6 +215,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             value = take(2)
             dest = cpp_address(take())
             return cursor, f's.xor_half_at({dest}, {hx(value)});'
+        if opcode == 0xba and flags <= 0x1f:
+            dest = cpp_address(mode)
+            return cursor, f's.compare_half_values(s.read16({dest}), s.r[{flags}]);'
         if opcode == 0xba and flags == 0x80:
             src = hx(take(2)) if mode == 0xf4 else f's.read16({cpp_address(mode)})'
             dest = cpp_address(take())
