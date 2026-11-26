@@ -11,17 +11,19 @@
 
 int main(int argc, char** argv) {
     bool check = false;
+    bool coin_test = false;
     const char* seed_path = nullptr;
     const char* text_path = nullptr;
     const char* tile_path = nullptr;
     for (int i = 1; i < argc; ++i) {
         const std::string_view option = argv[i];
         if (option == "--check" && argc == 2) check = true;
+        else if (option == "--coin-test" && !coin_test) coin_test = true;
         else if (option == "--eeprom" && !seed_path && i + 1 < argc) seed_path = argv[++i];
         else if (option == "--dump-text" && !text_path && i + 1 < argc) text_path = argv[++i];
         else if (option == "--dump-tiles" && !tile_path && i + 1 < argc) tile_path = argv[++i];
         else {
-            std::cerr << "Usage: ga2_boot [--check | [--eeprom <RAM dump>] [--dump-text <PPM path>] [--dump-tiles <PPM path>]]\n";
+            std::cerr << "Usage: ga2_boot [--check | [--eeprom <RAM dump>] [--dump-text <PPM path>] [--dump-tiles <PPM path>] [--coin-test]]\n";
             return 2;
         }
     }
@@ -33,6 +35,7 @@ int main(int argc, char** argv) {
             file.peek() != std::ifstream::traits_type::eof())
             throw std::runtime_error("expected build/program.bin; run make from the repository root");
         Machine machine(image);
+        machine.scripted_coin_start = coin_test;
         v25_startup(machine);
         if (seed_path) {
             std::ifstream seed(seed_path, std::ios::binary);
@@ -63,6 +66,8 @@ int main(int argc, char** argv) {
                   << std::hex << "Stopped at 0x" << machine.pc << ": " << reason << '\n'
                   << "SBR=0x" << machine.pr[5] << " SP=0x" << machine.r[31]
                   << " R25=0x" << machine.r[25] << " R10=0x" << machine.r[10] << '\n';
+        if (machine.pc == 0x132945)
+            std::cout << std::hex << "Object callback target: 0x" << machine.read32(machine.r[20] + 2) << '\n';
         if (machine.boot_poll_tests) {
             std::cout << std::dec << "Boot poll: " << machine.boot_poll_tests << " tests, "
                       << machine.boot_poll_exits << " exits; first/last exit operation: "

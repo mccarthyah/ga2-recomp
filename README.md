@@ -139,7 +139,7 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x138565` after 11,137,017 lifted operations, after completing the sprite
+`0x132945` after 12,211,671 lifted operations, after completing the sprite
 command setup path reached via the MAME-confirmed `0x13299b`.
 The native runner takes the guarded call from `0x138068` to the trace-confirmed
 `0x1380b0` and completes its object setup routine. Native diagnostics
@@ -269,3 +269,11 @@ blending, and display blanking. It is not a verified full frame or menu.
 The captured-settings run now reaches guest attract-mode graphics: a partial
 composition shows the fire background, `INSERT COIN(S)`, and `Credit 0`.
 This is not yet a playable or MAME-verified full frame.
+
+### Exercise coin input locally
+
+Add `--coin-test` to the captured-EEPROM run to pulse the board’s active-low
+P1 coin and start lines on delivered vblanks 310–311 and 315–316, respectively.
+The coin pulse enters the guest’s alternate input-handling path; execution
+currently stops at `0x1334ac` before the scheduled start pulse. This is a
+deterministic diagnostic, not interactive controls.

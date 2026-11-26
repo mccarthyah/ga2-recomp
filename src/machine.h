@@ -51,6 +51,15 @@ struct Machine {
     std::uint64_t next_vblank = frame_clocks * 224 / 262;
     std::uint64_t next_frame = frame_clocks;
     std::array<std::uint64_t, 2> irq_deadline{};
+    bool scripted_coin_start = false;
+    void update_scripted_inputs(unsigned frame) {
+        if (!scripted_coin_start) return;
+        constexpr unsigned coin1 = 0x04, start1 = 0x10;
+        const unsigned pressed = (frame >= 310 && frame < 312 ? coin1 : 0)
+            | (frame >= 315 && frame < 317 ? start1 : 0);
+        io_inputs[4] = (io_inputs[4] | coin1 | start1) & ~pressed;
+    }
+
     std::uint32_t boot_poll_tests = 0;
     std::uint32_t boot_poll_exits = 0;
     std::uint32_t boot_first_exit = 0;
@@ -434,6 +443,7 @@ struct Machine {
     }
 
     void set_bit_at(std::uint32_t address, unsigned bit, bool set = true) {
+        if (bit >= 32) throw std::runtime_error("unmodeled bit index");
         const auto value = read32(address);
         test_bit(value, bit);
         const auto mask = 1u << bit;
@@ -651,7 +661,10 @@ struct Machine {
         for (unsigned i = 0; i < 5; ++i)
             if (pending & (1u << i)) {
                 const auto delivered = enter_maskable_interrupt(0x40 + irq_control[i]);
-                if (delivered) ++board_irq_deliveries[i];
+                if (delivered) {
+                    ++board_irq_deliveries[i];
+                    if (i == 0) update_scripted_inputs(board_irq_deliveries[0]);
+                }
                 return delivered;
             }
         return false;
