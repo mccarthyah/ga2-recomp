@@ -42,9 +42,11 @@ def check_alternate_characters(eeprom, exe):
     # Up selects the previous portrait; Down pulses select the next two.
     for direction, pulses in ((32, 1), (16, 1), (16, 2)):
         masks = []
-        for frame in range(1300):
+        for frame in range(3500):
             selecting = any(155 + 42 * i <= frame < 162 + 42 * i for i in range(pulses))
-            mask = direction if selecting else 256 if 260 <= frame < 270 else 65 if 850 <= frame < 1250 else 0
+            move = 64 if frame % 240 < 150 else 80
+            attack = 1 if frame % 18 < 8 else 0
+            mask = direction if selecting else 256 if 260 <= frame < 270 else (move | attack) if frame >= 850 else 0
             masks.append(str(mask | (0 if frame == 900 else 1024)))
         result = subprocess.run(
             [str(exe), '--play-stream', '--eeprom', str(eeprom)], cwd=ROOT,
@@ -53,7 +55,7 @@ def check_alternate_characters(eeprom, exe):
         end = begin + 320 * 224 * 3
         if (result.stdout[:900] != b'\n' * 900
                 or PPM_HEADERS.get(result.stdout[900:begin]) != 320
-                or result.stdout[end:] != b'\n' * 399
+                or result.stdout[end:] != b'\n' * 2599
                 or len(set(result.stdout[begin:end])) < 16):
             raise ValueError(f'Alternate character did not render Scene 1 ({direction=}, {pulses=})')
 

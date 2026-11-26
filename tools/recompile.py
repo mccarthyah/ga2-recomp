@@ -1041,7 +1041,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x06f167, 0x076756, 0x076f1f, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f):
+    if opcode == 0xd7 and pc in (0x10c0e2, 0x10909d, 0x10ef25, 0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x06f167, 0x076756, 0x076f1f, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
             0x1329b0: (0, 0x7a, 3, 11, 10),
@@ -1073,12 +1073,15 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x10e793: (0, 0x7a, 3, 68, 0x1d01),
             0x108871: (0, 0x7a, 3, 71, 0x1db2),
             0x10b94f: (0, 0x7a, 3, 69, 0x1c44),
+            0x10ef25: (3, 0x7a, 3, 14, 0x16c2),
+            0x10909d: (3, 0x7a, 3, 14, 0x16e2),
+            0x10c0e2: (3, 0x7a, 3, 14, 0x1607),
             0x0636b8: (0, 0x7a, 3, 4, 7),
             0x063593: (0, 0x7a, 3, 4, 7),
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3}.get(pc, 0)
+            start = base - {0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
