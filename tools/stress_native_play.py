@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Explore Stern's Scene 1 with reproducible controller input and capture stops."""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import random
+import struct
+import subprocess
+import zlib
+
+from play_ga2 import PPM_HEADERS, PPM_HEADER_SIZE, ROOT, default_exe
+
+
+def scenario(seed, frames):
+    rng = random.Random(seed)
+    # Fixed opening selects Stern, then lets the scripted introduction finish.
+    masks = [256 if 100 <= i < 110 else 0 for i in range(min(850, frames))]
+    while len(masks) < frames:
+        move = rng.choice((64, 64, 64, 80, 96, 16, 32, 128, 144, 160, 0))
+        action = rng.choice((0, 0, 1, 1, 2, 4))
+        span = min(rng.randint(8, 95), frames - len(masks))
+        masks.extend(move | (action if i % 18 < 8 else 0) for i in range(span))
+    return masks
+
+
+def execute(exe, eeprom, masks, capture=None):
+    # Bit 10 suppresses rendering and requests a one-byte frame acknowledgement.
+    data = ''.join(f'{mask | (0 if i == capture else 1024)}\n' for i, mask in enumerate(masks))
+    return subprocess.run([str(exe), '--play-stream', '--eeprom', str(eeprom)],
+                          cwd=ROOT, input=data.encode('ascii'), capture_output=True, timeout=120)
+
+
+def save_png(path, frame):
+    width = PPM_HEADERS.get(frame[:PPM_HEADER_SIZE])
+    pixels = frame[PPM_HEADER_SIZE:]
+    if width is None or len(pixels) != width * 224 * 3:
+        raise ValueError('Replay did not return a complete screenshot')
+
+    def chunk(tag, data):
+        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
+
+    stride = width * 3
+    rows = b''.join(b'\0' + pixels[i:i + stride] for i in range(0, len(pixels), stride))
+    path.write_bytes(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, 224, 8, 2, 0, 0, 0))
+                     + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+
+
+def record_stop(exe, eeprom, output, seed, masks, result):
+    completed = len(result.stdout)
+    folder = output / f'{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}-seed-{seed}'
+    folder.mkdir(parents=True)
+    # Include the failing input, but not the unused remainder of the scenario.
+    report = {'seed': seed, 'completed_frames': completed, 'exit_code': result.returncode,
+              'guest_error': result.stderr.decode(errors='replace').strip(),
+              'failing_input_mask': masks[completed] if completed < len(masks) else None,
+              'mask_bits': {'attack': 1, 'jump': 2, 'magic': 4, 'down': 16, 'up': 32,
+                            'right': 64, 'left': 128, 'start': 256, 'coin': 512},
+              'inputs': masks[:completed + 1]}
+    report_path = folder / 'replay.txt'
+    report_path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    print(f'Stop after {completed} frames: {report["guest_error"] or "no guest diagnostic"}', flush=True)
+    print(f'Replay report: {report_path}', flush=True)
+    if completed:
+        try:
+            replay = execute(exe, eeprom, masks[:completed], capture=completed - 1)
+            if replay.returncode or not replay.stdout.startswith(b'\n' * (completed - 1)):
+                raise ValueError('The input prefix did not replay to the same frame')
+            screenshot = folder / 'last-frame.png'
+            save_png(screenshot, replay.stdout[completed - 1:])
+            print(f'Last successful frame: {screenshot}', flush=True)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            print(f'Screenshot unavailable: {error}', flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('eeprom', type=Path)
+    parser.add_argument('--exe', type=Path, default=default_exe())
+    parser.add_argument('--seed', type=int, default=1)
+    parser.add_argument('--runs', type=int, default=8)
+    parser.add_argument('--frames', type=int, default=4000)
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/playtest')
+    parser.add_argument('--replay', type=Path, help='replay inputs from a previous replay.txt')
+    args = parser.parse_args()
+    if not 1 <= args.runs <= 1000 or not 1 <= args.frames <= 100000:
+        parser.error('expected 1–1000 runs and 1–100000 frames per run')
+    try:
+        exe, eeprom = args.exe.resolve(), args.eeprom.resolve()
+        if eeprom.stat().st_size != 128:
+            raise ValueError('EEPROM capture must be 128 bytes')
+        if args.replay:
+            report = json.loads(args.replay.read_text(encoding='utf-8'))
+            masks = report['inputs']
+            if not isinstance(masks, list) or not 1 <= len(masks) <= 100000 or any(
+                    type(mask) is not int or not 0 <= mask <= 1023 for mask in masks):
+                raise ValueError('Invalid replay input masks')
+            scenarios = [(int(report['seed']), masks)]
+        else:
+            scenarios = ((seed, scenario(seed, args.frames)) for seed in range(args.seed, args.seed + args.runs))
+        stops = 0
+        for seed, masks in scenarios:
+            print(f'Seed {seed}: running {len(masks)} frames', flush=True)
+            result = execute(exe, eeprom, masks)
+            if result.returncode or result.stdout != b'\n' * len(masks):
+                record_stop(exe, eeprom, args.output, seed, masks, result)
+                stops += 1
+        print(f'Finished: {stops} stopped run(s).', flush=True)
+        return int(stops != 0)
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+        parser.exit(2, f'Playtest runner failed: {error}\n')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

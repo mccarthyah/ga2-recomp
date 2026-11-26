@@ -330,3 +330,24 @@ reaching the 40,000,000-operation diagnostic budget at `0x132ca4`. It does not
 confirm the character; use `check_native_play.py` for that end-to-end path.
 To check the coin-only path, run
 `python3 tools/check_native_checkpoint.py path/to/ga2-settings.bin.txt --coin-test`.
+
+### Automated Scene 1 playtesting
+
+After building and preparing ROMs, run this from PowerShell (no browser needed):
+
+```powershell
+py -3 tools/stress_native_play.py build/ga2-settings.bin.txt --runs 8 --frames 4000
+```
+
+On Linux or WSL use `python3` instead of `py -3`. Each seed selects Stern and
+tries different movement, attacks, jumps, and magic. On a guest stop it saves
+`replay.txt` (inputs, failing frame and diagnostic) and `last-frame.png` (the
+last successfully rendered frame) under `build/playtest/`. It continues with
+subsequent seeds and returns exit code 1 if any run stopped. Upload the
+`replay.txt` to report a stop; keep the PNG to inspect locally.
+
+To reproduce a report, pass `--replay path/to/replay.txt` and use the same
+EEPROM and build. With a newer build, rerunning that report checks whether the
+previous failure is gone. This is a bounded input explorer, not a bot that
+understands the stage; it may get stuck or die. There is no invincibility mode
+or automatic detection of a guest that stops progressing but still emits frames.
