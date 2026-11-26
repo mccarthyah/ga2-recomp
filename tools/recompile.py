@@ -78,6 +78,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         0x101eb5: (0x1020aa, 8, 0, 3),
         0x105357: (0x1074b1, 55, 8, 3),
         0x07292d: (0x074a54, 47, 8, 0),
+        0x11ca04: (0x11dcdf, 4, 0, 0),
     }
     if opcode == 0xe9 and pc in indexed_calls:
         expected, count, index, offset = indexed_calls[pc]
@@ -421,7 +422,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             dest = cpp_address(mode)
             return cursor, f's.compare_half_values(s.read16({dest}), s.r[{flags}]);'
         if opcode == 0xba and flags == 0x80:
-            src = hx(take(2)) if mode == 0xf4 else f's.read16({cpp_address(mode)})'
+            src = (hx(take(2)) if mode == 0xf4 else hx(mode - 0xe0) if 0xe0 <= mode <= 0xef
+                   else f's.read16({cpp_address(mode)})')
             dest = cpp_address(take())
             return cursor, f's.compare_half_values(s.read16({dest}), {src});'
         if opcode == 0xba and flags == 0xc0 and mode >> 5 == 4:
@@ -1400,7 +1402,7 @@ def main():
                        0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
                        0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b,
                        0x06fae6, 0x06fb78, 0x06fc7a, 0x06fbf6, 0x06fd03, 0x06fd7e,
-                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c),
+                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052),
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf),

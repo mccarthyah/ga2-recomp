@@ -17,7 +17,7 @@ def run(eeprom, exe, direction, *, selecting=False, action=False):
         else:
             mask = 256 if 100 <= frame < 110 else direction if frame >= 850 else 0
         if action and frame >= 850 and frame % 18 >= 9:
-            mask &= ~3
+            mask &= ~7
         masks.append(str(mask | (1024 if frame != 880 else 0)))
     result = subprocess.run(
         [str(exe), '--play-stream', '--eeprom', str(eeprom)],
@@ -76,7 +76,7 @@ def main():
             raise ValueError(f'Expected vertical movement (up={up_y:g}, idle={idle_y:g}, down={down_y:g})')
         for diagonal in (80, 96):
             run(eeprom, exe, diagonal)
-        for action in (1, 2, 65):
+        for action in (1, 2, 4, 65):
             width, _ = run(eeprom, exe, action, action=True)
             if width != 320:
                 raise ValueError(f'Expected Scene 1 320-pixel video mode, got {width}')
