@@ -64,6 +64,15 @@ int main() {
     irq.write8(0xd00007, 0xef);
     assert(irq.irq_control[7] == 1);
 
+    machine.r[0] = 0x12340001;
+    machine.psw = 4;
+    machine.rotate_half(0, -1);
+    assert(machine.r[0] == 0x12348000 && machine.psw == 10);
+    machine.r[0] = 0;
+    machine.r[1] = 1;
+    machine.divide_unsigned_extended(0, 10);
+    assert(machine.r[0] == 429496729 && machine.r[1] == 6 && machine.psw == 8);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);

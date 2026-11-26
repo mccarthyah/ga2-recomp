@@ -106,19 +106,19 @@ mode. To capture the early boot trace, run from the project folder in PowerShell
 The script checks project subfolders `mame` and `name` for `mame.exe`; override
 with `-MameDir .\other-folder` if needed. Dismiss any MAME startup prompt,
 then close MAME when the debugger stops at `001330EC`. Send
-`build/mame-reference/ga2-v60-reset.log` or the debugger error if it does not
+`build/mame-reference/ga2-v60-reset.log.txt` or the debugger error if it does not
 stop there. No ROM upload is needed. The capture script has not yet been
 run against the Windows installation.
 
 For the EEPROM checkpoint, use `-StopPc 1301c7`. At the breakpoint, enter
 `s`, then `print r0 & ff` in the MAME debugger and record the result. The
-trace for this run is `build/mame-reference/ga2-v60-1301c7.log`.
+trace for this run is `build/mame-reference/ga2-v60-1301c7.log.txt`.
 
 To capture the settings used by MAME, pause at `1300bc` with the V60 focused
-and enter `save ga2-settings.bin,20b300,80` in the MAME debugger. This saves
+and enter `save ga2-settings.bin.txt,20b300,80` in the MAME debugger. This saves
 just the 128 bytes the game read into work RAM, not the ROM. The capture
 script runs MAME in `build/mame-reference`, so look for the dump there.
-To replay it, run `./build/ga2_boot --eeprom build/mame-reference/ga2-settings.bin`
+To replay it, run `./build/ga2_boot --eeprom build/mame-reference/ga2-settings.bin.txt`
 from the repository root after `make`. The native runner does not write back
 settings to the dump.
 
@@ -139,7 +139,7 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x10180f` (`ROT.H`) after 389,479 lifted operations. The traced indirect call
+`0x130b5b` after 389,553 lifted operations, past `ROT.H` and `DIVUX`. The traced indirect call
 at `0x100aea` is statically dispatched to `0x100cc4` from its ROM table slot;
 the native code rejects any other target at this site.
 It passes the MAME-confirmed `0x101362` and can acknowledge the timer IRQ. The 8255 handshake modes and host controls are not modeled.
@@ -183,10 +183,10 @@ using a local settings capture (not tracked):
 
 ```sh
 make
-python3 tools/check_native_checkpoint.py build/mame-reference/ga2-settings.bin
+python3 tools/check_native_checkpoint.py build/mame-reference/ga2-settings.bin.txt
 ```
 
-The current latest plan also saves `v25-shared.bin` at the final breakpoint:
+The current latest plan also saves `v25-shared.bin.txt` at the final breakpoint:
 96 bytes of the V60 bus window starting at `0xa00100`. This includes both
 byte lanes; the protection device is wired to the low lane. It is a reference
 snapshot for validating the V25 implementation, not a native runtime input.
@@ -194,7 +194,7 @@ snapshot for validating the V25 implementation, not a native runtime input.
 ### Analyze the V25 wake-up routine
 
 ```sh
-python3 tools/ga2_v25.py --capture path/to/v25-shared.bin
+python3 tools/ga2_v25.py --capture path/to/v25-shared.bin.txt
 ```
 
 The analyzer checks the V25 reset far jump (`0xffff0` to `0x00400`) and
@@ -209,7 +209,7 @@ concurrent timing, or V25 interrupts. No reference dump is used for V25 startup.
 The verified V25 startup prefix sets `SS:SP` to `1000:0800` and calls
 `0x00424`. To capture the instructions actually executed between reset and
 V60's shared-RAM read, run `capture-mame-trace.ps1 -Latest -TraceV25` on
-Windows. This saves `ga2-v25.log` in the printed batch artifacts directory;
+Windows. This saves `ga2-v25.log.txt` in the printed batch artifacts directory;
 it does not require another manual debugger session.
 
 ### Trace the boot poll exit
@@ -219,7 +219,7 @@ it does not require another manual debugger session.
 ```
 
 This traces the V60 from the first hit of the polling branch through its exit,
-without tracing the earlier boot. The artifact is `ga2-v60.log`.
+without tracing the earlier boot. The artifact is `ga2-v60.log.txt`.
 
 The Windows reference trace confirms timer IRQ `0x44` at `0x100750`,
 then IRQ `0x40` at `0x1005a8`. The latter clears bit 0 of `0x20ac08`
@@ -229,3 +229,6 @@ board mask and priority, and dispatches to statically lifted handlers. It
 reaches the poll exit via the vblank handler, not a synthetic flag clear.
 Timing uses an estimated eight V60 clocks per lifted operation and does not
 reproduce the reference IRQ arrival order. It is not cycle-accurate.
+
+Uploadable traces and snapshots end in `.txt`. Files ending in `.bin.txt`
+remain raw binary; do not open and resave them in a text editor.

@@ -34,7 +34,7 @@ if ($Latest) {
     }
     $capture = $plan.capture
     if ($null -ne $capture -and ($capture.address -notmatch '^[0-9a-fA-F]{1,6}$' -or
-        $capture.length -notmatch '^[0-9a-fA-F]{1,4}$' -or $capture.filename -notmatch '^[a-zA-Z0-9_-]+[.]bin$')) {
+        $capture.length -notmatch '^[0-9a-fA-F]{1,4}$' -or $capture.filename -notmatch '^[a-zA-Z0-9_-]+[.]bin[.]txt$')) {
         throw 'Invalid memory capture in checkpoint plan.'
     }
     $Batch = $true
@@ -80,13 +80,13 @@ if ($Batch) {
     New-Item -ItemType Directory -Path $runDir | Out-Null
     $commands = Join-Path $runDir 'capture.cmd.txt'
     $scriptLines = @('focus :mainpcb:maincpu', "save $runName/script-started.bin,fffff0,1")
-    $traceCommand = "trace $runName/ga2-v60.log,:mainpcb:maincpu"
+    $traceCommand = "trace $runName/ga2-v60.log.txt,:mainpcb:maincpu"
     if ($Trace -and -not $TraceFromPc) { $scriptLines += $traceCommand }
     if ($TraceV25) {
         # focus ignores the other CPUs. Re-enable V25 hooks without changing
         # the visible CPU used for the V60 breakpoints.
         $scriptLines += 'observe :mainpcb:mcu'
-        $scriptLines += "trace $runName/ga2-v25.log,:mainpcb:mcu"
+        $scriptLines += "trace $runName/ga2-v25.log.txt,:mainpcb:mcu"
     }
     for ($i = 0; $i -lt $pcs.Count; $i++) {
         $pc = $pcs[$i]
@@ -146,15 +146,15 @@ if ($Batch) {
     }
     $v60TraceOk = $null
     if ($Trace) {
-        $log = Get-Item -LiteralPath (Join-Path $runDir 'ga2-v60.log') -ErrorAction SilentlyContinue
+        $log = Get-Item -LiteralPath (Join-Path $runDir 'ga2-v60.log.txt') -ErrorAction SilentlyContinue
         $v60TraceOk = $null -ne $log -and $log.Length -gt 0
-        if ($v60TraceOk) { Write-Host "Captured: ga2-v60.log ($($log.Length) bytes)" }
+        if ($v60TraceOk) { Write-Host "Captured: ga2-v60.log.txt ($($log.Length) bytes)" }
     }
     $v25TraceOk = $null
     if ($TraceV25) {
-        $log = Get-Item -LiteralPath (Join-Path $runDir 'ga2-v25.log') -ErrorAction SilentlyContinue
+        $log = Get-Item -LiteralPath (Join-Path $runDir 'ga2-v25.log.txt') -ErrorAction SilentlyContinue
         $v25TraceOk = $null -ne $log -and $log.Length -gt 0
-        if ($v25TraceOk) { Write-Host "Captured: ga2-v25.log ($($log.Length) bytes)" }
+        if ($v25TraceOk) { Write-Host "Captured: ga2-v25.log.txt ($($log.Length) bytes)" }
     }
     [ordered]@{
         set = 'ga2'
@@ -192,7 +192,7 @@ if ($Batch) {
 if ($Checkpoint.Count -or $Trace -or $TraceV25) { throw '-Checkpoint, -Trace, and -TraceV25 require -Batch or -Latest.' }
 
 $commands = Join-Path $output 'capture.cmd.txt'
-$traceName = if ($StopPc -eq '1330ec') { 'ga2-v60-reset.log' } else { "ga2-v60-$StopPc.log" }
+$traceName = if ($StopPc -eq '1330ec') { 'ga2-v60-reset.log.txt' } else { "ga2-v60-$StopPc.log.txt" }
 @(
     'focus :mainpcb:maincpu'
     "trace ${traceName},:mainpcb:maincpu"

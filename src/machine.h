@@ -423,6 +423,13 @@ struct Machine {
         write8(dest, value);
     }
 
+    void rotate_half(unsigned dest, int count) {
+        const auto value = std::rotl(static_cast<std::uint16_t>(r[dest]), count);
+        const bool carry = count > 0 ? (value & 1) != 0 : count < 0 && (value & 0x8000);
+        set_half(dest, value);
+        psw = (psw & ~15u) | half_sz(value) | (carry ? 8u : 0u);
+    }
+
     void rotate_byte(unsigned dest, int count) {
         const auto value = std::rotl(static_cast<std::uint8_t>(r[dest]), count);
         const bool carry = count > 0 ? (value & 1) != 0 : count < 0 && (value & 0x80);
@@ -499,6 +506,13 @@ struct Machine {
         const auto value = ~source;
         r[dest] = value;
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
+    }
+
+    void divide_unsigned_extended(unsigned dest, std::uint32_t divisor) {
+        const auto dividend = (std::uint64_t(r[dest + 1]) << 32) | r[dest];
+        r[dest] = static_cast<std::uint32_t>(dividend / divisor);
+        r[dest + 1] = static_cast<std::uint32_t>(dividend % divisor);
+        psw = (psw & ~3u) | word_sz(r[dest]);
     }
 
     void xor_word(unsigned source, unsigned dest) {

@@ -284,12 +284,14 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.store_reversed_word({flags & 31}, {mode & 31});'
         if opcode == 0x95 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
             return cursor, f's.{helper}({flags & 31}, {hx(mode - 0xe0)});'
-    if opcode in (0x89, 0x8d, 0x9d):
+    if opcode in (0x89, 0x8b, 0x8d, 0x9d):
         flags, mode = take(), take()
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
             if opcode == 0x89:
                 return cursor, f's.rotate_byte({flags & 31}, {count});'
+            if opcode == 0x8b:
+                return cursor, f's.rotate_half({flags & 31}, {count});'
             through = 'true' if opcode == 0x9d else 'false'
             return cursor, f's.rotate_word({flags & 31}, {count}, {through});'
     if opcode == 0xd0:
@@ -364,6 +366,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             dest = mode & 31
             operator = {0xa0: '&', 0x88: '|', 0xb0: '^'}[opcode]
             return cursor, f's.logic_byte({dest}, s.r[{dest}] {operator} s.r[{flags & 31}]);'
+    if opcode == 0xb6:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and (flags & 31) < 31 and 0xe1 <= mode <= 0xef:
+            return cursor, f's.divide_unsigned_extended({flags & 31}, {hx(mode - 0xe0)});'
     if opcode == 0xb4:
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
@@ -504,6 +510,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 5:
             target = (pc + take(2, signed=True)) & MASK
             return cursor, '', (target, f's.r[{flags & 31}] == 0')
+        if flags >> 5 == 2:
+            target = (pc + take(2, signed=True)) & MASK
+            return cursor, '', (target, f'--s.r[{flags & 31}] != 0 && !(s.psw & 1)')
         if flags >> 5 == 3:
             target = (pc + take(2, signed=True)) & MASK
             return cursor, '', (target, f'--s.r[{flags & 31}] != 0 && !(s.psw & 9)')
