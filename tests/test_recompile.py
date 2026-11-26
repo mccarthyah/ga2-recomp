@@ -29,6 +29,12 @@ class RecompileTests(unittest.TestCase):
         with self.assertRaises(rc.Unsupported):
             rc.lift_instruction(rom, 0)
 
+    def test_autoindexing_during_video_init(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('1b 41 ab'), 0),
+                         (3, 's.store_predecrement_half(1, 11);'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('40 a0 f3 c0 2a 15 00 8a'), 0),
+                         (8, 's.store_postincrement_word_value(0x152ac0u, 10);'))
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')

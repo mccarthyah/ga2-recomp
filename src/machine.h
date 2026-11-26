@@ -204,6 +204,12 @@ struct Machine {
         write16(dest, value);
     }
 
+    void or_half_at(std::uint32_t dest, std::uint16_t source) {
+        const auto value = static_cast<std::uint16_t>(read16(dest) | source);
+        psw = (psw & ~7u) | half_sz(value);
+        write16(dest, value);
+    }
+
     void and_half_at(std::uint32_t dest, std::uint16_t source) {
         const auto value = static_cast<std::uint16_t>(read16(dest) & source);
         psw = (psw & ~7u) | half_sz(value);
@@ -582,6 +588,12 @@ struct Machine {
             r[31] = pr[stack_bank(next_psw)];
         }
         psw = next_psw;
+    }
+
+    void store_predecrement_half(unsigned source, unsigned dest) {
+        const auto value = static_cast<std::uint16_t>(r[source]);
+        r[dest] -= 2;
+        write16(r[dest], value);
     }
 
     void store_postincrement_half(unsigned source, unsigned dest) {
