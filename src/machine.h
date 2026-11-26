@@ -62,7 +62,7 @@ struct Machine {
         boot_last_exit = executed;
     }
 
-    std::uint32_t budget = 10000000;
+    std::uint32_t budget = 40000000;
     std::uint32_t unmapped_writes = 0;
 
     std::uint8_t read8(std::uint32_t address) {

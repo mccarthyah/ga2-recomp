@@ -69,6 +69,14 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('e4 ef'), 0),
                          (2, 's.pop_multiple(0xfu);'))
 
+    def test_dispatch_multiple_indirect_call_targets(self):
+        target, code, *edges = rc.lift_instruction(
+            bytes.fromhex('e8 6a'), 0, indirect_calls={0: (0x10, 0x20)})
+        self.assertIsNone(target)
+        self.assertEqual(edges, [(0x10, '(s.r[10] & 0xffffffu) == 0x10u'),
+                                 (0x20, '(s.r[10] & 0xffffffu) == 0x20u'), (2, None)])
+        self.assertIn('s.push32(0x2u)', code)
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')

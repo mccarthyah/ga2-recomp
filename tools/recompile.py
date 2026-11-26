@@ -82,6 +82,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 operand = f's.read32(s.r[{mode & 31}] + {displacement})'
             else:
                 raise Unsupported('unexpected indirect call operand')
+            if isinstance(target, tuple):
+                checks = tuple((dest, f'({operand} & 0xffffffu) == {hx(dest)}') for dest in target)
+                guard = ' || '.join(condition for _, condition in checks)
+                return None, (f'if (!({guard})) {{ return "untranslated indirect call target"; }} '
+                              f's.push32({hx(cursor)});'), *checks, (cursor, None)
             return target, (f'if (({operand} & 0xffffffu) != {hx(target)}) '
                             '{ return "untranslated indirect call target"; } '
                             f's.push32({hx(cursor)});'), (cursor, None)
@@ -91,9 +96,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6c, 0x6d, 0x6e, 0x74, 0x75, 0x78):
+    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6c, 0x6d, 0x6e, 0x6f, 0x74, 0x75, 0x78):
         target = (pc + take(2 if opcode in (0x74, 0x75, 0x78) else 1, signed=True)) & MASK
-        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x6d: '!(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)', 0x78: 's.psw & 2'}[opcode]
+        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x6d: '!(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6f: '!(s.psw & 1) && !(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)', 0x78: 's.psw & 2'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x58, 0x5a):
         sub = take()
@@ -141,6 +146,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.load_postincrement_zero_half({mode & 31}, {flags & 31});'
     if opcode in (0x87, 0x97, 0xa7):
         flags, mode = take(), take()
+        if opcode == 0xa7 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            reg, bit = flags & 31, mode - 0xe0
+            return cursor, f's.test_bit(s.r[{reg}], {bit}); s.r[{reg}] &= ~{hx(1 << bit)};'
         if opcode == 0x87 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
             return cursor, f's.test_bit(s.r[{flags & 31}], {mode - 0xe0});'
         if flags == 0x80 and 0xe0 <= mode <= 0xef:
@@ -828,7 +836,7 @@ def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None):
             else:
                 lines.append(f'    if ({condition}) goto {label(target)};')
             pending.append(target)
-        if next_pc is None and edges and all(condition is not None for _, condition in edges):
+        if next_pc is None and any(condition is not None for _, condition in edges):
             lines.append('    return "untranslated indexed jump target";')
             continue
         if next_pc is None:
@@ -867,7 +875,7 @@ def main():
                                         tuple(int.from_bytes(rom[i:i+4], "little")
                                               for i in range(0x100100, 0x100114, 4)),
                                         {pc: int.from_bytes(rom[slot:slot+4], "little")
-                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))} | {0x138068: 0x1380b0, 0x132945: 0x138196}), encoding='utf-8')
+                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))} | {0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460), 0x132945: 0x138196}), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:

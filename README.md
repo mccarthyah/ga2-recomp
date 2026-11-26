@@ -139,7 +139,7 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x1381d5` after 3,419,253 lifted operations, after completing the sprite
+`0x138565` after 11,137,017 lifted operations, after completing the sprite
 command setup path reached via the MAME-confirmed `0x13299b`.
 The native runner takes the guarded call from `0x138068` to the trace-confirmed
 `0x1380b0` and completes its object setup routine. Native diagnostics
@@ -265,3 +265,7 @@ This diagnostic composites the backdrop, text, and NBG0/NBG1 zooming tile
 planes using guest RAM, the prepared tile ROM, and mixer priority/palette
 registers. It omits sprites, NBG2/NBG3, bitmap, clipping, color offsets,
 blending, and display blanking. It is not a verified full frame or menu.
+
+The captured-settings run now reaches guest attract-mode graphics: a partial
+composition shows the fire background, `INSERT COIN(S)`, and `Credit 0`.
+This is not yet a playable or MAME-verified full frame.
