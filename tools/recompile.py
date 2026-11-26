@@ -66,8 +66,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         target = (indirect_calls or {}).get(pc)
         if opcode == 0xe8 and target is not None:
             mode = take()
-            if mode == 0x61:
-                operand = 's.r[1]'
+            if mode in (0x61, 0x6a):
+                operand = f's.r[{mode & 31}]'
             elif mode >> 5 == 5:
                 displacement = hx(take(2, signed=True) & 0xffffffff)
                 operand = f's.read32(s.r[{mode & 31}] + {displacement})'
@@ -181,6 +181,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.write32({dest}, s.read8({base} + s.r[{mode & 31}]));'
         if opcode == 0x0d and flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.r[{mode & 31}] = static_cast<std::uint8_t>(s.r[{flags & 31}]);'
+        if opcode == 0x0d and flags >> 5 == 3 and mode >> 5 == 6:
+            base = cpp_address(take())
+            return cursor, f's.r[{flags & 31}] = s.read8({base} + s.r[{mode & 31}]);'
         if opcode == 0x0d and flags >> 5 == 3 and mode >> 5 == 0:
             pointer = cpp_address(mode)
             offset = hx(take(signed=True) & 0xffffffff)
@@ -231,6 +234,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, (f'{{ const auto value = s.read_half_postincrement({mode & 31}); '
                             f's.compare_half_values(s.read16({dest}), value); }}')
         if opcode == 0xba and flags >> 5 == 1:
+            if mode == 0xf4:
+                value = take(2)
+                return cursor, f's.compare_half({reg}, {hx(value)});'
             if 0xe0 <= mode <= 0xef:
                 return cursor, f's.compare_half({reg}, {hx(mode - 0xe0)});'
             src = cpp_address(mode)
@@ -459,6 +465,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             value = take(2) if mode == 0xf4 else mode - 0xe0
             return cursor, f's.r[{flags & 31}] = {hx(value)};'
     # GA2's indexed jump selects one of seven adjacent BR8 instructions.
+        if flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.r[{flags & 31}] = s.read16({src});'
     if opcode == 0xd7 and pc == 0x13083b and take() == 0xc2 and take() == 0xf2:
         base = (pc + take(4, signed=True)) & MASK
         entries = tuple(base + 2 * i for i in range(7))
@@ -723,7 +732,7 @@ def main():
                                         tuple(int.from_bytes(rom[i:i+4], "little")
                                               for i in range(0x100100, 0x100114, 4)),
                                         {pc: int.from_bytes(rom[slot:slot+4], "little")
-                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))}), encoding='utf-8')
+                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8), (0x100b0f, 0x1024f8))} | {0x138068: 0x1380b0}), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:
