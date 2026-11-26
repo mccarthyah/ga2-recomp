@@ -11,32 +11,38 @@
   button { cursor: pointer; font: inherit; padding: .6em 1em; }
 </style>
 <h1>Golden Axe: The Revenge of Death Adder</h1>
-<canvas width="416" height="224" aria-label="Game display"></canvas>
-<p><button type="button">Boot game</button> <span id="status" role="status">Native System 32 recompilation · experimental graphics · no audio</span></p>
+<canvas width="416" height="224" tabindex="0" aria-label="Game display"></canvas>
+<p><button id="boot" type="button">Boot game</button> <button id="confirm" type="button" disabled>P1 Start / Confirm</button> <span id="status" role="status">Native System 32 recompilation · experimental graphics · no audio</span></p>
 <p><kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> Action buttons · <kbd>5</kbd> Coin</p>
 <script>
-const button = document.querySelector('button');
+const button = document.querySelector('#boot');
+const confirmButton = document.querySelector('#confirm');
 const status = document.querySelector('#status');
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const image = ctx.createImageData(canvas.width, canvas.height);
 const keys = {KeyZ:1, KeyX:2, KeyC:4, ArrowDown:16, ArrowUp:32, ArrowRight:64, ArrowLeft:128, Enter:256, Digit5:512};
-let held = 0, pressed = 0;
+let held = 0;
+const pulses = new Map();
 let active = false;
 window.addEventListener('keydown', event => {
   if (!active || !keys[event.code]) return;
   event.preventDefault();
   held |= keys[event.code];
-  if (!event.repeat) pressed |= keys[event.code];
+  if (!event.repeat) pulses.set(keys[event.code], 4);
 });
 window.addEventListener('keyup', event => { held &= ~(keys[event.code] || 0); });
-window.addEventListener('blur', () => { held = pressed = 0; });
-async function nextFrame() {
+window.addEventListener('blur', () => { held = 0; pulses.clear(); });
+confirmButton.onclick = () => { pulses.set(256, 10); canvas.focus(); };
+async function nextFrame(boot = false) {
   const started = performance.now();
   try {
-    const mask = held | pressed;
-    pressed = 0;
-    const result = await fetch('/frame', {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
+    let mask = held;
+    for (const [key, frames] of pulses) {
+      mask |= key;
+      if (frames === 1) pulses.delete(key); else pulses.set(key, frames - 1);
+    }
+    const result = await fetch(boot ? '/boot' : '/frame', {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
     if (!result.ok) throw new Error(await result.text());
     const pixels = new Uint8Array(await result.arrayBuffer());
     if (pixels.length * 4 !== image.data.length * 3) throw new Error('Incomplete frame');
@@ -44,18 +50,25 @@ async function nextFrame() {
       image.data[j] = pixels[i]; image.data[j + 1] = pixels[i + 1]; image.data[j + 2] = pixels[i + 2]; image.data[j + 3] = 255;
     }
     ctx.putImageData(image, 0, 0);
+    confirmButton.disabled = false;
     status.textContent = 'Live · At Player Select, press Enter to confirm.';
     setTimeout(nextFrame, Math.max(0, 1000 / 60 - (performance.now() - started)));
   } catch (error) {
     active = false;
+    button.disabled = false;
+    button.textContent = 'Restart game';
+    confirmButton.disabled = true;
     status.textContent = error.message;
   }
 }
 button.onclick = () => {
+  held = 0;
+  pulses.clear();
   active = true;
+  canvas.focus();
   button.disabled = true;
   status.textContent = 'Booting and inserting the first credit…';
-  nextFrame();
+  nextFrame(true);
 };
 </script>
 </html>

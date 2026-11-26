@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = Path(__file__).with_name('play_ga2.html')
@@ -25,28 +26,54 @@ class Guest:
         self.eeprom = eeprom
         self.exe = exe
         self.process = None
+        self.errors = None
 
     def step(self, mask):
         if self.process is None:
-            self.process = subprocess.Popen(
-                [str(self.exe), '--play-stream', '--eeprom', str(self.eeprom)],
-                cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        self.process.stdin.write(f'{mask}\n'.encode('ascii'))
-        self.process.stdin.flush()
-        if self.process.stdout.read(len(PPM_HEADER)) != PPM_HEADER:
-            raise RuntimeError('Native game stopped. Check the server terminal for the guest PC.')
-        pixels = self.process.stdout.read(FRAME_BYTES)
-        if len(pixels) != FRAME_BYTES:
-            raise RuntimeError('Native game returned an incomplete frame.')
-        return pixels
+            self.errors = tempfile.TemporaryFile()
+            try:
+                self.process = subprocess.Popen(
+                    [str(self.exe), '--play-stream', '--eeprom', str(self.eeprom)],
+                    cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors)
+            except OSError:
+                self.close()
+                raise
+        try:
+            self.process.stdin.write(f'{mask}\n'.encode('ascii'))
+            self.process.stdin.flush()
+            if self.process.stdout.read(len(PPM_HEADER)) != PPM_HEADER:
+                raise RuntimeError('Missing frame header')
+            pixels = self.process.stdout.read(FRAME_BYTES)
+            if len(pixels) != FRAME_BYTES:
+                raise RuntimeError('Incomplete video frame')
+            return pixels
+        except (OSError, RuntimeError) as error:
+            try:
+                code = self.process.wait(timeout=0.25)
+                self.errors.seek(0)
+                detail = self.errors.read(4096).decode(errors='replace').strip()
+                message = detail or f'Native game exited (code {code}).'
+            except subprocess.TimeoutExpired:
+                message = f'Native frame stream failed: {error}.'
+            finally:
+                self.close()
+            print(message, file=sys.stderr, flush=True)
+            raise RuntimeError(message) from error
 
     def close(self):
-        if self.process is not None:
-            self.process.stdin.close()
-            self.process.stdout.close()
-            self.process.terminate()
-            self.process.wait()
-            self.process = None
+        process, self.process = self.process, None
+        if process is not None:
+            for pipe in (process.stdin, process.stdout):
+                try:
+                    pipe.close()
+                except OSError:
+                    pass  # A failed Windows subprocess can leave a dead pipe.
+            if process.poll() is None:
+                process.terminate()
+            process.wait()
+        if self.errors is not None:
+            self.errors.close()
+            self.errors = None
 
 
 class PlayServer(HTTPServer):
@@ -77,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if self.path != '/frame':
+        if self.path not in ('/frame', '/boot'):
             self.send_error(404)
             return
         # A cross-site form cannot set this header, and no CORS access is granted.
@@ -93,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400, 'Invalid input mask')
             return
         try:
+            if self.path == '/boot':
+                self.server.guest.close()
             pixels = self.server.guest.step(int(data))
         except (OSError, RuntimeError) as error:
             self.send_data(503, 'text/plain; charset=utf-8', str(error).encode())
