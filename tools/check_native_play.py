@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay character selection and verify the rendered hero responds to Right."""
+"""Replay character selection and verify the rendered hero responds to directional input."""
 import argparse
 from pathlib import Path
 from statistics import median
@@ -8,10 +8,10 @@ import subprocess
 from play_ga2 import FRAME_BYTES, PPM_HEADER, ROOT, default_exe
 
 
-def run(eeprom, exe, move):
+def run(eeprom, exe, direction):
     masks = []
     for frame in range(881):
-        mask = 256 if 100 <= frame < 110 else 64 if move and frame >= 850 else 0
+        mask = 256 if 100 <= frame < 110 else direction if frame >= 850 else 0
         masks.append(str(mask | (1024 if frame != 880 else 0)))
     result = subprocess.run(
         [str(exe), '--play-stream', '--eeprom', str(eeprom)],
@@ -23,19 +23,20 @@ def run(eeprom, exe, move):
     return result.stdout[len(expected):]
 
 
-def hero_x(frame):
+def hero_position(frame):
     # At this replay checkpoint, Stern's blue kit is the only saturated blue
     # in this playfield region (exclude HUD and sky).
-    xs = []
-    for y in range(120, 192):
+    points = []
+    for y in range(75, 224):
         for x in range(30, 210):
             offset = 3 * (416 * y + x)
             r, g, b = frame[offset:offset + 3]
             if b >= 100 and b > r + 30 and b > g + 50:
-                xs.append(x)
-    if len(xs) < 100:
+                points.append((x, y))
+    if len(points) < 100:
         raise ValueError('Expected Stern sprite in Scene 1')
-    return median(xs)
+    xs, ys = zip(*points)
+    return median(xs), median(ys)
 
 
 def main():
@@ -45,16 +46,21 @@ def main():
     parser.add_argument('--dump', type=Path, help='write the moving Scene 1 frame as PPM')
     args = parser.parse_args()
     try:
-        idle = run(args.eeprom.resolve(), args.exe.resolve(), False)
-        moving = run(args.eeprom.resolve(), args.exe.resolve(), True)
-        idle_x, moving_x = hero_x(idle), hero_x(moving)
+        eeprom, exe = args.eeprom.resolve(), args.exe.resolve()
+        idle_x, idle_y = hero_position(run(eeprom, exe, 0))
+        moving = run(eeprom, exe, 64)
+        moving_x, _ = hero_position(moving)
+        _, down_y = hero_position(run(eeprom, exe, 16))
+        _, up_y = hero_position(run(eeprom, exe, 32))
         if moving_x < idle_x + 30:
             raise ValueError(f'Right did not move the hero far enough ({idle_x:g} → {moving_x:g})')
+        if up_y > idle_y - 20 or down_y < idle_y + 20:
+            raise ValueError(f'Expected vertical movement (up={up_y:g}, idle={idle_y:g}, down={down_y:g})')
         if args.dump:
             args.dump.write_bytes(PPM_HEADER + moving)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f'Scene 1 movement check failed: {error}\n')
-    print(f'Native Scene 1 movement verified: hero x={idle_x:g} idle, x={moving_x:g} holding Right')
+    print(f'Native Scene 1 movement verified: hero x={idle_x:g} idle, x={moving_x:g} holding Right; y={up_y:g} Up, {idle_y:g} idle, {down_y:g} Down')
 
 
 if __name__ == '__main__':

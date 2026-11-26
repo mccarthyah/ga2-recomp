@@ -4,6 +4,10 @@ from tools import recompile as rc
 
 
 class RecompileTests(unittest.TestCase):
+    def test_or_byte_register_to_memory(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex("88 09 14 5f"), 0),
+                         (4, "s.or_byte_at((s.r[20] + 0x5fu), s.r[9]);"))
+
     def test_negate_byte_register(self):
         self.assertEqual(rc.lift_instruction(bytes.fromhex("39 40 60 39 41 61"), 0),
                          (3, "s.negate_byte(0, s.r[0]);"))

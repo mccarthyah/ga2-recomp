@@ -784,6 +784,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.add_{width}({mode & 31}, s.r[{flags & 31}]);'
     if opcode in (0xa0, 0x88, 0xb0):
         flags, mode = take(), take()
+        if opcode == 0x88 and flags <= 0x1f and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, f's.or_byte_at({dest}, s.r[{flags}]);'
         if opcode == 0x88 and flags >> 5 == 3 and mode < 0x60:
             pointer = cpp_address(mode)
             offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & 0xffffffff)
