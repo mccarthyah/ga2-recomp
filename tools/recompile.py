@@ -105,6 +105,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             value = take() if mode == 0xf4 else mode - 0xe0
             return cursor, f's.set_half({flags & 31}, {hx(value)});'
+        if flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.set_half({flags & 31}, s.read8({src}));'
         if flags == 0xe0 and mode >> 5 == 4:
             dest = take()
             if dest >> 5 == 4:
@@ -385,9 +388,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.add_half({flags & 31}, {hx(mode - 0xe0)});'
     if opcode in (0x80, 0x84):
         flags, mode = take(), take()
-        if opcode == 0x84 and flags >> 5 == 1 and mode < 0x80:
+        if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
-            return cursor, f's.add_word({flags & 31}, s.read32({src}));'
+            width = 'byte' if opcode == 0x80 else 'word'
+            bits = 8 if opcode == 0x80 else 32
+            return cursor, f's.add_{width}({flags & 31}, s.read{bits}({src}));'
         if flags >> 5 == 1 and (0xe0 <= mode <= 0xef or mode == 0xf4):
             value = take(1 if opcode == 0x80 else 4) if mode == 0xf4 else mode - 0xe0
             width = 'byte' if opcode == 0x80 else 'word'
@@ -434,6 +439,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if 0x20 <= flags <= 0x3f and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             value = take(2) if mode == 0xf4 else mode - 0xe0
             return cursor, f's.r[{flags & 31}] = {hx(value)};'
+    # GA2's indexed jump selects one of seven adjacent BR8 instructions.
+    if opcode == 0xd7 and pc == 0x13083b and take() == 0xc2 and take() == 0xf2:
+        base = (pc + take(4, signed=True)) & MASK
+        entries = tuple(base + 2 * i for i in range(7))
+        if base == 0x130842 and all(rom[rom_offset(entry)] == 0x6a for entry in entries):
+            edges = tuple((entry, f's.r[2] == {2 * i}u') for i, entry in enumerate(entries))
+            return None, "", *edges
     if opcode == 0xd6:
         return direct_address(take()) & MASK, '/* direct jump */'
     if opcode == 0x13 and take() == 0x80 and take() == 0xf4:
@@ -536,6 +548,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 return cursor, f's.set_byte({flags & 31}, {hx(value)});'
             src = cpp_address(mode)
             return cursor, f's.set_byte({flags & 31}, s.read8({src}));'
+        if flags == 0xa0:
+            mode = take()
+            if mode == 0xf4 or 0xe0 <= mode <= 0xef:
+                value = take() if mode == 0xf4 else mode - 0xe0
+                dest = take()
+                if dest >> 5 == 4:
+                    return cursor, f's.write8(s.r[{dest & 31}]++, {hx(value)});'
         if flags == 0xe0:
             src, dst = take(), take()
             if src >> 5 == 6 and dst >> 5 == 5:
@@ -640,6 +659,9 @@ def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None):
             else:
                 lines.append(f'    if ({condition}) goto {label(target)};')
             pending.append(target)
+        if next_pc is None and edges and all(condition is not None for _, condition in edges):
+            lines.append('    return "untranslated indexed jump target";')
+            continue
         if next_pc is None:
             has_dispatch = True
             lines.append('    goto dispatch_irq_resume;' if irq_targets and statement.startswith('s.return_from_exception') else '    goto dispatch_return;')

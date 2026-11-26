@@ -48,6 +48,17 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('78 c7 00'), 0),
                          (3, '', (0xc7, 's.psw & 2')))
 
+    def test_indexed_jump_discovery_checks_table(self):
+        rom = bytearray(0x130850)
+        rom[0x13083b:0x130842] = bytes.fromhex('d7 c2 f2 07 00 00 00')
+        rom[0x130842:0x130850] = bytes.fromhex('6a 02') * 7
+        target, _, *edges = rc.lift_instruction(rom, 0x13083b)
+        self.assertIsNone(target)
+        self.assertEqual(edges, [(0x130842 + i, f's.r[2] == {i}u') for i in range(0, 14, 2)])
+        rom[0x13084e] = 0xff
+        with self.assertRaises(rc.Unsupported):
+            rc.lift_instruction(rom, 0x13083b)
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')
