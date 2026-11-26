@@ -605,10 +605,14 @@ struct Machine {
     }
 
     void rotate_half(unsigned dest, int count) {
-        const auto value = std::rotl(static_cast<std::uint16_t>(r[dest]), count);
+        set_half(dest, rotate_half_value(r[dest], count));
+    }
+
+    std::uint16_t rotate_half_value(std::uint16_t input, int count) {
+        const auto value = std::rotl(input, count);
         const bool carry = count > 0 ? (value & 1) != 0 : count < 0 && (value & 0x8000);
-        set_half(dest, value);
         psw = (psw & ~15u) | half_sz(value) | (carry ? 8u : 0u);
+        return value;
     }
 
     void rotate_byte_through_carry(unsigned dest, int count) {

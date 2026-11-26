@@ -53,6 +53,7 @@ int play_stream(Machine& machine) {
     if (std::string_view(reason) == "instruction budget exhausted") return 0;
     std::cerr << "Guest stopped at 0x" << std::hex << machine.pc << ": " << reason << '\n';
     if (machine.pc == 0x11c4ee) std::cerr << "Magic effect callback target: 0x" << machine.r[0] << '\n';
+    if (machine.pc == 0x729bc) std::cerr << "Indexed jump offset: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x64748) std::cerr << "Object tail target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x64cc5) std::cerr << "Player callback target: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x105b3c) std::cerr << "Index R3: 0x" << machine.r[3] << '\n';

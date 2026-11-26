@@ -712,6 +712,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.{helper}({flags & 31}, {hx(mode - 0xe0)});'
     if opcode in (0x89, 0x8b, 0x8d, 0x99, 0x9d):
         flags, mode = take(), take()
+        if opcode == 0x8b and flags == 0xa0 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            count = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            indexed = take()
+            if indexed >> 5 == 6:
+                dest = indexed_address(indexed, 2)
+                return cursor, (f'{{ const auto dest = {dest}; '
+                                f's.write16(dest, s.rotate_half_value(s.read16(dest), {count})); }}')
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
             if opcode == 0x89:
@@ -809,6 +816,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 2 and mode >> 5 == 3:
             width = 'byte' if opcode == 0xa9 else 'word'
             return cursor, f's.shift_{width}({mode & 31}, static_cast<std::int8_t>(s.r[{flags & 31}]));'
+        if opcode == 0x8b and flags == 0xa0 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            count = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            indexed = take()
+            if indexed >> 5 == 6:
+                dest = indexed_address(indexed, 2)
+                return cursor, (f'{{ const auto dest = {dest}; '
+                                f's.write16(dest, s.rotate_half_value(s.read16(dest), {count})); }}')
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
             width = 'byte' if opcode == 0xa9 else 'word'
@@ -1020,13 +1034,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x1053d3: (0, 0x7a, 3, 68, 0x2012),
             0x06f79c: (0, 0x7a, 3, 4, 7),
             0x105b3c: (3, 0x7a, 3, 14, 0x19fc),
-            0x0729bc: (0, 0x7a, 3, 102, 0x1ff3),
+            0x0729bc: (0, 0x7a, 3, 103, 0x1ff3),
             0x0732c1: (1, 0x7a, 3, 4, 0x1814),
             0x11d148: (1, 0xd6, 6, 4, 7),
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x1329b0: 3, 0x105b3c: 9}.get(pc, 0)
+            start = base - {0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
@@ -1440,7 +1454,7 @@ def main():
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89,),
-            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490),
+            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x06f0db),
             0x101056: (0x103f89, 0x102905, 0x102947, 0x104042),
         }
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,
