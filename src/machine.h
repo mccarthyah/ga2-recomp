@@ -650,6 +650,12 @@ struct Machine {
         write8(address, value);
     }
 
+    std::uint16_t read_half_postincrement(unsigned source) {
+        const auto value = read16(r[source]);
+        r[source] += 2;
+        return value;
+    }
+
     std::uint8_t read_byte_postincrement(unsigned source) {
         const auto value = read8(r[source]);
         ++r[source];

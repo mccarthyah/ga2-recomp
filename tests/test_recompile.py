@@ -35,6 +35,13 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('40 a0 f3 c0 2a 15 00 8a'), 0),
                          (8, 's.store_postincrement_word_value(0x152ac0u, 10);'))
 
+    def test_indirect_call_through_work_ram(self):
+        target, code, continuation = rc.lift_instruction(
+            bytes.fromhex('e8 b9 a0 2c'), 0, indirect_calls={0: 0x100d04})
+        self.assertEqual((target, continuation), (0x100d04, (4, None)))
+        self.assertIn('s.read32(s.r[25] + 0x2ca0u)', code)
+        self.assertIn('s.push32(0x4u)', code)
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')

@@ -66,9 +66,14 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         target = (indirect_calls or {}).get(pc)
         if opcode == 0xe8 and target is not None:
             mode = take()
-            if mode != 0x61:
+            if mode == 0x61:
+                operand = 's.r[1]'
+            elif mode >> 5 == 5:
+                displacement = hx(take(2, signed=True) & 0xffffffff)
+                operand = f's.read32(s.r[{mode & 31}] + {displacement})'
+            else:
                 raise Unsupported('unexpected indirect call operand')
-            return target, (f'if ((s.r[1] & 0xffffffu) != {hx(target)}) '
+            return target, (f'if (({operand} & 0xffffffu) != {hx(target)}) '
                             '{ return "untranslated indirect call target"; } '
                             f's.push32({hx(cursor)});'), (cursor, None)
         target = direct_address(take()) if opcode == 0xe8 else pc + take(2, signed=True)
@@ -77,9 +82,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x69, 0x74, 0x75):
+    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6e, 0x74, 0x75):
         target = (pc + take(2 if opcode in (0x74, 0x75) else 1, signed=True)) & MASK
-        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x69: '!(s.psw & 2)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)'}[opcode]
+        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x58, 0x5a):
         sub = take()
@@ -205,9 +210,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             dest = cpp_address(take())
             return cursor, f's.xor_half_at({dest}, {hx(value)});'
         if opcode == 0xba and flags == 0x80:
-            src = cpp_address(mode)
+            src = hx(take(2)) if mode == 0xf4 else f's.read16({cpp_address(mode)})'
             dest = cpp_address(take())
-            return cursor, f's.compare_half_values(s.read16({dest}), s.read16({src}));'
+            return cursor, f's.compare_half_values(s.read16({dest}), {src});'
+        if opcode == 0xba and flags == 0xc0 and mode >> 5 == 4:
+            dest = cpp_address(take())
+            return cursor, (f'{{ const auto value = s.read_half_postincrement({mode & 31}); '
+                            f's.compare_half_values(s.read16({dest}), value); }}')
         if opcode == 0xba and flags >> 5 == 1:
             if 0xe0 <= mode <= 0xef:
                 return cursor, f's.compare_half({reg}, {hx(mode - 0xe0)});'
@@ -397,6 +406,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.xor_word({flags & 31}, {mode & 31});'
+    if opcode == 0x1c:
+        flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, (f's.r[{flags & 31}] = static_cast<std::int16_t>'
+                            f'(s.read_half_postincrement({mode & 31}));')
     if opcode == 0x1d:
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
@@ -641,7 +655,8 @@ def main():
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,
                                         tuple(int.from_bytes(rom[i:i+4], "little")
                                               for i in range(0x100100, 0x100114, 4)),
-                                        {0x100aea: int.from_bytes(rom[0x1024f4:0x1024f8], "little")}), encoding='utf-8')
+                                        {pc: int.from_bytes(rom[slot:slot+4], "little")
+                                         for pc, slot in ((0x100aea, 0x1024f4), (0x100aec, 0x1024f8))}), encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:
