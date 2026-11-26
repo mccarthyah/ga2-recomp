@@ -38,15 +38,15 @@ def run(eeprom, exe, direction, *, selecting=False, action=False):
     return width, result.stdout[start:start + size]
 
 
-def check_alternate_characters(eeprom, exe):
+def check_all_character_actions(eeprom, exe):
     # Up selects the previous portrait; Down pulses select the next two.
-    for direction, pulses in ((32, 1), (16, 1), (16, 2)):
+    for direction, pulses in ((32, 0), (32, 1), (16, 1), (16, 2)):
         masks = []
         for frame in range(3500):
             selecting = any(155 + 42 * i <= frame < 162 + 42 * i for i in range(pulses))
             move = 64 if frame % 240 < 150 else 80
-            attack = 1 if frame % 18 < 8 else 0
-            mask = direction if selecting else 256 if 260 <= frame < 270 else (move | attack) if frame >= 850 else 0
+            action = (1, 2, 4)[(frame - 850) // 240 % 3] if frame % 18 < 8 else 0
+            mask = direction if selecting else 256 if 260 <= frame < 270 else (move | action) if frame >= 850 else 0
             masks.append(str(mask | (0 if frame == 900 else 1024)))
         result = subprocess.run(
             [str(exe), '--play-stream', '--eeprom', str(eeprom)], cwd=ROOT,
@@ -57,7 +57,7 @@ def check_alternate_characters(eeprom, exe):
                 or PPM_HEADERS.get(result.stdout[900:begin]) != 320
                 or result.stdout[end:] != b'\n' * 2599
                 or len(set(result.stdout[begin:end])) < 16):
-            raise ValueError(f'Alternate character did not render Scene 1 ({direction=}, {pulses=})')
+            raise ValueError(f'Character action replay did not render Scene 1 ({direction=}, {pulses=})')
 
 
 def check_moving_magic(eeprom, exe, direction, cast):
@@ -120,7 +120,7 @@ def main():
                 raise ValueError(f'Expected Scene 1 320-pixel video mode, got {width}')
         for direction, cast in ((64, 950), (96, 950), (80, 950), (96, 1200)):
             check_moving_magic(eeprom, exe, direction, cast)
-        check_alternate_characters(eeprom, exe)
+        check_all_character_actions(eeprom, exe)
         if args.dump:
             width, pixels = moving
             args.dump.write_bytes(f'P6\n{width} 224\n255\n'.encode() + pixels)
