@@ -8,19 +8,27 @@ import subprocess
 from play_ga2 import FRAME_BYTES, PPM_HEADER, ROOT, default_exe
 
 
-def run(eeprom, exe, direction):
+def run(eeprom, exe, direction, *, selecting=False):
     masks = []
-    for frame in range(881):
-        mask = 256 if 100 <= frame < 110 else direction if frame >= 850 else 0
+    total = 120 if selecting else 1250 if direction in (16, 32) else 881
+    for frame in range(total):
+        if selecting:
+            mask = direction if 15 <= frame < 85 else 256 if 100 <= frame < 110 else 0
+        else:
+            mask = 256 if 100 <= frame < 110 else direction if frame >= 850 else 0
         masks.append(str(mask | (1024 if frame != 880 else 0)))
     result = subprocess.run(
         [str(exe), '--play-stream', '--eeprom', str(eeprom)],
         cwd=ROOT, input=('\n'.join(masks) + '\n').encode(),
         stdout=subprocess.PIPE, check=True, timeout=60)
+    if selecting:
+        if result.stdout != b'\n' * total:
+            raise ValueError('Unexpected output from the character-selection replay')
+        return None
     expected = b'\n' * 880 + PPM_HEADER
-    if not result.stdout.startswith(expected) or len(result.stdout) != len(expected) + FRAME_BYTES:
+    if not result.stdout.startswith(expected) or len(result.stdout) != len(expected) + FRAME_BYTES + total - 881:
         raise ValueError('Native stream did not return the expected Scene 1 frame')
-    return result.stdout[len(expected):]
+    return result.stdout[len(expected):len(expected) + FRAME_BYTES]
 
 
 def hero_position(frame):
@@ -50,6 +58,8 @@ def main():
         idle_x, idle_y = hero_position(run(eeprom, exe, 0))
         moving = run(eeprom, exe, 64)
         moving_x, _ = hero_position(moving)
+        for direction in (16, 32):
+            run(eeprom, exe, direction, selecting=True)
         _, down_y = hero_position(run(eeprom, exe, 16))
         _, up_y = hero_position(run(eeprom, exe, 32))
         if moving_x < idle_x + 30:

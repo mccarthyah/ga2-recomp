@@ -154,6 +154,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                             f's.write8({dest}, value); }}')
     if opcode == 0x0a:
         flags, mode = take(), take()
+        if flags == 0x80 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take(signed=True) if mode == 0xf4 else mode - 0xe0
+            dest = cpp_address(take())
+            return cursor, f's.write16({dest}, {hx(value & 0xffff)});'
         if flags >> 5 == 3 and mode >> 5 == 5:
             return cursor, f'{{ const auto value = s.read8(--s.r[{mode & 31}]); s.set_half({flags & 31}, static_cast<std::int8_t>(value)); }}'
         if flags >> 5 == 3 and mode >> 5 == 4:
@@ -207,6 +211,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.toggle_bit_at({dest}, {mode - 0xe0});'
     if opcode in (0x87, 0x97, 0xa7):
         flags, mode = take(), take()
+        if opcode == 0x87 and flags == 0xa0 and 0xe0 <= mode <= 0xef:
+            dest_mode = take()
+            if dest_mode < 0x60:
+                pointer = cpp_address(dest_mode)
+                offset = hx(take((1, 2, 4)[dest_mode >> 5], signed=True) & 0xffffffff)
+                return cursor, f's.test_bit(s.read32(s.read32({pointer}) + {offset}), {mode - 0xe0});'
         if opcode == 0x87 and flags >> 5 == 2 and mode >> 5 == 6:
             src = indexed_address(mode, 4)
             return cursor, f's.test_bit(s.read32({src}), s.r[{flags & 31}] & 31u);'
@@ -497,6 +507,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1:
             source = cpp_address(take())
             return cursor, f's.logic_byte({flags & 31}, ~s.read8({source}));'
+    if opcode == 0x41:
+        flags, mode = take(), take()
+        if flags <= 0x1f and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, (f'{{ const auto addr = {dest}; const auto value = s.read8(addr); '
+                            f's.write8(addr, s.r[{flags}]); s.set_byte({flags}, value); }}')
     if opcode == 0x43:
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
@@ -667,6 +683,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.test_half(s.r[{mode & 31}]);'
     if opcode == 0xdb:
         mode = take()
+        if mode < 0x60:
+            pointer = cpp_address(mode)
+            offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & 0xffffffff)
+            return cursor, f's.increment_half_at(s.read32({pointer}) + {offset});'
         if mode >> 5 == 4:
             return cursor, f's.increment_half_at(s.r[{mode & 31}]); s.r[{mode & 31}] += 2;'
         if mode >> 5 == 3:
@@ -680,6 +700,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.test_word(s.r[{mode & 31}]);'
     if opcode == 0xf1:
         mode = take()
+        if mode < 0x60:
+            pointer = cpp_address(mode)
+            offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & 0xffffffff)
+            return cursor, f's.test_byte(s.read8(s.read32({pointer}) + {offset}));'
         if mode >> 5 == 5:
             return cursor, f's.test_byte(s.read8(--s.r[{mode & 31}]));'
         if mode >> 5 == 6:
@@ -761,6 +785,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.add_carry_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode in (0x80, 0x84):
         flags, mode = take(), take()
+        if opcode == 0x80 and flags == 0x80 and mode < 0x80:
+            src = cpp_address(mode)
+            dest = cpp_address(take())
+            return cursor, f's.add_byte_at({dest}, s.read8({src}));'
+        if opcode == 0x80 and flags <= 0x1f and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, f's.add_byte_at({dest}, s.r[{flags}]);'
         if opcode == 0x84 and flags == 0x80 and 0xe0 <= mode <= 0xef:
             dest = cpp_address(take())
             return cursor, f's.add_word_at({dest}, {mode - 0xe0});'
