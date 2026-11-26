@@ -620,6 +620,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.r[{flags & 31}] = static_cast<std::int8_t>(s.read8({src}));'
     if opcode == 0xaa:
         flags, mode = take(), take()
+        if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            return cursor, f's.subtract_half({flags & 31}, {mode - 0xe0});'
         if flags >> 5 == 3 and mode >> 5 == 6:
             src = indexed_address(mode, 2)
             return cursor, f's.subtract_half({flags & 31}, s.read16({src}));'
@@ -831,13 +833,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 2 and mode >> 5 == 3:
             width = 'byte' if opcode == 0xa9 else 'word'
             return cursor, f's.shift_{width}({mode & 31}, static_cast<std::int8_t>(s.r[{flags & 31}]));'
-        if opcode == 0x8b and flags == 0xa0 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+        if opcode == 0xa9 and flags == 0x80 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
-            indexed = take()
-            if indexed >> 5 == 6:
-                dest = indexed_address(indexed, 2)
-                return cursor, (f'{{ const auto dest = {dest}; '
-                                f's.write16(dest, s.rotate_half_value(s.read16(dest), {count})); }}')
+            dest = cpp_address(take())
+            return cursor, (f'{{ const auto dest = {dest}; '
+                            f's.write8(dest, s.shift_byte_value(s.read8(dest), {count})); }}')
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             count = take(signed=True) if mode == 0xf4 else mode - 0xe0
             width = 'byte' if opcode == 0xa9 else 'word'
@@ -1067,6 +1067,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 if pc == 0x102c49 and rom[rom_offset(base + 6)] == 0xa2:
                     edges += ((base + 6, f's.r[{index}] == 6'),)
                 return None, "", *edges
+    if opcode == 0xd6 and pc == 0x115b78 and rom[rom_offset(cursor)] == 0x60:
+        return 0x1052a2, ('if ((s.r[0] & 0xffffffu) != 0x1052a2u) '
+                          '{ return "untranslated combat jump target"; }')
     if opcode == 0xd6 and pc == 0x1117da and rom[rom_offset(cursor)] == 0x6c:
         return 0x1151b0, ('if ((s.r[12] & 0xffffffu) != 0x1151b0u) '
                           '{ return "untranslated combat jump target"; }')
@@ -1478,12 +1481,12 @@ def main():
                        0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
                        0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b,
                        0x06fae6, 0x06fb78, 0x06fc7a, 0x06fbf6, 0x06fd03, 0x06fd7e,
-                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052, 0x135313, 0x11d070, 0x11d0d7, 0x11c948, 0x07464e, 0x06634d, 0x1072e2, 0x107242, 0x066544, 0x073f40, 0x765a0, 0x94db8, 0x07660e, 0x094dc5, 0x9a02d, 0x06f14e),
+                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052, 0x135313, 0x11d070, 0x11d0d7, 0x11c948, 0x07464e, 0x06634d, 0x1072e2, 0x107242, 0x066544, 0x073f40, 0x765a0, 0x94db8, 0x07660e, 0x094dc5, 0x9a02d, 0x1151b0, 0x956cc, 0x67d62, 0x653a8, 0x77b3f, 0x06f14e),
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89,),
             0x092c1d: (0x076560,),
-            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x06f0db, 0x0725ad, 0x07646e, 0x094d6c),
+            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x06f0db, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x094d6c),
             0x101056: (0x103f89, 0x102905, 0x102947, 0x104042),
         }
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,

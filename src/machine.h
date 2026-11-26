@@ -480,7 +480,11 @@ struct Machine {
     }
 
     void shift_byte(unsigned dest, int count) {
-        const auto value = unsigned(r[dest] & 0xff);
+        set_byte(dest, shift_byte_value(r[dest], count));
+    }
+
+    std::uint8_t shift_byte_value(std::uint8_t input, int count) {
+        const auto value = unsigned(input);
         bool carry = false;
         auto result = value;
         if (count > 0) {
@@ -491,8 +495,10 @@ struct Machine {
             carry = right <= 8 && ((value >> (right - 1)) & 1);
             result = right < 8 ? value >> right : 0u;
         }
-        logic_byte(dest, static_cast<std::uint8_t>(result));
+        const auto byte = static_cast<std::uint8_t>(result);
+        set_logic_byte_flags(byte);
         psw = (psw & ~8u) | (carry ? 8u : 0u);
+        return byte;
     }
 
     void shift_word_signed_right(unsigned dest, unsigned count) {
