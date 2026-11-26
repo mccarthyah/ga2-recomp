@@ -1,4 +1,5 @@
 #include "machine.h"
+#include "text_layer.h"
 #include <algorithm>
 #include "v25_startup.h"
 #include <array>
@@ -9,11 +10,18 @@
 #include <string_view>
 
 int main(int argc, char** argv) {
-    const bool check = argc == 2 && std::string_view(argv[1]) == "--check";
-    const bool custom_seed = argc == 3 && std::string_view(argv[1]) == "--eeprom";
-    if (argc != 1 && !check && !custom_seed) {
-        std::cerr << "Usage: ga2_boot [--check | --eeprom <128-byte RAM dump>]\n";
-        return 2;
+    bool check = false;
+    const char* seed_path = nullptr;
+    const char* text_path = nullptr;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view option = argv[i];
+        if (option == "--check" && argc == 2) check = true;
+        else if (option == "--eeprom" && !seed_path && i + 1 < argc) seed_path = argv[++i];
+        else if (option == "--dump-text" && !text_path && i + 1 < argc) text_path = argv[++i];
+        else {
+            std::cerr << "Usage: ga2_boot [--check | [--eeprom <RAM dump>] [--dump-text <PPM path>]]\n";
+            return 2;
+        }
     }
     std::uint32_t pc = 0xfffff0;
     try {
@@ -24,8 +32,8 @@ int main(int argc, char** argv) {
             throw std::runtime_error("expected build/program.bin; run make from the repository root");
         Machine machine(image);
         v25_startup(machine);
-        if (custom_seed) {
-            std::ifstream seed(argv[2], std::ios::binary);
+        if (seed_path) {
+            std::ifstream seed(seed_path, std::ios::binary);
             if (!seed.read(reinterpret_cast<char*>(machine.eeprom_seed.data()), machine.eeprom_seed.size()) ||
                 seed.peek() != std::ifstream::traits_type::eof())
                 throw std::runtime_error("EEPROM seed must be exactly 128 bytes");
@@ -69,6 +77,14 @@ int main(int argc, char** argv) {
         if (machine.pc == 0x130178)
             std::cout << std::hex << "Settings checksum: computed 0x" << (machine.r[0] & 0xffff)
                       << "; saved 0x" << machine.read16(0x20b308) << '\n';
+        if (text_path) {
+            std::ofstream frame(text_path, std::ios::binary);
+            const auto opaque = text_layer::write_ppm(machine, frame);
+            frame.close();
+            if (!frame) throw std::runtime_error("could not write text-plane PPM");
+            std::cout << "Text-plane snapshot: " << text_path << " (" << std::dec << opaque
+                      << " nontransparent pixels; not a composited frame)\n";
+        }
         const auto post_clear = [&machine, &image] {
             for (unsigned i = 0xac00; i < 0xfc00; ++i) {
                 if (i == 0xb304 || i == 0xb305) {

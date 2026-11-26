@@ -1,4 +1,6 @@
 #include "machine.h"
+#include "text_layer.h"
+#include <sstream>
 #include <cassert>
 #include <vector>
 
@@ -94,6 +96,19 @@ int main() {
     assert(machine.r[27] == 1 && machine.r[28] == 0x200022 && machine.psw == 8);
     machine.skip_matching_halves(0x200020, 1, 0);
     assert(machine.r[27] == 1 && machine.r[28] == 0x200022 && machine.psw == 9);
+
+    Machine text(rom);
+    text.write16(0x31ff5c, 0x10); // map page 1, graphics bank 0
+    text.write16(0x301000, 0x0201); // color 1, tile 1
+    text.write8(0x300020, 0xa0); // first source pixel pen A, second transparent
+    text.palette_ram[0x1a] = 31;
+    assert(text_layer::palette_index(text, 0, 0) == 0x1a);
+    assert(text_layer::palette_index(text, 1, 0) == 0x4000);
+    std::ostringstream ppm;
+    assert(text_layer::write_ppm(text, ppm) == 1);
+    const std::string header = "P6\n416 224\n255\n";
+    assert(ppm.str().size() == header.size() + 416 * 224 * 3);
+    assert(ppm.str().starts_with(header + std::string("\xff\0\0", 3)));
 
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.

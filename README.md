@@ -239,3 +239,17 @@ remain raw binary; do not open and resave them in a text editor.
 
 When using `-TraceFromPc`, the final breakpoint is ignored until the trace
 starts, so an earlier visit to the same stop address cannot end the capture.
+
+### Dump the native text plane
+
+```sh
+./build/ga2_boot --eeprom path/to/ga2-settings.bin.txt --dump-text build/ga2-text.ppm
+```
+
+The optional 416×224 PPM is drawn from the guest's live text tilemap, packed
+character data in video RAM, and palette RAM at the native stop. It is a
+standalone plane diagnostic, not composited video: transparent pixels are
+black, and layer enables, color offsets, blending, and sprite/background
+composition are not applied. The captured-settings run currently yields 322
+nontransparent pixels at `0x1008ab`. This does not establish a rendered title
+screen or menu.
