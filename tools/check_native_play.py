@@ -10,7 +10,7 @@ from play_ga2 import PPM_HEADERS, PPM_HEADER_SIZE, ROOT, default_exe
 
 def run(eeprom, exe, direction, *, selecting=False, action=False):
     masks = []
-    total = 120 if selecting else 1350 if action else 1250 if direction in (16, 32, 80, 96) else 881
+    total = 120 if selecting else 1350 if action else 2600 if direction == 64 else 1250 if direction in (16, 32, 80, 96) else 881
     for frame in range(total):
         if selecting:
             mask = direction if 15 <= frame < 85 else 256 if 100 <= frame < 110 else 0

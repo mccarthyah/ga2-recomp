@@ -321,6 +321,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             if opcode == 0x0d:
                 return cursor, f's.r[{reg}] = {value};'
             return cursor, f's.set_half({reg}, {value});'
+        if opcode == 0x0d and flags == 0x80 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take() if mode == 0xf4 else mode - 0xe0
+            dest = cpp_address(take())
+            return cursor, f's.write32({dest}, {hx(value)});'
         if opcode == 0x0d and flags == 0xc0 and mode >> 5 == 6:
             base = cpp_address(take())
             dest = cpp_address(take())
@@ -634,6 +638,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.subtract_half({flags & 31}, s.read16({src}));'
     if opcode == 0xa8:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, (f'{{ const auto value = s.read_byte_postincrement({mode & 31}); '
+                            f's.subtract_byte({flags & 31}, value); }}')
         if flags >> 5 == 1 and mode == 0xf4:
             value = take()
             return cursor, f's.subtract_byte({flags & 31}, {hx(value)});'
@@ -649,6 +656,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.subtract_byte({flags & 31}, s.read8({src}));'
     if opcode == 0xb8:
         flags, mode = take(), take()
+        if flags == 0xa0 and mode == 0xf4:
+            value, dest = take(), take()
+            if dest >> 5 == 5:
+                return cursor, f's.compare_byte(s.read8(--s.r[{dest & 31}]), {hx(value)});'
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.compare_byte(s.r[{mode & 31}], s.r[{flags & 31}]);'
         if flags <= 0x1f and mode < 0x80:
@@ -742,10 +753,16 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return cursor, f's.test_half(s.read16({src}));'
     if opcode == 0xf3:
         mode = take()
+        if mode >> 5 == 5:
+            reg = mode & 31
+            return cursor, f's.r[{reg}] -= 2; s.test_half(s.read16(s.r[{reg}]));'
         if mode >> 5 == 3:
             return cursor, f's.test_half(s.r[{mode & 31}]);'
     if opcode == 0xdb:
         mode = take()
+        if mode >> 5 == 6:
+            dest = indexed_address(mode, 2)
+            return cursor, f's.increment_half_at({dest});'
         if mode < 0x60:
             pointer = cpp_address(mode)
             offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & 0xffffffff)
@@ -1016,10 +1033,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 if pc == 0x102c49 and rom[rom_offset(base + 6)] == 0xa2:
                     edges += ((base + 6, f's.r[{index}] == 6'),)
                 return None, "", *edges
-    if opcode == 0xd6 and pc == 0x134c18:
+    if opcode == 0xd6 and pc in (0x134c18, 0x064748):
         if take() == 0x6a:
-            return 0x072880, ('if ((s.r[10] & 0xffffffu) != 0x072880u) '
-                              '{ return "untranslated gameplay jump target"; }')
+            dest = {0x134c18: 0x072880, 0x064748: 0x101e19}[pc]
+            return dest, (f'if ((s.r[10] & 0xffffffu) != {hx(dest)}) '
+                          '{ return "untranslated gameplay jump target"; }')
         raise Unsupported('gameplay jump operand')
     if opcode == 0xd6:
         return direct_address(take()) & MASK, '/* direct jump */'
@@ -1149,6 +1167,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         flags = take()
         if flags >> 5 == 3:
             mode = take()
+            if mode >> 5 == 5:
+                reg = mode & 31
+                return cursor, f'{{ const auto value = s.read8(--s.r[{reg}]); s.set_byte({flags & 31}, value); }}'
             if mode >> 5 == 6:
                 src = indexed_address(mode, 1)
                 return cursor, f's.set_byte({flags & 31}, s.read8({src}));'
@@ -1415,7 +1436,7 @@ def main():
                        0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
                        0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b,
                        0x06fae6, 0x06fb78, 0x06fc7a, 0x06fbf6, 0x06fd03, 0x06fd7e,
-                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052, 0x135313, 0x11d070, 0x11d0d7, 0x11c948),
+                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052, 0x135313, 0x11d070, 0x11d0d7, 0x11c948, 0x07464e, 0x06634d, 0x1072e2, 0x107242, 0x066544),
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89,),
