@@ -77,6 +77,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         0x100ff7: (0x1026f8, 14, 2, 0),
         0x101eb5: (0x1020aa, 8, 0, 3),
         0x105357: (0x1074b1, 55, 8, 3),
+        0x07292d: (0x074a54, 47, 8, 0),
     }
     if opcode == 0xe9 and pc in indexed_calls:
         expected, count, index, offset = indexed_calls[pc]
@@ -414,6 +415,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, (f'{{ const auto value = s.read_half_postincrement({mode & 31}); '
                             f's.compare_half({reg}, value); }}')
         if opcode == 0xba and flags <= 0x1f:
+            if mode == 0xf4 or 0xe0 <= mode <= 0xef:
+                value = take(2) if mode == 0xf4 else mode - 0xe0
+                return cursor, f's.compare_half_values({hx(value)}, s.r[{flags}]);'
             dest = cpp_address(mode)
             return cursor, f's.compare_half_values(s.read16({dest}), s.r[{flags}]);'
         if opcode == 0xba and flags == 0x80:
@@ -647,7 +651,14 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 src = hx(take() if mode == 0xf4 else mode - 0xe0)
             else:
                 src = f's.read8({cpp_address(mode)})'
-            dest = f's.read8({cpp_address(take())})' if flags == 0x80 else f's.r[{flags & 31}]'
+            if flags == 0x80:
+                dest_mode = take()
+                if dest_mode == 0xf4 or 0xe0 <= dest_mode <= 0xef:
+                    dest = hx(take() if dest_mode == 0xf4 else dest_mode - 0xe0)
+                else:
+                    dest = f's.read8({cpp_address(dest_mode)})'
+            else:
+                dest = f's.r[{flags & 31}]'
             return cursor, f's.compare_byte({dest}, {src});'
     if opcode == 0xbc:
         flags, mode = take(), take()
@@ -831,6 +842,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.add_carry_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode in (0x80, 0x84):
         flags, mode = take(), take()
+        if opcode == 0x84 and flags >> 5 == 2 and mode >> 5 == 6:
+            dest = indexed_address(mode, 4)
+            return cursor, f's.add_word_at({dest}, s.r[{flags & 31}]);'
         if opcode == 0x80 and flags == 0x80 and mode < 0x80:
             src = cpp_address(mode)
             dest = cpp_address(take())

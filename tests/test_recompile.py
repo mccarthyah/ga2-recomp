@@ -4,6 +4,10 @@ from tools import recompile as rc
 
 
 class RecompileTests(unittest.TestCase):
+    def test_compare_half_register_to_immediate(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex("ba 01 f4 10 00"), 0),
+                         (5, "s.compare_half_values(0x10u, s.r[1]);"))
+
     def test_search_byte_string(self):
         self.assertEqual(rc.lift_instruction(bytes.fromhex("58 b8 39 58 2e 08 60"), 0),
                          (7, "s.search_bytes((s.r[25] + 0x2e58u), 8, s.r[0]);"))

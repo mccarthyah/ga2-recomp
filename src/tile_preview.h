@@ -10,6 +10,10 @@ inline unsigned word(const Machine& m, unsigned offset) {
     return unsigned(m.video_ram[offset]) | (unsigned(m.video_ram[offset + 1]) << 8);
 }
 
+inline unsigned visible_width(const Machine& m) {
+    return word(m, 0x1ff00) & 0x8000 ? 416u : 320u;
+}
+
 inline unsigned mix(const Machine& m, unsigned reg, unsigned pixel) {
     const auto mixer = unsigned(m.mixer_regs[reg]) | (unsigned(m.mixer_regs[reg + 1]) << 8);
     return (((mixer & 0xf0) << 6) + ((pixel >> ((mixer >> 8) & 3)) & 0xfff0)
@@ -21,7 +25,7 @@ inline unsigned tile_pixel(const Machine& m, std::span<const std::uint8_t> tiles
     const auto control = word(m, 0x1ff00);
     const bool global_flip = control & 0x200;
     const bool local_flip = control & (1u << layer);
-    if (global_flip != local_flip) x = text_layer::width - 1 - x;
+    if (global_flip != local_flip) x = visible_width(m) - 1 - x;
     if (global_flip != (local_flip && !(control & 0x100))) y = text_layer::height - 1 - y;
     if (layer < 2) {
         const auto step_x = std::max(0x80u, word(m, 0x1ff50 + 4 * layer) & 0xfff);
@@ -94,19 +98,19 @@ inline unsigned pixel(const Machine& m, std::span<const std::uint8_t> tiles, uns
 }
 
 inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std::ostream& out,
-                      std::span<const std::uint8_t> sprites = {}) {
+                      std::span<const std::uint8_t> sprites = {}, unsigned width = text_layer::width) {
     const auto sprite_frame = sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
-    out << "P6\n" << text_layer::width << ' ' << text_layer::height << "\n255\n";
+    out << "P6\n" << width << ' ' << text_layer::height << "\n255\n";
     std::array<char, text_layer::width * 3> row;
     for (unsigned y = 0; y < text_layer::height; ++y) {
-        for (unsigned x = 0; x < text_layer::width; ++x) {
+        for (unsigned x = 0; x < width; ++x) {
             const auto color = m.palette_ram[pixel(m, tiles, x, y, sprite_frame.empty() ? 0xffff : sprite_frame[y * text_layer::width + x])];
             for (unsigned channel = 0; channel < 3; ++channel) {
                 const auto component = (color >> (5 * channel)) & 31;
                 row[3 * x + channel] = static_cast<char>((component << 3) | (component >> 2));
             }
         }
-        out.write(row.data(), row.size());
+        out.write(row.data(), width * 3);
     }
 }
 } // namespace tile_preview

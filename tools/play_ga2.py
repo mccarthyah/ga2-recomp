@@ -10,8 +10,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = Path(__file__).with_name('play_ga2.html')
-PPM_HEADER = b'P6\n416 224\n255\n'
-FRAME_BYTES = 416 * 224 * 3
+PPM_HEADERS = {f'P6\n{width} 224\n255\n'.encode(): width for width in (320, 416)}
+PPM_HEADER_SIZE = len(next(iter(PPM_HEADERS)))
+
 
 
 def default_exe():
@@ -41,12 +42,14 @@ class Guest:
         try:
             self.process.stdin.write(f'{mask}\n'.encode('ascii'))
             self.process.stdin.flush()
-            if self.process.stdout.read(len(PPM_HEADER)) != PPM_HEADER:
+            width = PPM_HEADERS.get(self.process.stdout.read(PPM_HEADER_SIZE))
+            if width is None:
                 raise RuntimeError('Missing frame header')
-            pixels = self.process.stdout.read(FRAME_BYTES)
-            if len(pixels) != FRAME_BYTES:
+            size = width * 224 * 3
+            pixels = self.process.stdout.read(size)
+            if len(pixels) != size:
                 raise RuntimeError('Incomplete video frame')
-            return pixels
+            return width, pixels
         except (OSError, RuntimeError) as error:
             try:
                 code = self.process.wait(timeout=0.25)
@@ -89,11 +92,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != '/frame' or str(code) != '200':
             super().log_request(code, size)
 
-    def send_data(self, status, content_type, data):
+    def send_data(self, status, content_type, data, *, width=None):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
+        if width is not None:
+            self.send_header('X-GA2-Width', str(width))
         self.end_headers()
         self.wfile.write(data)
 
@@ -122,11 +127,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == '/boot':
                 self.server.guest.close()
-            pixels = self.server.guest.step(int(data))
+            width, pixels = self.server.guest.step(int(data))
         except (OSError, RuntimeError) as error:
             self.send_data(503, 'text/plain; charset=utf-8', str(error).encode())
             return
-        self.send_data(200, 'application/octet-stream', pixels)
+        self.send_data(200, 'application/octet-stream', pixels, width=width)
 
 
 def main():

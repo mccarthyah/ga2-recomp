@@ -31,7 +31,7 @@ const indicator = document.querySelector('#input');
 const movementButtons = document.querySelectorAll('[data-input]');
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
-const image = ctx.createImageData(canvas.width, canvas.height);
+let image = ctx.createImageData(canvas.width, canvas.height);
 const keys = {KeyZ:1, KeyX:2, KeyC:4, ArrowDown:16, ArrowUp:32, ArrowRight:64, ArrowLeft:128, Enter:256, Digit5:512};
 const keyNames = {z:1, x:2, c:4, arrowdown:16, arrowup:32, arrowright:64, arrowleft:128, enter:256, '5':512};
 const labels = {1:'Z', 2:'X', 4:'C', 16:'Down', 32:'Up', 64:'Right', 128:'Left', 256:'Start', 512:'Coin'};
@@ -73,6 +73,12 @@ async function nextFrame(boot = false) {
     }
     const result = await fetch(boot ? '/boot' : '/frame', {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
     if (!result.ok) throw new Error(await result.text());
+    const width = Number(result.headers.get('X-GA2-Width')) || 416;
+    if (width !== 320 && width !== 416) throw new Error('Invalid frame width');
+    if (canvas.width !== width) {
+      canvas.width = width;
+      image = ctx.createImageData(width, canvas.height);
+    }
     const pixels = new Uint8Array(await result.arrayBuffer());
     if (pixels.length * 4 !== image.data.length * 3) throw new Error('Incomplete frame');
     for (let i = 0, j = 0; i < pixels.length; i += 3, j += 4) {

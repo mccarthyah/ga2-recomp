@@ -5,17 +5,19 @@ from pathlib import Path
 from statistics import median
 import subprocess
 
-from play_ga2 import FRAME_BYTES, PPM_HEADER, ROOT, default_exe
+from play_ga2 import PPM_HEADERS, PPM_HEADER_SIZE, ROOT, default_exe
 
 
-def run(eeprom, exe, direction, *, selecting=False):
+def run(eeprom, exe, direction, *, selecting=False, action=False):
     masks = []
-    total = 120 if selecting else 1250 if direction in (16, 32, 80, 96) else 881
+    total = 120 if selecting else 1350 if action else 1250 if direction in (16, 32, 80, 96) else 881
     for frame in range(total):
         if selecting:
             mask = direction if 15 <= frame < 85 else 256 if 100 <= frame < 110 else 0
         else:
             mask = 256 if 100 <= frame < 110 else direction if frame >= 850 else 0
+        if action and frame >= 850 and frame % 18 >= 9:
+            mask &= ~3
         masks.append(str(mask | (1024 if frame != 880 else 0)))
     result = subprocess.run(
         [str(exe), '--play-stream', '--eeprom', str(eeprom)],
@@ -25,20 +27,26 @@ def run(eeprom, exe, direction, *, selecting=False):
         if result.stdout != b'\n' * total:
             raise ValueError('Unexpected output from the character-selection replay')
         return None
-    expected = b'\n' * 880 + PPM_HEADER
-    if not result.stdout.startswith(expected) or len(result.stdout) != len(expected) + FRAME_BYTES + total - 881:
+    header = result.stdout[880:880 + PPM_HEADER_SIZE]
+    width = PPM_HEADERS.get(header)
+    if width is None or not result.stdout.startswith(b'\n' * 880):
         raise ValueError('Native stream did not return the expected Scene 1 frame')
-    return result.stdout[len(expected):len(expected) + FRAME_BYTES]
+    size = width * 224 * 3
+    start = 880 + PPM_HEADER_SIZE
+    if len(result.stdout) != start + size + total - 881:
+        raise ValueError('Scene 1 replay returned an incomplete frame')
+    return width, result.stdout[start:start + size]
 
 
 def hero_position(frame):
+    width, pixels = frame
     # At this replay checkpoint, Stern's blue kit is the only saturated blue
     # in this playfield region (exclude HUD and sky).
     points = []
     for y in range(75, 224):
         for x in range(30, 210):
-            offset = 3 * (416 * y + x)
-            r, g, b = frame[offset:offset + 3]
+            offset = 3 * (width * y + x)
+            r, g, b = pixels[offset:offset + 3]
             if b >= 100 and b > r + 30 and b > g + 50:
                 points.append((x, y))
     if len(points) < 100:
@@ -68,8 +76,13 @@ def main():
             raise ValueError(f'Expected vertical movement (up={up_y:g}, idle={idle_y:g}, down={down_y:g})')
         for diagonal in (80, 96):
             run(eeprom, exe, diagonal)
+        for action in (1, 2, 65):
+            width, _ = run(eeprom, exe, action, action=True)
+            if width != 320:
+                raise ValueError(f'Expected Scene 1 320-pixel video mode, got {width}')
         if args.dump:
-            args.dump.write_bytes(PPM_HEADER + moving)
+            width, pixels = moving
+            args.dump.write_bytes(f'P6\n{width} 224\n255\n'.encode() + pixels)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f'Scene 1 movement check failed: {error}\n')
     print(f'Native Scene 1 movement verified: hero x={idle_x:g} idle, x={moving_x:g} holding Right; y={up_y:g} Up, {idle_y:g} idle, {down_y:g} Down')

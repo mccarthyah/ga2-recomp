@@ -47,7 +47,7 @@ int play_stream(Machine& machine) {
         reason = run_reset(machine);
         if (std::string_view(reason) != "instruction budget exhausted") break;
         if (buttons & 1024) std::cout.put('\n');
-        else tile_preview::write_ppm(machine, tiles, std::cout, sprites);
+        else tile_preview::write_ppm(machine, tiles, std::cout, sprites, tile_preview::visible_width(machine));
         std::cout.flush();
     }
     if (std::string_view(reason) == "instruction budget exhausted") return 0;
