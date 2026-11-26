@@ -437,6 +437,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.not_half_at({dest}, s.r[{flags}]);'
     if opcode == 0x39:
         flags = take()
+        if flags >> 5 == 2:
+            mode = take()
+            if mode >> 5 == 3:
+                return cursor, f's.negate_byte({mode & 31}, s.r[{flags & 31}]);'
         if flags <= 0x1f:
             dest = cpp_address(take())
             return cursor, f's.negate_byte_at({dest}, s.r[{flags}]);'

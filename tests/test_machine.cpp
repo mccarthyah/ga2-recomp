@@ -196,6 +196,9 @@ int main() {
     machine.write8(0x200030, 0xff);
     machine.increment_byte_at(0x200030);
     assert(machine.read8(0x200030) == 0 && (machine.psw & 15) == 9);
+    machine.r[4] = 0x12340080;
+    machine.negate_byte(4, machine.r[4]);
+    assert(machine.r[4] == 0x12340080 && (machine.psw & 15) == 14);
     machine.r[4] = 0x12340081;
     machine.shift_byte(4, -1);
     assert(machine.r[4] == 0x12340040 && (machine.psw & 15) == 8);

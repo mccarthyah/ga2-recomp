@@ -414,6 +414,11 @@ struct Machine {
             | (overflow ? 4u : 0u) | (lhs < source ? 8u : 0u);
     }
 
+    void negate_byte(unsigned dest, std::uint8_t source) {
+        compare_byte(0, source);
+        set_byte(dest, static_cast<std::uint8_t>(0u - source));
+    }
+
     void negate_byte_at(std::uint32_t dest, std::uint8_t source) {
         compare_byte(0, source);
         write8(dest, static_cast<std::uint8_t>(0u - source));
