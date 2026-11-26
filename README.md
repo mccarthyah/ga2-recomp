@@ -139,8 +139,9 @@ run now reaches `0x1009e3` after 257,163 instructions, where it first reads
 the V25 protection response at `0xa00100`. It now reads V25-initialized shared
 RAM, passes all 48 byte comparisons, sets the interrupt-enable PSW bit,
 and returns from the protection check. Native boot now takes the vblank interrupt, exits the poll, and stops at
-`0x133505` when the two-million-operation budget expires. This run passes
-`0x138542` and the timer handler register save/restore at `0x10076c`. The traced indirect calls are
+`0x138068` at an indirect call after 2,546,051 lifted operations. Native diagnostics
+show 67 poll exits, 69 vblank-start IRQ deliveries, and an update counter of 64.
+The earlier two-million-operation stop sampled an active polling loop, not a hang. The traced indirect calls are
 statically dispatched: `0x100aea` to `0x100cc4`, and `0x100aec` and `0x100b0f`
 to `0x100d04`. Each call checks its runtime target against the ROM table entry. The 8255 handshake modes and host controls are not modeled.
 The video model stores register and RAM writes but does not render frames.

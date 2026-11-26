@@ -51,7 +51,18 @@ struct Machine {
     std::uint64_t next_vblank = frame_clocks * 224 / 262;
     std::uint64_t next_frame = frame_clocks;
     std::array<std::uint64_t, 2> irq_deadline{};
-    std::uint32_t budget = 2000000;
+    std::uint32_t boot_poll_tests = 0;
+    std::uint32_t boot_poll_exits = 0;
+    std::uint32_t boot_first_exit = 0;
+    std::uint32_t boot_last_exit = 0;
+    std::array<std::uint32_t, 5> board_irq_deliveries{};
+
+    void record_boot_poll_exit() {
+        if (boot_poll_exits++ == 0) boot_first_exit = executed;
+        boot_last_exit = executed;
+    }
+
+    std::uint32_t budget = 10000000;
     std::uint32_t unmapped_writes = 0;
 
     std::uint8_t read8(std::uint32_t address) {
@@ -597,7 +608,11 @@ struct Machine {
         }
         const auto pending = irq_control[7] & ~irq_control[6];
         for (unsigned i = 0; i < 5; ++i)
-            if (pending & (1u << i)) return enter_maskable_interrupt(0x40 + irq_control[i]);
+            if (pending & (1u << i)) {
+                const auto delivered = enter_maskable_interrupt(0x40 + irq_control[i]);
+                if (delivered) ++board_irq_deliveries[i];
+                return delivered;
+            }
         return false;
     }
 

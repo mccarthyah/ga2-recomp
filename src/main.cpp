@@ -53,6 +53,16 @@ int main(int argc, char** argv) {
                   << std::hex << "Stopped at 0x" << machine.pc << ": " << reason << '\n'
                   << "SBR=0x" << machine.pr[5] << " SP=0x" << machine.r[31]
                   << " R25=0x" << machine.r[25] << " R10=0x" << machine.r[10] << '\n';
+        if (machine.boot_poll_tests) {
+            std::cout << std::dec << "Boot poll: " << machine.boot_poll_tests << " tests, "
+                      << machine.boot_poll_exits << " exits; first/last exit operation: "
+                      << machine.boot_first_exit << '/' << machine.boot_last_exit << '\n'
+                      << "IRQ deliveries (vblank start/end, sound, timer 0/1):";
+            for (auto count : machine.board_irq_deliveries) std::cout << ' ' << count;
+            std::cout << "\nWork RAM: frame counter 0x20ac20=" << machine.read16(0x20ac20)
+                      << ", update counter 0x20ad00=" << machine.read16(0x20ad00)
+                      << ", timer byte 0x20ac28=" << unsigned(machine.read8(0x20ac28)) << '\n';
+        }
         if (machine.eeprom_command_bits != 0)
             std::cout << std::dec << "EEPROM command bits: " << machine.eeprom_command_bits
                       << std::hex << "; DI bits: 0x" << machine.eeprom_command << "; first port sample: 0x" << machine.eeprom_first_sample << '\n';

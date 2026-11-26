@@ -323,6 +323,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.compare_byte({dest}, {src});'
     if opcode == 0xbc:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, f's.compare_word(s.read32({dest}), s.r[{flags & 31}]);'
         if mode == 0xf4 and (flags == 0x80 or flags >> 5 == 1):
             source = take(4)
             dest = f's.read32({cpp_address(take())})' if flags == 0x80 else f's.r[{flags & 31}]'
@@ -668,6 +671,10 @@ def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None):
             lines.append(f'    return "{error}";')
             continue
         lines.append('    if (s.executed >= s.budget) return "instruction budget exhausted";')
+        if irq_targets and pc == 0x133505:
+            lines.append('    ++s.boot_poll_tests;')
+        if irq_targets and pc == 0x13350d:
+            lines.append('    s.record_boot_poll_exit();')
         if statement:
             lines.append(f'    {statement}')
         lines.append('    ++s.executed;')
