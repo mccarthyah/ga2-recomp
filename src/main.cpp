@@ -1,5 +1,5 @@
 #include "machine.h"
-#include "text_layer.h"
+#include "tile_preview.h"
 #include <algorithm>
 #include "v25_startup.h"
 #include <array>
@@ -13,13 +13,15 @@ int main(int argc, char** argv) {
     bool check = false;
     const char* seed_path = nullptr;
     const char* text_path = nullptr;
+    const char* tile_path = nullptr;
     for (int i = 1; i < argc; ++i) {
         const std::string_view option = argv[i];
         if (option == "--check" && argc == 2) check = true;
         else if (option == "--eeprom" && !seed_path && i + 1 < argc) seed_path = argv[++i];
         else if (option == "--dump-text" && !text_path && i + 1 < argc) text_path = argv[++i];
+        else if (option == "--dump-tiles" && !tile_path && i + 1 < argc) tile_path = argv[++i];
         else {
-            std::cerr << "Usage: ga2_boot [--check | [--eeprom <RAM dump>] [--dump-text <PPM path>]]\n";
+            std::cerr << "Usage: ga2_boot [--check | [--eeprom <RAM dump>] [--dump-text <PPM path>] [--dump-tiles <PPM path>]]\n";
             return 2;
         }
     }
@@ -84,6 +86,18 @@ int main(int argc, char** argv) {
             if (!frame) throw std::runtime_error("could not write text-plane PPM");
             std::cout << "Text-plane snapshot: " << text_path << " (" << std::dec << opaque
                       << " nontransparent pixels; not a composited frame)\n";
+        }
+        if (tile_path) {
+            std::vector<std::uint8_t> tiles(0x400000);
+            std::ifstream source("build/roms/ga2_tiles.bin", std::ios::binary);
+            if (!source.read(reinterpret_cast<char*>(tiles.data()), tiles.size()) ||
+                source.peek() != std::ifstream::traits_type::eof())
+                throw std::runtime_error("expected build/roms/ga2_tiles.bin; run make prep");
+            std::ofstream preview(tile_path, std::ios::binary);
+            tile_preview::write_ppm(machine, tiles, preview);
+            preview.close();
+            if (!preview) throw std::runtime_error("could not write tile preview PPM");
+            std::cout << "Partial tile composition: " << tile_path << '\n';
         }
         const auto post_clear = [&machine, &image] {
             for (unsigned i = 0xac00; i < 0xfc00; ++i) {

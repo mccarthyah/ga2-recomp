@@ -1,5 +1,5 @@
 #include "machine.h"
-#include "text_layer.h"
+#include "tile_preview.h"
 #include <sstream>
 #include <cassert>
 #include <vector>
@@ -109,6 +109,18 @@ int main() {
     const std::string header = "P6\n416 224\n255\n";
     assert(ppm.str().size() == header.size() + 416 * 224 * 3);
     assert(ppm.str().starts_with(header + std::string("\xff\0\0", 3)));
+
+    std::vector<std::uint8_t> tiles(256);
+    text.write16(0x31ff40, 2);
+    text.write16(0x31ff50, 0x200);
+    text.write16(0x300800, 1);
+    tiles[128 + 2] = 0xb0; // hardware X offset 2 selects byte 2
+    text.mixer_regs[0x22] = 2;
+    assert(tile_preview::pixel(text, tiles, 2, 0) == 0xb);
+    text.write16(0x31ff02, 1); // disable NBG0
+    assert(tile_preview::pixel(text, tiles, 2, 0) == 0);
+    text.mixer_regs[0x20] = 1;
+    assert(tile_preview::pixel(text, tiles, 0, 0) == 0x1a);
 
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.

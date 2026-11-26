@@ -253,3 +253,15 @@ black, and layer enables, color offsets, blending, and sprite/background
 composition are not applied. The captured-settings run currently yields 322
 nontransparent pixels in the earlier `0x1008ab` snapshot. This does not establish a rendered title
 screen or menu.
+
+### Dump a partial tile composition
+
+```sh
+make prep
+./build/ga2_boot --eeprom path/to/ga2-settings.bin.txt --dump-tiles build/ga2-tiles.ppm
+```
+
+This diagnostic composites the backdrop, text, and NBG0/NBG1 zooming tile
+planes using guest RAM, the prepared tile ROM, and mixer priority/palette
+registers. It omits sprites, NBG2/NBG3, bitmap, clipping, color offsets,
+blending, and display blanking. It is not a verified full frame or menu.

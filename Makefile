@@ -21,13 +21,13 @@ build/v25_startup.h: tools/lift_v25_startup.py tools/ga2_v25.py tools/ga2_rom.py
 	cmp -s $@.tmp $@ || mv $@.tmp $@
 	rm -f $@.tmp
 
-build/ga2_boot: src/main.cpp src/machine.h src/text_layer.h build/reset.cpp build/v25_startup.h
+build/ga2_boot: src/main.cpp src/machine.h src/text_layer.h src/tile_preview.h build/reset.cpp build/v25_startup.h
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc -Ibuild src/main.cpp build/reset.cpp $(LDFLAGS) -o $@
 
 run: all
 	./build/ga2_boot
 
-build/test_machine: tests/test_machine.cpp src/machine.h src/text_layer.h | build
+build/test_machine: tests/test_machine.cpp src/machine.h src/text_layer.h src/tile_preview.h | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc $< $(LDFLAGS) -o $@
 
 test: all build/test_machine
