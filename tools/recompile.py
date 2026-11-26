@@ -1033,7 +1033,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x06f167, 0x076756, 0x076f1f, 0x094eec, 0x115238):
+    if opcode == 0xd7 and pc in (0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x06f167, 0x076756, 0x076f1f, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
             0x1329b0: (0, 0x7a, 3, 11, 10),
@@ -1057,6 +1057,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x076f1f: (1, 0x7a, 3, 4, 0x145a),
             0x094eec: (0, 0x7a, 3, 41, 0xb27),
             0x115238: (0, 0x7a, 3, 44, 0x981),
+            0x1012aa: (0, 0x7a, 3, 2, 7),
+            0x064034: (0, 0x7a, 3, 4, 7),
+            0x06326b: (0, 0x7a, 3, 13, 7),
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
@@ -1073,11 +1076,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd6 and pc == 0x1117da and rom[rom_offset(cursor)] == 0x6c:
         return 0x1151b0, ('if ((s.r[12] & 0xffffffu) != 0x1151b0u) '
                           '{ return "untranslated combat jump target"; }')
-    if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315):
-        if pc == 0x134c18 and take() == 0x6a:
+    if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x10120d):
+        if pc in (0x134c18, 0x10120d) and take() == 0x6a:
             return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
-                               for dest in (0x072880, 0x07660e, 0x094dc5))
-        if pc == 0x134c18:
+                               for dest in ((0x072880, 0x07660e, 0x094dc5) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
+        if pc in (0x134c18, 0x10120d):
             raise Unsupported("gameplay jump operand")
         if take() == 0x6a:
             dest = {0x064748: 0x101e19, 0x07659d: 0x07660e, 0x105315: 0x11519c}[pc]
@@ -1105,9 +1108,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.r[{flags & 31}] = {source};'
         if flags >> 5 == 3:
             index = take()
-            if index < 0x20:
+            if index < 0x60:
                 pointer = cpp_address(index)
-                offset = hx(take(signed=True) & 0xffffffff)
+                offset = hx(take((1, 2, 4)[index >> 5], signed=True) & 0xffffffff)
                 return cursor, f's.r[{flags & 31}] = s.read32({pointer}) + {offset};'
             base = take()
             if index >> 5 == 6 and base >> 5 == 5:
@@ -1481,7 +1484,7 @@ def main():
                        0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
                        0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b,
                        0x06fae6, 0x06fb78, 0x06fc7a, 0x06fbf6, 0x06fd03, 0x06fd7e,
-                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052, 0x135313, 0x11d070, 0x11d0d7, 0x11c948, 0x07464e, 0x06634d, 0x1072e2, 0x107242, 0x066544, 0x073f40, 0x765a0, 0x94db8, 0x07660e, 0x094dc5, 0x9a02d, 0x1151b0, 0x956cc, 0x67d62, 0x653a8, 0x77b3f, 0x06f14e),
+                       0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f, 0x06627c, 0x11cc45, 0x11cfa4, 0x11d08e, 0x11cacb, 0x11cb23, 0x11d052, 0x135313, 0x11d070, 0x11d0d7, 0x11c948, 0x07464e, 0x06634d, 0x1072e2, 0x107242, 0x066544, 0x073f40, 0x765a0, 0x94db8, 0x07660e, 0x094dc5, 0x9a02d, 0x1151b0, 0x956cc, 0x67d62, 0x653a8, 0x77b3f, 0x101291, 0x1012a2, 0x06f14e),
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89,),
