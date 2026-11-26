@@ -63,6 +63,12 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('ba 01 39 80 2c'), 0),
                          (5, 's.compare_half_values(s.read16((s.r[25] + 0x2c80u)), s.r[1]);'))
 
+    def test_quick_register_masks(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('ec ef'), 0),
+                         (2, 's.push_multiple(0xfu);'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('e4 ef'), 0),
+                         (2, 's.pop_multiple(0xfu);'))
+
     def test_reset_mirror_and_jump(self):
         rom = bytearray(0x200000)
         rom[0xffff0:0xffff6] = bytes.fromhex('d6 f3 00 01 10 00')

@@ -175,6 +175,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             if opcode == 0x0d:
                 return cursor, f's.r[{reg}] = {value};'
             return cursor, f's.set_half({reg}, {value});'
+        if opcode == 0x0d and flags == 0xc0 and mode >> 5 == 6:
+            base = cpp_address(take())
+            dest = cpp_address(take())
+            return cursor, f's.write32({dest}, s.read8({base} + s.r[{mode & 31}]));'
         if opcode == 0x0d and flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.r[{mode & 31}] = static_cast<std::uint8_t>(s.r[{flags & 31}]);'
         if opcode == 0x0d and flags >> 5 == 3 and mode >> 5 == 0:
@@ -611,10 +615,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 5:
             target = (pc + take(2, signed=True)) & MASK
             return cursor, '', (target, f'--s.r[{flags & 31}] != 0')
-    if opcode in (0xec, 0xe4) and take() == 0xf4:
-        mask = take(4)
-        helper = 'push_multiple' if opcode == 0xec else 'pop_multiple'
-        return cursor, f's.{helper}({hx(mask)});'
+    if opcode in (0xec, 0xe4):
+        mode = take()
+        if mode == 0xf4 or 0xe0 <= mode <= 0xef:
+            mask = take(4) if mode == 0xf4 else mode - 0xe0
+            helper = 'push_multiple' if opcode == 0xec else 'pop_multiple'
+            return cursor, f's.{helper}({hx(mask)});'
     if opcode in (0xef, 0xe7):
         mode = take()
         if mode >> 5 == 3:
