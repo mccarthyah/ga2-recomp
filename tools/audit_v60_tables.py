@@ -74,19 +74,50 @@ def audit_handler_stores(rom, dis):
     return stores
 
 
+def translated_sites(path):
+    """Read instruction PCs from either generated C++ layout."""
+    text = path.read_text(encoding='utf-8')
+    sites = {int(pc, 16) for pc in re.findall(r'\bs\.pc = 0x([0-9a-f]+)u;', text)}
+    if not sites:
+        raise ValueError(f'No translated instruction sites found in {path}')
+    return sites
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('rom', type=Path, help='validated GA2 ROM ZIP')
     parser.add_argument('--arcade-decomp', required=True, type=Path, help='path to an arcade-decomp checkout')
     parser.add_argument('--handler-stores', action='store_true',
                         help='audit immediate and MOVEA stores into possible object handler fields instead')
+    parser.add_argument('--generated', type=Path, metavar='RESET_CPP',
+                        help='keep only instruction sites present in the current generated C++')
+    parser.add_argument('--new-object-handlers', action='store_true',
+                        help='keep only new R20+2 stores with translated source instructions')
     args = parser.parse_args()
+    if args.new_object_handlers and not (args.handler_stores and args.generated):
+        parser.error('--new-object-handlers requires --handler-stores and --generated')
     if not (args.arcade_decomp / 'v60/disassembler.py').is_file():
         parser.error('expected an arcade-decomp checkout containing v60/disassembler.py')
     sys.path.insert(0, str(args.arcade_decomp.resolve()))
     from v60 import disassembler
     run = audit_handler_stores if args.handler_stores else audit
-    print(json.dumps(run(load_program(args.rom), disassembler), indent=2))
+    rom = load_program(args.rom)
+    rows = run(rom, disassembler)
+    if args.generated:
+        sites = translated_sites(args.generated)
+        rows = [row for row in rows if int(row['pc'], 16) in sites]
+    if args.new_object_handlers:
+        shortlist = []
+        for row in rows:
+            if row['known'] or not row['same_base_register']:
+                continue
+            try:
+                lift_instruction(rom, int(row['pc'], 16))
+            except Unsupported:
+                continue
+            shortlist.append(row)
+        rows = shortlist
+    print(json.dumps(rows, indent=2))
 
 
 if __name__ == '__main__':

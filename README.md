@@ -410,3 +410,16 @@ stores that use `R20` and destinations already in the lift. A store using the
 same displacement is not proof that the destination object reaches this
 particular dispatcher. This pass does not follow values through registers or
 prove that the store itself is reachable; it never adds targets automatically.
+
+To focus the audit on new object handlers written by code already discovered
+by the GA2 lifter:
+
+```sh
+python tools/audit_v60_tables.py ga2.zip --arcade-decomp /path/to/arcade-decomp \
+  --handler-stores --generated build/cmake-linux/generated/reset.cpp --new-object-handlers
+```
+
+Use `reset.cpp` from a current build. This filters for writes to `R20 + 2`
+at sites in the generated C++ that the lifter can decode. It does not prove
+those writes execute during play or that their targets return through the
+object dispatcher. No candidate is added to the native build automatically.
