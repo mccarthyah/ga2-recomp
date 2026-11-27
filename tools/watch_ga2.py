@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Play deterministic GA2 scripts live in a browser, without recording video."""
 import argparse
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import struct
@@ -14,7 +15,17 @@ from stress_native_play import practice_clear_route
 
 
 PAGE = Path(__file__).with_suffix('.html')
+def stern_platform_route(frames):
+    runs = json.loads((PAGE.parent / 'replays/stern-platform.json').read_text(encoding='utf-8'))
+    if sum(count for _, count in runs) != frames:
+        raise RuntimeError('Platform replay length does not match')
+    for mask, count in runs:
+        for _ in range(count):
+            yield (mask,)
+
+
 ROUTES = {
+    '/replay/stern-platform': (stern_platform_route, 4704),
     '/replay/four-player': (four_player_route, 6501),
     '/replay/stern-jumps': (lambda count: ((mask,) for mask in practice_clear_route(count, forward_jumps=True)), 61801),
     '/replay/stern': (lambda count: ((mask,) for mask in practice_clear_route(count)), 59501),
