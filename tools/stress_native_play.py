@@ -76,6 +76,8 @@ def practice_clear_route(frames, *, forward_jumps=False):
             j = i - 50001
             move = 128 if j % 640 < 26 else 64 if 315 <= j % 640 < 333 else 0
             mask = move | (4 if j % 330 < 9 else 1 if j % 20 < 8 else 0)
+        if forward_jumps and 7300 <= i < 7800:
+            mask = 64 | (2 if i >= 7400 and (i - 7400) % 120 < 8 else 0)
         if forward_jumps and 12201 <= i <= 17000 and (i - 12201) % 211 < 5:
             mask |= 2  # Pulse Jump while holding Right on the platform approach.
         yield mask | 6144

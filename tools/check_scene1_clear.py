@@ -78,7 +78,7 @@ def main():
     if args.forward_jumps:
         if args.slot != 0 or args.checkpoint != 'cave':
             parser.error('--forward-jumps is only verified for Stern at the cave')
-        expected = '76b14b7445c7cf5c8b6ac2e6666f74a71b583b3e2b91772f248ba2d179a61a4b'
+        expected = '5aab2eff4f53a2cec88e0587e956f0dd6e5dccc569d72f16458d3d1014660923'
     if args.frames is None:
         args.frames = frames
     expected = args.scene2_sha256 or (expected if args.frames == frames else None)
