@@ -26,6 +26,7 @@
 <p><button id="record" type="button" disabled>Record inputs</button>
 <a id="recordingDownload" download="ga2-run.json" hidden>Download again</a>
 <span id="recordingStatus" role="status">Exports exact controls from boot, including any lead-in to the section you want to share.</span></p>
+<p><output id="gamepad" role="status">P1 gamepad: press any button on a standard controller to connect.</output><br>D-pad / left stick: Move · X / Square: Attack · A / Cross: Jump · Y / Triangle: Magic · Start / Options: Start · Back / Share: Coin</p>
 <p>Click the game picture to focus it. <kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> Attack · <kbd>X</kbd> Jump · <kbd>C</kbd> Magic · <kbd>5</kbd> Coin</p>
 <script>
 (() => {
@@ -66,6 +67,39 @@ const labels = {1:'Z', 2:'X', 4:'C', 16:'Down', 32:'Up', 64:'Right', 128:'Left',
 function inputBit(event) {
   return keyNames[event.key?.toLowerCase()] || keys[event.code] || 0;
 }
+const gamepadStatus = document.querySelector('#gamepad');
+let gamepadIndex = null;
+function gamepadMask(pad) {
+  const pressed = index => pad.buttons[index]?.pressed;
+  const x = pad.axes[0] || 0, y = pad.axes[1] || 0;
+  return (pressed(2) ? 1 : 0) | (pressed(0) ? 2 : 0) | (pressed(3) ? 4 : 0)
+       | (pressed(13) || y > 0.35 ? 16 : 0) | (pressed(12) || y < -0.35 ? 32 : 0)
+       | (pressed(15) || x > 0.35 ? 64 : 0) | (pressed(14) || x < -0.35 ? 128 : 0)
+       | (pressed(9) ? 256 : 0) | (pressed(8) ? 512 : 0);
+}
+function pollGamepad() {
+  if (!navigator.getGamepads) {
+    gamepadStatus.textContent = 'P1 gamepad: unavailable in this browser context. Use localhost or HTTPS.';
+    return 0;
+  }
+  let pads;
+  try { pads = Array.from(navigator.getGamepads()); }
+  catch {
+    gamepadStatus.textContent = 'P1 gamepad: blocked here. Open the game directly on localhost or HTTPS.';
+    return 0;
+  }
+  const supported = pads.filter(pad => pad?.connected && pad.mapping === 'standard');
+  const pad = supported.find(pad => pad.index === gamepadIndex) || supported[0];
+  gamepadIndex = pad?.index ?? null;
+  const status = pad ? `P1 gamepad: ${pad.id || 'standard controller'}`
+    : pads.some(pad => pad?.connected) ? 'P1 gamepad: controller detected, but no standard mapping.'
+    : 'P1 gamepad: press any button on a standard controller to connect.';
+  if (gamepadStatus.textContent !== status) gamepadStatus.textContent = status;
+  return pad && !document.hidden && document.hasFocus() ? gamepadMask(pad) : 0;
+}
+window.addEventListener('gamepadconnected', pollGamepad);
+window.addEventListener('gamepaddisconnected', pollGamepad);
+pollGamepad();
 let held = 0;
 const pulses = new Map();
 let active = false;
@@ -130,7 +164,7 @@ async function nextFrame(path = '/frame') {
       canvas.focus();
       path = '/frame';
     }
-    let mask = held | (document.querySelector('#lockMagic').checked ? 2048 : 0)
+    let mask = held | pollGamepad() | (document.querySelector('#lockMagic').checked ? 2048 : 0)
                    | (document.querySelector('#lockHealth').checked ? 4096 : 0);
     for (const [key, frames] of pulses) {
       mask |= key;
