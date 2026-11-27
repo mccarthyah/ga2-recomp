@@ -8,6 +8,24 @@ int main() {
     const std::vector<std::uint8_t> rom(0x200000);
     Machine machine(rom);
 
+    machine.r[20] = 0x20ff00;
+    machine.pc = 0x60405;
+    machine.write32(0x20ff02, 0x604fe);
+    assert(machine.handler_writes.empty());
+    machine.trace_handler_writes = true;
+    machine.write32(0x20ff02, 0x604fe);
+    machine.pc = 0x60455;
+    machine.write32(0x20ff06, 0x6053f);
+    assert(machine.handler_writes.size() == 1);
+    assert(machine.handler_writes.at(0x20ff02).pc == 0x60405);
+    assert(machine.handler_writes.at(0x20ff02).value == 0x604fe);
+    machine.write32(0x20ff02, 0x6053f);
+    assert(machine.handler_writes.at(0x20ff02).pc == 0x60455);
+    assert(machine.read32(0x20ff02) == 0x6053f);
+    machine.trace_handler_writes = false;
+    machine.handler_writes.clear();
+    machine.r[20] = machine.pc = 0;
+
     machine.write8(0xa00101, 0x42); // disconnected high byte lane
     assert(machine.read8(0xa00101) == 0xff);
     bool intercepted = false;

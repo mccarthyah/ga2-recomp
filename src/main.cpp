@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "machine.h"
 #include "tile_preview.h"
 #include <algorithm>
@@ -34,6 +35,7 @@ int play_stream(Machine& machine) {
 #endif
     const auto tiles = load_graphics("build/roms/ga2_tiles.bin", 0x400000);
     const auto sprites = load_graphics("build/roms/ga2_sprites.bin", 0x1000000);
+    machine.trace_handler_writes = std::getenv("GA2_TRACE_HANDLER_WRITES") != nullptr;
     machine.scripted_coin_start = true;
     // Boot in bulk. After Start, every request advances one estimated video frame.
     machine.budget = 11000000;
@@ -68,8 +70,15 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x134c18) std::cerr << "Gameplay callback target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x6f776) std::cerr << "Actor callback target: 0x" << machine.r[11] << '\n';
     if (machine.pc == 0x101056) std::cerr << "Stage callback target: 0x" << machine.read32(machine.r[25] + 0x2d0c) << '\n';
-    if (machine.pc == 0x132945)
-        std::cerr << "Object callback target: 0x" << machine.read32(machine.r[20] + 2) << '\n';
+    if (machine.pc == 0x132945) {
+        const auto slot = machine.r[20] + 2;
+        const auto target = machine.read32(slot);
+        std::cerr << "Object callback target: 0x" << target << '\n';
+        const auto writer = machine.handler_writes.find(slot);
+        if (writer != machine.handler_writes.end() && writer->second.value == target)
+            std::cerr << "Matching object handler store: 0x" << writer->second.pc
+                      << " (slot 0x" << slot << ")\n";
+    }
     return 1;
 }
 } // namespace

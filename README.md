@@ -423,3 +423,11 @@ Use `reset.cpp` from a current build. This filters for writes to `R20 + 2`
 at sites in the generated C++ that the lifter can decode. It does not prove
 those writes execute during play or that their targets return through the
 object dispatcher. No candidate is added to the native build automatically.
+
+For a diagnostic replay, set `GA2_TRACE_HANDLER_WRITES=1` in the environment
+before starting the native executable or playtester. On an object dispatcher
+stop, a `Matching object handler store` line identifies the last observed
+32-bit write through `R20 + 2` to the same slot, if its value still matches.
+This is a provenance hint, not a full memory trace: it can miss writes made
+through a different register, partial writes, or writes through a RAM mirror.
+The trace is off by default.

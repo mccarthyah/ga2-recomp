@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <span>
 #include <stdexcept>
+#include <unordered_map>
 
 struct EepromDataUnavailable {};
 struct ProtectionUnavailable {};
@@ -868,7 +869,16 @@ struct Machine {
         store_postincrement_word_value(value, dest);
     }
 
+    // Opt-in provenance for object callback stops. Key by slot address so
+    // writes to one object cannot be mistaken for writes to another.
+    struct HandlerWrite { std::uint32_t pc, value; };
+    bool trace_handler_writes = false;
+    std::unordered_map<std::uint32_t, HandlerWrite> handler_writes;
+
     void write32(std::uint32_t address, std::uint32_t value) {
+        if (trace_handler_writes && address == r[20] + 2 &&
+            address >= 0x200000 && address < 0x220000)
+            handler_writes[address] = {pc, value};
         for (unsigned i = 0; i < 4; ++i)
             write8(address + i, static_cast<std::uint8_t>(value >> (8 * i)));
     }
