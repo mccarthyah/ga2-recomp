@@ -60,8 +60,10 @@ def practice_clear_route(frames):
             j = i - 26501
             move = 128 if j % 640 < 25 else 64 if 315 <= j % 640 < 340 else 0
             mask = move | (4 if j % 330 < 8 else 1 if j % 20 < 8 else 0)
-        else:
+        elif i <= 39000:
             mask = 32  # Walk into the background after the cart fight.
+        else:
+            mask = 64 | (4 if i % 330 < 8 else 1 if i % 20 < 8 else 0)
         yield mask | 6144
 
 
