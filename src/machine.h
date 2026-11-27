@@ -502,6 +502,15 @@ struct Machine {
         return byte;
     }
 
+    void shift_word_signed_left(unsigned dest, unsigned count) {
+        const auto value = r[dest];
+        const auto shifted_out = value >> (32 - count);
+        const auto sign_bits = (value >> 31) ? ((1u << count) - 1u) : 0u;
+        r[dest] = value << count;
+        psw = (psw & ~15u) | word_sz(r[dest]) | ((shifted_out & 1u) << 3)
+            | (shifted_out != sign_bits ? 4u : 0u);
+    }
+
     void shift_word_signed_right(unsigned dest, unsigned count) {
         const auto value = r[dest];
         const auto result = static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> count);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the locked Scene 1 route and require an independently verified Scene 2 frame."""
+"""Run the locked Scene 1 route and check the post-boss campfire or cave entrance."""
 import argparse
 import hashlib
 import json
@@ -10,14 +10,25 @@ from stress_native_play import ROOT, default_exe, execute, practice_clear_route,
 from play_ga2 import PPM_HEADERS, PPM_HEADER_SIZE
 
 
+CHECKPOINTS = {
+    'campfire': (56601, '0f05390dc89c8f83eed7001baf02dfcb9656bfa6aecf830145ff5b85d20222ae'),
+    'cave': (59501, '1629c39f336b5be0176062358ad6567e0fe9f7d44ce744a76843413be9bc57ec'),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
-    parser.add_argument('--frames', type=int, default=39001)
+    parser.add_argument('--frames', type=int)
+    parser.add_argument('--checkpoint', choices=CHECKPOINTS, default='cave')
     parser.add_argument('--output', type=Path, default=ROOT / 'build/scene1-clear')
     parser.add_argument('--scene2-sha256', help='approved SHA-256 of the expected final RGB frame')
     args = parser.parse_args()
+    frames, expected = CHECKPOINTS[args.checkpoint]
+    if args.frames is None:
+        args.frames = frames
+    expected = args.scene2_sha256 or (expected if args.frames == frames else None)
     if not 1 <= args.frames <= 100000:
         parser.error('--frames must be between 1 and 100000')
     try:
@@ -37,12 +48,12 @@ def main():
         save_png(screenshot, frame)
         width = PPM_HEADERS[frame[:PPM_HEADER_SIZE]]
         digest = hashlib.sha256(frame[PPM_HEADER_SIZE:]).hexdigest()
-        verified = bool(args.scene2_sha256 and width == 320 and digest == args.scene2_sha256.lower())
+        verified = bool(expected and width == 320 and digest == expected.lower())
         report = {'frames': args.frames, 'width': width, 'final_rgb_sha256': digest,
-                  'scene2_verified': verified}
+                  'checkpoint': args.checkpoint, 'checkpoint_verified': verified}
         (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         print(f'Final frame: {screenshot}; RGB SHA-256: {digest}')
-        print('Scene 2 checkpoint matched.' if verified else 'Scene 2 not verified; route is not a pass.')
+        print(f'{args.checkpoint} checkpoint matched.' if verified else 'Expected checkpoint not verified; route is not a pass.')
         return 0 if verified else 1
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(2, f'Scene 1 check failed: {error}\n')

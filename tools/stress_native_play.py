@@ -68,10 +68,14 @@ def practice_clear_route(frames):
             j = i - 42001
             move = 128 if j % 600 < 30 else 64 if 300 <= j % 600 < 320 else 0
             mask = move | (4 if j % 340 < 8 else 1 if j % 20 < 8 else 0)
-        else:
+        elif i <= 50000:
             j = i - 46001
             move = 96 if j < 28 else 64 if j % 500 < 140 else 0
             mask = move | (1 if j % 18 < 9 else 0)
+        else:
+            j = i - 50001
+            move = 128 if j % 640 < 26 else 64 if 315 <= j % 640 < 333 else 0
+            mask = move | (4 if j % 330 < 9 else 1 if j % 20 < 8 else 0)
         yield mask | 6144
 
 
