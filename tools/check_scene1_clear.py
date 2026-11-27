@@ -15,6 +15,11 @@ CHECKPOINTS = {
     'cave': (59501, '1629c39f336b5be0176062358ad6567e0fe9f7d44ce744a76843413be9bc57ec'),
 }
 
+CAVE_ROSTER_HASHES = {
+    2: '719a7e98806c6824b5e01bb0ddbde1d0d5ace063556bd097e2729bb3d0ddd4ad',
+    3: '07c5aed333c048bd5be0bae0a23f6e48dbbef9195dcf54bf477708344fa4ac38',
+}
+
 
 def roster_route(frames, slot):
     if slot == 0:
@@ -34,15 +39,18 @@ def main():
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int)
     parser.add_argument('--slot', type=int, choices=range(4), default=0,
-                        help='0 = Stern; 1 = Up; 2 = Down; 3 = Down twice')
+                        help='0 = Stern; 1 = Trix; 2 = Dora; 3 = Goah')
     parser.add_argument('--checkpoint', choices=CHECKPOINTS, default='cave')
     parser.add_argument('--output', type=Path, default=ROOT / 'build/scene1-clear')
     parser.add_argument('--scene2-sha256', help='approved SHA-256 of the expected final RGB frame')
     args = parser.parse_args()
     frames, expected = CHECKPOINTS[args.checkpoint]
+    if args.slot:
+        frames += 160
+        expected = CAVE_ROSTER_HASHES.get(args.slot) if args.checkpoint == 'cave' else None
     if args.frames is None:
-        args.frames = frames + (160 if args.slot else 0)
-    expected = args.scene2_sha256 or (expected if args.slot == 0 and args.frames == frames else None)
+        args.frames = frames
+    expected = args.scene2_sha256 or (expected if args.frames == frames else None)
     if not 1 <= args.frames <= 100000:
         parser.error('--frames must be between 1 and 100000')
     try:
