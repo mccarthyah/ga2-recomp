@@ -62,6 +62,7 @@ def main():
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int)
+    parser.add_argument('--forward-jumps', action='store_true', help='verify Stern’s alternate cave route')
     parser.add_argument('--slot', type=int, choices=range(4), default=0,
                         help='0 = Stern; 1 = Trix; 2 = Dora; 3 = Goah')
     parser.add_argument('--checkpoint', choices=CHECKPOINTS, default='cave')
@@ -74,6 +75,10 @@ def main():
         expected = CAVE_ROSTER_HASHES.get(args.slot) if args.checkpoint == 'cave' else None
         if args.slot == 1 and args.checkpoint == 'cave':
             frames = 98001
+    if args.forward_jumps:
+        if args.slot != 0 or args.checkpoint != 'cave':
+            parser.error('--forward-jumps is only verified for Stern at the cave')
+        expected = '76b14b7445c7cf5c8b6ac2e6666f74a71b583b3e2b91772f248ba2d179a61a4b'
     if args.frames is None:
         args.frames = frames
     expected = args.scene2_sha256 or (expected if args.frames == frames else None)
@@ -83,7 +88,8 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         for name in ("result.json", "final-frame.png"):
             (args.output / name).unlink(missing_ok=True)
-        masks = roster_route(args.frames, args.slot)
+        masks = (list(practice_clear_route(args.frames, forward_jumps=True)) if args.forward_jumps
+                 else roster_route(args.frames, args.slot))
         exe, eeprom = args.exe.resolve(), args.eeprom.resolve()
         result = execute(exe, eeprom, masks, args.frames - 1)
         if result.returncode:

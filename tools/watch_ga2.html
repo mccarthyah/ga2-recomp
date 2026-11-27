@@ -11,7 +11,7 @@
 <h1>Live scripted replay</h1>
 <p>The native game runs as you watch. No recording, no controls needed.</p>
 <div class="controls">
-<select id="route" aria-label="Replay route"><option value="four-player">Four-player join &amp; opening fights</option><option value="stern">Stern · full Stage 1 clear</option></select>
+<select id="route" aria-label="Replay route"><option value="four-player">Four-player join &amp; opening fights</option><option value="stern-jumps">Stern · full clear with forward jumps</option><option value="stern">Stern · original full clear</option></select>
 <button id="play">Play from start</button><button id="stop" disabled>Stop</button>
 </div>
 <div class="screen"><canvas width="416" height="224" aria-label="Live game display"></canvas></div>
@@ -26,7 +26,7 @@ let active;
 $('stop').onclick = () => active?.abort();
 $('play').onclick = async () => {
   const route = $('route').value;
-  const last = route === 'stern' ? 59500 : 6500;
+  const last = route !== 'four-player' ? 59500 : 6500;
   const session = new AbortController();
   active = session;
   $('play').disabled = $('route').disabled = true;
@@ -76,7 +76,7 @@ $('play').onclick = async () => {
       $('progress').value = index;
       if (index % 60 === 0) $('status').textContent = `Playing · frame ${index.toLocaleString()} of ${last.toLocaleString()}`;
     } while (index < last);
-    $('status').textContent = route === 'stern' ? 'Replay complete · post-boss cave' : 'Replay complete · four-player opening fights';
+    $('status').textContent = route !== 'four-player' ? 'Replay complete · post-boss cave' : 'Replay complete · four-player opening fights';
   } catch (error) {
     $('status').textContent = session.signal.aborted ? 'Stopped. Play again to restart.' : error.message;
   } finally {

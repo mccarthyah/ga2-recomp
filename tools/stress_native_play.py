@@ -32,7 +32,7 @@ def forward_combat(frames):
             if i >= 850 else 0 for i in range(frames)]
 
 
-def practice_clear_route(frames):
+def practice_clear_route(frames, *, forward_jumps=False):
     """Experimental Stern route; both practice locks are recorded in every frame."""
     for i in range(frames):
         if i < 850:
@@ -76,6 +76,8 @@ def practice_clear_route(frames):
             j = i - 50001
             move = 128 if j % 640 < 26 else 64 if 315 <= j % 640 < 333 else 0
             mask = move | (4 if j % 330 < 9 else 1 if j % 20 < 8 else 0)
+        if forward_jumps and 12201 <= i <= 17000 and (i - 12201) % 211 < 5:
+            mask |= 2  # Pulse Jump while holding Right on the platform approach.
         yield mask | 6144
 
 

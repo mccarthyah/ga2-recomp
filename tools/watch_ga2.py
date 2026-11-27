@@ -16,6 +16,7 @@ from stress_native_play import practice_clear_route
 PAGE = Path(__file__).with_suffix('.html')
 ROUTES = {
     '/replay/four-player': (four_player_route, 6501),
+    '/replay/stern-jumps': (lambda count: ((mask,) for mask in practice_clear_route(count, forward_jumps=True)), 59501),
     '/replay/stern': (lambda count: ((mask,) for mask in practice_clear_route(count)), 59501),
 }
 
