@@ -89,6 +89,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return f'{cpp_address(base)} + {width}u * s.r[{mode & 31}]'
 
     opcode = take()
+    # The shared spell affordability routine has already checked the cost;
+    # practice skips only the potion debit, not the cast or its side effects.
+    if pc == 0x106304 and opcode == 0x09 and rom[rom_offset(cursor):rom_offset(cursor) + 3] == b"\x00\x15\x3c":
+        return cursor + 3, 'if (!s.practice_lock_magic) s.write8(s.r[21] + 0x3cu, s.r[0]);'
     indexed_calls = {
         0x10b8d3: (0x10d662, 55, 8, 3),
         0x1087f5: (0x10a6f8, 55, 8, 3),

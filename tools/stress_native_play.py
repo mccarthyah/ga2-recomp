@@ -63,7 +63,7 @@ def record_stop(exe, eeprom, output, seed, masks, result):
               'guest_error': result.stderr.decode(errors='replace').strip(),
               'failing_input_mask': masks[completed] if completed < len(masks) else None,
               'mask_bits': {'attack': 1, 'jump': 2, 'magic': 4, 'down': 16, 'up': 32,
-                            'right': 64, 'left': 128, 'start': 256, 'coin': 512},
+                            'right': 64, 'left': 128, 'start': 256, 'coin': 512, 'lock_magic': 2048},
               'inputs': masks[:completed + 1]}
     report_path = folder / 'replay.txt'
     report_path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
@@ -139,7 +139,7 @@ def main():
             for entry in report.get('stops', [report]):
                 masks = entry['inputs']
                 if not isinstance(masks, list) or not 1 <= len(masks) <= 100000 or any(
-                        type(mask) is not int or not 0 <= mask <= 1023 for mask in masks):
+                        type(mask) is not int or not 0 <= mask <= 3071 or mask & 1024 for mask in masks):
                     raise ValueError('Invalid replay input masks')
                 scenarios.append((int(entry['seed']), masks))
         elif args.forward_combat:

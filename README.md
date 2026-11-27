@@ -441,3 +441,8 @@ replaces it). Retry starts a fresh guest and replays the saved inputs without
 rendering intermediate frames, so late checkpoints can take a few seconds.
 Inputs after the checkpoint are discarded from the new attempt's replay.
 This does not change health, magic, enemy behavior, or the original ROM.
+
+Enable **Lock magic** to keep a spell from consuming potions. You still need
+at least the normal cost of one cast; the lock does not refill an empty meter.
+The setting is recorded per input frame so practice retries and debug replays
+preserve it. It is off by default. This feature requires a native rebuild.

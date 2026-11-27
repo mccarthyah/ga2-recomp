@@ -42,7 +42,8 @@ int play_stream(Machine& machine) {
     auto reason = run_reset(machine);
     unsigned buttons;
     while (std::string_view(reason) == "instruction budget exhausted" && std::cin >> buttons) {
-        if (buttons > 2047) throw std::runtime_error("invalid P1 input mask");
+        if (buttons > 4095) throw std::runtime_error("invalid P1 input mask");
+        machine.practice_lock_magic = (buttons & 2048) != 0;
         machine.io_inputs[0] = static_cast<std::uint8_t>(~buttons);
         machine.live_service_pressed = (buttons & 256 ? 0x10 : 0) | (buttons & 512 ? 0x04 : 0);
         machine.budget += Machine::frame_clocks / 8;
