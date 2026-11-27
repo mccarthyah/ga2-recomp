@@ -382,3 +382,23 @@ For a fixed combat route instead of random inputs, use
 Snapshots replay the exact inputs to the requested frames and save PNGs under
 `build/playtest/` (or `--output`). This route reaches combat but later returns
 to character selection; a successful process exit does not mean a stage clear.
+
+### Audit indexed V60 dispatch
+
+The optional, read-only audit uses the independent V60 disassembler in
+[arcade-decomp](https://github.com/cheviman/arcade-decomp). Tested with its
+commit `0eeade922c0bbc0272ab96de46c55ad37549189a`. No external code is needed
+for the native build.
+
+```sh
+python tools/audit_v60_tables.py ga2.zip --arcade-decomp /path/to/arcade-decomp
+```
+
+It scans for PC-indexed JMP/JSR encodings followed at their computed base by
+runs of BR16 entries, decodes the destinations, and compares the entries
+with GA2's existing static lift. It is a candidate finder, not a reachability
+analysis: a pattern can occur in data or a ROM mirror, and adjacent branch
+runs need not belong to the same table. Negative indices are included only
+where the existing lift establishes them. Register-indirect object callbacks
+(such as `0x132945`) and tables of absolute pointers are not covered. Review
+candidates against execution traces or static references before lifting them.
