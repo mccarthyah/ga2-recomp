@@ -76,6 +76,12 @@ def practice_clear_route(frames, *, forward_jumps=False):
             j = i - 50001
             move = 128 if j % 640 < 26 else 64 if 315 <= j % 640 < 333 else 0
             mask = move | (4 if j % 330 < 9 else 1 if j % 20 < 8 else 0)
+        if forward_jumps and i > 59500:
+            j = i - 59501
+            phase = j % 600
+            # Recenter at the mouth, head up, then sweep left and retry Up.
+            move = 64 if phase < 75 else 32 if phase < 410 else 128 if phase < 470 else 32
+            mask = move | (1 if j % 20 < 8 else 0)
         if forward_jumps and 7300 <= i < 7800:
             mask = 64 | (2 if i >= 7400 and (i - 7400) % 120 < 8 else 0)
         if forward_jumps and 12201 <= i <= 17000 and (i - 12201) % 211 < 5:

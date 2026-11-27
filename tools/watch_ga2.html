@@ -26,7 +26,7 @@ let active;
 $('stop').onclick = () => active?.abort();
 $('play').onclick = async () => {
   const route = $('route').value;
-  const last = route !== 'four-player' ? 59500 : 6500;
+  const last = route === 'stern-jumps' ? 61800 : route === 'stern' ? 59500 : 6500;
   const session = new AbortController();
   active = session;
   $('play').disabled = $('route').disabled = true;
@@ -76,7 +76,7 @@ $('play').onclick = async () => {
       $('progress').value = index;
       if (index % 60 === 0) $('status').textContent = `Playing · frame ${index.toLocaleString()} of ${last.toLocaleString()}`;
     } while (index < last);
-    $('status').textContent = route !== 'four-player' ? 'Replay complete · post-boss cave' : 'Replay complete · four-player opening fights';
+    $('status').textContent = route === 'stern-jumps' ? 'Replay complete · inside the cave' : route === 'stern' ? 'Replay complete · post-boss cave' : 'Replay complete · four-player opening fights';
   } catch (error) {
     $('status').textContent = session.signal.aborted ? 'Stopped. Play again to restart.' : error.message;
   } finally {
