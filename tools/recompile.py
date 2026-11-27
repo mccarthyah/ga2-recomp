@@ -28,7 +28,7 @@ GA2_OBJECT_CALLBACKS = (
     0x10e6b3, 0x108791, 0x10b86f, 0x10900d, 0x11d675, 0x11dbc7, 0x74775, 0x11d210, 0x11da48,
     0x11dc9d, 0x11d38c, 0x11da87, 0x11d3a4, 0x11d688, 0x11d75c, 0x11d837, 0x11d4a4, 0x11d916,
     0x11d375, 0x11d942, 0x11d9f1, 0x11da68, 0x11dad0, 0x11d4aa, 0x1384cc, 0x1383c0, 0x1383ef,
-    0x07496c, 0x1351d8, 0x074559, 0x06ce94, 0x09a5fc, 0x09aee9, 0x6e9c8, 0x7147a, 0x6b071, 0x6eb5f, 0x6901b, 0x13419a, 0x86fe6, 0x9a5aa, 0x698ee, 0x07282a, 0x6c54b, 0x6c609, 0x6dcdd, 0x06dcae, 0x06dea1, 0x9a2c3, 0x6c1ad, 0x6c2a7, 0x0765b9, 0x6efa9, 0x6f04d, 0x6ee58, 0x6ed64, 0x92107, 0x6c257, 0x06c28f, 0x6c2d4, 0x092114, 0x8424c, 0x9a37b, 0x604fe, 0x6053f, 0x60789, 0x6051e, 0x135283, 0x68950, 0x06cfdd, 0x08844c, 0x071487, 0x06f14e,
+    0x07496c, 0x1351d8, 0x074559, 0x06ce94, 0x09a5fc, 0x09aee9, 0x6e9c8, 0x7147a, 0x6b071, 0x6eb5f, 0x6901b, 0x13419a, 0x86fe6, 0x9a5aa, 0x698ee, 0x07282a, 0x6c54b, 0x6c609, 0x6dcdd, 0x06dcae, 0x06dea1, 0x9a2c3, 0x6c1ad, 0x6c2a7, 0x0765b9, 0x6efa9, 0x6f04d, 0x6ee58, 0x6ed64, 0x92107, 0x6c257, 0x06c28f, 0x6c2d4, 0x092114, 0x8424c, 0x9a37b, 0x604fe, 0x6053f, 0x60789, 0x6051e, 0x135283, 0x68950, 0x06cf1f, 0x06cfdd, 0x08844c, 0x071487, 0x06f14e,
 )
 
 class Unsupported(ValueError):
@@ -115,10 +115,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
             entries = tuple(base + offset + 3 * i for i in range(count))
+            if pc in (0x1087f5, 0x10b8d3, 0x10e717):
+                entries = (base - 9, base - 6, base - 3, *entries)
             if base == expected and all(rom[rom_offset(entry)] == 0x7a for entry in entries):
                 if pc == 0x105357 and rom[base:base + 3] == b'\xcd\xcd\xcd':
                     entries = (base, *entries)
-                edges = tuple((entry, f's.r[{index}] == {hx(entry - base)}') for entry in entries)
+                edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
                 guard = ' || '.join(condition for _, condition in edges)
                 return None, (f'if (!({guard})) {{ return "untranslated indexed call target"; }} '
                               f's.push32({hx(cursor)});'), *edges, (cursor, None)
@@ -269,6 +271,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.toggle_bit_at({dest}, {mode - 0xe0});'
     if opcode in (0x87, 0x97, 0xa7):
         flags, mode = take(), take()
+        if opcode == 0x97 and flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
+            reg, bit = flags & 31, mode - 0xe0
+            return cursor, f's.test_bit(s.r[{reg}], {bit}); s.r[{reg}] |= {hx(1 << bit)};'
         if opcode == 0x87 and flags <= 0x1f and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.test_bit(s.read32({src}), s.r[{flags}] & 31u);'
@@ -723,6 +728,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.subtract_byte({flags & 31}, s.read8({src}));'
     if opcode == 0xb8:
         flags, mode = take(), take()
+        if flags == 0xc0 and mode >> 5 == 6:
+            src = indexed_address(mode, 1)
+            dest = cpp_address(take())
+            return cursor, f's.compare_byte(s.read8({dest}), s.read8({src}));'
         if flags == 0xa0 and 0xe0 <= mode <= 0xef and rom[rom_offset(cursor)] >> 5 == 6:
             dest = indexed_address(take(), 1)
             return cursor, f's.compare_byte(s.read8({dest}), {mode - 0xe0});'
@@ -1628,7 +1637,8 @@ def main():
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89, 0x087f70),
-            0x092c1d: (0x076560,),
+            0x06d2a3: (0x06d2ae,),
+            0x092c1d: (0x076560, 0x0727cd),
             0x0716f1: (0x076560,),
             0x0691f3: (0x069215, 0x069227, 0x0691fd),
             0x06c376: (0x084149,),
