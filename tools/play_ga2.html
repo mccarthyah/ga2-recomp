@@ -22,7 +22,7 @@
   <a id="debug" download="ga2-debug.txt" hidden>Download debug report</a>
   <output id="input">P1 sent: none</output>
 </p>
-<p><button id="mark" disabled>Mark practice checkpoint</button> <button id="retry" disabled>Retry checkpoint</button> <label><input type="checkbox" id="lockMagic"> Lock magic</label> <span id="practice" role="status"></span></p>
+<p><button id="mark" disabled>Mark practice checkpoint</button> <button id="retry" disabled>Retry checkpoint</button> <label><input type="checkbox" id="lockHealth"> Lock health</label> <label><input type="checkbox" id="lockMagic"> Lock magic</label> <span id="practice" role="status"></span></p>
 <p>Click the game picture to focus it. <kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> Attack · <kbd>X</kbd> Jump · <kbd>C</kbd> Magic · <kbd>5</kbd> Coin</p>
 <script>
 (() => {
@@ -95,7 +95,8 @@ async function nextFrame(path = '/frame') {
       } else practice.textContent = 'Could not mark checkpoint.';
       path = '/frame';
     }
-    let mask = held | (document.querySelector('#lockMagic').checked ? 2048 : 0);
+    let mask = held | (document.querySelector('#lockMagic').checked ? 2048 : 0)
+                   | (document.querySelector('#lockHealth').checked ? 4096 : 0);
     for (const [key, frames] of pulses) {
       mask |= key;
       if (frames === 1) pulses.delete(key); else pulses.set(key, frames - 1);

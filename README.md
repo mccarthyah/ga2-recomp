@@ -446,3 +446,8 @@ Enable **Lock magic** to keep a spell from consuming potions. You still need
 at least the normal cost of one cast; the lock does not refill an empty meter.
 The setting is recorded per input frame so practice retries and debug replays
 preserve it. It is off by default. This feature requires a native rebuild.
+
+Enable **Lock health** to prevent normal hit damage for the four playable
+characters. Hits still trigger their usual reactions, and enemies can still
+take damage. This is not a blanket immunity to scripted deaths or hazards.
+Like magic lock, it is off by default and recorded in replays.

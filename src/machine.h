@@ -872,6 +872,18 @@ struct Machine {
     // Opt-in provenance for object callback stops. Key by slot address so
     // writes to one object cannot be mistaken for writes to another.
     struct HandlerWrite { std::uint32_t pc, value; };
+    bool practice_lock_health = false;
+
+    void apply_practice_player_damage() {
+        if (practice_lock_health) {
+            switch (read32(r[31]) & 0xffffffu) {
+            case 0x105333: case 0x1087d1: case 0x10b8af: case 0x10e6f3:
+                return;
+            }
+        }
+        write8(r[20] + 0x6c, static_cast<std::uint8_t>(r[0]));
+    }
+
     bool practice_lock_magic = false;
     bool trace_handler_writes = false;
     std::unordered_map<std::uint32_t, HandlerWrite> handler_writes;

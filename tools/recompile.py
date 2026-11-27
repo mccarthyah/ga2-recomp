@@ -93,6 +93,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # practice skips only the potion debit, not the cast or its side effects.
     if pc == 0x106304 and opcode == 0x09 and rom[rom_offset(cursor):rom_offset(cursor) + 3] == b"\x00\x15\x3c":
         return cursor + 3, 'if (!s.practice_lock_magic) s.write8(s.r[21] + 0x3cu, s.r[0]);'
+    # Byte damage is shared with enemies. Only suppress the write when the
+    # return PC identifies one of the four playable characters' hit routines.
+    if pc == 0x13420b and opcode == 0x09 and rom[rom_offset(cursor):rom_offset(cursor) + 3] == b"\x00\x14\x6c":
+        return cursor + 3, 's.apply_practice_player_damage();'
     indexed_calls = {
         0x10b8d3: (0x10d662, 55, 8, 3),
         0x1087f5: (0x10a6f8, 55, 8, 3),

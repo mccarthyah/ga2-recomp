@@ -26,6 +26,26 @@ int main() {
     machine.handler_writes.clear();
     machine.r[20] = machine.pc = 0;
 
+    machine.r[20] = 0x200500;
+    machine.r[31] = 0x200600;
+    machine.r[0] = 8;
+    machine.write8(0x20056c, 12);
+    machine.practice_lock_health = true;
+    for (auto caller : {0x105333u, 0x1087d1u, 0x10b8afu, 0x10e6f3u}) {
+        machine.write32(machine.r[31], caller);
+        machine.apply_practice_player_damage();
+        assert(machine.read8(0x20056c) == 12);
+    }
+    machine.write32(machine.r[31], 0x728e6);
+    machine.apply_practice_player_damage();
+    assert(machine.read8(0x20056c) == 8);
+    machine.practice_lock_health = false;
+    machine.write32(machine.r[31], 0x105333);
+    machine.r[0] = 4;
+    machine.apply_practice_player_damage();
+    assert(machine.read8(0x20056c) == 4);
+    machine.r.fill(0);
+
     machine.write8(0xa00101, 0x42); // disconnected high byte lane
     assert(machine.read8(0xa00101) == 0xff);
     bool intercepted = false;

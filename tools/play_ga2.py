@@ -127,7 +127,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400, 'Invalid input size')
             return
         data = self.rfile.read(int(length))
-        if not data.isdigit() or int(data) > 3071 or int(data) & 1024:
+        if not data.isdigit() or int(data) > 7167 or int(data) & 1024:
             self.send_error(400, 'Invalid input mask')
             return
         if self.path == '/practice/save':
