@@ -23,6 +23,9 @@
   <output id="input">P1 sent: none</output>
 </p>
 <p><button id="mark" disabled>Mark practice checkpoint</button> <button id="retry" disabled>Retry checkpoint</button> <label><input type="checkbox" id="lockHealth"> Lock health</label> <label><input type="checkbox" id="lockMagic"> Lock magic</label> <span id="practice" role="status"></span></p>
+<p><button id="record" type="button" disabled>Record inputs</button>
+<a id="recordingDownload" download="ga2-run.json" hidden>Download again</a>
+<span id="recordingStatus" role="status">Exports exact controls from boot, including any lead-in to the section you want to share.</span></p>
 <p>Click the game picture to focus it. <kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> Attack · <kbd>X</kbd> Jump · <kbd>C</kbd> Magic · <kbd>5</kbd> Coin</p>
 <script>
 (() => {
@@ -31,6 +34,22 @@ const retry = document.querySelector('#retry');
 const practice = document.querySelector('#practice');
 let checkpoint = false;
 let pending;
+const record = document.querySelector('#record');
+const recordingDownload = document.querySelector('#recordingDownload');
+const recordingStatus = document.querySelector('#recordingStatus');
+let recording = false;
+let recordingUrl;
+record.onclick = () => {
+  if (recording) {
+    pending = '/replay/export';
+    record.disabled = true;
+  } else {
+    recording = true;
+    record.textContent = 'Finish & download';
+    recordingStatus.textContent = 'Recording · play through the section you want to share.';
+    canvas.focus();
+  }
+};
 const button = document.querySelector('#boot');
 const confirmButton = document.querySelector('#confirm');
 const message = document.querySelector('#status');
@@ -95,6 +114,22 @@ async function nextFrame(path = '/frame') {
       } else practice.textContent = 'Could not mark checkpoint.';
       path = '/frame';
     }
+    if (path === '/replay/export') {
+      const response = await fetch(path, {method:'POST', headers:{'X-GA2-Frame':'1'}, body:'0'});
+      recording = false;
+      record.textContent = 'Record inputs';
+      if (response.ok) {
+        const replay = await response.json();
+        if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+        recordingUrl = URL.createObjectURL(new Blob([JSON.stringify(replay)], {type:'application/json'}));
+        recordingDownload.href = recordingUrl;
+        recordingDownload.hidden = false;
+        recordingDownload.click();
+        recordingStatus.textContent = `Saved ${replay.completed_frames.toLocaleString()} frames from boot.`;
+      } else recordingStatus.textContent = await response.text();
+      canvas.focus();
+      path = '/frame';
+    }
     let mask = held | (document.querySelector('#lockMagic').checked ? 2048 : 0)
                    | (document.querySelector('#lockHealth').checked ? 4096 : 0);
     for (const [key, frames] of pulses) {
@@ -128,6 +163,7 @@ async function nextFrame(path = '/frame') {
     ctx.putImageData(image, 0, 0);
     enableControls(true);
     mark.disabled = false;
+    record.disabled = false;
     retry.disabled = !checkpoint;
     if (path === '/practice/retry') {
       practice.textContent = 'Checkpoint restored.';
@@ -138,6 +174,10 @@ async function nextFrame(path = '/frame') {
     setTimeout(nextFrame, Math.max(0, 1000 / 60 - (performance.now() - started)));
   } catch (error) {
     active = false;
+    if (recording) recordingStatus.textContent = 'Recording interrupted. Download the debug report if available.';
+    recording = false;
+    record.textContent = 'Record inputs';
+    record.disabled = true;
     pending = undefined;
     mark.disabled = true;
     retry.disabled = !checkpoint;

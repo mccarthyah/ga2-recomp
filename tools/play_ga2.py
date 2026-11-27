@@ -116,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if self.path not in ('/frame', '/boot', '/practice/save', '/practice/retry'):
+        if self.path not in ('/frame', '/boot', '/practice/save', '/practice/retry', '/replay/export'):
             self.send_error(404)
             return
         # A cross-site form cannot set this header, and no CORS access is granted.
@@ -130,6 +130,15 @@ class Handler(BaseHTTPRequestHandler):
         data = self.rfile.read(int(length))
         if not data.isdigit() or int(data) > 7167 or int(data) & 1024:
             self.send_error(400, 'Invalid input mask')
+            return
+        if self.path == '/replay/export':
+            inputs = self.server.inputs
+            if self.server.guest.process is None or not 0 < len(inputs) <= 100000:
+                self.send_data(409, 'text/plain', b'No live replay to export, or the 100,000-frame limit was exceeded.')
+                return
+            replay = {'format': 1, 'seed': 0, 'source': 'browser-recording',
+                      'completed_frames': len(inputs), 'inputs': inputs}
+            self.send_data(200, 'application/json', json.dumps(replay).encode())
             return
         if self.path == '/practice/save':
             inputs = self.server.inputs
