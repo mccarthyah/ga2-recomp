@@ -28,7 +28,7 @@ GA2_OBJECT_CALLBACKS = (
     0x10e6b3, 0x108791, 0x10b86f, 0x10900d, 0x11d675, 0x11dbc7, 0x74775, 0x11d210, 0x11da48,
     0x11dc9d, 0x11d38c, 0x11da87, 0x11d3a4, 0x11d688, 0x11d75c, 0x11d837, 0x11d4a4, 0x11d916,
     0x11d375, 0x11d942, 0x11d9f1, 0x11da68, 0x11dad0, 0x11d4aa, 0x1384cc, 0x1383c0, 0x1383ef,
-    0x07496c, 0x1351d8, 0x074559, 0x06ce94, 0x06f14e,
+    0x07496c, 0x1351d8, 0x074559, 0x06ce94, 0x09a5fc, 0x06f14e,
 )
 
 class Unsupported(ValueError):
@@ -947,9 +947,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if opcode == 0x84 and flags == 0x80 and 0xe0 <= mode <= 0xef:
             dest = cpp_address(take())
             return cursor, f's.add_word_at({dest}, {mode - 0xe0});'
-        if opcode == 0x80 and flags == 0x80 and 0xe0 <= mode <= 0xef:
+        if opcode == 0x80 and flags == 0x80 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
+            value = take() if mode == 0xf4 else mode - 0xe0
             dest = cpp_address(take())
-            return cursor, f's.add_byte_at({dest}, {mode - 0xe0});'
+            return cursor, f's.add_byte_at({dest}, {value});'
         if opcode == 0x84 and flags <= 0x1f and mode < 0x80:
             dest = cpp_address(mode)
             return cursor, f's.add_word_at({dest}, s.r[{flags}]);'
@@ -1020,6 +1021,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode == 0xf4:
             value = take(2, signed=True)
             return cursor, f's.divide_half({flags & 31}, {value});'
+    if opcode == 0xb5:
+        flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.divide_unsigned_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0xa5:
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
@@ -1075,7 +1080,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x732cc, 0x10c0e2, 0x10909d, 0x10ef25, 0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x11db3f, 0x06f167, 0x076756, 0x076f1f, 0x076f2a, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f):
+    if opcode == 0xd7 and pc in (0x9a6dd, 0x732cc, 0x10c0e2, 0x10909d, 0x10ef25, 0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x11db3f, 0x06f167, 0x076756, 0x076f1f, 0x076f2a, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
             0x1329b0: (0, 0x7a, 3, 11, 10),
@@ -1113,6 +1118,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x10909d: (3, 0x7a, 3, 14, 0x16e2),
             0x10c0e2: (3, 0x7a, 3, 14, 0x1607),
             0x732cc: (3, 0x7a, 3, 13, 0x17f7),
+            0x9a6dd: (0, 0x7a, 3, 7, 0x727),
             0x0636b8: (0, 0x7a, 3, 4, 7),
             0x063593: (0, 0x7a, 3, 4, 7),
         }[pc]
@@ -1544,7 +1550,7 @@ def main():
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89,),
             0x092c1d: (0x076560,),
-            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x06f0db, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x094d6c),
+            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x09a4df, 0x06f0db, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x094d6c),
             0x101056: (0x103f89, 0x102905, 0x102947, 0x104042, 0x063176),
         }
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,

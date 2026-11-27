@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Run the locked Scene 1 route and require an independently verified Scene 2 frame."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+from stress_native_play import ROOT, default_exe, execute, practice_clear_route, record_stop, save_png
+from play_ga2 import PPM_HEADERS, PPM_HEADER_SIZE
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('eeprom', type=Path)
+    parser.add_argument('--exe', type=Path, default=default_exe())
+    parser.add_argument('--frames', type=int, default=14501)
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/scene1-clear')
+    parser.add_argument('--scene2-sha256', help='approved SHA-256 of the expected final RGB frame')
+    args = parser.parse_args()
+    if not 1 <= args.frames <= 100000:
+        parser.error('--frames must be between 1 and 100000')
+    try:
+        args.output.mkdir(parents=True, exist_ok=True)
+        for name in ("result.json", "final-frame.png"):
+            (args.output / name).unlink(missing_ok=True)
+        masks = list(practice_clear_route(args.frames))
+        exe, eeprom = args.exe.resolve(), args.eeprom.resolve()
+        result = execute(exe, eeprom, masks, args.frames - 1)
+        if result.returncode:
+            record_stop(exe, eeprom, args.output, 0, masks, result)
+            return 1
+        if result.stdout[:args.frames - 1] != b'\n' * (args.frames - 1):
+            raise ValueError('Incomplete route acknowledgement stream')
+        frame = result.stdout[args.frames - 1:]
+        screenshot = args.output / 'final-frame.png'
+        save_png(screenshot, frame)
+        width = PPM_HEADERS[frame[:PPM_HEADER_SIZE]]
+        digest = hashlib.sha256(frame[PPM_HEADER_SIZE:]).hexdigest()
+        verified = bool(args.scene2_sha256 and width == 320 and digest == args.scene2_sha256.lower())
+        report = {'frames': args.frames, 'width': width, 'final_rgb_sha256': digest,
+                  'scene2_verified': verified}
+        (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        print(f'Final frame: {screenshot}; RGB SHA-256: {digest}')
+        print('Scene 2 checkpoint matched.' if verified else 'Scene 2 not verified; route is not a pass.')
+        return 0 if verified else 1
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        parser.exit(2, f'Scene 1 check failed: {error}\n')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

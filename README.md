@@ -451,3 +451,14 @@ Enable **Lock health** to prevent normal hit damage for the four playable
 characters. Hits still trigger their usual reactions, and enemies can still
 take damage. This is not a blanket immunity to scripted deaths or hazards.
 Like magic lock, it is off by default and recorded in replays.
+
+### Scene 1 clear check
+
+`python tools/check_scene1_clear.py build/ga2-settings.bin.txt --frames 14501`
+uses the fixed Stern route with health and magic locked, without a browser.
+On a guest stop it saves the exact replay and last successful frame under
+`build/scene1-clear/`. If the route ends normally it saves the final frame and
+its RGB hash. A run only passes if it matches an independently reviewed Scene
+2 checkpoint supplied with `--scene2-sha256`. No such baseline has been
+verified yet; the current route is a work in progress and is expected to fail
+this check. Use the same build, route length and EEPROM for an exact match.

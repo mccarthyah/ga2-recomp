@@ -725,6 +725,11 @@ struct Machine {
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
     }
 
+    void divide_unsigned_word(unsigned dest, std::uint32_t divisor) {
+        if (divisor) r[dest] /= divisor;
+        psw = (psw & ~7u) | word_sz(r[dest]);
+    }
+
     void divide_word(unsigned dest, std::int32_t divisor) {
         const bool overflow = r[dest] == 0x80000000u && divisor == -1;
         if (divisor && !overflow)
