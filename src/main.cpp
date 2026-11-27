@@ -38,6 +38,7 @@ int play_stream(Machine& machine) {
     const auto sprites = load_graphics("build/roms/ga2_sprites.bin", 0x1000000);
     machine.trace_handler_writes = std::getenv("GA2_TRACE_HANDLER_WRITES") != nullptr;
     machine.scripted_coin_start = true;
+    machine.eeprom_allow_writes = true;
     // Boot in bulk. After Start, every request advances one estimated video frame.
     machine.budget = 11000000;
     auto reason = run_reset(machine);
@@ -49,7 +50,7 @@ int play_stream(Machine& machine) {
         for (unsigned slot = 0; ; ++slot) {
             const auto last = std::find(first, end, ',');
             const auto [ptr, ec] = std::from_chars(first, last, pads[slot]);
-            if (ec != std::errc{} || ptr != last || pads[slot] > (slot == 1 ? 1023u : slot ? 511u : 8191u)
+            if (ec != std::errc{} || ptr != last || pads[slot] > (slot == 1 ? 1023u : slot ? 511u : 32767u)
                 || (last == end && slot != 0 && slot != 3) || (slot == 3 && last != end))
                 throw std::runtime_error("invalid input frame: expected P1 or P1,P2,P3,P4");
             if (last == end) break;
@@ -64,7 +65,7 @@ int play_stream(Machine& machine) {
         machine.ppi_inputs[1] = static_cast<std::uint8_t>(~pads[3]);
         machine.ppi_inputs[2] = static_cast<std::uint8_t>(~((pads[2] >> 8) | ((pads[3] >> 8) << 1)));
         machine.live_service_pressed = (buttons & 256 ? 0x10 : 0) | (buttons & 512 ? 0x04 : 0)
-            | (pads[1] & 256 ? 0x20 : 0) | (pads[1] & 512 ? 0x08 : 0);
+            | (pads[1] & 256 ? 0x20 : 0) | (pads[1] & 512 ? 0x08 : 0) | (buttons & 8192 ? 0x02 : 0) | (buttons & 16384 ? 0x01 : 0);
         machine.budget += Machine::frame_clocks / 8;
         reason = run_reset(machine);
         if (std::string_view(reason) != "instruction budget exhausted") break;
@@ -90,6 +91,8 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x76f2a) std::cerr << "Combat table offset: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x111864) std::cerr << "Combat table offset: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x112169) std::cerr << "Combat jump target: 0x" << machine.r[0] << '\n';
+    if (machine.pc == 0x138671) std::cerr << "Service callback target: 0x" << (machine.read32(machine.r[25] + 0x31d4) & 0xffffffu) << '\n';
+    if (machine.pc == 0x139444) std::cerr << "Assignment callback target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x1087f5 || machine.pc == 0x10e717 || machine.pc == 0x10b8d3) std::cerr << "Character call offset: 0x" << machine.r[8] << '\n';
     if (machine.pc == 0x6d2a3) std::cerr << "Combat callback target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x732cc || machine.pc == 0x10ef25 || machine.pc == 0x10909d || machine.pc == 0x10c0e2) std::cerr << "Attack table offset: 0x" << machine.r[3] << '\n';
@@ -153,6 +156,7 @@ int main(int argc, char** argv) {
             return play_stream(machine);
         }
         if (check) {
+            machine.stop_at_settings_checkpoint = true;
             for (unsigned i = 0; i < 48; ++i) {
                 if (machine.read16(0xa00100 + 2 * i) != (0xff00u | image[0x1009ff + i]))
                     throw std::runtime_error("V25 startup wake response differs from V60 verification table");
@@ -244,7 +248,7 @@ int main(int argc, char** argv) {
                       !post_clear() || machine.io_latches[3] != 0 ||
                       machine.eeprom_command_bits != 9 || machine.eeprom_command != 0x1bf ||
                       machine.eeprom_first_sample != 0x7f || machine.read32(0x20b300) != 0x41323353 ||
-                      std::string_view(reason) != "opcode 0xdc")) {
+                      std::string_view(reason) != "settings checkpoint")) {
             std::cerr << "Reset smoke check failed\n";
             return 1;
         }

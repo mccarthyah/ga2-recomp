@@ -173,6 +173,12 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             length, value = take(), take()
             if length >= 0x80 and 0xe0 <= value <= 0xef:
                 return cursor, f's.skip_matching_halves({src}, s.r[{length & 31}], {hx(value - 0xe0)});'
+        if opcode == 0x5a and sub == 0x80:
+            a, na = cpp_address(take()), take()
+            b, nb = cpp_address(take()), take()
+            if na < 0x80 and nb < 0x80:
+                return cursor, f's.compare_half_strings({a}, {na}, {b}, {nb});'
+            raise Unsupported('CMPC.H register length')
         if sub in (0x88, 0x89):
             def length():
                 encoded = take()
@@ -322,6 +328,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.and_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0x8a:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 4:
+            reg = mode & 31
+            return cursor, (f'{{ const auto addr = s.r[{reg}]; s.r[{reg}] += 2; '
+                            f's.or_half_at(addr, s.r[{flags & 31}]); }}')
         if flags == 0xc0 and mode >> 5 == 4:
             reg = mode & 31
             dest = cpp_address(take())
@@ -591,6 +601,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 dest = take()
                 if dest >> 5 == 4:
                     return cursor, f's.not_byte_at(s.r[{dest & 31}]++, {hx(mode - 0xe0)});'
+                if dest >> 5 == 5:
+                    return cursor, f's.not_byte_at(--s.r[{dest & 31}], {hx(mode - 0xe0)});'
                 if dest >> 5 == 6:
                     address = indexed_address(dest, 1)
                     return cursor, f's.not_byte_at({address}, {hx(mode - 0xe0)});'
@@ -893,6 +905,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.test_byte(s.read_byte_postincrement({mode & 31}));'
         if mode >> 5 == 3:
             return cursor, f's.test_byte(s.r[{mode & 31}]);'
+    if opcode == 0xdc:
+        dest = cpp_address(take())
+        checkpoint = ('if (s.stop_at_settings_checkpoint) return "settings checkpoint"; '
+                      if pc == 0x130178 else '')
+        return cursor, checkpoint + f's.add_word_at({dest}, 1);'
     if opcode == 0xdd:
         mode = take()
         if mode >> 5 == 3:
@@ -1235,10 +1252,17 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return dest, (f'if ((s.r[10] & 0xffffffu) != {hx(dest)}) '
                           '{ return "untranslated gameplay jump target"; }')
         raise Unsupported('gameplay jump operand')
+    if opcode == 0xd6 and pc == 0x138671:
+        ptr = cpp_address(take())
+        return None, "", *((dest, f"({ptr} & 0xffffffu) == {hx(dest)}")
+                           for dest in (0x138675, 0x1386e2, 0x13938c, 0x1393bc, 0x13a40f))
     if opcode == 0xd6:
         return direct_address(take()) & MASK, '/* direct jump */'
-    if opcode == 0x13 and take() == 0x80 and take() == 0xf4:
-        value = take(4)
+    if opcode == 0x13 and take() == 0x80:
+        mode = take()
+        if mode != 0xf4 and not 0xe0 <= mode <= 0xef:
+            raise Unsupported("UPDPSW value mode")
+        value = take(4) if mode == 0xf4 else mode - 0xe0
         if take() == 0xf4:
             mask = take(4)
             # Only the interrupt-enable field; interrupt delivery is not modeled.
@@ -1637,6 +1661,7 @@ def main():
             0x100aea: words(0x1024f4, 0x1024f8)[0],
             0x100aec: words(0x1024f8, 0x1024fc)[0],
             0x100b0f: words(0x1024f8, 0x1024fc)[0],
+            0x139444: (0x139614, 0x139651),
             0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266, 0x138350, 0x138335, 0x1384b6, 0x13831a),
             0x132945: GA2_OBJECT_CALLBACKS,
             # Actor animation pointers in four contiguous ROM tables.

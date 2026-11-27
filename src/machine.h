@@ -40,6 +40,11 @@ struct Machine {
     std::array<std::uint8_t, 128> eeprom_seed{};
     unsigned eeprom_command_bits = 0;
     std::uint32_t eeprom_command = 0;
+    bool stop_at_settings_checkpoint = false;
+    bool eeprom_allow_writes = false;
+    bool eeprom_write_enabled = false;
+    unsigned eeprom_write_bits = 0;
+    std::uint16_t eeprom_write_word = 0;
     int eeprom_bit = -1; // READ dummy zero, followed by data MSB first
     unsigned eeprom_first_sample = 0x100;
     std::uint32_t sound_irq_requests = 0;
@@ -59,7 +64,7 @@ struct Machine {
         constexpr unsigned coin1 = 0x04, start1 = 0x10;
         const unsigned pressed = (frame >= 310 && frame < 312 ? coin1 : 0)
             | (frame >= 315 && frame < 317 ? start1 : 0);
-        io_inputs[4] = (io_inputs[4] | coin1 | start1 | 0x28) & ~(pressed | live_service_pressed);
+        io_inputs[4] = (io_inputs[4] | coin1 | start1 | 0x2b) & ~(pressed | live_service_pressed);
     }
 
     std::uint32_t boot_poll_tests = 0;
@@ -146,13 +151,27 @@ struct Machine {
                         eeprom_command = 0;
                         eeprom_command_bits = 0;
                         eeprom_bit = -1;
+                        eeprom_write_bits = 0;
+                        eeprom_write_word = 0;
                     }
                     if ((value & 0x60) == 0x60 && !(old & 0x40)) {
                         if (eeprom_command_bits == 9) {
-                            eeprom_bit = (eeprom_bit + 1) % 1024;
+                            if ((eeprom_command >> 6) == 6) {
+                                eeprom_bit = (eeprom_bit + 1) % 1024;
+                            } else if ((eeprom_command >> 6) == 5 && eeprom_write_bits < 16) {
+                                eeprom_write_word = (eeprom_write_word << 1) | (value >> 7);
+                                if (++eeprom_write_bits == 16 && eeprom_write_enabled && eeprom_allow_writes) {
+                                    const auto byte = 2 * (eeprom_command & 63);
+                                    eeprom_seed[byte] = eeprom_write_word;
+                                    eeprom_seed[byte + 1] = eeprom_write_word >> 8;
+                                }
+                            }
                         } else if (eeprom_command_bits != 0 || (value & 0x80)) {
                             eeprom_command = (eeprom_command << 1) | (value >> 7);
-                            ++eeprom_command_bits;
+                            if (++eeprom_command_bits == 9) {
+                                if ((eeprom_command >> 4) == 0x13) eeprom_write_enabled = true;
+                                if ((eeprom_command >> 4) == 0x10) eeprom_write_enabled = false;
+                            }
                         }
                     }
                 }
@@ -868,6 +887,19 @@ struct Machine {
         psw = (psw & ~1u) | (i == length ? 1u : 0u);
     }
 
+    void compare_half_strings(std::uint32_t a, unsigned na, std::uint32_t b, unsigned nb) {
+        unsigned i = 0;
+        bool greater = na > nb;
+        const auto count = na < nb ? na : nb;
+        for (; i < count; ++i) {
+            const auto lhs = read16(a + 2 * i), rhs = read16(b + 2 * i);
+            if (lhs != rhs) { greater = lhs > rhs; break; }
+        }
+        r[28] = na + 2 * i;
+        r[27] = nb + 2 * i;
+        psw = (psw & ~3u) | (greater ? 2u : 0u) | (i == count && na == nb ? 1u : 0u);
+    }
+
     void skip_matching_halves(std::uint32_t source, std::uint32_t length, std::uint16_t value) {
         std::uint32_t i = 0;
         while (i < length && read16(source + i * 2) == value) ++i;
@@ -1045,7 +1077,8 @@ private:
     }
 
     std::uint8_t read_eeprom_port() {
-        // Seed the read-only 93C46 from the game ROM settings template.
+        // Writes complete immediately in this model; polling DO then reads ready.
+        if (eeprom_allow_writes && (eeprom_command_bits == 0 || (eeprom_command_bits == 9 && ((eeprom_command >> 4) == 0x10 || (eeprom_command >> 4) == 0x13)) || ((eeprom_command >> 6) == 5 && eeprom_write_bits == 16))) return 0xff;
         if (eeprom_command_bits != 9 || (eeprom_command >> 6) != 6)
             throw EepromDataUnavailable{};
         bool data_out = false;
