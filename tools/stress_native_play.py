@@ -26,6 +26,12 @@ def scenario(seed, frames):
     return masks
 
 
+def forward_combat(frames):
+    """Advance as Stern and pulse Attack rather than holding it down."""
+    return [256 if 100 <= i < 110 else (64 | (1 if i % 22 < 8 else 0))
+            if i >= 850 else 0 for i in range(frames)]
+
+
 def execute(exe, eeprom, masks, capture=None):
     # Bit 10 suppresses rendering and requests a one-byte frame acknowledgement.
     data = ''.join(f'{mask | (0 if i == capture else 1024)}\n' for i, mask in enumerate(masks))
@@ -114,6 +120,10 @@ def main():
     parser.add_argument('--frames', type=int, default=4000)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/playtest')
     parser.add_argument('--replay', type=Path, help='replay inputs from a previous replay.txt')
+    parser.add_argument('--forward-combat', action='store_true',
+                        help='run a fixed Stern route that walks right and pulses Attack')
+    parser.add_argument('--snapshots', type=int, nargs='+', default=[], metavar='FRAME',
+                        help='save PNGs at zero-based frame indices during each run')
     parser.add_argument('--publish', action='store_true',
                         help='commit and push only the text report to the active GA2 branch if stops are found')
     args = parser.parse_args()
@@ -132,8 +142,12 @@ def main():
                         type(mask) is not int or not 0 <= mask <= 1023 for mask in masks):
                     raise ValueError('Invalid replay input masks')
                 scenarios.append((int(entry['seed']), masks))
+        elif args.forward_combat:
+            scenarios = [(args.seed, forward_combat(args.frames))]
         else:
             scenarios = ((seed, scenario(seed, args.frames)) for seed in range(args.seed, args.seed + args.runs))
+        if any(frame < 0 or frame >= args.frames for frame in args.snapshots):
+            raise ValueError('Snapshot frames must be between zero and --frames minus one')
         stop_count = 0
         unique = {}
         args.output.mkdir(parents=True, exist_ok=True)
@@ -148,6 +162,15 @@ def main():
         for seed, masks in scenarios:
             print(f'Seed {seed}: running {len(masks)} frames', flush=True)
             result = execute(exe, eeprom, masks)
+            for frame in sorted(set(args.snapshots)):
+                if frame >= len(result.stdout):
+                    break
+                snapshot = execute(exe, eeprom, masks[:frame + 1], capture=frame)
+                if snapshot.returncode or not snapshot.stdout.startswith(b'\n' * frame):
+                    raise ValueError(f'Could not replay snapshot frame {frame}')
+                path = args.output / f'seed-{seed}-frame-{frame}.png'
+                save_png(path, snapshot.stdout[frame:])
+                print(f'Snapshot: {path}', flush=True)
             if result.returncode or result.stdout != b'\n' * len(masks):
                 stop_count += 1
                 error = result.stderr.decode(errors='replace').strip()

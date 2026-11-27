@@ -376,3 +376,9 @@ to publish from another branch or overwrite uncommitted changes to that report.
 A batch with no stops leaves any previously published report alone. Private
 local testing remains the default. After a successful push, send the commit
 hash or just say the report was pushed.
+
+For a fixed combat route instead of random inputs, use
+`--forward-combat --frames 4200 --snapshots 1400 2200 3000 4199`.
+Snapshots replay the exact inputs to the requested frames and save PNGs under
+`build/playtest/` (or `--output`). This route reaches combat but later returns
+to character selection; a successful process exit does not mean a stage clear.
