@@ -16,30 +16,44 @@ CHECKPOINTS = {
 }
 
 
+def roster_route(frames, slot):
+    if slot == 0:
+        return list(practice_clear_route(frames))
+    # Allow the selector to settle before confirming an alternate portrait.
+    masks = ([6144] * 160 + list(practice_clear_route(frames)))[:frames]
+    direction = 32 if slot == 1 else 16
+    for start in (155, 197) if slot == 3 else (155,):
+        for frame in range(start, min(start + 7, frames)):
+            masks[frame] = 6144 | direction
+    return masks
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int)
+    parser.add_argument('--slot', type=int, choices=range(4), default=0,
+                        help='0 = Stern; 1 = Up; 2 = Down; 3 = Down twice')
     parser.add_argument('--checkpoint', choices=CHECKPOINTS, default='cave')
     parser.add_argument('--output', type=Path, default=ROOT / 'build/scene1-clear')
     parser.add_argument('--scene2-sha256', help='approved SHA-256 of the expected final RGB frame')
     args = parser.parse_args()
     frames, expected = CHECKPOINTS[args.checkpoint]
     if args.frames is None:
-        args.frames = frames
-    expected = args.scene2_sha256 or (expected if args.frames == frames else None)
+        args.frames = frames + (160 if args.slot else 0)
+    expected = args.scene2_sha256 or (expected if args.slot == 0 and args.frames == frames else None)
     if not 1 <= args.frames <= 100000:
         parser.error('--frames must be between 1 and 100000')
     try:
         args.output.mkdir(parents=True, exist_ok=True)
         for name in ("result.json", "final-frame.png"):
             (args.output / name).unlink(missing_ok=True)
-        masks = list(practice_clear_route(args.frames))
+        masks = roster_route(args.frames, args.slot)
         exe, eeprom = args.exe.resolve(), args.eeprom.resolve()
         result = execute(exe, eeprom, masks, args.frames - 1)
         if result.returncode:
-            record_stop(exe, eeprom, args.output, 0, masks, result)
+            record_stop(exe, eeprom, args.output, args.slot, masks, result)
             return 1
         if result.stdout[:args.frames - 1] != b'\n' * (args.frames - 1):
             raise ValueError('Incomplete route acknowledgement stream')
@@ -50,7 +64,7 @@ def main():
         digest = hashlib.sha256(frame[PPM_HEADER_SIZE:]).hexdigest()
         verified = bool(expected and width == 320 and digest == expected.lower())
         report = {'frames': args.frames, 'width': width, 'final_rgb_sha256': digest,
-                  'checkpoint': args.checkpoint, 'checkpoint_verified': verified}
+                  'slot': args.slot, 'checkpoint': args.checkpoint, 'checkpoint_verified': verified}
         (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         print(f'Final frame: {screenshot}; RGB SHA-256: {digest}')
         print(f'{args.checkpoint} checkpoint matched.' if verified else 'Expected checkpoint not verified; route is not a pass.')

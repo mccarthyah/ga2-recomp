@@ -1158,7 +1158,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x06f167: (0, 0x7a, 3, 4, 7),
             0x076756: (0, 0x7a, 3, 102, 0x1b00),
             0x076f1f: (1, 0x7a, 3, 4, 0x145a),
-            0x076f2a: (3, 0x7a, 3, 6, 0x143d),
+            0x076f2a: (3, 0x7a, 3, 8, 0x143d),
             0x094eec: (0, 0x7a, 3, 41, 0xb27),
             0x115238: (0, 0x7a, 3, 44, 0x981),
             0x1012aa: (0, 0x7a, 3, 2, 7),
@@ -1197,7 +1197,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9}.get(pc, 0)
+            start = base - {0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
@@ -1205,19 +1205,19 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                     edges += ((base + 6, f's.r[{index}] == 6'),)
                 return None, "", *edges
     if opcode == 0xd6 and pc == 0x115b78 and rom[rom_offset(cursor)] == 0x60:
-        return 0x1052a2, ('if ((s.r[0] & 0xffffffu) != 0x1052a2u) '
-                          '{ return "untranslated combat jump target"; }')
+        return None, "", *((dest, f"(s.r[0] & 0xffffffu) == {hx(dest)}")
+                           for dest in (0x1052a2, 0x10873f, 0x10b81e, 0x10e662))
     if opcode == 0xd6 and pc == 0x1117da and rom[rom_offset(cursor)] == 0x6c:
         return 0x1151b0, ('if ((s.r[12] & 0xffffffu) != 0x1151b0u) '
                           '{ return "untranslated combat jump target"; }')
-    if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x10120d):
+    if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x1087b3, 0x10b891, 0x10e6d5, 0x10120d):
         if pc in (0x134c18, 0x10120d) and take() == 0x6a:
             return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
                                for dest in ((0x072880, 0x07660e, 0x094dc5, 0x071487, 0x07282a, 0x0765b9, 0x092114) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
         if pc in (0x134c18, 0x10120d):
             raise Unsupported("gameplay jump operand")
         if take() == 0x6a:
-            dest = {0x064748: 0x101e19, 0x07659d: 0x07660e, 0x105315: 0x11519c}[pc]
+            dest = {0x064748: 0x101e19, 0x07659d: 0x07660e, 0x105315: 0x11519c, 0x1087b3: 0x11519c, 0x10b891: 0x11519c, 0x10e6d5: 0x11519c}[pc]
             return dest, (f'if ((s.r[10] & 0xffffffu) != {hx(dest)}) '
                           '{ return "untranslated gameplay jump target"; }')
         raise Unsupported('gameplay jump operand')
