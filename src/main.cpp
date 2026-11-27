@@ -68,8 +68,9 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x716f1) std::cerr << "Combat callback target: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x691f3) std::cerr << "Combat callback target: 0x" << machine.r[11] << '\n';
     if (machine.pc == 0x6c376) std::cerr << "Combat callback target: 0x" << machine.r[10] << '\n';
-    if (machine.pc == 0x10b891 || machine.pc == 0x10e6d5) std::cerr << "Alternate character jump target: 0x" << machine.r[10] << '\n';
+    if (machine.pc == 0x1087b3 || machine.pc == 0x10b891 || machine.pc == 0x10e6d5) std::cerr << "Alternate character jump target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x76f2a) std::cerr << "Combat table offset: 0x" << machine.r[3] << '\n';
+    if (machine.pc == 0x111864) std::cerr << "Combat table offset: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x1087f5 || machine.pc == 0x10e717 || machine.pc == 0x10b8d3) std::cerr << "Character call offset: 0x" << machine.r[8] << '\n';
     if (machine.pc == 0x6d2a3) std::cerr << "Combat callback target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x732cc || machine.pc == 0x10ef25 || machine.pc == 0x10909d || machine.pc == 0x10c0e2) std::cerr << "Attack table offset: 0x" << machine.r[3] << '\n';
