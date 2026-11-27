@@ -42,9 +42,17 @@ def practice_clear_route(frames):
             mask = 64 | lane | ((1, 4, 2)[i // 110 % 3] if i % 22 < 8 else 0)
         elif i <= 11000:
             mask = (32 if i < 8045 else 64) | (1 if i % 22 < 8 else 0)
-        else:
+        elif i <= 17000:
             mask = (128 if i < 11018 else 64 if i > 12200 else 0)
             mask |= 4 if i % 240 < 10 else 1 if i % 22 < 8 else 0
+        elif i <= 24000:
+            j = i - 17001
+            move = 32 if j < 65 else 64 if j % 500 < 370 else 128
+            action = 4 if j % 480 < 8 else 2 if j % 54 < 8 else 1 if j % 18 < 8 else 0
+            mask = move | action
+        else:
+            # Skirt the statue on the lower lane before pushing right again.
+            mask = (16 if i < 24031 else 64) | (4 if i % 340 < 8 else 1 if i % 18 < 8 else 0)
         yield mask | 6144
 
 

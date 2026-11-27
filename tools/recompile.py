@@ -28,7 +28,7 @@ GA2_OBJECT_CALLBACKS = (
     0x10e6b3, 0x108791, 0x10b86f, 0x10900d, 0x11d675, 0x11dbc7, 0x74775, 0x11d210, 0x11da48,
     0x11dc9d, 0x11d38c, 0x11da87, 0x11d3a4, 0x11d688, 0x11d75c, 0x11d837, 0x11d4a4, 0x11d916,
     0x11d375, 0x11d942, 0x11d9f1, 0x11da68, 0x11dad0, 0x11d4aa, 0x1384cc, 0x1383c0, 0x1383ef,
-    0x07496c, 0x1351d8, 0x074559, 0x06ce94, 0x09a5fc, 0x09aee9, 0x6e9c8, 0x7147a, 0x6b071, 0x6eb5f, 0x071487, 0x06f14e,
+    0x07496c, 0x1351d8, 0x074559, 0x06ce94, 0x09a5fc, 0x09aee9, 0x6e9c8, 0x7147a, 0x6b071, 0x6eb5f, 0x06cfdd, 0x071487, 0x06f14e,
 )
 
 class Unsupported(ValueError):
@@ -315,6 +315,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.and_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0x8a:
         flags, mode = take(), take()
+        if flags == 0xc0 and mode >> 5 == 4:
+            reg = mode & 31
+            dest = cpp_address(take())
+            return cursor, (f'{{ const auto value = s.read16(s.r[{reg}]); s.r[{reg}] += 2; '
+                            f's.or_half_at({dest}, value); }}')
         if flags <= 0x1f and mode < 0x80:
             dest = cpp_address(mode)
             return cursor, f's.or_half_at({dest}, s.r[{flags}]);'
@@ -676,6 +681,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.subtract_half({flags & 31}, s.read16({src}));'
     if opcode == 0xa8:
         flags, mode = take(), take()
+        if flags == 0x80 and mode < 0x80:
+            source = cpp_address(mode)
+            dest = cpp_address(take())
+            return cursor, f's.subtract_byte_at({dest}, s.read8({source}));'
         if flags >> 5 == 3 and mode >> 5 == 4:
             return cursor, (f'{{ const auto value = s.read_byte_postincrement({mode & 31}); '
                             f's.subtract_byte({flags & 31}, value); }}')
@@ -904,6 +913,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                     return cursor, f's.shift_half_signed_right({flags & 31}, {-count});'
     if opcode == 0x82:
         flags, mode = take(), take()
+        if flags == 0xc0 and mode >> 5 == 4:
+            reg = mode & 31
+            dest = cpp_address(take())
+            return cursor, (f'{{ const auto value = s.read16(s.r[{reg}]); s.r[{reg}] += 2; '
+                            f's.add_half_at({dest}, value); }}')
         if flags >> 5 == 3 and mode >> 5 == 4:
             reg = mode & 31
             return cursor, (f'{{ const auto value = s.read16(s.r[{reg}]); s.r[{reg}] += 2; '
@@ -1022,6 +1036,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode == 0xf4:
             value = take(2, signed=True)
             return cursor, f's.divide_half({flags & 31}, {value});'
+    if opcode == 0xb3:
+        flags, mode = take(), take()
+        if flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.divide_unsigned_half({flags & 31}, s.read16({src}));'
     if opcode == 0xb5:
         flags, mode = take(), take()
         if flags >> 5 == 2 and mode >> 5 == 3:
@@ -1554,7 +1573,9 @@ def main():
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89,),
             0x092c1d: (0x076560,),
-            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x09a4df, 0x06f6a8, 0x06f0db, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x6e933, 0x71392, 0x094d6c),
+            0x0716f1: (0x076560,),
+            0x0691f3: (0x069215, 0x069227, 0x0691fd),
+            0x064cc5: words(0x09c1a4, 0x09c1b0) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x09a4df, 0x06f6a8, 0x086f15, 0x06f0db, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x6e933, 0x71392, 0x094d6c),
             0x101056: (0x103f89, 0x102905, 0x102947, 0x104042, 0x063176),
         }
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,

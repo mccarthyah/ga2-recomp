@@ -725,6 +725,13 @@ struct Machine {
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
     }
 
+    void divide_unsigned_half(unsigned dest, std::uint16_t divisor) {
+        auto value = static_cast<std::uint16_t>(r[dest]);
+        if (divisor) value /= divisor;
+        set_half(dest, value);
+        psw = (psw & ~7u) | half_sz(value);
+    }
+
     void divide_unsigned_word(unsigned dest, std::uint32_t divisor) {
         if (divisor) r[dest] /= divisor;
         psw = (psw & ~7u) | word_sz(r[dest]);

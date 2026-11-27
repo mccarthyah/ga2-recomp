@@ -65,6 +65,8 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x1117da) std::cerr << "Combat tail target: 0x" << machine.r[12] << '\n';
     if (machine.pc == 0x115b78) std::cerr << "Combat callback target: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x10120d) std::cerr << "Combat tail target: 0x" << machine.r[10] << '\n';
+    if (machine.pc == 0x716f1) std::cerr << "Combat callback target: 0x" << machine.r[0] << '\n';
+    if (machine.pc == 0x691f3) std::cerr << "Combat callback target: 0x" << machine.r[11] << '\n';
     if (machine.pc == 0x732cc || machine.pc == 0x10ef25 || machine.pc == 0x10909d || machine.pc == 0x10c0e2) std::cerr << "Attack table offset: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x138068) std::cerr << "Menu callback target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x64cc5) std::cerr << "Player callback target: 0x" << machine.r[3] << '\n';
