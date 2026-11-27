@@ -31,7 +31,8 @@ class Guest:
         self.errors = None
 
     def step(self, mask):
-        acknowledge = bool(mask & 1024)
+        pads = (mask,) if isinstance(mask, int) else mask
+        acknowledge = bool(pads[0] & 1024)
         if self.process is None:
             self.errors = tempfile.TemporaryFile()
             try:
@@ -42,7 +43,7 @@ class Guest:
                 self.close()
                 raise
         try:
-            self.process.stdin.write(f'{mask}\n'.encode('ascii'))
+            self.process.stdin.write((','.join(map(str, pads)) + '\n').encode('ascii'))
             self.process.stdin.flush()
             if acknowledge:
                 if self.process.stdout.read(1) != b'\n':
