@@ -670,6 +670,13 @@ struct Machine {
         psw = (psw & ~7u) | word_sz(r[dest]) | ((static_cast<std::uint64_t>(product) >> 32) ? 4u : 0u);
     }
 
+    void multiply_unsigned_half(unsigned dest, std::uint16_t source) {
+        const auto product = std::uint32_t(static_cast<std::uint16_t>(r[dest])) * source;
+        const auto value = static_cast<std::uint16_t>(product);
+        set_half(dest, value);
+        psw = (psw & ~7u) | half_sz(value) | ((product >> 16) ? 4u : 0u);
+    }
+
     void multiply_unsigned_word(unsigned dest, std::uint32_t source) {
         const auto product = std::uint64_t(r[dest]) * source;
         r[dest] = static_cast<std::uint32_t>(product);

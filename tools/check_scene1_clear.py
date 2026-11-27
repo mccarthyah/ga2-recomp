@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
-    parser.add_argument('--frames', type=int, default=14501)
+    parser.add_argument('--frames', type=int, default=39001)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/scene1-clear')
     parser.add_argument('--scene2-sha256', help='approved SHA-256 of the expected final RGB frame')
     args = parser.parse_args()

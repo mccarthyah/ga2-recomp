@@ -454,7 +454,7 @@ Like magic lock, it is off by default and recorded in replays.
 
 ### Scene 1 clear check
 
-`python tools/check_scene1_clear.py build/ga2-settings.bin.txt --frames 14501`
+`python tools/check_scene1_clear.py build/ga2-settings.bin.txt --frames 39001`
 uses the fixed Stern route with health and magic locked, without a browser.
 On a guest stop it saves the exact replay and last successful frame under
 `build/scene1-clear/`. If the route ends normally it saves the final frame and

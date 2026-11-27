@@ -50,9 +50,18 @@ def practice_clear_route(frames):
             move = 32 if j < 65 else 64 if j % 500 < 370 else 128
             action = 4 if j % 480 < 8 else 2 if j % 54 < 8 else 1 if j % 18 < 8 else 0
             mask = move | action
+        elif i <= 26500:
+            # Skirt the statue, then move up toward the cart encounter.
+            if 25100 <= i < 25240:
+                mask = 32
+            else:
+                mask = (16 if i < 24031 else 64) | (4 if i % 340 < 8 else 1 if i % 18 < 8 else 0)
+        elif i <= 36000:
+            j = i - 26501
+            move = 128 if j % 640 < 25 else 64 if 315 <= j % 640 < 340 else 0
+            mask = move | (4 if j % 330 < 8 else 1 if j % 20 < 8 else 0)
         else:
-            # Skirt the statue on the lower lane before pushing right again.
-            mask = (16 if i < 24031 else 64) | (4 if i % 340 < 8 else 1 if i % 18 < 8 else 0)
+            mask = 32  # Walk into the background after the cart fight.
         yield mask | 6144
 
 
