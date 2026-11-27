@@ -1,4 +1,5 @@
 #include <cstdlib>
+#include <charconv>
 #include "machine.h"
 #include "tile_preview.h"
 #include <algorithm>
@@ -40,13 +41,30 @@ int play_stream(Machine& machine) {
     // Boot in bulk. After Start, every request advances one estimated video frame.
     machine.budget = 11000000;
     auto reason = run_reset(machine);
-    unsigned buttons;
-    while (std::string_view(reason) == "instruction budget exhausted" && std::cin >> buttons) {
-        if (buttons > 8191) throw std::runtime_error("invalid P1 input mask");
+    std::string token;
+    while (std::string_view(reason) == "instruction budget exhausted" && std::cin >> token) {
+        std::array<unsigned, 4> pads{};
+        const auto* first = token.data();
+        const auto end = first + token.size();
+        for (unsigned slot = 0; ; ++slot) {
+            const auto last = std::find(first, end, ',');
+            const auto [ptr, ec] = std::from_chars(first, last, pads[slot]);
+            if (ec != std::errc{} || ptr != last || pads[slot] > (slot == 1 ? 1023u : slot ? 511u : 8191u)
+                || (last == end && slot != 0 && slot != 3) || (slot == 3 && last != end))
+                throw std::runtime_error("invalid input frame: expected P1 or P1,P2,P3,P4");
+            if (last == end) break;
+            first = last + 1;
+        }
+        const auto buttons = pads[0];
         machine.practice_lock_health = (buttons & 4096) != 0;
         machine.practice_lock_magic = (buttons & 2048) != 0;
         machine.io_inputs[0] = static_cast<std::uint8_t>(~buttons);
-        machine.live_service_pressed = (buttons & 256 ? 0x10 : 0) | (buttons & 512 ? 0x04 : 0);
+        machine.io_inputs[1] = static_cast<std::uint8_t>(~pads[1]);
+        machine.ppi_inputs[0] = static_cast<std::uint8_t>(~pads[2]);
+        machine.ppi_inputs[1] = static_cast<std::uint8_t>(~pads[3]);
+        machine.ppi_inputs[2] = static_cast<std::uint8_t>(~((pads[2] >> 8) | ((pads[3] >> 8) << 1)));
+        machine.live_service_pressed = (buttons & 256 ? 0x10 : 0) | (buttons & 512 ? 0x04 : 0)
+            | (pads[1] & 256 ? 0x20 : 0) | (pads[1] & 512 ? 0x08 : 0);
         machine.budget += Machine::frame_clocks / 8;
         reason = run_reset(machine);
         if (std::string_view(reason) != "instruction budget exhausted") break;

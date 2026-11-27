@@ -59,7 +59,7 @@ struct Machine {
         constexpr unsigned coin1 = 0x04, start1 = 0x10;
         const unsigned pressed = (frame >= 310 && frame < 312 ? coin1 : 0)
             | (frame >= 315 && frame < 317 ? start1 : 0);
-        io_inputs[4] = (io_inputs[4] | coin1 | start1) & ~(pressed | live_service_pressed);
+        io_inputs[4] = (io_inputs[4] | coin1 | start1 | 0x28) & ~(pressed | live_service_pressed);
     }
 
     std::uint32_t boot_poll_tests = 0;
