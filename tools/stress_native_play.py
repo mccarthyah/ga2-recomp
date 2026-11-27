@@ -32,6 +32,22 @@ def forward_combat(frames):
             if i >= 850 else 0 for i in range(frames)]
 
 
+def practice_clear_route(frames):
+    """Experimental Stern route; both practice locks are recorded in every frame."""
+    for i in range(frames):
+        if i < 850:
+            mask = 256 if 100 <= i < 110 else 0
+        elif i < 8000:
+            lane = 16 if i % 360 < 16 else 32 if 180 < i % 360 < 196 else 0
+            mask = 64 | lane | ((1, 4, 2)[i // 110 % 3] if i % 22 < 8 else 0)
+        elif i <= 11000:
+            mask = (32 if i < 8045 else 64) | (1 if i % 22 < 8 else 0)
+        else:
+            mask = (128 if i < 11018 else 64 if i > 12200 else 0)
+            mask |= 4 if i % 240 < 10 else 1 if i % 22 < 8 else 0
+        yield mask | 6144
+
+
 def execute(exe, eeprom, masks, capture=None):
     # Bit 10 suppresses rendering and requests a one-byte frame acknowledgement.
     data = ''.join(f'{mask | (0 if i == capture else 1024)}\n' for i, mask in enumerate(masks))
@@ -120,6 +136,8 @@ def main():
     parser.add_argument('--frames', type=int, default=4000)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/playtest')
     parser.add_argument('--replay', type=Path, help='replay inputs from a previous replay.txt')
+    parser.add_argument('--practice-route', action='store_true',
+                        help='try the experimental Stern route with health and magic locked')
     parser.add_argument('--forward-combat', action='store_true',
                         help='run a fixed Stern route that walks right and pulses Attack')
     parser.add_argument('--snapshots', type=int, nargs='+', default=[], metavar='FRAME',
@@ -142,6 +160,8 @@ def main():
                         type(mask) is not int or not 0 <= mask <= 7167 or mask & 1024 for mask in masks):
                     raise ValueError('Invalid replay input masks')
                 scenarios.append((int(entry['seed']), masks))
+        elif args.practice_route:
+            scenarios = [(args.seed, list(practice_clear_route(args.frames)))]
         elif args.forward_combat:
             scenarios = [(args.seed, forward_combat(args.frames))]
         else:
