@@ -42,7 +42,7 @@ def check_all_character_actions(eeprom, exe):
     # Up selects the previous portrait; Down pulses select the next two.
     for direction, pulses in ((32, 0), (32, 1), (16, 1), (16, 2)):
         masks = []
-        for frame in range(3500):
+        for frame in range(6500):
             selecting = any(155 + 42 * i <= frame < 162 + 42 * i for i in range(pulses))
             move = 64 if frame % 240 < 150 else 80
             action = (1, 2, 4)[(frame - 850) // 240 % 3] if frame % 18 < 8 else 0
@@ -55,7 +55,7 @@ def check_all_character_actions(eeprom, exe):
         end = begin + 320 * 224 * 3
         if (result.stdout[:900] != b'\n' * 900
                 or PPM_HEADERS.get(result.stdout[900:begin]) != 320
-                or result.stdout[end:] != b'\n' * 2599
+                or result.stdout[end:] != b'\n' * 5599
                 or len(set(result.stdout[begin:end])) < 16):
             raise ValueError(f'Character action replay did not render Scene 1 ({direction=}, {pulses=})')
 
