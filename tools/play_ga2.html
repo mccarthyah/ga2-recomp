@@ -22,9 +22,15 @@
   <a id="debug" download="ga2-debug.txt" hidden>Download debug report</a>
   <output id="input">P1 sent: none</output>
 </p>
+<p><button id="mark" disabled>Mark practice checkpoint</button> <button id="retry" disabled>Retry checkpoint</button> <span id="practice" role="status"></span></p>
 <p>Click the game picture to focus it. <kbd>Enter</kbd> Select character / Start · <kbd>Arrows</kbd> Move · <kbd>Z</kbd> Attack · <kbd>X</kbd> Jump · <kbd>C</kbd> Magic · <kbd>5</kbd> Coin</p>
 <script>
 (() => {
+const mark = document.querySelector('#mark');
+const retry = document.querySelector('#retry');
+const practice = document.querySelector('#practice');
+let checkpoint = false;
+let pending;
 const button = document.querySelector('#boot');
 const confirmButton = document.querySelector('#confirm');
 const message = document.querySelector('#status');
@@ -66,15 +72,35 @@ function enableControls(enabled) {
   confirmButton.disabled = !enabled;
   for (const control of movementButtons) control.disabled = !enabled;
 }
-async function nextFrame(boot = false) {
+mark.onclick = () => { pending = '/practice/save'; mark.disabled = true; };
+retry.onclick = () => {
+  if (active) pending = '/practice/retry';
+  else { button.disabled = true; active = true; nextFrame('/practice/retry'); }
+  retry.disabled = true;
+};
+async function nextFrame(path = '/frame') {
   const started = performance.now();
   try {
+    path = pending || path;
+    pending = undefined;
+    if (path === '/practice/retry') {
+      clearInput();
+      practice.textContent = 'Replaying to checkpoint…';
+    }
+    if (path === '/practice/save') {
+      const saved = await fetch(path, {method:'POST', headers:{'X-GA2-Frame':'1'}, body:'0'});
+      if (saved.ok) {
+        checkpoint = true;
+        practice.textContent = `Checkpoint marked after ${await saved.text()} frames.`;
+      } else practice.textContent = 'Could not mark checkpoint.';
+      path = '/frame';
+    }
     let mask = held;
     for (const [key, frames] of pulses) {
       mask |= key;
       if (frames === 1) pulses.delete(key); else pulses.set(key, frames - 1);
     }
-    const result = await fetch(boot ? '/boot' : '/frame', {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
+    const result = await fetch(path, {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
     if (!result.ok) {
       if (!result.headers.get('Content-Type')?.includes('application/json')) {
         throw new Error(await result.text());
@@ -100,11 +126,20 @@ async function nextFrame(boot = false) {
     }
     ctx.putImageData(image, 0, 0);
     enableControls(true);
+    mark.disabled = false;
+    retry.disabled = !checkpoint;
+    if (path === '/practice/retry') {
+      practice.textContent = 'Checkpoint restored.';
+      canvas.focus();
+    }
     if (mask) indicator.textContent = 'P1 last sent: ' + Object.keys(labels).filter(bit => mask & bit).map(bit => labels[bit]).join(' + ');
     message.textContent = 'Live · At Player Select, press Enter to confirm.';
     setTimeout(nextFrame, Math.max(0, 1000 / 60 - (performance.now() - started)));
   } catch (error) {
     active = false;
+    pending = undefined;
+    mark.disabled = true;
+    retry.disabled = !checkpoint;
     button.disabled = false;
     button.textContent = 'Restart game';
     enableControls(false);
@@ -121,7 +156,7 @@ button.onclick = () => {
   canvas.focus();
   button.disabled = true;
   message.textContent = 'Booting and inserting the first credit…';
-  nextFrame(true);
+  nextFrame('/boot');
 };
 })();
 </script>

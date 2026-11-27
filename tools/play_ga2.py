@@ -31,6 +31,7 @@ class Guest:
         self.errors = None
 
     def step(self, mask):
+        acknowledge = bool(mask & 1024)
         if self.process is None:
             self.errors = tempfile.TemporaryFile()
             try:
@@ -43,6 +44,10 @@ class Guest:
         try:
             self.process.stdin.write(f'{mask}\n'.encode('ascii'))
             self.process.stdin.flush()
+            if acknowledge:
+                if self.process.stdout.read(1) != b'\n':
+                    raise RuntimeError('Missing replay acknowledgement')
+                return None
             width = PPM_HEADERS.get(self.process.stdout.read(PPM_HEADER_SIZE))
             if width is None:
                 raise RuntimeError('Missing frame header')
@@ -110,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if self.path not in ('/frame', '/boot'):
+        if self.path not in ('/frame', '/boot', '/practice/save', '/practice/retry'):
             self.send_error(404)
             return
         # A cross-site form cannot set this header, and no CORS access is granted.
@@ -125,6 +130,31 @@ class Handler(BaseHTTPRequestHandler):
         if not data.isdigit() or int(data) > 1023:
             self.send_error(400, 'Invalid input mask')
             return
+        if self.path == '/practice/save':
+            inputs = self.server.inputs
+            if self.server.guest.process is None or not 0 < len(inputs) <= 100000:
+                self.send_error(409, 'No live replayable frame to mark')
+                return
+            self.server.checkpoint = tuple(inputs)
+            self.send_data(200, 'text/plain', str(len(inputs)).encode())
+            return
+        if self.path == '/practice/retry':
+            checkpoint = self.server.checkpoint
+            if not checkpoint:
+                self.send_error(409, 'No practice checkpoint')
+                return
+            self.server.guest.close()
+            self.server.inputs.clear()
+            for index, saved_mask in enumerate(checkpoint):
+                self.server.inputs.append(saved_mask)
+                try:
+                    frame = self.server.guest.step(saved_mask | (1024 if index + 1 < len(checkpoint) else 0))
+                except (OSError, RuntimeError) as error:
+                    self.send_failure(error)
+                    return
+            width, pixels = frame
+            self.send_data(200, 'application/octet-stream', pixels, width=width)
+            return
         if self.path == '/boot':
             self.server.inputs.clear()
         mask = int(data)
@@ -135,13 +165,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.guest.close()
             width, pixels = self.server.guest.step(mask)
         except (OSError, RuntimeError) as error:
-            inputs = self.server.inputs
-            replay = {'seed': 0, 'source': 'browser', 'guest_error': str(error),
-                      'completed_frames': len(inputs) - 1, 'inputs': inputs} if len(inputs) <= 100000 else None
-            data = json.dumps({'error': str(error), 'replay': replay}).encode()
-            self.send_data(503, 'application/json; charset=utf-8', data)
+            self.send_failure(error)
             return
         self.send_data(200, 'application/octet-stream', pixels, width=width)
+
+
+    def send_failure(self, error):
+        inputs = self.server.inputs
+        replay = {'seed': 0, 'source': 'browser', 'guest_error': str(error),
+                  'completed_frames': len(inputs) - 1, 'inputs': inputs} if len(inputs) <= 100000 else None
+        data = json.dumps({'error': str(error), 'replay': replay}).encode()
+        self.send_data(503, 'application/json; charset=utf-8', data)
 
 
 def main():
@@ -163,6 +197,7 @@ def main():
         with PlayServer((args.host, args.port), Handler) as server:
             server.guest = guest
             server.inputs = []
+            server.checkpoint = None
             print(f'GA2 running at http://{args.host}:{server.server_port}', flush=True)
             server.serve_forever()
     except KeyboardInterrupt:

@@ -431,3 +431,13 @@ stop, a `Matching object handler store` line identifies the last observed
 This is a provenance hint, not a full memory trace: it can miss writes made
 through a different register, partial writes, or writes through a RAM mirror.
 The trace is off by default.
+
+### Practice checkpoints
+
+In the browser, boot and play normally. Click **Mark practice checkpoint**
+before an encounter, then **Retry checkpoint** after a failed attempt or guest
+stop. The launcher remembers one checkpoint until it exits (marking again
+replaces it). Retry starts a fresh guest and replays the saved inputs without
+rendering intermediate frames, so late checkpoints can take a few seconds.
+Inputs after the checkpoint are discarded from the new attempt's replay.
+This does not change health, magic, enemy behavior, or the original ROM.
