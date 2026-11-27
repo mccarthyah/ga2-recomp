@@ -402,3 +402,11 @@ runs need not belong to the same table. Negative indices are included only
 where the existing lift establishes them. Register-indirect object callbacks
 (such as `0x132945`) and tables of absolute pointers are not covered. Review
 candidates against execution traces or static references before lifting them.
+
+Add `--handler-stores` to look for instructions that write a literal address
+or a PC-relative `MOVEA` address to displacement `+2`. The audit first decodes
+`JSR [2[R20]]` at `0x132945` to confirm the dispatcher field. The report flags
+stores that use `R20` and destinations already in the lift. A store using the
+same displacement is not proof that the destination object reaches this
+particular dispatcher. This pass does not follow values through registers or
+prove that the store itself is reachable; it never adds targets automatically.
