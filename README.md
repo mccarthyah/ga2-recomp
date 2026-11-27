@@ -462,3 +462,8 @@ checks against visually inspected native frames, not MAME parity tests.
 On a guest stop, the checker saves the replay and last successful frame
 under `build/scene1-clear/`. On completion it saves the final frame and
 verification result. Use the same initialized EEPROM for an exact match.
+
+Use `--slot 0` for Stern, `--slot 1` for Trix, `--slot 2` for Dora, or
+`--slot 3` for Goah. All four have verified cave checkpoints; only Stern
+has a verified campfire checkpoint. Pass `--exe` to select your freshly
+built native executable if the default points to an older build.

@@ -16,6 +16,7 @@ CHECKPOINTS = {
 }
 
 CAVE_ROSTER_HASHES = {
+    1: '53b03a7e3e8e33840a6b72d347e3edc56867818adc8ed89e8fdf54448708e37a',
     2: '719a7e98806c6824b5e01bb0ddbde1d0d5ace063556bd097e2729bb3d0ddd4ad',
     3: '07c5aed333c048bd5be0bae0a23f6e48dbbef9195dcf54bf477708344fa4ac38',
 }
@@ -30,6 +31,29 @@ def roster_route(frames, slot):
     for start in (155, 197) if slot == 3 else (155,):
         for frame in range(start, min(start + 7, frames)):
             masks[frame] = 6144 | direction
+    if slot == 1:
+        # Sweep lanes and turn back for enemies left behind at the statue.
+        for i in range(24161, min(frames, 39001)):
+            j = i - 24161
+            phase = j % 600
+            move = 64
+            if j < 10000:
+                move = 16 if phase < 50 else 32 if 300 <= phase < 350 else 128 if 450 <= phase < 550 else 64
+            action = 4 if j % 247 < 8 else 2 if j % 43 < 6 else 1 if j % 17 < 8 else 0
+            masks[i] = 6144 | move | action
+        # Fight the cart boss, take the background exit, and close on the orange boss.
+        for i in range(39001, frames):
+            j = i - 39001
+            phase = j % 640
+            if j < 18000:
+                move = 128 if phase < 30 else 64 if 315 <= phase < 345 else 0
+            elif j < 21000:
+                move = 32
+            elif i <= 80000:
+                move = 64 if phase < 200 else 128 if 315 <= phase < 335 else 0
+            else:
+                move = 128 if phase < 48 else 64 if 315 <= phase < 340 else 0
+            masks[i] = 6144 | move | (4 if j % 330 < 8 else 1 if j % 20 < 8 else 0)
     return masks
 
 
@@ -48,6 +72,8 @@ def main():
     if args.slot:
         frames += 160
         expected = CAVE_ROSTER_HASHES.get(args.slot) if args.checkpoint == 'cave' else None
+        if args.slot == 1 and args.checkpoint == 'cave':
+            frames = 98001
     if args.frames is None:
         args.frames = frames
     expected = args.scene2_sha256 or (expected if args.frames == frames else None)

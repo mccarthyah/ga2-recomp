@@ -1228,7 +1228,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if pc in (0x134c18, 0x10120d):
             raise Unsupported("gameplay jump operand")
         if take() == 0x6a:
-            if pc in (0x1087b3, 0x10b891):
+            if pc in (0x1087b3, 0x10b891, 0x10e6d5):
                 return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
                                    for dest in (0x11519c, 0x11178c))
             dest = {0x064748: 0x101e19, 0x07659d: 0x07660e, 0x105315: 0x11519c, 0x1087b3: 0x11519c, 0x10b891: 0x11519c, 0x10e6d5: 0x11519c}[pc]
