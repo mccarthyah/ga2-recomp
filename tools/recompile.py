@@ -118,13 +118,13 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # Dark-cave dispatchers share a contiguous run of ROM branch stubs.
     # Each site has its own base and register; offsets may be negative.
     dark_cave_jumps = {
-        0x7c3b7: (0, 0),
-        0x7cb3d: (1, 97),
-        0x7cb48: (3, 91),
+        0x7c3b7: (0, 1),
+        0x7cb3d: (1, 98),
+        0x7cb48: (3, 92),
     }
     if pc in dark_cave_jumps:
         index, bias = dark_cave_jumps[pc]
-        start, count = 0x7dcf6, 101
+        start, count = 0x7dcf3, 102
         base = start + bias * 3
         entries = tuple(start + i * 3 for i in range(count))
         if (opcode != 0xd7 or take() != (0xc0 | index) or take() != 0xf2
@@ -1755,7 +1755,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0675b6, 0x067800), (0x06e4ca, 0x06e800),
-                           (0x079124, 0x07923d)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)
