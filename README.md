@@ -496,3 +496,5 @@ recording is `tools/replays/hybrid-fast.masks`; reaching a new section does
 not establish a complete game clear.
 
 Use **Game speed** on the playable page to switch between 1×, 2×, and 3× while playing. Faster modes advance multiple native frames per browser update and draw the last frame. Actual throughput depends on the machine and connection. Recordings retain every native frame and replay independently of the speed setting.
+
+To locate visible **GO** arrows in the player-assisted run, use `python tools/find_go_prompt.py build/ga2-settings.bin.txt --exe build/native/ga2_boot`. It logs sampled frame numbers and directions and saves matching screenshots under `build/go-prompts/`. The detector matches the native renderer’s arrow sprites; it does not steer the replay yet.
