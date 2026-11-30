@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Find the arcade GO arrow in native RGB frames and log sightings in a replay."""
 import argparse
+import hashlib
 from pathlib import Path
 
 from play_ga2 import Guest, default_exe
-from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, player_magic_route, save_png
+from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, player_magic_route, practice_clear_route, save_png
 
 # Palette and sampled rows from a visually confirmed GO arrow inside the cave.
 # Dots are transparent/background, not part of the match.
@@ -32,35 +33,50 @@ PATTERNS = (
 )
 
 
-def find_go_prompts(width, pixels):
-    """Yield an anchor position and movement direction for supported GO sprites."""
+def compile_patterns():
     for signature, origin, samples, labels in PATTERNS:
         points = tuple((x - origin, dy, PALETTE[c]) for dy, row in samples
                        for x, c in enumerate(row) if c != '.')
         for direction, label in zip((1, -1), labels):
             anchor = b''.join(PALETTE[c] for c in signature[::direction])
-            start = 0
-            while (offset := pixels.find(anchor, start)) != -1:
-                start = offset + 1
-                if offset % 3:
-                    continue
-                y, x = divmod(offset // 3, width)
-                if x + len(signature) > width:
-                    continue
-                if direction == -1:
-                    x += len(signature) - 1
-                if all(0 <= x + dx * direction < width and 0 <= y + dy < 224
-                       and pixels.startswith(color, 3 * ((y + dy) * width + x + dx * direction))
-                       for dx, dy, color in points):
-                    yield x, y, label
+            yield anchor, len(signature), direction, label, points
+
+
+COMPILED_PATTERNS = tuple(compile_patterns())
+
+
+def find_go_prompts(width, pixels):
+    """Yield an anchor position and movement direction for supported GO sprites."""
+    for anchor, length, direction, label, points in COMPILED_PATTERNS:
+        start = 0
+        while (offset := pixels.find(anchor, start)) != -1:
+            start = offset + 1
+            if offset % 3:
+                continue
+            y, x = divmod(offset // 3, width)
+            if x + length > width:
+                continue
+            if direction == -1:
+                x += length - 1
+            if all(0 <= x + dx * direction < width and 0 <= y + dy < 224
+                   and pixels.startswith(color, 3 * ((y + dy) * width + x + dx * direction))
+                   for dx, dy, color in points):
+                yield x, y, label
 
 
 class CaveSteering:
     """In the cave approach, switch off combat when the Up prompt appears."""
-    trigger_frame = None
+    def __init__(self, start=32000, stride=12, phase=8):
+        self.start = start
+        self.stride = stride
+        self.phase = phase
+        self.trigger_frame = None
+
+    def samples(self, frame):
+        return self.trigger_frame is None and frame >= self.start and frame % self.stride == self.phase
 
     def observe(self, frame, width, pixels):
-        if self.trigger_frame is None and frame >= 32000 and frame % 12 == 8:
+        if self.samples(frame):
             if any(direction == 'up' for _, _, direction in find_go_prompts(width, pixels)):
                 self.trigger_frame = frame
 
@@ -73,10 +89,33 @@ class CaveSteering:
         return 6144 | direction
 
 
+AUTO_GO_FINAL_FRAME = 58680
+AUTO_GO_RGB_SHA256 = '9217108e5cbf0f09265d6be691de4dc74bcd512c13347839b2011cccbbbdb04c'
+
+
+def auto_cave_steering():
+    return CaveSteering(start=57000, stride=6, phase=0)
+
+
+def check_auto_go(guest, output):
+    steering = auto_cave_steering()
+    for i, mask in enumerate(practice_clear_route(AUTO_GO_FINAL_FRAME + 1)):
+        draw = steering.samples(i) or i == AUTO_GO_FINAL_FRAME
+        frame = guest.step(steering.input(i, mask) | (0 if draw else 1024))
+        if frame:
+            width, pixels = frame
+            steering.observe(i, width, pixels)
+    save_png(output / 'auto-go-final.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
+    if steering.trigger_frame is None or hashlib.sha256(pixels).hexdigest() != AUTO_GO_RGB_SHA256:
+        raise RuntimeError('Automated GO cave checkpoint did not match')
+    print(f'GO Up at frame {steering.trigger_frame}; cave checkpoint matched at {AUTO_GO_FINAL_FRAME}.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
+    parser.add_argument('--auto', action='store_true', help='verify the full scripted run without player-recorded inputs')
     parser.add_argument('--route', choices=('magic-first', 'player-clear'), default='player-clear')
     parser.add_argument('--start', type=int, default=14179)
     parser.add_argument('--stride', type=int, default=12)
@@ -89,6 +128,9 @@ def main():
     last_seen = {}
     sightings = 0
     try:
+        if args.auto:
+            check_auto_go(guest, args.output)
+            return
         route = player_magic_route if args.route == 'magic-first' else player_clear_route
         for i, mask in enumerate(route(PLAYER_CLEAR_FRAMES)):
             draw = i >= args.start and ((i - args.start) % args.stride == 0 or i == PLAYER_CLEAR_FRAMES - 1)
