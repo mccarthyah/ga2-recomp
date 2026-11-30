@@ -103,12 +103,45 @@ def probe(args, path, lane_offset):
             save_png(args.output / f'lane-{lane_offset:+}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
 
 
+
+def pull_matrix(args, path):
+    """Compare button pulses against movement-only controls from identical state."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run(case):
+        move, action = case
+        native = guest(args, GA2_LOAD_STATE=str(path))
+        initial_scroll = peak_scroll = None
+        try:
+            for i in range(args.frames):
+                mask = LOCKS | (move if i % 120 < 75 else 0) | (action if i % 18 < 7 else 0)
+                frame = native.step(mask | (1024 if i != args.frames - 1 else 0))
+                state = State(native.state_line)
+                if initial_scroll is None:
+                    initial_scroll = peak_scroll = state.scroll
+                peak_scroll = max(peak_scroll, state.scroll)
+            width, pixels = frame
+            if peak_scroll != initial_scroll:
+                save_png(args.output / f'pull-{move}-{action}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
+            directions = sorted({d for _, _, d in find_go_prompts(width, pixels)})
+            return (f'move={move:3} action={action}: scroll {initial_scroll} -> {state.scroll}'
+                    f' (peak {peak_scroll}); final GO: {", ".join(directions) or "none"}')
+        except RuntimeError as error:
+            return f'move={move:3} action={action}: stopped at frame {CHECKPOINT + i}: {error}'
+        finally:
+            native.close()
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        for result in executor.map(run, ((m, a) for m in (0, 16, 32, 128, 64, 96, 80) for a in range(4))):
+            print(result, flush=True)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--output', type=Path, default=Path('build/scene2-probe'))
     parser.add_argument('--frames', type=int, default=1800)
+    parser.add_argument('--pull-matrix', action='store_true', help='compare 28 direction and action variants')
     parser.add_argument('--reuse', action='store_true', help='reuse a previously verified local checkpoint')
     args = parser.parse_args()
     if args.frames < 1:
@@ -125,8 +158,11 @@ def main():
     elif (not path.is_file() or not path.with_suffix('.sha256').is_file()
           or path.with_suffix('.sha256').read_text().strip() != hashlib.sha256(path.read_bytes()).hexdigest()):
         parser.error('No verified checkpoint in --output; run without --reuse first')
-    for offset in (0, -16, 16):
-        probe(args, path, offset)
+    if args.pull_matrix:
+        pull_matrix(args, path)
+    else:
+        for offset in (0, -16, 16):
+            probe(args, path, offset)
 
 
 if __name__ == '__main__':

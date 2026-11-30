@@ -1318,9 +1318,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd6 and pc == 0x1117da and rom[rom_offset(cursor)] == 0x6c:
         return None, "", *((dest, f"(s.r[12] & 0xffffffu) == {hx(dest)}")
                            for dest in (0x1151b0, 0x1117dc))
-    # The combat handler at 0x7c18c loads R10 with its follow-up state.
-    if opcode == 0xd6 and pc == 0x7c1c9 and rom[rom_offset(cursor)] == 0x6a:
-        return None, "", (0x7c275, "(s.r[10] & 0xffffffu) == 0x7c275u")
+    # Cave combat handlers load R10 with their respective follow-up states.
+    cave_combat_tails = {0x7937a: 0x79426, 0x7c1c9: 0x7c275}
+    if opcode == 0xd6 and pc in cave_combat_tails and rom[rom_offset(cursor)] == 0x6a:
+        dest = cave_combat_tails[pc]
+        return None, "", (dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
     if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x1087b3, 0x10b891, 0x10e6d5, 0x10120d):
         if pc in (0x134c18, 0x10120d) and take() == 0x6a:
             return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
