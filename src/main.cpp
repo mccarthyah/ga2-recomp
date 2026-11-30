@@ -110,6 +110,7 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x729bc) std::cerr << "Indexed jump offset: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x64748) std::cerr << "Object tail target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x92c1d) std::cerr << "Combat callback target: 0x" << machine.r[0] << '\n';
+    if (machine.pc == 0x7280e) std::cerr << "Combat jump target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x7659d) std::cerr << "Combat tail target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x105315) std::cerr << "Combat tail target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x1117da) std::cerr << "Combat tail target: 0x" << machine.r[12] << '\n';

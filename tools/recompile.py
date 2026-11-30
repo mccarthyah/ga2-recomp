@@ -1299,6 +1299,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return dest, (f'if ((s.r[10] & 0xffffffu) != {hx(dest)}) '
                           '{ return "untranslated gameplay jump target"; }')
         raise Unsupported('gameplay jump operand')
+    if opcode == 0xd6 and pc == 0x07280e and take() == 0x6a:
+        # The enclosing 0x0727cd path loads R10 with PC + 0xb3.
+        return 0x072880, ('if ((s.r[10] & 0xffffffu) != 0x072880u) '
+                          'return "untranslated combat jump target";')
     if opcode == 0xd6 and pc == 0x138671:
         ptr = cpp_address(take())
         return None, "", *((dest, f"({ptr} & 0xffffffu) == {hx(dest)}")
