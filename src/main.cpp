@@ -10,6 +10,7 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <type_traits>
 #include <string_view>
 #include <string>
 
@@ -28,6 +29,45 @@ std::vector<std::uint8_t> load_graphics(const char* path, std::size_t size) {
     return bytes;
 }
 
+// Versioned local checkpoint; save only guest state, not host pointers or traces.
+template<class F> void checkpoint_fields(Machine& m, unsigned& frame, F field) {
+    auto fields = [&](auto&... values) { (field(values), ...); };
+    fields(frame, m.r, m.pr, m.work_ram, m.sound_shared, m.v25_shared,
+           m.v25_started, m.video_ram, m.mixer_regs, m.sprite_ram, m.sprite_control,
+           m.palette_ram, m.io_latches, m.ppi_latches, m.ppi_inputs, m.io_inputs,
+           m.eeprom_seed, m.eeprom_command_bits, m.eeprom_command, m.stop_at_settings_checkpoint, m.eeprom_allow_writes,
+           m.eeprom_write_enabled, m.eeprom_write_bits, m.eeprom_write_word, m.eeprom_bit, m.eeprom_first_sample,
+           m.sound_irq_requests, m.irq_control, m.psw, m.pc, m.executed,
+           m.next_vblank, m.next_frame, m.irq_deadline, m.scripted_coin_start, m.live_service_pressed,
+           m.boot_poll_tests, m.boot_poll_exits, m.boot_first_exit, m.boot_last_exit, m.board_irq_deliveries,
+           m.budget, m.unmapped_writes, m.rng_state, m.practice_lock_health, m.practice_lock_magic);
+}
+
+void checkpoint(Machine& m, unsigned& frame, const char* path, bool load) {
+    constexpr std::string_view magic = "GA2-WORLD-STATE-1";
+    std::fstream file(path, std::ios::binary | (load ? std::ios::in : std::ios::out | std::ios::trunc));
+    auto bytes = [&](char* data, std::size_t size) {
+        if (load) file.read(data, size);
+        else file.write(data, size);
+        if (!file) throw std::runtime_error("invalid or inaccessible GA2 checkpoint");
+    };
+    std::string header(magic);
+    bytes(header.data(), header.size());
+    if (header != magic) throw std::runtime_error("incompatible GA2 checkpoint");
+    checkpoint_fields(m, frame, [&](auto& value) {
+        if constexpr (std::is_same_v<std::remove_reference_t<decltype(value)>, bool>) {
+            unsigned char b = value ? 1 : 0;
+            bytes(reinterpret_cast<char*>(&b), 1);
+            if (b > 1) throw std::runtime_error("invalid GA2 checkpoint flag");
+            value = b != 0;
+        } else {
+            bytes(reinterpret_cast<char*>(&value), sizeof(value));
+        }
+    });
+    if (load && file.peek() != std::char_traits<char>::eof())
+        throw std::runtime_error("unexpected data after GA2 checkpoint");
+}
+
 int play_stream(Machine& machine) {
 #ifdef _WIN32
     // The PPM protocol contains raw RGB bytes, including literal LF bytes.
@@ -41,9 +81,25 @@ int play_stream(Machine& machine) {
     machine.eeprom_allow_writes = true;
     // Boot in bulk. After Start, every request advances one estimated video frame.
     machine.budget = 11000000;
-    auto reason = run_reset(machine);
+    unsigned frame_no = 0, save_frame = 0;
+    const char* save_path = std::getenv("GA2_SAVE_STATE");
+    if (save_path) {
+        const char* arg = std::getenv("GA2_SAVE_AFTER");
+        if (!arg) throw std::runtime_error("GA2_SAVE_STATE requires GA2_SAVE_AFTER");
+        const auto end = arg + std::char_traits<char>::length(arg);
+        const auto [ptr, error] = std::from_chars(arg, end, save_frame);
+        if (error != std::errc{} || ptr != end || !save_frame)
+            throw std::runtime_error("GA2_SAVE_AFTER must be a positive frame count");
+    }
+    const char* reason;
+    if (const char* path = std::getenv("GA2_LOAD_STATE")) {
+        checkpoint(machine, frame_no, path, true);
+        reason = "instruction budget exhausted";
+    } else {
+        reason = run_reset(machine);
+    }
     // Debug aid: GA2_RAM_DUMP=first:last and GA2_RAM_DUMP_PATH=file append raw work RAM after each frame in range.
-    unsigned dump_first = 1, dump_last = 0, frame_no = 0;
+    unsigned dump_first = 1, dump_last = 0;
     const bool state_stream = std::getenv("GA2_STATE_STREAM") != nullptr;
     std::ofstream ram_dump;
     if (const char* range = std::getenv("GA2_RAM_DUMP"); range && std::getenv("GA2_RAM_DUMP_PATH")) {
@@ -79,7 +135,7 @@ int play_stream(Machine& machine) {
         if (std::string_view(reason) != "instruction budget exhausted") break;
         if (ram_dump.is_open() && frame_no >= dump_first && frame_no <= dump_last)
             ram_dump.write(reinterpret_cast<const char*>(machine.work_ram.data()), machine.work_ram.size());
-        ++frame_no;
+        if (++frame_no == save_frame && save_path) checkpoint(machine, frame_no, save_path, false);
         if (state_stream) {
             // Opt-in (GA2_STATE_STREAM=1): one line of P1 state per frame replaces the ack byte.
             std::cout << std::dec << "S " << machine.read16(0x2000ae) << ' ' << machine.read16(0x2000ac) << ' '

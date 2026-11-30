@@ -156,6 +156,13 @@ def scene2_pull_probe(frame, mask):
     return 6144 | move | (1 if elapsed % 24 < 8 else 0) | (4 if elapsed % 240 < 8 else 0)
 
 
+def chamber_input(frame, trigger):
+    elapsed = frame - trigger - 1
+    phase = elapsed % 720
+    move = 64 if phase < 420 else 80 if phase < 550 else 96
+    return 6144 | move | (4 if elapsed >= 180 and elapsed % 180 < 8 else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
@@ -224,10 +231,7 @@ def main():
             elif args.cave_sweep:
                 mask = scene2_sweep(i, mask)
             if chamber_go_frame is not None:
-                elapsed = i - chamber_go_frame - 1
-                phase = elapsed % 720
-                move = 64 if phase < 420 else 80 if phase < 550 else 96
-                mask = 6144 | move | (4 if elapsed >= 180 and elapsed % 180 < 8 else 0)
+                mask = chamber_input(i, chamber_go_frame)
             frame = guest.step((mask | (0 if draw else 1024), *others))
             if frame is None:
                 continue

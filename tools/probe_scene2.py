@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Verify a native Scene 2 checkpoint and probe short state-driven continuations."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import time
+
+from autopilot import State
+from find_go_prompt import (CaveSteering, PLAYER_CLEAR_FRAMES, chamber_input, find_go_prompts,
+                            scene2_pull_probe, scene2_route)
+from play_ga2 import Guest, default_exe
+from stress_native_play import save_png
+
+CHECKPOINT = 65001  # frame count, not zero-based index
+STRIDE = 24
+LOCKS = 6144
+
+
+def guest(args, **env):
+    return Guest(args.eeprom.resolve(), args.exe.resolve(),
+                 environment=dict(os.environ, GA2_STATE_STREAM='1', **env), state_stream=True)
+
+
+def capture(args, path):
+    start = PLAYER_CLEAR_FRAMES - 1
+    steering = CaveSteering(start, STRIDE, start % STRIDE, follow_right=True)
+    trigger = None
+    full = guest(args, GA2_SAVE_STATE=str(path), GA2_SAVE_AFTER=str(CHECKPOINT))
+    resumed = None
+    try:
+        for i, mask in enumerate(scene2_route(CHECKPOINT)):
+            draw = i >= start and (i - start) % STRIDE == 0
+            mask = scene2_pull_probe(i, steering.input(i, mask))
+            if trigger is not None:
+                mask = chamber_input(i, trigger)
+            frame = full.step(mask | (0 if draw else 1024))
+            if frame is not None:
+                matches = list(find_go_prompts(*frame))
+                steering.observe_matches(i, matches)
+                if trigger is None and i >= 53000 and any(d == 'right' and y < 80 for _, y, d in matches):
+                    trigger = i
+        if trigger != 53374:
+            raise RuntimeError(f'Unexpected chamber GO frame: {trigger}')
+        resumed = guest(args, GA2_LOAD_STATE=str(path))
+        for i in range(CHECKPOINT, CHECKPOINT + 240):
+            mask = chamber_input(i, trigger) | (1024 if i % 12 else 0)
+            expected = full.step(mask)
+            actual = resumed.step(mask)
+            if expected != actual or full.state_line != resumed.state_line:
+                raise RuntimeError(f'Restored state diverged at frame {i}')
+        print('Checkpoint verified: 240 state lines and 20 RGB frames matched.', flush=True)
+    finally:
+        full.close()
+        if resumed is not None:
+            resumed.close()
+
+
+def probe(args, path, lane_offset):
+    native = guest(args, GA2_LOAD_STATE=str(path))
+    best_x = None
+    last_scroll = None
+    blocked = 0
+    cast = 0
+    target_lane = None
+    saw_go = False
+    last_frame = None
+    start = time.monotonic()
+    try:
+        for i in range(args.frames):
+            draw = i % 24 == 0 or i == args.frames - 1
+            mask = 64
+            if target_lane is not None:
+                lane = state.lane
+                mask |= 16 if lane < target_lane - 4 else 32 if lane > target_lane + 4 else 0
+            if blocked >= 120 and not saw_go and (blocked - 120) % 180 < 8:
+                mask |= 4
+                cast += (blocked - 120) % 180 == 0
+            frame = native.step(LOCKS | mask | (0 if draw else 1024))
+            state = State(native.state_line)
+            x = state.x if state.x < 32768 else state.x - 65536
+            progress = x, state.scroll
+            if last_scroll != state.scroll or best_x is None or x >= best_x + 4:
+                best_x, last_scroll, blocked = x, state.scroll, 0
+            else:
+                blocked += 1
+            if target_lane is None:
+                initial = progress, state.lane
+                target_lane = max(0, state.lane + lane_offset)
+            if frame:
+                last_frame = frame
+                saw_go = any(d == 'right' for _, _, d in find_go_prompts(*frame))
+                if saw_go:
+                    target_lane = state.lane
+        print(f'lane {lane_offset:+}: {initial} -> {(progress, state.lane)}, '
+              f'{cast} magic attempts, {len(state.visible())} nearby enemy candidates,  {time.monotonic() - start:.1f}s')
+    except RuntimeError as error:
+        print(f'lane {lane_offset:+}: stopped at frame {CHECKPOINT + i}: {error}')
+    finally:
+        native.close()
+        if last_frame:
+            width, pixels = last_frame
+            save_png(args.output / f'lane-{lane_offset:+}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('eeprom', type=Path)
+    parser.add_argument('--exe', type=Path, default=default_exe())
+    parser.add_argument('--output', type=Path, default=Path('build/scene2-probe'))
+    parser.add_argument('--frames', type=int, default=1800)
+    parser.add_argument('--reuse', action='store_true', help='reuse a previously verified local checkpoint')
+    args = parser.parse_args()
+    if args.frames < 1:
+        parser.error('--frames must be positive')
+    args.output.mkdir(parents=True, exist_ok=True)
+    path = (args.output / 'scene2.state').resolve()
+    if not args.reuse:
+        marker = path.with_suffix('.sha256')
+        marker.unlink(missing_ok=True)
+        capture(args, path)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        marker.write_text(digest + '\n')
+        print('Checkpoint SHA256:', digest, flush=True)
+    elif (not path.is_file() or not path.with_suffix('.sha256').is_file()
+          or path.with_suffix('.sha256').read_text().strip() != hashlib.sha256(path.read_bytes()).hexdigest()):
+        parser.error('No verified checkpoint in --output; run without --reuse first')
+    for offset in (0, -16, 16):
+        probe(args, path, offset)
+
+
+if __name__ == '__main__':
+    main()

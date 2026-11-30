@@ -24,7 +24,10 @@ def default_exe():
 
 
 class Guest:
-    def __init__(self, eeprom, exe):
+    def __init__(self, eeprom, exe, *, environment=None, state_stream=False):
+        self.environment = environment
+        self.state_stream = state_stream
+        self.state_line = None
         self.eeprom = eeprom
         self.exe = exe
         self.process = None
@@ -38,13 +41,20 @@ class Guest:
             try:
                 self.process = subprocess.Popen(
                     [str(self.exe), '--play-stream', '--eeprom', str(self.eeprom)],
-                    cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors)
+                    cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors,
+                    env=self.environment)
             except OSError:
                 self.close()
                 raise
         try:
             self.process.stdin.write((','.join(map(str, pads)) + '\n').encode('ascii'))
             self.process.stdin.flush()
+            if self.state_stream:
+                self.state_line = self.process.stdout.readline().decode('ascii')
+                if not self.state_line.startswith('S '):
+                    raise RuntimeError('Missing guest state line')
+                if acknowledge:
+                    return None
             if acknowledge:
                 if self.process.stdout.read(1) != b'\n':
                     raise RuntimeError('Missing replay acknowledgement')

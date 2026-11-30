@@ -502,3 +502,7 @@ To locate visible **GO** arrows in the player-assisted run, use `python tools/fi
 Pass `--auto` to `find_go_prompt.py` to verify the no-human-input Stern run against its inside-the-cave checkpoint. The live viewer offers the same route as **Stern · scripted opening, automatic GO Up**.
 
 The GO scanner supports `--route roster --slot 1` (Trix), `--slot 2` (Dora), `--slot 3` (Goah), `--route four-player`, and `--route scene2`. Add `--follow-up` to a solo route to steer after a visible GO Up cue. Use distinct `--output` directories for parallel runs. A sighting is not a clear.
+
+### Fast Scene 2 probes
+
+Run `python3 tools/probe_scene2.py build/ga2-settings.bin.txt --exe build/native/ga2_boot` to capture the second dark passage and compare 240 resumed state lines and 20 rendered frames against the uninterrupted replay. Add `--reuse` for short position/scroll-guided probes without replaying the opening. The local checkpoint is for the same World ROM and compatible native build; regenerate after changing machine state or timing. The probe records endpoints and screenshots, not a Scene 2 clear.
