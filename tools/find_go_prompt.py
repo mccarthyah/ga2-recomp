@@ -162,6 +162,7 @@ def main():
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--auto', action='store_true', help='verify the full scripted run without player-recorded inputs')
     parser.add_argument('--route', choices=('magic-first', 'player-clear', 'roster', 'four-player', 'scene2'), default='player-clear')
+    parser.add_argument('--chamber-go', action='store_true', help='follow the next GO Right after reaching the lit chamber')
     parser.add_argument('--pull-probe', action='store_true', help='test movement and Attack around the dark cave Pull prompts')
     parser.add_argument('--cave-sweep', action='store_true', help='continue Scene 2 with diagonal sweeps past the cave passage')
     parser.add_argument('--follow-up', action='store_true', help='steer the solo player after a GO Up match')
@@ -180,6 +181,9 @@ def main():
         PLAYER_CLEAR_FRAMES - 1 if args.route == 'scene2' else 14179)
     if not 0 <= start < total <= 100000 or args.stride < 1:
         parser.error('Invalid scan start or stride')
+    if args.chamber_go and not args.pull_probe:
+        parser.error('--chamber-go requires --pull-probe')
+    chamber_go_frame = None
     if (args.cave_sweep or args.pull_probe) and (args.route != 'scene2' or not args.follow_up or args.auto):
         parser.error('--cave-sweep and --pull-probe require --route scene2 --follow-up')
     if args.follow_up and (args.route == 'four-player' or args.auto):
@@ -219,6 +223,11 @@ def main():
                 mask = scene2_pull_probe(i, mask)
             elif args.cave_sweep:
                 mask = scene2_sweep(i, mask)
+            if chamber_go_frame is not None:
+                elapsed = i - chamber_go_frame - 1
+                phase = elapsed % 720
+                move = 64 if phase < 420 else 80 if phase < 550 else 96
+                mask = 6144 | move | (4 if elapsed >= 180 and elapsed % 180 < 8 else 0)
             frame = guest.step((mask | (0 if draw else 1024), *others))
             if frame is None:
                 continue
@@ -234,6 +243,10 @@ def main():
                     print(f'Frame {i}: steering toward GO Up', flush=True)
                 if before[1] != steering.right_frame:
                     print(f'Frame {i}: steering toward GO Right', flush=True)
+            if (args.chamber_go and chamber_go_frame is None and i >= 53000
+                    and any(d == 'right' and y < 80 for _, y, d in matches)):
+                chamber_go_frame = i
+                print(f'Frame {i}: steering toward chamber GO Right', flush=True)
             if not matches:
                 continue
             directions = {direction for _, _, direction in matches}
