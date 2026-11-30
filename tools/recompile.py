@@ -135,7 +135,33 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, "", *((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}')
                            for entry in entries)
 
+    # Audited PC-relative V60 branch-stub tables. Each row records the
+    # instruction's base and the bounded span around it, not guessed pointers.
+    audited_jumps = {
+        0x600f2: (0x600f9, 0, 0, 6),
+        0x7ef4d: (0x807a0, 0, 0, 97),
+        0x817b3: (0x832c2, 0, 0, 94),
+        0x81f69: (0x833ca, 3, 88, 6),
+        0x9288a: (0x92e8b, 3, 31, 10),
+        0x111e86: (0x112365, 3, 34, 10),
+    }
+    if pc in audited_jumps:
+        base, index, before, after = audited_jumps[pc]
+        entries = tuple(base + 3 * i for i in range(-before, after))
+        if (opcode != 0xd7 or take() != (0xc0 | index) or take() != 0xf2
+                or pc + take(4, signed=True) != base
+                or any(rom[rom_offset(entry)] != 0x7a for entry in entries)):
+            raise Unsupported('unexpected audited jump table layout')
+        return None, "", *((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}')
+                           for entry in entries)
+
     indexed_calls = {
+        0x729ad: (0x74a54, 47, 8, 0),
+        0x76747: (0x782f8, 47, 8, 0),
+        0x79570: (0x7acc3, 47, 8, 0),
+        0x7eee2: (0x80842, 43, 8, 0),
+        0x7ef3e: (0x80842, 43, 8, 0),
+        0x81778: (0x8335e, 42, 8, 0),
         0x7c344: (0x7dd98, 47, 8, 0),
         0x7c3a8: (0x7dd98, 47, 8, 0),
         0x794de: (0x7acc3, 47, 8, 0),
