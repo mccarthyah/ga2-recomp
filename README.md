@@ -506,3 +506,7 @@ The GO scanner supports `--route roster --slot 1` (Trix), `--slot 2` (Dora), `--
 ### Fast Scene 2 probes
 
 Run `python3 tools/probe_scene2.py build/ga2-settings.bin.txt --exe build/native/ga2_boot` to capture the second dark passage and compare 240 resumed state lines and 20 rendered frames against the uninterrupted replay. Add `--reuse` for short position/scroll-guided probes without replaying the opening. The local checkpoint is for the same World ROM and compatible native build; regenerate after changing machine state or timing. The probe records endpoints and screenshots, not a Scene 2 clear.
+
+### Indirect dispatch coverage
+
+Generate a static inventory with `python3 tools/recompile.py ga2.zip build/dispatch-audit.cpp --partitioned --dispatch-report build/dispatch-report.json`. For a play-stream run, set `GA2_TRACE_DISPATCH=1` and capture stderr to a file; pass it as `--dispatch-trace build/dispatch.log` when generating the report. Each observed pair is logged once per process. The inventory covers sites reached by static discovery, not all possible game code. Observed targets are accepted transfers, not a proof of complete coverage; native stop diagnostics remain separate.

@@ -3,6 +3,8 @@
 #include <array>
 #include <bit>
 #include <cstdint>
+#include <cstdio>
+#include <unordered_set>
 #include <span>
 #include <stdexcept>
 #include <unordered_map>
@@ -20,6 +22,13 @@ struct Machine {
         pr[7] = 0x70;     // SYCW
         pr[8] = 0xe000;   // TKCW
         pr[15] = 0xf002;  // PSW2
+    }
+
+    bool trace_dispatch = false;
+    std::unordered_set<std::uint64_t> observed_dispatches;
+    void record_dispatch(std::uint32_t site, std::uint32_t target) {
+        if (trace_dispatch && observed_dispatches.insert((std::uint64_t{site} << 32) | target).second)
+            std::fprintf(stderr, "GA2 dispatch 0x%x 0x%x\n", unsigned(site), unsigned(target));
     }
 
     std::array<std::uint32_t, 32> r{};

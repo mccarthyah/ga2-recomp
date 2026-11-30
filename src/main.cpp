@@ -76,6 +76,7 @@ int play_stream(Machine& machine) {
 #endif
     const auto tiles = load_graphics("build/roms/ga2_tiles.bin", 0x400000);
     const auto sprites = load_graphics("build/roms/ga2_sprites.bin", 0x1000000);
+    machine.trace_dispatch = std::getenv("GA2_TRACE_DISPATCH") != nullptr;
     machine.trace_handler_writes = std::getenv("GA2_TRACE_HANDLER_WRITES") != nullptr;
     machine.scripted_coin_start = true;
     machine.eeprom_allow_writes = true;

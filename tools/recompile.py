@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lift the supported V60 reset path into native C++ statements."""
 import argparse
+import json
 import re
 from pathlib import Path
 import zipfile
@@ -1617,7 +1618,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     raise Unsupported(f'opcode 0x{opcode:02x}')
 
 
-def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None, *, partitioned=False):
+def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None, *, partitioned=False, coverage=None):
     def label(pc):
         return f'pc_{pc:06x}'
 
@@ -1626,6 +1627,8 @@ def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None, *, parti
              '    goto dispatch_irq_resume;' if irq_targets else f'    goto {label(RESET)};']
     pending, seen, continuations = [*irq_targets, RESET], set(), set()
     has_dispatch = False
+    lifted = set()
+    failures = {}
     while pending:
         pc = pending.pop()
         if pc in seen:
@@ -1637,11 +1640,23 @@ def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None, *, parti
             continue
         if irq_targets:
             lines.append('    if (s.poll_board_interrupt()) goto dispatch_irq;')
+        opcode = rom[rom_offset(pc)]
+        indirect = (opcode in (0xd7, 0xe9) or
+                    (opcode in (0xd6, 0xe8) and rom[rom_offset(pc + 1)] not in (0xf2, 0xf3)))
         try:
             next_pc, statement, *edges = lift_instruction(rom, pc, return_targets, indirect_calls)
         except Unsupported as error:
+            failures[pc] = str(error)
+            if indirect and coverage is not None:
+                coverage[pc] = {'opcode': hex(opcode), 'error': str(error), 'targets': []}
             lines.append(f'    return "{error}";')
             continue
+        lifted.add(pc)
+        if indirect and coverage is not None:
+            targets = [target for target, condition in edges if condition is not None]
+            if next_pc is not None:
+                targets.append(next_pc)
+            coverage[pc] = {'opcode': hex(opcode), 'targets': sorted(set(targets))}
         lines.append('    if (s.executed >= s.budget) return "instruction budget exhausted";')
         if irq_targets and pc == 0x133505:
             lines.append('    ++s.boot_poll_tests;')
@@ -1654,7 +1669,10 @@ def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None, *, parti
             if condition is None:
                 continuations.add(target)
             else:
-                lines.append(f'    if ({condition}) goto {label(target)};')
+                if indirect:
+                    lines.append(f'    if ({condition}) {{ s.record_dispatch({hx(pc)}, {hx(target)}); goto {label(target)}; }}')
+                else:
+                    lines.append(f'    if ({condition}) goto {label(target)};')
             pending.append(target)
         if next_pc is None and any(condition is not None for _, condition in edges):
             lines.append('    return "untranslated indexed jump target";')
@@ -1663,9 +1681,15 @@ def emit(rom, return_targets=None, irq_targets=(), indirect_calls=None, *, parti
             has_dispatch = True
             lines.append('    goto dispatch_irq_resume;' if irq_targets and statement.startswith('s.return_from_exception') else '    goto dispatch_return;')
             continue
+        if indirect:
+            lines.append(f'    s.record_dispatch({hx(pc)}, {hx(next_pc)});')
         next_pc &= MASK
         pending.append(next_pc)
         lines.append(f'    goto {label(next_pc)};')
+    if coverage is not None:
+        for site in coverage.values():
+            site['unlifted_targets'] = {hex(t): failures.get(t, 'not lifted') for t in site['targets'] if t not in lifted}
+            site['targets'] = [hex(t) for t in site['targets']]
     if partitioned:
         return emit_partitioned(lines[4:], continuations, irq_targets)
     if has_dispatch:
@@ -1738,6 +1762,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('zip', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--dispatch-report', type=Path)
+    parser.add_argument('--dispatch-trace', type=Path, help='optional stderr log with GA2_TRACE_DISPATCH enabled')
     parser.add_argument('--image', type=Path)
     parser.add_argument('--partitioned', action='store_true', help='emit smaller host functions')
     args = parser.parse_args()
@@ -1803,9 +1829,25 @@ def main():
             0x104aea, 0x104339, 0x1044a7, 0x104528, 0x104650, 0x1047e3, 0x1048e2, 0x10496a, 0x1049c0,
             0x104a44, 0x104b63, 0x104c3d, 0x104c71, 0x104ce4, 0x104e83),
         }
+        coverage = {} if args.dispatch_report else None
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,
                                     words(0x100100, 0x100114), callbacks,
-                                    partitioned=args.partitioned), encoding='utf-8')
+                                    partitioned=args.partitioned, coverage=coverage), encoding='utf-8')
+        if coverage is not None:
+            sources = {0x064cc5: 'actor table 0x09c1a4 + observed states',
+                       0x132945: 'object field +2; known callbacks and ROM installers',
+                       0x0716f1: 'combat table 0x092eb0', 0x092c1d: 'combat table 0x092eb0'}
+            observed = {}
+            if args.dispatch_trace:
+                for pc, target in re.findall(r'^GA2 dispatch (0x[0-9a-f]+) (0x[0-9a-f]+)$',
+                                             args.dispatch_trace.read_text(errors='replace'), re.M):
+                    observed.setdefault(int(pc, 16), set()).add(int(target, 16))
+            for pc, site in coverage.items():
+                site['source'] = sources.get(pc, 'configured call targets' if pc in callbacks else
+                                             'instruction-specific lift rule' if site['targets'] else 'unresolved')
+                site['observed'] = list(map(hex, sorted(observed.get(pc, ()))))
+            args.dispatch_report.write_text(json.dumps({hex(pc): site for pc, site in sorted(coverage.items())},
+                                                       indent=2) + '\n', encoding='utf-8')
         if args.image:
             args.image.write_bytes(rom)
     except (OSError, zipfile.BadZipFile, KeyError, ValueError) as error:
