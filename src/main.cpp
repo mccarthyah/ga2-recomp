@@ -1,4 +1,5 @@
 #include <cstdlib>
+#include <cstdio>
 #include <charconv>
 #include "machine.h"
 #include "tile_preview.h"
@@ -13,7 +14,6 @@
 #include <string>
 
 #ifdef _WIN32
-#include <cstdio>
 #include <fcntl.h>
 #include <io.h>
 #endif
@@ -42,6 +42,14 @@ int play_stream(Machine& machine) {
     // Boot in bulk. After Start, every request advances one estimated video frame.
     machine.budget = 11000000;
     auto reason = run_reset(machine);
+    // Debug aid: GA2_RAM_DUMP=first:last and GA2_RAM_DUMP_PATH=file append raw work RAM after each frame in range.
+    unsigned dump_first = 1, dump_last = 0, frame_no = 0;
+    const bool state_stream = std::getenv("GA2_STATE_STREAM") != nullptr;
+    std::ofstream ram_dump;
+    if (const char* range = std::getenv("GA2_RAM_DUMP"); range && std::getenv("GA2_RAM_DUMP_PATH")) {
+        if (std::sscanf(range, "%u:%u", &dump_first, &dump_last) == 2)
+            ram_dump.open(std::getenv("GA2_RAM_DUMP_PATH"), std::ios::binary);
+    }
     std::string token;
     while (std::string_view(reason) == "instruction budget exhausted" && std::cin >> token) {
         std::array<unsigned, 4> pads{};
@@ -69,7 +77,30 @@ int play_stream(Machine& machine) {
         machine.budget += Machine::frame_clocks / 8;
         reason = run_reset(machine);
         if (std::string_view(reason) != "instruction budget exhausted") break;
-        if (buttons & 1024) std::cout.put('\n');
+        if (ram_dump.is_open() && frame_no >= dump_first && frame_no <= dump_last)
+            ram_dump.write(reinterpret_cast<const char*>(machine.work_ram.data()), machine.work_ram.size());
+        ++frame_no;
+        if (state_stream) {
+            // Opt-in (GA2_STATE_STREAM=1): one line of P1 state per frame replaces the ack byte.
+            std::cout << std::dec << "S " << machine.read16(0x2000ae) << ' ' << machine.read16(0x2000ac) << ' '
+                      << (machine.read16(0x2000c4) & 0xfffu) << ' ' << unsigned(machine.read8(0x2000dd));
+            for (unsigned layer = 0; layer < 4; ++layer)
+                std::cout << ' ' << (tile_preview::word(machine, 0x1ff12 + 8 * layer) & 1023u);
+            std::cout << ' ' << (tile_preview::word(machine, 0x1ff10) & 0xff00u) << " |";
+            // Object slots 1..47 (stride 0xa0 from 0x2000a0): handler:x:y:lane:state for every populated slot.
+            for (unsigned slot = 1; slot < 48; ++slot) {
+                const auto base = 0x2000a0u + 0xa0u * slot;
+                const auto handler = machine.read32(base + 2);
+                if (!handler) continue;
+                std::cout << ' ' << slot << ':' << std::hex << handler << std::dec << ':'
+                          << static_cast<std::int16_t>(machine.read16(base + 0x0e)) << ':'
+                          << machine.read16(base + 0x0c) << ':' << (machine.read16(base + 0x24) & 0xfffu) << ':'
+                          << unsigned(machine.read8(base + 0x3d));
+            }
+            std::cout << '\n' << std::flush;
+            if (!(buttons & 1024))
+                tile_preview::write_ppm(machine, tiles, std::cout, sprites, tile_preview::visible_width(machine));
+        } else if (buttons & 1024) std::cout.put('\n');
         else tile_preview::write_ppm(machine, tiles, std::cout, sprites, tile_preview::visible_width(machine));
         std::cout.flush();
     }
@@ -98,8 +129,10 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x732cc || machine.pc == 0x10ef25 || machine.pc == 0x10909d || machine.pc == 0x10c0e2) std::cerr << "Attack table offset: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x138068) std::cerr << "Menu callback target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x64cc5) std::cerr << "Player callback target: 0x" << machine.r[3] << '\n';
+    if (machine.pc == 0x64cc5) std::cerr << "Player object: 0x" << machine.r[20] << '\n';
     if (machine.pc == 0x105b3c) std::cerr << "Index R3: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x134c18) std::cerr << "Gameplay callback target: 0x" << machine.r[10] << '\n';
+    if (machine.pc == 0x136c92) std::cerr << "Stream callback target: 0x" << machine.r[10] << " (stream R19=0x" << machine.r[19] << ")\n";
     if (machine.pc == 0x6f776) std::cerr << "Actor callback target: 0x" << machine.r[11] << '\n';
     if (machine.pc == 0x101056) std::cerr << "Stage callback target: 0x" << machine.read32(machine.r[25] + 0x2d0c) << '\n';
     if (machine.pc == 0x132945) {

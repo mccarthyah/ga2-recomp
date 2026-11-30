@@ -80,6 +80,13 @@ struct Machine {
 
     std::uint32_t budget = 40000000;
     std::uint32_t unmapped_writes = 0;
+    // 0xd80000-0xdfffff is the board's random-number register (MAME: machine().rand()).
+    // Deterministic xorshift so input replays stay reproducible; not MAME's sequence.
+    std::uint32_t rng_state = 0x2545f491u;
+    std::uint8_t next_random_byte() {
+        rng_state ^= rng_state << 13; rng_state ^= rng_state >> 17; rng_state ^= rng_state << 5;
+        return static_cast<std::uint8_t>(rng_state >> 8);
+    }
 
     std::uint8_t read8(std::uint32_t address) {
         address &= 0xffffff;
@@ -118,6 +125,7 @@ struct Machine {
             return v25_shared[(address - 0xa00000) >> 1];
         }
         if (address >= 0xd00000 && address < 0xd80000) return 0xff;
+        if (address >= 0xd80000 && address < 0xe00000) return next_random_byte();
         throw std::runtime_error("unmodeled program-bus read");
     }
 
@@ -197,6 +205,8 @@ struct Machine {
                     }
                 }
             }
+        } else if (address >= 0xd80000 && address < 0xe00000) {
+            // random-number register: writes are ignored
         } else if (address >= 0xe00000 && address < 0xf00000) {
             ++unmapped_writes; // System 32 leaves this range unmapped.
         } else {

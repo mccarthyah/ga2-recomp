@@ -254,4 +254,13 @@ int main() {
     machine.move_half_string(0x200000, 2, 0x310000, 3, false);
     assert(machine.read32(0x330000) == 0x03020101);
     assert(machine.r[28] == 0x200004 && machine.r[27] == 0x310004);
+    // Random register reads are repeatable after reset; writes do not advance it.
+    machine.rng_state = 0x2545f491u;
+    const auto random_first = machine.read8(0xd80000);
+    const auto random_second = machine.read8(0xdfffff);
+    machine.rng_state = 0x2545f491u;
+    machine.write32(0xd80000, 0xffffffffu);
+    assert(machine.read8(0xd80000) == random_first);
+    assert(machine.read8(0xdfffff) == random_second);
+
 }

@@ -475,3 +475,22 @@ Run `python tools/watch_ga2.py build/ga2-settings.bin.txt --exe build/native/ga2
 In the playable browser (port 8765), click **Boot game**, then **Record inputs** and play. Click **Finish & download** to save `ga2-run.json`. The export includes the exact inputs from boot (even if you start recording later) so a short segment can be replayed in context. Retrying a checkpoint replaces the abandoned inputs after it. Replay with `python tools/stress_native_play.py build/ga2-settings.bin.txt --replay ga2-run.json --exe build/native/ga2_boot` (use `.exe` on Windows).
 
 The playable browser supports one standard-mapped gamepad for P1. Press any controller button while the game tab is focused. Use D-pad/left stick to move, X/Square to attack, A/Cross to jump, Y/Triangle for magic, Start/Options to start, and Back/Share for coin. Gamepad inputs are included in exported replays. Physical controllers for P2–P4 are not yet assigned by the browser.
+
+
+### Integrated experimental Claude additions
+
+The imported changes extend guarded static dispatch for mode, stage, player,
+and spawn callbacks and add V60 operand forms needed by those paths. The
+random register at `0xd80000-0xdfffff` uses deterministic xorshift bytes;
+this is not MAME's random sequence or a claim of MAME parity.
+
+`GA2_STATE_STREAM=1` enables per-frame state diagnostics in `--play-stream`.
+`GA2_RAM_DUMP=first:last` with `GA2_RAM_DUMP_PATH=path` writes raw work RAM
+for an inclusive range of zero-based frames. Both are opt-in debug features.
+
+`python tools/autopilot.py 6000` runs the experimental Stern autopilot using
+`build/native/ga2_boot.exe` on Windows and `build/ga2-settings.bin.txt`.
+`python tools/hybrid_route.py build/hybrid-fast.masks` regenerates the fast
+route. These routes use the health and magic practice locks. The imported
+recording is `tools/replays/hybrid-fast.masks`; reaching a new section does
+not establish a complete game clear.

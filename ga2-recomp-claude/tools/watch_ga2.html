@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Axe · Live Replay</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#101116;color:#f4f0e9}main{max-width:850px;margin:5vh auto;padding:0 20px}h1{margin:.2em 0}small,label{color:#d6b477}p{color:#c1bdba}canvas{width:100%;image-rendering:pixelated;background:#09090b;display:block}.screen{border:1px solid #4e4434;background:#09090b;aspect-ratio:416/224;display:grid;place-items:center;margin:20px 0}canvas.narrow{width:76.923%}.controls{display:flex;gap:10px;flex-wrap:wrap}button,select{padding:10px 14px;border:1px solid #625644;border-radius:6px;font:inherit}#play{background:#d6b477;color:#17120a;font-weight:700}button:disabled{opacity:.55}progress{width:100%;accent-color:#d6b477}
+</style>
+<main>
+<small>GOLDEN AXE: THE REVENGE OF DEATH ADDER</small>
+<h1>Live scripted replay</h1>
+<p>The native game runs as you watch. No recording, no controls needed.</p>
+<div class="controls">
+<select id="route" aria-label="Replay route"><option value="four-player">Four-player join &amp; opening fights</option><option value="stern-platform">Stern · efficient waterfall platform (player route)</option><option value="stern-jumps">Stern · full clear with forward jumps</option><option value="stern">Stern · original full clear</option></select>
+<button id="play">Play from start</button><button id="stop" disabled>Stop</button>
+</div>
+<div class="screen"><canvas width="416" height="224" aria-label="Live game display"></canvas></div>
+<progress id="progress" value="0" max="6500" aria-label="Replay progress"></progress>
+<p id="status" role="status">Ready. Both scripts use practice locks. The four-player script is not a full clear.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+let active;
+$('stop').onclick = () => active?.abort();
+$('play').onclick = async () => {
+  const route = $('route').value;
+  const last = route === 'stern-platform' ? 4703 : route === 'stern-jumps' ? 61800 : route === 'stern' ? 59500 : 6500;
+  const session = new AbortController();
+  active = session;
+  $('play').disabled = $('route').disabled = true;
+  $('stop').disabled = false;
+  $('progress').max = last;
+  $('progress').value = 0;
+  $('status').textContent = 'Starting the native game…';
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  let reader;
+  try {
+    const response = await fetch('/replay/' + route, {signal: session.signal});
+    if (!response.ok) throw Error(`Replay unavailable (${response.status})`);
+    reader = response.body.getReader();
+    let chunk = new Uint8Array(), pos = 0;
+    async function read(n) {
+      const out = new Uint8Array(n);
+      for (let filled = 0; filled < n;) {
+        if (pos === chunk.length) {
+          const next = await reader.read();
+          if (next.done) throw Error('Replay ended before its final frame.');
+          chunk = next.value; pos = 0;
+        }
+        const count = Math.min(n - filled, chunk.length - pos);
+        out.set(chunk.subarray(pos, pos + count), filled);
+        pos += count; filled += count;
+      }
+      return out;
+    }
+    let index;
+    do {
+      const header = new DataView((await read(10)).buffer);
+      index = header.getUint32(0);
+      const width = header.getUint16(4), size = header.getUint32(6);
+      if (size > 416 * 224 * 4 || ![0, 320, 416].includes(width)) throw Error('Invalid frame packet.');
+      const payload = await read(size);
+      if (!width) throw Error(`Frame ${index}: ${new TextDecoder().decode(payload)}`);
+      const stream = new Blob([payload]).stream().pipeThrough(new DecompressionStream('deflate'));
+      const rgb = new Uint8Array(await new Response(stream).arrayBuffer());
+      if (rgb.length !== width * 224 * 3) throw Error('Incomplete game frame.');
+      if (canvas.width !== width) canvas.width = width;
+      canvas.classList.toggle('narrow', width === 320);
+      const image = ctx.createImageData(width, 224);
+      for (let i = 0, j = 0; i < rgb.length; i += 3, j += 4) {
+        image.data[j] = rgb[i]; image.data[j+1] = rgb[i+1]; image.data[j+2] = rgb[i+2]; image.data[j+3] = 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      $('progress').value = index;
+      if (index % 60 === 0) $('status').textContent = `Playing · frame ${index.toLocaleString()} of ${last.toLocaleString()}`;
+    } while (index < last);
+    $('status').textContent = route === 'stern-platform' ? 'Replay complete · waterfall platform segment' : route === 'stern-jumps' ? 'Replay complete · inside the cave' : route === 'stern' ? 'Replay complete · post-boss cave' : 'Replay complete · four-player opening fights';
+  } catch (error) {
+    $('status').textContent = session.signal.aborted ? 'Stopped. Play again to restart.' : error.message;
+  } finally {
+    if (reader) await reader.cancel().catch(() => {});
+    active = undefined;
+    $('play').disabled = $('route').disabled = false;
+    $('stop').disabled = true;
+  }
+};
+</script>
+</html>

@@ -29,6 +29,24 @@ GA2_OBJECT_CALLBACKS = (
     0x11dc9d, 0x11d38c, 0x11da87, 0x11d3a4, 0x11d688, 0x11d75c, 0x11d837, 0x11d4a4, 0x11d916,
     0x11d375, 0x11d942, 0x11d9f1, 0x11da68, 0x11dad0, 0x11d4aa, 0x1384cc, 0x1383c0, 0x1383ef,
     0x07496c, 0x1351d8, 0x074559, 0x06ce94, 0x09a5fc, 0x09aee9, 0x6e9c8, 0x7147a, 0x6b071, 0x6eb5f, 0x6901b, 0x13419a, 0x86fe6, 0x9a5aa, 0x698ee, 0x07282a, 0x6c54b, 0x6c609, 0x6dcdd, 0x06dcae, 0x06dea1, 0x9a2c3, 0x6c1ad, 0x6c2a7, 0x0765b9, 0x6efa9, 0x6f04d, 0x6ee58, 0x6ed64, 0x92107, 0x6c257, 0x06c28f, 0x6c2d4, 0x092114, 0x8424c, 0x9a37b, 0x604fe, 0x6053f, 0x60789, 0x6051e, 0x135283, 0x68950, 0x07937d, 0x1359ca, 0x067ecf, 0x078096, 0x085e37, 0x085e01, 0x1117dc, 0x077f21, 0x077e68, 0x092a15, 0x06cf1f, 0x06cfdd, 0x08844c, 0x071487, 0x06f14e,
+    # Scene 1 spawn list handlers (0x136f46..): 0x1371ff observed at the 0x132945 stop
+    # and stored by 0x1371e4; 0x1379f2 is stored by 0x13798f (static, not yet observed).
+    0x1371ff, 0x1379f2,
+    # 0x136e4e observed at the 0x132945 stop (stored by 0x136e1e). The rest are stored by
+    # whitelisted spawn handlers (static only): 0x136dec, 0x137287, 0x1373bc, 0x1375xx-0x137863
+    # (nine stores of 0x1378bf), 0x137d10, 0x137d55, 0x137e3b.
+    0x136e4e, 0x136e82, 0x1372fb, 0x1373f1, 0x1378bf, 0x137d9c, 0x137dad, 0x137e86,
+    # 0x1373fa observed at the 0x132945 stop (stored by 0x1373f1). Static state-chain stores:
+    # 0x136e68 (0x136e5f), 0x13732e (0x137325), 0x1378c8/0x1378ee/0x137914 (0x1378bf/e5/0b).
+    0x1373fa, 0x136e68, 0x13732e, 0x1378c8, 0x1378ee, 0x137914,
+    # 0x135082 observed at the 0x132945 stop (stored by 0x134f82).
+    0x135082,
+    # 0x08566a observed at the 0x132945 stop (stored by 0x08563e); 0x08fc6a static (stored by 0x08fbf1).
+    0x08566a, 0x08fc6a,
+    # 0x09bfa5 observed at the 0x132945 stop (stored by 0x09bf96).
+    0x09bfa5, 0x09c0a0,  # 0x09c0a0 observed (stored by 0x09c014)
+    # 0x06b3ec observed (stored by 0x06b28b/0x06b351); 0x06b56c static (stored by 0x06b47e, same routine).
+    0x06b3ec, 0x06b56c,
 )
 
 class Unsupported(ValueError):
@@ -99,6 +117,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return cursor + 3, 's.apply_practice_player_damage();'
     indexed_calls = {
         0x842ee: (0x85ee8, 44, 8, 0),
+        0x100d70: (0x100e48, 3, 1, 0),
+        0x100ddc: (0x1026f8, 14, 2, 0),
         0x10b8d3: (0x10d662, 55, 8, 3),
         0x1087f5: (0x10a6f8, 55, 8, 3),
         0x10e717: (0x110560, 55, 8, 3),
@@ -204,10 +224,16 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                             f's.write8({dest}, value); }}')
     if opcode == 0x0a:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.set_half({mode & 31}, static_cast<std::int8_t>(s.r[{flags & 31}]));'
         if flags == 0xc0 and mode >> 5 == 6:
             src = indexed_address(mode, 1)
             dest = cpp_address(take())
             return cursor, f's.write16({dest}, static_cast<std::int8_t>(s.read8({src})));'
+        if flags == 0xc0 and mode >> 5 == 4:
+            dest = cpp_address(take())
+            return cursor, (f'{{ const auto value = static_cast<std::int8_t>(s.read_byte_postincrement({mode & 31})); '
+                            f's.write16({dest}, value); }}')
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             value = take(signed=True) if mode == 0xf4 else mode - 0xe0
             return cursor, f's.set_half({flags & 31}, {hx(value & 0xffff)});'
@@ -285,6 +311,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.test_bit(s.read32({src}), s.r[{flags}] & 31u);'
         if opcode == 0x87 and flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.test_bit(s.r[{mode & 31}], s.r[{flags & 31}] & 31u);'
+        if opcode == 0x87 and flags >> 5 == 1 and mode == 0xf4:
+            bit = take(4) & 31
+            return cursor, f's.test_bit(s.r[{flags & 31}], {bit}u);'
         if opcode == 0x87 and flags == 0xa0 and 0xe0 <= mode <= 0xef:
             dest_mode = take()
             if dest_mode < 0x60:
@@ -550,6 +579,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             if mode < 0x80:
                 src = cpp_address(mode)
                 return cursor, f's.negate_byte({flags & 31}, s.read8({src}));'
+            if 0xe0 <= mode <= 0xef:
+                return cursor, f's.negate_byte({flags & 31}, {hx(mode - 0xe0)});'
         if flags >> 5 == 2:
             mode = take()
             if mode >> 5 == 3:
@@ -637,6 +668,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             src, dst = flags & 31, mode & 31
             return cursor, (f'{{ const auto value = s.r[{src}]; s.set_half({src}, s.r[{dst}]); '
                             f's.set_half({dst}, value); }}')
+        if flags <= 0x1f and mode < 0x80:
+            dest = cpp_address(mode)
+            return cursor, (f'{{ const auto addr = {dest}; const auto value = s.r[{flags}]; '
+                            f's.set_half({flags}, s.read16(addr)); s.write16(addr, value); }}')
     if opcode == 0x45:
         flags = take()
         if flags >> 5 == 2:
@@ -712,7 +747,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode == 0xf4:
             value = take(2)
             return cursor, f's.subtract_half({flags & 31}, {hx(value)});'
-        if flags >> 5 == 1 and mode < 0x80:
+        if flags >> 5 == 1 and (mode < 0x80 or mode == 0xf3):
             src = cpp_address(mode)
             return cursor, f's.subtract_half({flags & 31}, s.read16({src}));'
     if opcode == 0xa8:
@@ -983,7 +1018,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and mode == 0xf4:
             value = take(2)
             return cursor, f's.add_half({flags & 31}, {hx(value)});'
-        if flags >> 5 == 1 and mode < 0x80:
+        if flags >> 5 == 1 and (mode < 0x80 or mode == 0xf3):
             src = cpp_address(mode)
             return cursor, f's.add_half({flags & 31}, s.read16({src}));'
         if flags == 0x80 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
@@ -1016,6 +1051,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if opcode == 0x84 and flags == 0x80 and 0xe0 <= mode <= 0xef:
             dest = cpp_address(take())
             return cursor, f's.add_word_at({dest}, {mode - 0xe0});'
+        if opcode == 0x84 and flags == 0x80 and mode == 0xf4:
+            value = take(4)
+            dest = cpp_address(take())
+            return cursor, f's.add_word_at({dest}, {hx(value & 0xffffffff)});'
         if opcode == 0x80 and flags == 0x80 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             value = take() if mode == 0xf4 else mode - 0xe0
             dest = cpp_address(take())
@@ -1049,10 +1088,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             src = cpp_address(mode)
             reg = flags & 31
             return cursor, f's.logic_byte({reg}, s.r[{reg}] | s.read8({src}));'
-        if opcode == 0x88 and flags >> 5 == 3 and mode >> 5 == 4:
+        if opcode in (0x88, 0xb0) and flags >> 5 == 3 and mode >> 5 == 4:
             reg = flags & 31
+            operator = {0x88: '|', 0xb0: '^'}[opcode]
             return cursor, (f'{{ const auto value = s.read_byte_postincrement({mode & 31}); '
-                            f's.logic_byte({reg}, s.r[{reg}] | value); }}')
+                            f's.logic_byte({reg}, s.r[{reg}] {operator} value); }}')
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             value = take() if mode == 0xf4 else mode - 0xe0
             reg = flags & 31
@@ -1092,6 +1132,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.divide_half({flags & 31}, {value});'
     if opcode == 0x93:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.multiply_unsigned_half({mode & 31}, s.r[{flags & 31}]);'
         if flags >> 5 == 1 and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.multiply_unsigned_half({flags & 31}, s.read16({src}));'
@@ -1158,12 +1200,16 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if 0x20 <= flags <= 0x3f and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
             value = take(2) if mode == 0xf4 else mode - 0xe0
             return cursor, f's.r[{flags & 31}] = {hx(value)};'
-        if flags >> 5 == 1 and mode < 0x80:
+        if flags >> 5 == 1 and (mode < 0xe0 or mode == 0xf3):
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x1041e5, 0x111864, 0x104135, 0x60577, 0x60547, 0x134a4b, 0x84a10, 0x8431b, 0x92238, 0x6ed7d, 0x6ee70, 0x6efc8, 0x6dcc7, 0x6dcf6, 0x8773b, 0x87183, 0x87086, 0x69029, 0x7151c, 0x6b083, 0x6e9e7, 0x9a6dd, 0x732cc, 0x10c0e2, 0x10909d, 0x10ef25, 0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x11db3f, 0x06f167, 0x076756, 0x076f1f, 0x076f2a, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f):
+    if opcode == 0xd7 and pc in (0x104378, 0x1044e3, 0x104567, 0x104689, 0x10481f, 0x10491e, 0x1049fc, 0x104b26, 0x104caa, 0x104d17, 0x084478, 0x137db5, 0x137e8e, 0x1041e5, 0x111864, 0x104135, 0x60577, 0x60547, 0x134a4b, 0x84a10, 0x8431b, 0x92238, 0x6ed7d, 0x6ee70, 0x6efc8, 0x6dcc7, 0x6dcf6, 0x8773b, 0x87183, 0x87086, 0x69029, 0x7151c, 0x6b083, 0x6e9e7, 0x9a6dd, 0x732cc, 0x10c0e2, 0x10909d, 0x10ef25, 0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x11db3f, 0x06f167, 0x076756, 0x076f1f, 0x076f2a, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
+            0x137db5: (0, 0x7a, 3, 2, 7), 0x137e8e: (0, 0x7a, 3, 2, 7),
+            0x084478: (3, 0x7a, 3, 10, 0x1ad6),  # tail (entries 34-43) of the 0x85ee8 table
+            # Stage-state switches (index R0, table follows the 7-byte instruction):
+            0x104378: (0, 0x7a, 3, 5, 7), 0x1044e3: (0, 0x7a, 3, 3, 7), 0x104567: (0, 0x7a, 3, 7, 7), 0x104689: (0, 0x7a, 3, 6, 7), 0x10481f: (0, 0x7a, 3, 6, 7), 0x10491e: (0, 0x7a, 3, 3, 7), 0x1049fc: (0, 0x7a, 3, 2, 7), 0x104b26: (0, 0x7a, 3, 3, 7), 0x104caa: (0, 0x7a, 3, 2, 7), 0x104d17: (0, 0x7a, 3, 5, 7),
             0x1329b0: (0, 0x7a, 3, 11, 10),
             0x060153: (0, 0x7a, 3, 6, 7),
             0x130d5d: (4, 0x7a, 3, 10, 7),
@@ -1658,10 +1704,22 @@ def main():
         def words(start, end):
             return tuple(int.from_bytes(rom[i:i + 4], 'little') for i in range(start, end, 4))
 
+        # Six-state mode table at 0x1024ec: (init handler, frame handler) pairs.
+        # 0x100ae2 loads the init handler for the call at 0x100aea and stores
+        # the frame handler at [R25+0x2ca0] for the calls at 0x100aec/0x100b0f.
+        mode_table = words(0x1024ec, 0x1024ec + 6 * 8)
         callbacks = {
-            0x100aea: words(0x1024f4, 0x1024f8)[0],
-            0x100aec: words(0x1024f8, 0x1024fc)[0],
-            0x100b0f: words(0x1024f8, 0x1024fc)[0],
+            0x100aea: tuple(dict.fromkeys(mode_table[0::2])),
+            0x100aec: tuple(dict.fromkeys(mode_table[1::2])),
+            0x100b0f: tuple(dict.fromkeys(mode_table[1::2])),
+            # CALL R10 after MOV.W [R19+],R10: walks a counted pointer list
+            # (u16 count 10 at 0x137c50, then ten code pointers from 0x137c52).
+            # Further lists in the same stream: (0x137c48, 2) observed at runtime;
+            # (0x137c7c, 2), (0x137c8e, 9), (0x137cb4, 3) inferred from matching count headers.
+            0x136c92: tuple(dict.fromkeys(
+                words(0x137c48, 0x137c48 + 2 * 4) + words(0x137c52, 0x137c52 + 10 * 4)
+                + words(0x137c7c, 0x137c7c + 2 * 4) + words(0x137c8e, 0x137c8e + 9 * 4)
+                + words(0x137cb4, 0x137cb4 + 3 * 4))),
             0x139444: (0x139614, 0x139651),
             0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266, 0x138350, 0x138335, 0x1384b6, 0x13831a),
             0x132945: GA2_OBJECT_CALLBACKS,
@@ -1673,8 +1731,13 @@ def main():
             0x0716f1: (0x076560,),
             0x0691f3: (0x069215, 0x069227, 0x0691fd),
             0x06c376: (0x084149,),
-            0x064cc5: words(0x09c1a4, 0x09c1b0) + words(0x09c2b8, 0x09c2e8) + (0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x09a4df, 0x06f6a8, 0x086f15, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x6e933, 0x71392, 0x9a4a5, 0x06988c, 0x6c404, 0x6dafb, 0x6db67, 0x72646, 0x9a155, 0x6c0e4, 0x6af90, 0x7641b, 0x762c0, 0x725c4, 0x091ffb, 0x9a410, 0x9a4d5, 0x135219, 0x07923d, 0x094d6c),
-            0x101056: (0x103f89, 0x102905, 0x102947, 0x104042, 0x1040c5, 0x104e55, 0x10277d, 0x1027cc, 0x1040f9, 0x1041a6, 0x063176),
+            # 0x09c22c-0x09c23c: five adjacent states (0x06af90-0x06afe9); 0x06affe observed at runtime, rest by adjacency.
+            0x064cc5: words(0x09c1a4, 0x09c1b0) + words(0x09c2b8, 0x09c2e8) + words(0x09c22c, 0x09c240) + (0x09bf90, 0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x09a4df, 0x06f6a8, 0x086f15, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x6e933, 0x71392, 0x9a4a5, 0x06988c, 0x6c404, 0x6dafb, 0x6db67, 0x72646, 0x9a155, 0x6c0e4, 0x6af90, 0x7641b, 0x762c0, 0x725c4, 0x091ffb, 0x9a410, 0x9a4d5, 0x135219, 0x07923d, 0x094d6c),
+            0x101056: (0x103f89, 0x102905, 0x102947, 0x104042, 0x1040c5, 0x104e55, 0x10277d, 0x1027cc, 0x1040f9, 0x1041a6, 0x063176,
+            # Further stage states stored into [R25+0x2d0c] by `44 80 f2 <disp32> 39 0c 2d` in 0x103a00-0x103f80.
+            # 0x104aea observed at runtime (stored by 0x103d21); the rest are static-only.
+            0x104aea, 0x104339, 0x1044a7, 0x104528, 0x104650, 0x1047e3, 0x1048e2, 0x10496a, 0x1049c0,
+            0x104a44, 0x104b63, 0x104c3d, 0x104c71, 0x104ce4, 0x104e83),
         }
         args.output.write_text(emit(rom, GA2_EXCEPTION_CONTINUATIONS,
                                     words(0x100100, 0x100114), callbacks,
