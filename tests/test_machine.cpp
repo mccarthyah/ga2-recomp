@@ -166,6 +166,20 @@ int main() {
     text.mixer_regs[0x20] = 1;
     assert(tile_preview::pixel(text, tiles, 0, 0) == 0x1a);
 
+    // NBG3 is a green overlay in Scene 2; maximum blend weight reveals NBG0.
+    const tile_preview::PixelLayers blend{{1, 82, 4}, {2, 37, 1}, 0};
+    text.palette_ram[1] = 0x03e0;
+    text.palette_ram[2] = 0x7c00;
+    text.mixer_regs[0x38] = 0x80; // NBG3 blends with NBG0
+    assert(tile_preview::pixel_color(text, blend) == 0x03e0);
+    text.mixer_regs[0x4f] = 0x0b;
+    assert(tile_preview::pixel_color(text, blend) == ((15 << 5) | (15 << 10)));
+    text.mixer_regs[0x4f] = 0x0f;
+    assert(tile_preview::pixel_color(text, blend) == 0x7c00);
+    text.mixer_regs[0x38] = 0;
+    assert(tile_preview::pixel_color(text, blend) == 0x03e0);
+    text.mixer_regs[0x4f] = 0;
+
     // A one-word ROM sprite exercises canonical byte order, transparency and the mixer.
     text.write16(0x400000, 0x010a);
     text.write16(0x400002, 0x0102);

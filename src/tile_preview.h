@@ -68,33 +68,74 @@ inline unsigned tile_pixel(const Machine& m, std::span<const std::uint8_t> tiles
     return pen ? mix(m, 0x22 + 2 * layer, (((entry >> 4) & 0x1ff) << 4) | pen) : 0x4000;
 }
 
-inline unsigned pixel(const Machine& m, std::span<const std::uint8_t> tiles, unsigned x, unsigned y, unsigned sprite = 0xffff) {
+struct Sample { unsigned index, rank, layer; };
+struct PixelLayers { Sample front, back; unsigned sprite_priority; };
+
+inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> tiles, unsigned x, unsigned y, unsigned sprite = 0xffff) {
     const auto backdrop = word(m, 0x1ff5e);
     const auto line = (word(m, 0x1ff00) & 0x200) ? text_layer::height - 1 - y : y;
     auto color = mix(m, 0x2c, (backdrop & 0x1e00) + ((backdrop & 0x8000) ? ((backdrop + line) & 511) : 0));
-    unsigned best = 8;
+    PixelLayers layers{{color, 8, 7}, {color, 0, 7}, 0};
+    const auto insert = [&](Sample sample) {
+        if (sample.rank > layers.front.rank) {
+            layers.back = layers.front;
+            layers.front = sample;
+        } else if (sample.rank > layers.back.rank) {
+            layers.back = sample;
+        }
+    };
     const auto disables = word(m, 0x1ff02), layer_disables = word(m, 0x1ff8e);
     for (unsigned layer = 0; layer < 5; ++layer) {
         const auto disable_bit = layer ? layer - 1 : 4;
         if ((disables & (1u << disable_bit)) || (layer_disables & (1u << layer))) continue;
         const auto priority = m.mixer_regs[0x20 + 2 * layer] & 15;
         const auto rank = priority * 8 + 6 - layer;
-        if (!priority || rank <= best) continue;
+        if (!priority || rank <= layers.back.rank) continue;
         const auto index = layer ? tile_pixel(m, tiles, layer - 1, x, y) : text_layer::palette_index(m, x, y);
-        if (index < 0x4000) { color = index; best = rank; }
+        if (index < 0x4000) insert({index, rank, layer});
     }
     if (sprite != 0xffff) {
         const unsigned mode = m.mixer_regs[0x4c] & 15;
         const unsigned shift = (mode < 4 ? 15u : mode < 12 ? 14u : 13u) - (mode & 3);
         const unsigned group = (sprite >> shift) & ((2u << (mode & 3)) - 1);
         const unsigned reg = group * 2;
-        if ((m.mixer_regs[reg] & 15) * 8u + 7 > best) {
+        layers.sprite_priority = m.mixer_regs[reg] & 15;
+        const auto rank = layers.sprite_priority * 8u + 7;
+        if (rank > layers.back.rank) {
             const unsigned base = (m.mixer_regs[(mode & 3) == 3 ? 0x4c : reg] & 0xf0) << 6;
             const unsigned pen = sprite & (((1u << shift) - 1) & 0x3fff);
             color = (base + ((pen >> (m.mixer_regs[reg + 1] & 3)) & 0xfff0) + (pen & 15)) & 0x3fff;
+            insert({color, rank, 6});
         }
     }
-    return color;
+    return layers;
+}
+
+inline unsigned pixel(const Machine& m, std::span<const std::uint8_t> tiles,
+                      unsigned x, unsigned y, unsigned sprite = 0xffff) {
+    return pixel_layers(m, tiles, x, y, sprite).front.index;
+}
+
+// System 32 blending uses the next visible layer, not just any layer in the mask.
+inline unsigned pixel_color(const Machine& m, const PixelLayers& layers) {
+    const auto first = m.palette_ram[layers.front.index];
+    if (!(m.mixer_regs[0x4f] & 8) || layers.front.layer >= 5) return first;
+    const unsigned reg = 0x30 + 2 * layers.front.layer;
+    const unsigned config = m.mixer_regs[reg] | (unsigned(m.mixer_regs[reg + 1]) << 8);
+    if (!(config & (1u << (6 + layers.back.layer)))) return first;
+    if (layers.back.layer == 6) {
+        const unsigned mode = (config >> 4) & 3, value = config & 15, priority = layers.sprite_priority;
+        if ((mode == 0 && priority != value) || (mode == 1 && priority > value)
+            || (mode == 2 && priority < value)) return first;
+    }
+    const auto second = m.palette_ram[layers.back.index];
+    const unsigned weight = (m.mixer_regs[0x4f] & 7) + 1;
+    unsigned result = 0;
+    for (unsigned shift = 0; shift < 15; shift += 5) {
+        const unsigned a = (first >> shift) & 31, b = (second >> shift) & 31;
+        result |= ((a * (8 - weight) + b * weight) >> 3) << shift;
+    }
+    return result;
 }
 
 inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std::ostream& out,
@@ -104,7 +145,7 @@ inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std
     std::array<char, text_layer::width * 3> row;
     for (unsigned y = 0; y < text_layer::height; ++y) {
         for (unsigned x = 0; x < width; ++x) {
-            const auto color = m.palette_ram[pixel(m, tiles, x, y, sprite_frame.empty() ? 0xffff : sprite_frame[y * text_layer::width + x])];
+            const auto color = pixel_color(m, pixel_layers(m, tiles, x, y, sprite_frame.empty() ? 0xffff : sprite_frame[y * text_layer::width + x]));
             for (unsigned channel = 0; channel < 3; ++channel) {
                 const auto component = (color >> (5 * channel)) & 31;
                 row[3 * x + channel] = static_cast<char>((component << 3) | (component >> 2));

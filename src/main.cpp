@@ -137,6 +137,15 @@ int play_stream(Machine& machine) {
         if (ram_dump.is_open() && frame_no >= dump_first && frame_no <= dump_last)
             ram_dump.write(reinterpret_cast<const char*>(machine.work_ram.data()), machine.work_ram.size());
         if (++frame_no == save_frame && save_path) checkpoint(machine, frame_no, save_path, false);
+        if (std::getenv("GA2_TRACE_VIDEO") && !(buttons & 1024)) {
+            const auto layers = tile_preview::pixel_layers(machine, tiles, 160, 100);
+            std::cerr << "Video frame=" << std::dec << frame_no << std::hex
+                      << " control=0x" << tile_preview::word(machine, 0x1ff00)
+                      << " disable=0x" << tile_preview::word(machine, 0x1ff02)
+                      << " front=0x" << layers.front.index << " back=0x" << layers.back.index
+                      << " rgb555=0x" << tile_preview::pixel_color(machine, layers)
+                      << std::dec << '\n';
+        }
         if (state_stream) {
             // Opt-in (GA2_STATE_STREAM=1): one line of P1 state per frame replaces the ack byte.
             std::cout << std::dec << "S " << machine.read16(0x2000ae) << ' ' << machine.read16(0x2000ac) << ' '
