@@ -55,6 +55,24 @@ def find_go_prompts(width, pixels):
                     yield x, y, label
 
 
+class CaveSteering:
+    """In the cave approach, switch off combat when the Up prompt appears."""
+    trigger_frame = None
+
+    def observe(self, frame, width, pixels):
+        if self.trigger_frame is None and frame >= 32000 and frame % 12 == 8:
+            if any(direction == 'up' for _, _, direction in find_go_prompts(width, pixels)):
+                self.trigger_frame = frame
+
+    def input(self, frame, original):
+        if self.trigger_frame is None or frame <= self.trigger_frame:
+            return original
+        phase = (frame - self.trigger_frame - 1) % 600
+        # Line up with the mouth, then hold Up; sweep left if still blocked.
+        direction = 64 if phase < 75 else 32 if phase < 410 else 128 if phase < 470 else 32
+        return 6144 | direction
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)

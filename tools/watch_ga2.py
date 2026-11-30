@@ -10,6 +10,7 @@ import time
 import zlib
 
 from play_ga2 import Guest, default_exe
+from find_go_prompt import CaveSteering
 from probe_four_player import four_player_route
 from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, player_magic_route, practice_clear_route
 
@@ -27,6 +28,7 @@ def recorded_route(name, frames):
 
 
 ROUTES = {
+    '/replay/stern-go': (lambda count: ((mask,) for mask in player_clear_route(count)), 34329),
     '/replay/stern-magic': (lambda count: ((mask,) for mask in player_magic_route(count)), PLAYER_CLEAR_FRAMES),
     '/replay/stern-player-clear': (lambda count: ((mask,) for mask in player_clear_route(count)), PLAYER_CLEAR_FRAMES),
     '/replay/stern-platform': (lambda count: recorded_route('stern-platform', count), 4704),
@@ -68,14 +70,21 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('X-Accel-Buffering', 'no')
             self.end_headers()
             route, total = ROUTES[self.path]
+            steering = CaveSteering() if self.path == "/replay/stern-go" else None
             next_frame = time.monotonic()
             try:
                 for i, (first, *rest) in enumerate(route(total)):
                     draw = i % 2 == 0 or i == total - 1
+                    if steering is not None:
+                        first = steering.input(i, first)
                     frame = guest.step((first | (0 if draw else 1024), *rest))
                     if frame is None:
                         continue
                     width, pixels = frame
+                    if steering is not None:
+                        steering.observe(i, width, pixels)
+                    if steering is not None and i == total - 1 and steering.trigger_frame is None:
+                        raise RuntimeError('The replay never saw GO Up at the cave entrance.')
                     payload = zlib.compress(pixels, level=1)
                     self.chunk(struct.pack('>IHI', i, width, len(payload)) + payload)
                     next_frame = max(next_frame + 1 / 30, time.monotonic())
