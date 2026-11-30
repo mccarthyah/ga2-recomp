@@ -135,13 +135,46 @@ def pull_matrix(args, path):
         for result in executor.map(run, ((m, a) for m in (0, 16, 32, 128, 64, 96, 80) for a in range(4))):
             print(result, flush=True)
 
+
+def follow_dark_go(args, path):
+    native = guest(args, GA2_LOAD_STATE=str(path))
+    trigger = None
+    last = None
+    peak = 0
+    try:
+        for i in range(args.frames):
+            if trigger is None:
+                mask = (80 if i % 120 < 75 else 0) | (3 if i % 18 < 7 else 0)
+            else:
+                elapsed = i - trigger
+                mask = 64 | (4 if elapsed > 180 and elapsed % 180 < 8 else 0)
+            draw = i % 12 == 0 or i == args.frames - 1
+            frame = native.step(LOCKS | mask | (0 if draw else 1024))
+            state = State(native.state_line)
+            peak = max(peak, state.scroll)
+            if frame:
+                last = frame
+                if trigger is None and state.scroll >= 300 and any(d == 'right' for _, _, d in find_go_prompts(*frame)):
+                    trigger = i
+                    print(f'Frame {CHECKPOINT + i}: following dark passage GO Right at scroll {state.scroll}', flush=True)
+        if trigger is None:
+            raise RuntimeError('Dark passage GO Right was not detected')
+    finally:
+        native.close()
+        print(f'Peak scroll: {peak}', flush=True)
+        if last:
+            width, pixels = last
+            save_png(args.output / 'dark-go-final.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--output', type=Path, default=Path('build/scene2-probe'))
     parser.add_argument('--frames', type=int, default=1800)
-    parser.add_argument('--pull-matrix', action='store_true', help='compare 28 direction and action variants')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--dark-go', action='store_true', help='follow GO Right after the successful dark cave input probe')
+    modes.add_argument('--pull-matrix', action='store_true', help='compare 28 direction and action variants')
     parser.add_argument('--reuse', action='store_true', help='reuse a previously verified local checkpoint')
     args = parser.parse_args()
     if args.frames < 1:
@@ -158,7 +191,9 @@ def main():
     elif (not path.is_file() or not path.with_suffix('.sha256').is_file()
           or path.with_suffix('.sha256').read_text().strip() != hashlib.sha256(path.read_bytes()).hexdigest()):
         parser.error('No verified checkpoint in --output; run without --reuse first')
-    if args.pull_matrix:
+    if args.dark_go:
+        follow_dark_go(args, path)
+    elif args.pull_matrix:
         pull_matrix(args, path)
     else:
         for offset in (0, -16, 16):

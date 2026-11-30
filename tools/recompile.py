@@ -139,6 +139,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # instruction's base and the bounded span around it, not guessed pointers.
     audited_jumps = {
         0x600f2: (0x600f9, 0, 0, 6),
+        0x7f5eb: (0x808b1, 3, 91, 6),
         0x7ef4d: (0x807a0, 0, 0, 97),
         0x817b3: (0x832c2, 0, 0, 94),
         0x81f69: (0x833ca, 3, 88, 6),
@@ -1310,8 +1311,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x6e577: (0, 0x7a, 3, 4, 0x07),
             0x95547: (3, 0x7a, 3, 41, 0x529),
             0x115886: (3, 0x7a, 3, 44, 0x399),
-            0x79d8c: (1, 0x7a, 3, 4, 0xfb8),
-            0x79d97: (3, 0x7a, 3, 6, 0xf9b),
+            0x79d8c: (1, 0x7a, 3, 103, 0xfb8),
+            0x79d97: (3, 0x7a, 3, 103, 0xf9b),
             0x8773b: (3, 0x7a, 3, 10, 0x118f),
             0x6dcf6: (0, 0x7a, 3, 4, 0x7),
             0x6dcc7: (0, 0x7a, 3, 5, 0x7),
@@ -1332,7 +1333,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
+            start = base - {0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
@@ -1345,8 +1346,19 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd6 and pc == 0x1117da and rom[rom_offset(cursor)] == 0x6c:
         return None, "", *((dest, f"(s.r[12] & 0xffffffu) == {hx(dest)}")
                            for dest in (0x1151b0, 0x1117dc))
+    # Four-roster tail dispatches and local state calls read bounded ROM
+    # pointer tables. Reuse the same rows for the alternate character paths.
+    pointer_jumps = {
+        0x71350: (0x7191a, 4),
+        0x111bf2: (0x112394, 4), 0x1155c6: (0x112394, 4),
+        0x111e5e: (0x1123a4, 4), 0x11585e: (0x1123a4, 4),
+    }
+    if opcode == 0xd6 and pc in pointer_jumps and take() == 0x60:
+        base, count = pointer_jumps[pc]
+        targets = (int.from_bytes(rom[a:a + 4], 'little') for a in range(base, base + count * 4, 4))
+        return None, "", *((dest, f"(s.r[0] & 0xffffffu) == {hx(dest)}") for dest in targets)
     # Cave combat handlers load R10 with their respective follow-up states.
-    cave_combat_tails = {0x7937a: 0x79426, 0x7c1c9: 0x7c275}
+    cave_combat_tails = {0x7937a: 0x79426, 0x7c1c9: 0x7c275, 0x8161e: 0x8168f}
     if opcode == 0xd6 and pc in cave_combat_tails and rom[rom_offset(cursor)] == 0x6a:
         dest = cave_combat_tails[pc]
         return None, "", (dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
@@ -1845,6 +1857,16 @@ def main():
             0x092c1d: combat_handlers,
             # MOV.W indexed from the five-entry combat handler table before CALL R0.
             0x0716f1: combat_handlers,
+            # Indexed handler pointers, including two record tables whose
+            # first word is the callback and whose remaining words are data.
+            0x064bfb: words(0x0667dc, 0x0667e8),
+            0x068a55: tuple(dict.fromkeys(words(a, a + 4)[0] for a in range(0x068c48, 0x068cc0, 10))),
+            0x068f1f: tuple(dict.fromkeys(words(a, a + 4)[0] for a in range(0x0690ac, 0x06911c, 14))),
+            0x0717c4: words(0x07191a, 0x07192a),
+            0x06a391: words(0x06a4bc, 0x06a4d4),
+            0x06abf3: words(0x06ace8, 0x06acfc),
+            0x07097b: words(0x070ce0, 0x070cf8),
+            0x070d92: words(0x070f0e, 0x070f1a),
             0x0691f3: (0x069215, 0x069227, 0x0691fd),
             0x06c376: (0x084149,),
             # Keep separately observed targets outside the ROM table.
