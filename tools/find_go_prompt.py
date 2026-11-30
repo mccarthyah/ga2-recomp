@@ -5,6 +5,8 @@ import hashlib
 from pathlib import Path
 
 from play_ga2 import Guest, default_exe
+from check_scene1_clear import roster_route
+from probe_four_player import four_player_route
 from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, player_magic_route, practice_clear_route, save_png
 
 # Palette and sampled rows from a visually confirmed GO arrow inside the cave.
@@ -116,29 +118,69 @@ def main():
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--auto', action='store_true', help='verify the full scripted run without player-recorded inputs')
-    parser.add_argument('--route', choices=('magic-first', 'player-clear'), default='player-clear')
-    parser.add_argument('--start', type=int, default=14179)
+    parser.add_argument('--route', choices=('magic-first', 'player-clear', 'roster', 'four-player', 'scene2'), default='player-clear')
+    parser.add_argument('--follow-up', action='store_true', help='steer the solo player after a GO Up match')
+    parser.add_argument('--slot', type=int, choices=range(4), default=0)
+    parser.add_argument('--frames', type=int, help='override replay length')
+    parser.add_argument('--start', type=int)
     parser.add_argument('--stride', type=int, default=12)
     parser.add_argument('--output', type=Path, default=Path('build/go-prompts'))
     args = parser.parse_args()
-    if not 0 <= args.start < PLAYER_CLEAR_FRAMES or args.stride < 1:
+    default_frames = {'roster': (59501, 98001, 59661, 59661)[args.slot],
+                      'four-player': 14001, 'scene2': PLAYER_CLEAR_FRAMES + 2400}
+    total = args.frames if args.frames is not None else default_frames.get(args.route, PLAYER_CLEAR_FRAMES)
+    start = args.start if args.start is not None else (
+        max(0, total - 4000) if args.route == 'roster' else
+        2400 if args.route == 'four-player' else
+        PLAYER_CLEAR_FRAMES - 1 if args.route == 'scene2' else 14179)
+    if not 0 <= start < total <= 100000 or args.stride < 1:
         parser.error('Invalid scan start or stride')
+    if args.follow_up and (args.route == 'four-player' or args.auto):
+        parser.error('--follow-up is for solo scan routes; --auto already steers')
+    steering = CaveSteering(start, args.stride, start % args.stride) if args.follow_up else None
     args.output.mkdir(parents=True, exist_ok=True)
     guest = Guest(args.eeprom.resolve(), args.exe.resolve())
     last_seen = {}
     sightings = 0
+    i = 0
+    last_sample = None
     try:
         if args.auto:
             check_auto_go(guest, args.output)
             return
-        route = player_magic_route if args.route == 'magic-first' else player_clear_route
-        for i, mask in enumerate(route(PLAYER_CLEAR_FRAMES)):
-            draw = i >= args.start and ((i - args.start) % args.stride == 0 or i == PLAYER_CLEAR_FRAMES - 1)
-            frame = guest.step(mask | (0 if draw else 1024))
+        if args.route == 'four-player':
+            def co_op():
+                for i, pads in enumerate(four_player_route(total)):
+                    if i >= 6501:
+                        move = 64 | (4 if i % 180 < 8 else 0)
+                        pads = (6144 | move, move, move, move)
+                    yield pads
+            route = co_op()
+        elif args.route == 'roster':
+            route = ((mask,) for mask in roster_route(total, args.slot))
+        elif args.route == 'scene2':
+            opening = list(player_magic_route(min(total, PLAYER_CLEAR_FRAMES)))
+            tail = [6144 | 64 | (4 if i % 180 < 8 else 0)
+                    for i in range(max(0, total - len(opening)))]
+            route = ((mask,) for mask in opening + tail)
+        else:
+            masks = player_magic_route if args.route == 'magic-first' else player_clear_route
+            route = ((mask,) for mask in masks(total))
+        for i, (mask, *others) in enumerate(route):
+            draw = i >= start and ((i - start) % args.stride == 0 or i == total - 1)
+            if steering is not None:
+                mask = steering.input(i, mask)
+            frame = guest.step((mask | (0 if draw else 1024), *others))
             if frame is None:
                 continue
             width, pixels = frame
+            last_sample = (i, width, pixels)
+            if i == total - 1:
+                save_png(args.output / 'final-frame.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
             matches = list(find_go_prompts(width, pixels))
+            if steering is not None and steering.samples(i) and any(d == 'up' for _, _, d in matches):
+                steering.trigger_frame = i
+                print(f'Frame {i}: steering toward GO Up', flush=True)
             if not matches:
                 continue
             directions = {direction for _, _, direction in matches}
@@ -147,6 +189,12 @@ def main():
                 save_png(args.output / f'go-{i}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
                 sightings += 1
             last_seen.update(dict.fromkeys(directions, i))
+    except RuntimeError as error:
+        if last_sample is not None:
+            frame_index, width, pixels = last_sample
+            save_png(args.output / f'last-sampled-{frame_index}.png',
+                     f'P6\n{width} 224\n255\n'.encode() + pixels)
+        parser.exit(1, f'Frame {i}: {error}\n')
     finally:
         guest.close()
     if not sightings:

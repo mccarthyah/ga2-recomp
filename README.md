@@ -500,3 +500,5 @@ Use **Game speed** on the playable page to switch between 1×, 2×, and 3× whil
 To locate visible **GO** arrows in the player-assisted run, use `python tools/find_go_prompt.py build/ga2-settings.bin.txt --exe build/native/ga2_boot`. It logs sampled frame numbers and directions and saves matching screenshots under `build/go-prompts/`. The detector matches the native renderer’s arrow sprites; it does not steer the replay yet.
 
 Pass `--auto` to `find_go_prompt.py` to verify the no-human-input Stern run against its inside-the-cave checkpoint. The live viewer offers the same route as **Stern · scripted opening, automatic GO Up**.
+
+The GO scanner supports `--route roster --slot 1` (Trix), `--slot 2` (Dora), `--slot 3` (Goah), `--route four-player`, and `--route scene2`. Add `--follow-up` to a solo route to steer after a visible GO Up cue. Use distinct `--output` directories for parallel runs. A sighting is not a clear.
