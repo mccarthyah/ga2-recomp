@@ -510,3 +510,5 @@ Run `python3 tools/probe_scene2.py build/ga2-settings.bin.txt --exe build/native
 ### Indirect dispatch coverage
 
 Generate a static inventory with `python3 tools/recompile.py ga2.zip build/dispatch-audit.cpp --partitioned --dispatch-report build/dispatch-report.json`. For a play-stream run, set `GA2_TRACE_DISPATCH=1` and capture stderr to a file; pass it as `--dispatch-trace build/dispatch.log` when generating the report. Each observed pair is logged once per process. The inventory covers sites reached by static discovery, not all possible game code. Observed targets are accepted transfers, not a proof of complete coverage; native stop diagnostics remain separate.
+
+To reproduce the boulder route from the verified dark-passage state: `GA2_SAVE_STATE=build/scene2-boulder.state GA2_SAVE_AFTER=75001 python3 tools/probe_scene2.py build/ga2-settings.bin.txt --exe build/native/ga2_boot --reuse --dark-go --dark-combat --frames 10000`. Then run `python3 tools/probe_scene2.py build/ga2-settings.bin.txt --exe build/native/ga2_boot --boulder-up --frames 6000` to sample the onward route. The green rendering after the boulder is not a verified scene transition or clear.

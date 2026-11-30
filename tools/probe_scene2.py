@@ -141,17 +141,25 @@ def follow_dark_go(args, path):
     trigger = None
     last = None
     peak = 0
+    previous_scroll = None
     try:
         for i in range(args.frames):
             if trigger is None:
                 mask = (80 if i % 120 < 75 else 0) | (3 if i % 18 < 7 else 0)
             else:
                 elapsed = i - trigger
-                mask = 64 | (4 if elapsed > 180 and elapsed % 180 < 8 else 0)
+                if args.dark_combat:
+                    phase = elapsed - 1
+                    mask = (80 if phase % 120 < 75 else 64) | (1 if phase % 18 < 7 else 0)
+                else:
+                    mask = 64 | (4 if elapsed > 180 and elapsed % 180 < 8 else 0)
             draw = i % 12 == 0 or i == args.frames - 1
             frame = native.step(LOCKS | mask | (0 if draw else 1024))
             state = State(native.state_line)
             peak = max(peak, state.scroll)
+            if previous_scroll is not None and state.scroll < previous_scroll - 256:
+                print(f'Frame {CHECKPOINT + i}: scroll wrapped {previous_scroll} -> {state.scroll}', flush=True)
+            previous_scroll = state.scroll
             if frame:
                 last = frame
                 if trigger is None and state.scroll >= 300 and any(d == 'right' for _, _, d in find_go_prompts(*frame)):
@@ -172,14 +180,33 @@ def main():
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--output', type=Path, default=Path('build/scene2-probe'))
     parser.add_argument('--frames', type=int, default=1800)
+    parser.add_argument('--dark-combat', action='store_true', help='use diagonal movement and Attack after dark GO Right')
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--boulder-up', action='store_true', help='probe Up from a native boulder checkpoint')
+    parser.add_argument('--boulder-state', type=Path, default=Path('build/scene2-boulder.state'))
     modes.add_argument('--dark-go', action='store_true', help='follow GO Right after the successful dark cave input probe')
     modes.add_argument('--pull-matrix', action='store_true', help='compare 28 direction and action variants')
     parser.add_argument('--reuse', action='store_true', help='reuse a previously verified local checkpoint')
     args = parser.parse_args()
+    if args.dark_combat and not args.dark_go:
+        parser.error('--dark-combat requires --dark-go')
     if args.frames < 1:
         parser.error('--frames must be positive')
     args.output.mkdir(parents=True, exist_ok=True)
+    if args.boulder_up:
+        native = guest(args, GA2_LOAD_STATE=str(args.boulder_state.resolve()))
+        try:
+            for i in range(args.frames):
+                draw = i % 300 == 0 or i == args.frames - 1
+                frame = native.step(LOCKS | 32 | (0 if draw else 1024))
+                if frame:
+                    width, pixels = frame
+                    save_png(args.output / f'boulder-up-{i}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
+            state = State(native.state_line)
+            print(f'Boulder probe: x={state.x}, lane={state.lane}, scroll={state.scroll}')
+        finally:
+            native.close()
+        return
     path = (args.output / 'scene2.state').resolve()
     if not args.reuse:
         marker = path.with_suffix('.sha256')
