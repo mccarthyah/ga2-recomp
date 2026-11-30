@@ -182,6 +182,9 @@ def main():
     parser.add_argument('--frames', type=int, default=1800)
     parser.add_argument('--dark-combat', action='store_true', help='use diagonal movement and Attack after dark GO Right')
     modes = parser.add_mutually_exclusive_group()
+    combat = parser.add_mutually_exclusive_group()
+    combat.add_argument('--cavern-hold', action='store_true', help='pulse Attack + Jump without steering')
+    combat.add_argument('--cavern-rally', action='store_true', help='fight in place first, then advance once the camera moves')
     modes.add_argument('--stalagmites', type=Path, metavar='STATE', help='probe Right and Attack + Jump from the post-boulder checkpoint')
     modes.add_argument('--boulder-up', action='store_true', help='probe Up from a native boulder checkpoint')
     parser.add_argument('--boulder-state', type=Path, default=Path('build/scene2-boulder.state'))
@@ -191,6 +194,8 @@ def main():
     args = parser.parse_args()
     if args.dark_combat and not args.dark_go:
         parser.error('--dark-combat requires --dark-go')
+    if (args.cavern_rally or args.cavern_hold) and not args.stalagmites:
+        parser.error('--cavern-rally and --cavern-hold require --stalagmites')
     if args.frames < 1:
         parser.error('--frames must be positive')
     args.output.mkdir(parents=True, exist_ok=True)
@@ -200,14 +205,19 @@ def main():
         native = guest(args, GA2_LOAD_STATE=str(checkpoint_path.resolve()))
         try:
             initial_scroll = None
+            advance = not (args.cavern_rally or args.cavern_hold)
             for i in range(args.frames):
                 draw = i % 300 == 0 or i == args.frames - 1
-                mask = (64 | (3 if i % 18 < 7 else 0)) if args.stalagmites else 32
+                mask = ((64 if advance else 0) | (3 if i % 18 < 7 else 0)) if args.stalagmites else 32
                 frame = native.step(LOCKS | mask | (0 if draw else 1024))
-                if frame:
+                if frame or args.cavern_rally:
                     state = State(native.state_line)
                     if initial_scroll is None:
                         initial_scroll = state.scroll
+                    if args.cavern_rally and not advance and state.scroll >= initial_scroll + 112:
+                        advance = True
+                        print(f'{name} +{i}: camera advanced to {state.scroll}; moving right', flush=True)
+                if frame:
                     width, pixels = frame
                     save_png(args.output / f'{name}-{i}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
                     directions = sorted({d for _, _, d in find_go_prompts(width, pixels)})
