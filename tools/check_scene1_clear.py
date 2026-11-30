@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 
 from stress_native_play import ROOT, default_exe, execute, practice_clear_route, record_stop, save_png
+from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route
 from play_ga2 import PPM_HEADERS, PPM_HEADER_SIZE
 
 
@@ -62,7 +63,9 @@ def main():
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int)
-    parser.add_argument('--forward-jumps', action='store_true', help='verify Stern’s alternate cave route')
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--player-opening', action='store_true', help='verify Stern’s shorter player-assisted route')
+    variants.add_argument('--forward-jumps', action='store_true', help='verify Stern’s alternate cave route')
     parser.add_argument('--slot', type=int, choices=range(4), default=0,
                         help='0 = Stern; 1 = Trix; 2 = Dora; 3 = Goah')
     parser.add_argument('--checkpoint', choices=CHECKPOINTS, default='cave')
@@ -75,6 +78,11 @@ def main():
         expected = CAVE_ROSTER_HASHES.get(args.slot) if args.checkpoint == 'cave' else None
         if args.slot == 1 and args.checkpoint == 'cave':
             frames = 98001
+    if args.player_opening:
+        if args.slot != 0 or args.checkpoint != 'cave':
+            parser.error('--player-opening is only verified for Stern at the cave')
+        frames = PLAYER_CLEAR_FRAMES
+        expected = '716d5c5c7d330642bfebacd49ac5d600f18f688695286fc00210ba604ae5ed68'
     if args.forward_jumps:
         if args.slot != 0 or args.checkpoint != 'cave':
             parser.error('--forward-jumps is only verified for Stern at the cave')
@@ -90,6 +98,8 @@ def main():
             (args.output / name).unlink(missing_ok=True)
         masks = (list(practice_clear_route(args.frames, forward_jumps=True)) if args.forward_jumps
                  else roster_route(args.frames, args.slot))
+        if args.player_opening:
+            masks = list(player_clear_route(args.frames))
         exe, eeprom = args.exe.resolve(), args.eeprom.resolve()
         result = execute(exe, eeprom, masks, args.frames - 1)
         if result.returncode:

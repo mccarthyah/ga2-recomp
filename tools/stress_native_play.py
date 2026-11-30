@@ -32,6 +32,22 @@ def forward_combat(frames):
             if i >= 850 else 0 for i in range(frames)]
 
 
+PLAYER_OPENING_FRAMES = 14179
+PLAYER_CLEAR_FRAMES = PLAYER_OPENING_FRAMES + 59501 - 39001
+
+
+def player_clear_route(frames):
+    """Replay the recorded opening, then the proven overlook-to-cave inputs."""
+    path = Path(__file__).with_name('replays') / 'stern-into-screen.json'
+    runs = json.loads(path.read_text(encoding='utf-8'))
+    opening = [mask for mask, count in runs for _ in range(count)]
+    if len(opening) != PLAYER_OPENING_FRAMES:
+        raise ValueError('Unexpected player opening replay length')
+    yield from opening[:frames]
+    if frames > PLAYER_OPENING_FRAMES:
+        yield from list(practice_clear_route(39001 + frames - PLAYER_OPENING_FRAMES))[39001:]
+
+
 def practice_clear_route(frames, *, forward_jumps=False):
     """Experimental Stern route; both practice locks are recorded in every frame."""
     for i in range(frames):
