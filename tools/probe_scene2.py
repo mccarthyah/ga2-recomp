@@ -182,6 +182,7 @@ def main():
     parser.add_argument('--frames', type=int, default=1800)
     parser.add_argument('--dark-combat', action='store_true', help='use diagonal movement and Attack after dark GO Right')
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--stalagmites', type=Path, metavar='STATE', help='probe Right and Attack + Jump from the post-boulder checkpoint')
     modes.add_argument('--boulder-up', action='store_true', help='probe Up from a native boulder checkpoint')
     parser.add_argument('--boulder-state', type=Path, default=Path('build/scene2-boulder.state'))
     modes.add_argument('--dark-go', action='store_true', help='follow GO Right after the successful dark cave input probe')
@@ -193,17 +194,26 @@ def main():
     if args.frames < 1:
         parser.error('--frames must be positive')
     args.output.mkdir(parents=True, exist_ok=True)
-    if args.boulder_up:
-        native = guest(args, GA2_LOAD_STATE=str(args.boulder_state.resolve()))
+    if args.boulder_up or args.stalagmites:
+        checkpoint_path = args.stalagmites or args.boulder_state
+        name = 'stalagmites' if args.stalagmites else 'boulder-up'
+        native = guest(args, GA2_LOAD_STATE=str(checkpoint_path.resolve()))
         try:
+            initial_scroll = None
             for i in range(args.frames):
                 draw = i % 300 == 0 or i == args.frames - 1
-                frame = native.step(LOCKS | 32 | (0 if draw else 1024))
+                mask = (64 | (3 if i % 18 < 7 else 0)) if args.stalagmites else 32
+                frame = native.step(LOCKS | mask | (0 if draw else 1024))
                 if frame:
+                    state = State(native.state_line)
+                    if initial_scroll is None:
+                        initial_scroll = state.scroll
                     width, pixels = frame
-                    save_png(args.output / f'boulder-up-{i}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
-            state = State(native.state_line)
-            print(f'Boulder probe: x={state.x}, lane={state.lane}, scroll={state.scroll}')
+                    save_png(args.output / f'{name}-{i}.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
+                    directions = sorted({d for _, _, d in find_go_prompts(width, pixels)})
+                    if directions:
+                        print(f'{name} +{i}: GO {", ".join(directions)}', flush=True)
+            print(f'{name}: x={state.x}, lane={state.lane}, scroll={initial_scroll} -> {state.scroll}')
         finally:
             native.close()
         return

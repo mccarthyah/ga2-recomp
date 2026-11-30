@@ -1367,7 +1367,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x1087b3, 0x10b891, 0x10e6d5, 0x10120d):
         if pc in (0x134c18, 0x10120d) and take() == 0x6a:
             return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
-                               for dest in ((0x072880, 0x07660e, 0x094dc5, 0x071487, 0x07282a, 0x0765b9, 0x092114, 0x079426, 0x079396, 0x07c1e5, 0x07c275) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
+                               for dest in ((0x072880, 0x07660e, 0x094dc5, 0x071487, 0x07282a, 0x0765b9, 0x092114, 0x079426, 0x079396, 0x07c1e5, 0x07c275, 0x07ee5d) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
         if pc in (0x134c18, 0x10120d):
             raise Unsupported("gameplay jump operand")
         if take() == 0x6a:
@@ -1828,7 +1828,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0675b6, 0x067800), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x06819c)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x068500)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)
