@@ -168,12 +168,19 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/boot':
             self.server.inputs.clear()
         mask = int(data)
-        if len(self.server.inputs) < 100001:
-            self.server.inputs.append(mask)
+        steps = self.headers.get('X-GA2-Speed', '1') if self.path == '/frame' else '1'
+        if steps not in ('1', '2', '3'):
+            self.send_error(400, 'Speed must be 1, 2, or 3')
+            return
+        steps = int(steps)
         try:
             if self.path == '/boot':
                 self.server.guest.close()
-            width, pixels = self.server.guest.step(mask)
+            for index in range(steps):
+                if len(self.server.inputs) < 100001:
+                    self.server.inputs.append(mask)
+                frame = self.server.guest.step(mask | (1024 if index + 1 < steps else 0))
+            width, pixels = frame
         except (OSError, RuntimeError) as error:
             self.send_failure(error)
             return

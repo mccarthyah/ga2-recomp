@@ -494,3 +494,5 @@ for an inclusive range of zero-based frames. Both are opt-in debug features.
 route. These routes use the health and magic practice locks. The imported
 recording is `tools/replays/hybrid-fast.masks`; reaching a new section does
 not establish a complete game clear.
+
+Use **Game speed** on the playable page to switch between 1×, 2×, and 3× while playing. Faster modes advance multiple native frames per browser update and draw the last frame. Actual throughput depends on the machine and connection. Recordings retain every native frame and replay independently of the speed setting.

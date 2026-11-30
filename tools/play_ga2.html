@@ -23,6 +23,7 @@
   <output id="input">P1 sent: none</output>
 </p>
 <p><button id="mark" disabled>Mark practice checkpoint</button> <button id="retry" disabled>Retry checkpoint</button> <label><input type="checkbox" id="lockHealth"> Lock health</label> <label><input type="checkbox" id="lockMagic"> Lock magic</label> <span id="practice" role="status"></span></p>
+<p><label>Game speed <select id="speed"><option value="1">1× · Normal</option><option value="2">2×</option><option value="3">3×</option></select></label> <span>Speed can change while playing or recording.</span></p>
 <p><button id="record" type="button" disabled>Record inputs</button>
 <a id="recordingDownload" download="ga2-run.json" hidden>Download again</a>
 <span id="recordingStatus" role="status">Exports exact controls from boot, including any lead-in to the section you want to share.</span></p>
@@ -105,7 +106,7 @@ const pulses = new Map();
 let active = false;
 window.addEventListener('keydown', event => {
   const bit = inputBit(event);
-  if (!active || !bit || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!active || !bit || event.target === document.querySelector("#speed") || event.altKey || event.ctrlKey || event.metaKey) return;
   event.preventDefault();
   held |= bit;
   if (!event.repeat) pulses.set(bit, bit === 256 ? 10 : 4);
@@ -166,11 +167,12 @@ async function nextFrame(path = '/frame') {
     }
     let mask = held | pollGamepad() | (document.querySelector('#lockMagic').checked ? 2048 : 0)
                    | (document.querySelector('#lockHealth').checked ? 4096 : 0);
+    const steps = path === "/frame" ? Number(document.querySelector("#speed").value) : 1;
     for (const [key, frames] of pulses) {
       mask |= key;
-      if (frames === 1) pulses.delete(key); else pulses.set(key, frames - 1);
+      if (frames <= steps) pulses.delete(key); else pulses.set(key, frames - steps);
     }
-    const result = await fetch(path, {method: 'POST', headers: {'X-GA2-Frame':'1'}, body: String(mask)});
+    const result = await fetch(path, {method: 'POST', headers: {'X-GA2-Frame':'1', 'X-GA2-Speed': String(steps)}, body: String(mask)});
     if (!result.ok) {
       if (!result.headers.get('Content-Type')?.includes('application/json')) {
         throw new Error(await result.text());
