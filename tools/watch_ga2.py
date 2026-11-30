@@ -10,7 +10,7 @@ import time
 import zlib
 
 from play_ga2 import Guest, default_exe
-from find_go_prompt import AUTO_GO_FINAL_FRAME, CaveSteering, auto_cave_steering
+from find_go_prompt import AUTO_GO_FINAL_FRAME, SCENE2_GO_FRAMES, CaveSteering, auto_cave_steering, scene2_route
 from probe_four_player import four_player_route
 from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, player_magic_route, practice_clear_route
 
@@ -28,6 +28,7 @@ def recorded_route(name, frames):
 
 
 ROUTES = {
+    '/replay/stern-scene2-go': (lambda count: ((mask,) for mask in scene2_route(count)), SCENE2_GO_FRAMES),
     '/replay/stern-auto-go': (lambda count: ((mask,) for mask in practice_clear_route(count)), AUTO_GO_FINAL_FRAME + 1),
     '/replay/stern-go': (lambda count: ((mask,) for mask in player_clear_route(count)), 34329),
     '/replay/stern-magic': (lambda count: ((mask,) for mask in player_magic_route(count)), PLAYER_CLEAR_FRAMES),
@@ -74,6 +75,9 @@ class Handler(BaseHTTPRequestHandler):
             steering = CaveSteering() if self.path == "/replay/stern-go" else None
             if self.path == "/replay/stern-auto-go":
                 steering = auto_cave_steering()
+            if self.path == '/replay/stern-scene2-go':
+                start = PLAYER_CLEAR_FRAMES - 1
+                steering = CaveSteering(start, 24, start % 24, follow_right=True)
             next_frame = time.monotonic()
             try:
                 for i, (first, *rest) in enumerate(route(total)):
@@ -88,6 +92,9 @@ class Handler(BaseHTTPRequestHandler):
                         steering.observe(i, width, pixels)
                     if steering is not None and i == total - 1 and steering.trigger_frame is None:
                         raise RuntimeError('The replay never saw GO Up at the cave entrance.')
+                    if (steering is not None and steering.follow_right and i == total - 1
+                            and steering.right_frame is None):
+                        raise RuntimeError('The replay never saw GO Right inside the cave.')
                     payload = zlib.compress(pixels, level=1)
                     self.chunk(struct.pack('>IHI', i, width, len(payload)) + payload)
                     next_frame = max(next_frame + 1 / 30, time.monotonic())

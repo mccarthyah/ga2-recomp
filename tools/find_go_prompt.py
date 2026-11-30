@@ -68,21 +68,36 @@ def find_go_prompts(width, pixels):
 
 class CaveSteering:
     """In the cave approach, switch off combat when the Up prompt appears."""
-    def __init__(self, start=32000, stride=12, phase=8):
+    def __init__(self, start=32000, stride=12, phase=8, follow_right=False):
         self.start = start
         self.stride = stride
         self.phase = phase
         self.trigger_frame = None
+        self.follow_right = follow_right
+        self.right_frame = None
 
     def samples(self, frame):
-        return self.trigger_frame is None and frame >= self.start and frame % self.stride == self.phase
+        return ((self.trigger_frame is None or (self.follow_right and self.right_frame is None))
+                and frame >= self.start and frame % self.stride == self.phase)
 
     def observe(self, frame, width, pixels):
         if self.samples(frame):
-            if any(direction == 'up' for _, _, direction in find_go_prompts(width, pixels)):
+            self.observe_matches(frame, find_go_prompts(width, pixels))
+
+    def observe_matches(self, frame, matches):
+        if not self.samples(frame):
+            return
+        if self.trigger_frame is None:
+            if any(direction == 'up' for _, _, direction in matches):
                 self.trigger_frame = frame
+        elif any(direction == 'right' and y < 80 for _, y, direction in matches):
+            # The entrance can show both arrows. The new cave arrow is high up.
+            self.right_frame = frame
 
     def input(self, frame, original):
+        if self.right_frame is not None and frame > self.right_frame:
+            elapsed = frame - self.right_frame - 1
+            return 6144 | 64 | (4 if elapsed >= 360 and elapsed % 180 < 8 else 0)
         if self.trigger_frame is None or frame <= self.trigger_frame:
             return original
         phase = (frame - self.trigger_frame - 1) % 600
@@ -113,6 +128,15 @@ def check_auto_go(guest, output):
     print(f'GO Up at frame {steering.trigger_frame}; cave checkpoint matched at {AUTO_GO_FINAL_FRAME}.')
 
 
+SCENE2_GO_FRAMES = 40501
+
+
+def scene2_route(total):
+    yield from player_magic_route(min(total, PLAYER_CLEAR_FRAMES))
+    for i in range(max(0, total - PLAYER_CLEAR_FRAMES)):
+        yield 6144 | 64 | (4 if i % 180 < 8 else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
@@ -127,7 +151,7 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('build/go-prompts'))
     args = parser.parse_args()
     default_frames = {'roster': (59501, 98001, 59661, 59661)[args.slot],
-                      'four-player': 14001, 'scene2': PLAYER_CLEAR_FRAMES + 2400}
+                      'four-player': 14001, 'scene2': SCENE2_GO_FRAMES}
     total = args.frames if args.frames is not None else default_frames.get(args.route, PLAYER_CLEAR_FRAMES)
     start = args.start if args.start is not None else (
         max(0, total - 4000) if args.route == 'roster' else
@@ -137,7 +161,8 @@ def main():
         parser.error('Invalid scan start or stride')
     if args.follow_up and (args.route == 'four-player' or args.auto):
         parser.error('--follow-up is for solo scan routes; --auto already steers')
-    steering = CaveSteering(start, args.stride, start % args.stride) if args.follow_up else None
+    steering = (CaveSteering(start, args.stride, start % args.stride, follow_right=args.route == 'scene2')
+                if args.follow_up else None)
     args.output.mkdir(parents=True, exist_ok=True)
     guest = Guest(args.eeprom.resolve(), args.exe.resolve())
     last_seen = {}
@@ -159,10 +184,7 @@ def main():
         elif args.route == 'roster':
             route = ((mask,) for mask in roster_route(total, args.slot))
         elif args.route == 'scene2':
-            opening = list(player_magic_route(min(total, PLAYER_CLEAR_FRAMES)))
-            tail = [6144 | 64 | (4 if i % 180 < 8 else 0)
-                    for i in range(max(0, total - len(opening)))]
-            route = ((mask,) for mask in opening + tail)
+            route = ((mask,) for mask in scene2_route(total))
         else:
             masks = player_magic_route if args.route == 'magic-first' else player_clear_route
             route = ((mask,) for mask in masks(total))
@@ -178,9 +200,13 @@ def main():
             if i == total - 1:
                 save_png(args.output / 'final-frame.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
             matches = list(find_go_prompts(width, pixels))
-            if steering is not None and steering.samples(i) and any(d == 'up' for _, _, d in matches):
-                steering.trigger_frame = i
-                print(f'Frame {i}: steering toward GO Up', flush=True)
+            if steering is not None:
+                before = steering.trigger_frame, steering.right_frame
+                steering.observe_matches(i, matches)
+                if before[0] != steering.trigger_frame:
+                    print(f'Frame {i}: steering toward GO Up', flush=True)
+                if before[1] != steering.right_frame:
+                    print(f'Frame {i}: steering toward GO Right', flush=True)
             if not matches:
                 continue
             directions = {direction for _, _, direction in matches}

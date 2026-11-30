@@ -122,6 +122,7 @@ int play_stream(Machine& machine) {
     if (machine.pc == 0x1087b3 || machine.pc == 0x10b891 || machine.pc == 0x10e6d5) std::cerr << "Alternate character jump target: 0x" << machine.r[10] << '\n';
     if (machine.pc == 0x76f2a) std::cerr << "Combat table offset: 0x" << machine.r[3] << '\n';
     if (machine.pc == 0x111864) std::cerr << "Combat table offset: 0x" << machine.r[0] << '\n';
+    if (machine.pc == 0x79d8c || machine.pc == 0x79d97) std::cerr << "Cave table offsets: 0x" << machine.r[1] << ":0x" << machine.r[3] << '\n';
     if (machine.pc == 0x112169) std::cerr << "Combat jump target: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x138671) std::cerr << "Service callback target: 0x" << (machine.read32(machine.r[25] + 0x31d4) & 0xffffffu) << '\n';
     if (machine.pc == 0x139444) std::cerr << "Assignment callback target: 0x" << machine.r[10] << '\n';
