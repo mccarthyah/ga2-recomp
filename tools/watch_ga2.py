@@ -11,7 +11,7 @@ import zlib
 
 from play_ga2 import Guest, default_exe
 from probe_four_player import four_player_route
-from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, practice_clear_route
+from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, player_magic_route, practice_clear_route
 
 
 PAGE = Path(__file__).with_suffix('.html')
@@ -27,6 +27,7 @@ def recorded_route(name, frames):
 
 
 ROUTES = {
+    '/replay/stern-magic': (lambda count: ((mask,) for mask in player_magic_route(count)), PLAYER_CLEAR_FRAMES),
     '/replay/stern-player-clear': (lambda count: ((mask,) for mask in player_clear_route(count)), PLAYER_CLEAR_FRAMES),
     '/replay/stern-platform': (lambda count: recorded_route('stern-platform', count), 4704),
     '/replay/stern-into-screen': (lambda count: recorded_route('stern-into-screen', count), 14179),

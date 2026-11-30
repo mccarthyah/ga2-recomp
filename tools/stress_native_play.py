@@ -48,6 +48,14 @@ def player_clear_route(frames):
         yield from list(practice_clear_route(39001 + frames - PLAYER_OPENING_FRAMES))[39001:]
 
 
+def player_magic_route(frames):
+    """Keep the player's opening, then favor movement and magic over melee."""
+    for i, mask in enumerate(player_clear_route(frames)):
+        j = i - PLAYER_OPENING_FRAMES
+        # Preserve action inputs through the captive/pull sequence.
+        yield mask & ~1 if j >= 0 and not 7000 <= j < 11000 else mask
+
+
 def practice_clear_route(frames, *, forward_jumps=False):
     """Experimental Stern route; both practice locks are recorded in every frame."""
     for i in range(frames):

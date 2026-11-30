@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 from stress_native_play import ROOT, default_exe, execute, practice_clear_route, record_stop, save_png
-from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route
+from stress_native_play import PLAYER_CLEAR_FRAMES, player_clear_route, player_magic_route
 from play_ga2 import PPM_HEADERS, PPM_HEADER_SIZE
 
 
@@ -64,6 +64,7 @@ def main():
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int)
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--magic-first', action='store_true', help='verify Stern at the Scene 2 title card')
     variants.add_argument('--player-opening', action='store_true', help='verify Stern’s shorter player-assisted route')
     variants.add_argument('--forward-jumps', action='store_true', help='verify Stern’s alternate cave route')
     parser.add_argument('--slot', type=int, choices=range(4), default=0,
@@ -78,6 +79,12 @@ def main():
         expected = CAVE_ROSTER_HASHES.get(args.slot) if args.checkpoint == 'cave' else None
         if args.slot == 1 and args.checkpoint == 'cave':
             frames = 98001
+    if args.magic_first:
+        if args.slot != 0 or args.checkpoint != 'cave':
+            parser.error('--magic-first is only verified for Stern at the Scene 2 title card')
+        frames = PLAYER_CLEAR_FRAMES
+        expected = '050d710f62068a5f6a01ad8ffb56736f5702fcda52279f2ef6dc3559abf2f19a'
+        args.checkpoint = 'scene2-title'
     if args.player_opening:
         if args.slot != 0 or args.checkpoint != 'cave':
             parser.error('--player-opening is only verified for Stern at the cave')
@@ -100,6 +107,8 @@ def main():
                  else roster_route(args.frames, args.slot))
         if args.player_opening:
             masks = list(player_clear_route(args.frames))
+        if args.magic_first:
+            masks = list(player_magic_route(args.frames))
         exe, eeprom = args.exe.resolve(), args.eeprom.resolve()
         result = execute(exe, eeprom, masks, args.frames - 1)
         if result.returncode:
