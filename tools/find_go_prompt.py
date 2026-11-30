@@ -137,12 +137,23 @@ def scene2_route(total):
         yield 6144 | 64 | (4 if i % 180 < 8 else 0)
 
 
+def scene2_sweep(frame, mask):
+    if frame < SCENE2_GO_FRAMES:
+        return mask
+    elapsed = frame - SCENE2_GO_FRAMES
+    phase = elapsed % 480
+    move = 64 if phase < 300 else 96 if phase < 390 else 80
+    action = 4 if elapsed % 240 < 8 else 1 if elapsed % 22 < 8 else 0
+    return 6144 | move | action
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--auto', action='store_true', help='verify the full scripted run without player-recorded inputs')
     parser.add_argument('--route', choices=('magic-first', 'player-clear', 'roster', 'four-player', 'scene2'), default='player-clear')
+    parser.add_argument('--cave-sweep', action='store_true', help='continue Scene 2 with diagonal sweeps past the cave passage')
     parser.add_argument('--follow-up', action='store_true', help='steer the solo player after a GO Up match')
     parser.add_argument('--slot', type=int, choices=range(4), default=0)
     parser.add_argument('--frames', type=int, help='override replay length')
@@ -159,6 +170,8 @@ def main():
         PLAYER_CLEAR_FRAMES - 1 if args.route == 'scene2' else 14179)
     if not 0 <= start < total <= 100000 or args.stride < 1:
         parser.error('Invalid scan start or stride')
+    if args.cave_sweep and (args.route != 'scene2' or not args.follow_up or args.auto):
+        parser.error('--cave-sweep requires --route scene2 --follow-up')
     if args.follow_up and (args.route == 'four-player' or args.auto):
         parser.error('--follow-up is for solo scan routes; --auto already steers')
     steering = (CaveSteering(start, args.stride, start % args.stride, follow_right=args.route == 'scene2')
@@ -192,6 +205,8 @@ def main():
             draw = i >= start and ((i - start) % args.stride == 0 or i == total - 1)
             if steering is not None:
                 mask = steering.input(i, mask)
+            if args.cave_sweep:
+                mask = scene2_sweep(i, mask)
             frame = guest.step((mask | (0 if draw else 1024), *others))
             if frame is None:
                 continue
