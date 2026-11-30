@@ -44,7 +44,7 @@ template<class F> void checkpoint_fields(Machine& m, unsigned& frame, F field) {
 }
 
 void checkpoint(Machine& m, unsigned& frame, const char* path, bool load) {
-    constexpr std::string_view magic = "GA2-WORLD-STATE-1";
+    constexpr std::string_view magic = "GA2-WORLD-STATE-2";
     std::fstream file(path, std::ios::binary | (load ? std::ios::in : std::ios::out | std::ios::trunc));
     auto bytes = [&](char* data, std::size_t size) {
         if (load) file.read(data, size);
@@ -53,7 +53,8 @@ void checkpoint(Machine& m, unsigned& frame, const char* path, bool load) {
     };
     std::string header(magic);
     bytes(header.data(), header.size());
-    if (header != magic) throw std::runtime_error("incompatible GA2 checkpoint");
+    const bool legacy = load && header == "GA2-WORLD-STATE-1";
+    if (header != magic && !legacy) throw std::runtime_error("incompatible GA2 checkpoint");
     checkpoint_fields(m, frame, [&](auto& value) {
         if constexpr (std::is_same_v<std::remove_reference_t<decltype(value)>, bool>) {
             unsigned char b = value ? 1 : 0;
@@ -61,9 +62,19 @@ void checkpoint(Machine& m, unsigned& frame, const char* path, bool load) {
             if (b > 1) throw std::runtime_error("invalid GA2 checkpoint flag");
             value = b != 0;
         } else {
+            if constexpr (std::is_same_v<std::remove_reference_t<decltype(value)>, std::uint64_t>) {
+                if (legacy && (&value == &m.executed || &value == &m.budget)) {
+                    std::uint32_t old{};
+                    bytes(reinterpret_cast<char*>(&old), sizeof(old));
+                    value = old;
+                    return;
+                }
+            }
             bytes(reinterpret_cast<char*>(&value), sizeof(value));
         }
     });
+    if (legacy && (m.budget < m.executed || frame > (UINT32_MAX - 11000000u) / (Machine::frame_clocks / 8)))
+        throw std::runtime_error("legacy checkpoint exceeds the old 32-bit execution budget; restore an earlier checkpoint");
     if (load && file.peek() != std::char_traits<char>::eof())
         throw std::runtime_error("unexpected data after GA2 checkpoint");
 }

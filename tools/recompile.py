@@ -18,7 +18,7 @@ GA2_EXCEPTION_CONTINUATIONS = {0x100559: 0x10055b}
 
 # Statically verified or replay-observed targets for JSR [2[R20]].
 GA2_OBJECT_CALLBACKS = (
-    0x06cec9, 0x067eed,
+    0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
     0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764, 0x101e19,
     0x101ca1, 0x064483, 0x105054, 0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
     0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b, 0x06fae6, 0x06fb78, 0x06fc7a,
@@ -139,6 +139,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # Audited PC-relative V60 branch-stub tables. Each row records the
     # instruction's base and the bounded span around it, not guessed pointers.
     audited_jumps = {
+        0x9a2a2: (0x9a2a9, 0, 0, 4),
+        0x9a1cf: (0x9a1d6, 0, 0, 4),
         0x68011: (0x68018, 0, 0, 2),
         0x600f2: (0x600f9, 0, 0, 6),
         0x7f5eb: (0x808b1, 3, 91, 6),
@@ -224,9 +226,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, 's.pc = s.pop32() & 0xffffffu;'
     if opcode in (0x6a, 0x7a):
         return (pc + take(1 if opcode == 0x6a else 2, signed=True)) & MASK, '/* relative branch */'
-    if opcode in (0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6c, 0x6d, 0x6e, 0x6f, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7c, 0x7d, 0x7e, 0x7f):
-        target = (pc + take(2 if opcode in (0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7c, 0x7d, 0x7e, 0x7f) else 1, signed=True)) & MASK
-        condition = {0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x6d: '!(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6f: '!(s.psw & 1) && !(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x72: 's.psw & 8', 0x73: '!(s.psw & 8)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)', 0x76: 's.psw & 9', 0x77: '!(s.psw & 9)', 0x78: 's.psw & 2', 0x79: '!(s.psw & 2)', 0x7c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x7d: '!(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x7e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x7f: '!(s.psw & 1) && !(((s.psw >> 1) ^ (s.psw >> 2)) & 1)'}[opcode]
+    if opcode in (0x60, 0x61, 0x70, 0x71, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6c, 0x6d, 0x6e, 0x6f, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7c, 0x7d, 0x7e, 0x7f):
+        target = (pc + take(2 if opcode in (0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7c, 0x7d, 0x7e, 0x7f) else 1, signed=True)) & MASK
+        condition = {0x60: 's.psw & 4', 0x61: '!(s.psw & 4)', 0x70: 's.psw & 4', 0x71: '!(s.psw & 4)', 0x62: 's.psw & 8', 0x63: '!(s.psw & 8)', 0x64: 's.psw & 1', 0x65: '!(s.psw & 1)', 0x66: 's.psw & 9', 0x67: '!(s.psw & 9)', 0x68: 's.psw & 2', 0x69: '!(s.psw & 2)', 0x6c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x6d: '!(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x6f: '!(s.psw & 1) && !(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x72: 's.psw & 8', 0x73: '!(s.psw & 8)', 0x74: 's.psw & 1', 0x75: '!(s.psw & 1)', 0x76: 's.psw & 9', 0x77: '!(s.psw & 9)', 0x78: 's.psw & 2', 0x79: '!(s.psw & 2)', 0x7c: '((s.psw >> 1) ^ (s.psw >> 2)) & 1', 0x7d: '!(((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x7e: '(s.psw & 1) || (((s.psw >> 1) ^ (s.psw >> 2)) & 1)', 0x7f: '!(s.psw & 1) && !(((s.psw >> 1) ^ (s.psw >> 2)) & 1)'}[opcode]
         return cursor, '', (target, condition)
     if opcode in (0x58, 0x5a):
         sub = take()
@@ -647,6 +649,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 return cursor, f's.negate_byte_at({dest}, {hx(mode - 0xe0)});'
     if opcode == 0x3b:
         flags, mode = take(), take()
+        if flags >> 5 == 1 and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.negate_half({flags & 31}, s.read16({src}));'
         if flags == 0x80 and mode < 0x80:
             src = cpp_address(mode)
             dest = cpp_address(take())
@@ -744,9 +749,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 dest = cpp_address(mode)
             elif flags == 0xa0 and mode >> 5 == 6:
                 dest = indexed_address(mode, 1)
-            elif flags == 0xa0 and mode < 0x20:
+            elif flags == 0xa0 and mode < 0x60:
                 pointer = cpp_address(mode)
-                offset = hx(take(signed=True) & 0xffffffff)
+                offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & 0xffffffff)
                 dest = f's.read32({pointer}) + {offset}'
             else:
                 raise Unsupported('SETF destination mode')
@@ -1502,6 +1507,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             base = cpp_address(take())
             dest = cpp_address(take())
             return cursor, f's.write32({dest}, s.read32({base} + 4u * s.r[{mode & 31}]));'
+        if flags == 0xc0 and mode >> 5 == 5:
+            dest = cpp_address(take())
+            reg = mode & 31
+            return cursor, f'{{ s.r[{reg}] -= 4; const auto value = s.read32(s.r[{reg}]); s.write32({dest}, value); }}'
         if flags == 0xc0 and mode >> 5 == 4:
             dest = cpp_address(take())
             return cursor, f'{{ const auto value = s.read_word_postincrement({mode & 31}); s.write32({dest}, value); }}'
@@ -1571,6 +1580,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             if mode == 0xf4 or 0xe0 <= mode <= 0xef:
                 value = take() if mode == 0xf4 else mode - 0xe0
                 dest = take()
+                if dest < 0x60:
+                    # M2=1: double displacement through a memory pointer.
+                    pointer = cpp_address(dest)
+                    offset = hx(take((1, 2, 4)[dest >> 5], signed=True) & 0xffffffff)
+                    return cursor, f's.write8(s.read32({pointer}) + {offset}, {hx(value)});'
                 if dest >> 5 == 4:
                     return cursor, f's.write8(s.r[{dest & 31}]++, {hx(value)});'
             if mode < 0x80:
@@ -1827,8 +1841,8 @@ def main():
         # MOV.A disp32[PC], 2[R20] installs an object callback. Collect
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
-        for start, end in ((0x0675b6, 0x067800), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x068500)):
+        for start, end in ((0x0672f3, 0x067800), (0x06e4ca, 0x06e800),
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x068500), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)

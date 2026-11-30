@@ -4,6 +4,12 @@ from tools import recompile as rc
 
 
 class RecompileTests(unittest.TestCase):
+    def test_cavern_extended_operands(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('09 a0 f4 2a 39 50 ce 71 00'), 0),
+                         (9, 's.write8(s.read32((s.r[25] + 0xffffce50u)) + 0x71u, 0x2au);'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('3b 20 14 46'), 0),
+                         (4, 's.negate_half(0, s.read16((s.r[20] + 0x46u)));'))
+
     def test_compare_half_register_to_immediate(self):
         self.assertEqual(rc.lift_instruction(bytes.fromhex("ba 01 f4 10 00"), 0),
                          (5, "s.compare_half_values(0x10u, s.r[1]);"))

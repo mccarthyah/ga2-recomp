@@ -104,6 +104,16 @@ int main() {
     irq.write8(0xd00007, 0xef);
     assert(irq.irq_control[7] == 1);
 
+    // Long practice routes cross the old 32-bit instruction budget.
+    irq.executed = (1ull << 32) + 1;
+    irq.budget = irq.executed + 2;
+    irq.next_vblank = irq.next_frame = 8ull * irq.executed + 1;
+    irq.irq_deadline[0] = 8ull * irq.executed;
+    irq.irq_control[6] = 0xff;
+    irq.irq_control[7] = 0;
+    assert(!irq.poll_board_interrupt());
+    assert(irq.irq_control[7] == 8 && irq.irq_deadline[0] == 0 && irq.budget > irq.executed);
+
     machine.r[0] = 0x12340001;
     machine.psw = 4;
     machine.rotate_half(0, -1);

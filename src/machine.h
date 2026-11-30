@@ -60,7 +60,7 @@ struct Machine {
     std::array<std::uint8_t, 16> irq_control{};
     std::uint32_t psw = 0x10000000;
     std::uint32_t pc = 0xfffff0;
-    std::uint32_t executed = 0;
+    std::uint64_t executed = 0;
     // Temporary timing scale: eight estimated V60 clocks per lifted operation.
     static constexpr std::uint64_t frame_clocks = 16107950 / 60;
     std::uint64_t next_vblank = frame_clocks * 224 / 262;
@@ -87,7 +87,7 @@ struct Machine {
         boot_last_exit = executed;
     }
 
-    std::uint32_t budget = 40000000;
+    std::uint64_t budget = 40000000;
     std::uint32_t unmapped_writes = 0;
     // 0xd80000-0xdfffff is the board's random-number register (MAME: machine().rand()).
     // Deterministic xorshift so input replays stay reproducible; not MAME's sequence.

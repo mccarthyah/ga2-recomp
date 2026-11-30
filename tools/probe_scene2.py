@@ -183,8 +183,14 @@ def main():
     parser.add_argument('--dark-combat', action='store_true', help='use diagonal movement and Attack after dark GO Right')
     modes = parser.add_mutually_exclusive_group()
     combat = parser.add_mutually_exclusive_group()
+    combat.add_argument('--cavern-right-attack', action='store_true', help='walk right with Attack pulses')
+    combat.add_argument('--cavern-right-magic', action='store_true', help='walk right with Magic pulses')
+    combat.add_argument('--cavern-right-jump', action='store_true', help='walk right with Jump pulses')
+    combat.add_argument('--cavern-gap', action='store_true', help='cross the broken bridge with Down + Right and Attack + Jump')
+    combat.add_argument('--cavern-bridge', action='store_true', help='advance from the chest with Up + Right and Magic pulses')
     combat.add_argument('--cavern-hold', action='store_true', help='pulse Attack + Jump without steering')
     combat.add_argument('--cavern-rally', action='store_true', help='fight in place first, then advance once the camera moves')
+    modes.add_argument('--village', type=Path, metavar='STATE', help='continue the Right branch from the village entry checkpoint')
     modes.add_argument('--stalagmites', type=Path, metavar='STATE', help='probe Right and Attack + Jump from the post-boulder checkpoint')
     modes.add_argument('--boulder-up', action='store_true', help='probe Up from a native boulder checkpoint')
     parser.add_argument('--boulder-state', type=Path, default=Path('build/scene2-boulder.state'))
@@ -194,21 +200,28 @@ def main():
     args = parser.parse_args()
     if args.dark_combat and not args.dark_go:
         parser.error('--dark-combat requires --dark-go')
-    if (args.cavern_rally or args.cavern_hold) and not args.stalagmites:
-        parser.error('--cavern-rally and --cavern-hold require --stalagmites')
+    if (args.cavern_rally or args.cavern_hold or args.cavern_bridge or args.cavern_gap or args.cavern_right_magic or args.cavern_right_jump or args.cavern_right_attack) and not args.stalagmites:
+        parser.error('cavern combat modes require --stalagmites')
     if args.frames < 1:
         parser.error('--frames must be positive')
     args.output.mkdir(parents=True, exist_ok=True)
-    if args.boulder_up or args.stalagmites:
-        checkpoint_path = args.stalagmites or args.boulder_state
-        name = 'stalagmites' if args.stalagmites else 'boulder-up'
+    if args.boulder_up or args.stalagmites or args.village:
+        checkpoint_path = args.village or args.stalagmites or args.boulder_state
+        name = 'village' if args.village else 'stalagmites' if args.stalagmites else 'boulder-up'
         native = guest(args, GA2_LOAD_STATE=str(checkpoint_path.resolve()))
         try:
             initial_scroll = None
             advance = not (args.cavern_rally or args.cavern_hold)
             for i in range(args.frames):
                 draw = i % 300 == 0 or i == args.frames - 1
-                mask = ((64 if advance else 0) | (3 if i % 18 < 7 else 0)) if args.stalagmites else 32
+                mask = ((64 if advance else 0) | (3 if i % 18 < 7 else 0)) if (args.stalagmites or args.village) else 32
+                if args.cavern_bridge:
+                    mask = 96 | (4 if i % 18 < 7 else 0)
+                elif args.cavern_gap:
+                    mask = 80 | (3 if i % 18 < 7 else 0)
+                elif args.cavern_right_magic or args.cavern_right_jump or args.cavern_right_attack:
+                    action = 4 if args.cavern_right_magic else 2 if args.cavern_right_jump else 1
+                    mask = 64 | (action if i % 18 < 7 else 0)
                 frame = native.step(LOCKS | mask | (0 if draw else 1024))
                 if frame or args.cavern_rally:
                     state = State(native.state_line)
