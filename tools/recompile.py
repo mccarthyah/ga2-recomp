@@ -18,7 +18,7 @@ GA2_EXCEPTION_CONTINUATIONS = {0x100559: 0x10055b}
 
 # Statically verified or replay-observed targets for JSR [2[R20]].
 GA2_OBJECT_CALLBACKS = (
-    0x06dad3, 0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
+    0x06dad3, 0x09b2b1, 0x09b19f, 0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
     0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764, 0x101e19,
     0x101ca1, 0x064483, 0x105054, 0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
     0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b, 0x06fae6, 0x06fb78, 0x06fc7a,
@@ -139,6 +139,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # Audited PC-relative V60 branch-stub tables. Each row records the
     # instruction's base and the bounded span around it, not guessed pointers.
     audited_jumps = {
+        0x9b341: (0x9b4c9, 0, 0, 4),
         0x6ccd0: (0x6ccd7, 0, 0, 3),
         0x6f2f4: (0x6f2fb, 0, 0, 2),
         0x6f48a: (0x6f491, 0, 0, 3),
@@ -1198,6 +1199,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.logic_byte({reg}, static_cast<std::int8_t>(s.r[{reg}]) / {mode - 0xe0});'
     if opcode == 0xa3:
         flags, mode = take(), take()
+        if flags >> 5 == 2 and mode >> 5 == 3:
+            return cursor, f's.divide_half({mode & 31}, static_cast<std::int16_t>(s.r[{flags & 31}]));'
         if flags >> 5 == 1 and mode == 0xf4:
             value = take(2, signed=True)
             return cursor, f's.divide_half({flags & 31}, {value});'
@@ -1856,7 +1859,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x06c999, 0x06ccb7)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x06c999, 0x06ccb7), (0x09af67, 0x09b30a)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)
@@ -1883,7 +1886,7 @@ def main():
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89, 0x087f70),
-            0x06d2a3: (0x06d2ae,),
+            0x06d2a3: tuple(dict.fromkeys(words(0x06d45a, 0x06d51a))),
             0x092c1d: combat_handlers,
             # MOV.W indexed from the five-entry combat handler table before CALL R0.
             0x0716f1: combat_handlers,
