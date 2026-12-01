@@ -26,6 +26,7 @@ def main():
     parser.add_argument('segments', type=segment, nargs='+', metavar='FRAMES:MASK')
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--save-state', type=Path, help='save a native checkpoint after the final input')
     parser.add_argument('--stride', type=int, default=20, help='capture an RGB frame every N input frames')
     args = parser.parse_args()
     total = sum(frames for frames, _ in args.segments)
@@ -34,7 +35,19 @@ def main():
     if not args.checkpoint.is_file():
         parser.error(f'missing checkpoint: {args.checkpoint}')
     args.output.mkdir(parents=True, exist_ok=True)
-    native = guest(args, GA2_LOAD_STATE=str(args.checkpoint.resolve()))
+    env = {'GA2_LOAD_STATE': str(args.checkpoint.resolve())}
+    if args.save_state:
+        with args.checkpoint.open('rb') as file:
+            header = file.read(21)
+        if len(header) != 21 or header[:17] != b'GA2-WORLD-STATE-2':
+            parser.error('--save-state requires a version 2 checkpoint')
+        if args.save_state.resolve() == args.checkpoint.resolve():
+            parser.error('save path must differ from the input checkpoint')
+        args.save_state.parent.mkdir(parents=True, exist_ok=True)
+        args.save_state.unlink(missing_ok=True)
+        env['GA2_SAVE_STATE'] = str(args.save_state.resolve())
+        env['GA2_SAVE_AFTER'] = str(int.from_bytes(header[17:21], 'little') + total)
+    native = guest(args, **env)
     try:
         with (args.output / 'trace.csv').open('w', newline='') as file:
             writer = csv.writer(file)
@@ -52,6 +65,8 @@ def main():
                     i += 1
     finally:
         native.close()
+    if args.save_state and not args.save_state.is_file():
+        raise RuntimeError(f'Native run did not write {args.save_state}')
     print(f'Wrote {total} input frames to {args.output / "trace.csv"}')
 
 

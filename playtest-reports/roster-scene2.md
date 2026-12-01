@@ -37,3 +37,16 @@ python3 tools/trace_checkpoint.py "$EEPROM" "$p" 4:66 146:64 --exe build/native/
 At relative frame 149, walking held scroll 335 and screen y 145. Jumping reached scroll 455 but screen y 541: a fall, not a landing. A second Jump at frames 84, 94, or 104 still left Dora absent from the platform at frame 219. Longer attempts can return to the attract sequence; those are failures, not transitions. The original Stern crossing replay also shows a fall (screen y 355 at frame 680) before later active play. A route that survives or recovers that fall must not be used as a clean-jump timing reference.
 
 Track a visible foothold and continued player control on the far side before declaring a crossing. The next useful reference is a known-good jump captured from the same ledge with no fall, rather than a longer rightward pulse train.
+
+### Verified running jump
+
+From Dora's ledge checkpoint, a short jump gets onto the upper lip. A Right double tap followed by a separate Jump (rather than pressing Right and Jump together on the second tap) enters actor state 25. In the successful replay, Dora lands (state 1, screen y 97 at relative frame 160) and walks right on the far platform. Starting the double tap ten frames earlier or later did not land.
+
+```sh
+p=build/roster-progress
+python3 tools/trace_checkpoint.py "$EEPROM" "$p/dora-ledge-village-wall.state" \
+  4:66 51:64 6:0 2:64 2:0 8:64 6:66 141:64 \
+  --exe build/native/ga2_boot --output "$p/dora-crossing" --save-state "$p/dora-far.state"
+```
+
+The 220-frame trace ends with Dora visibly on the far side. A separate 7,200-frame `--village-hold` continuation reaches active combat in the next settlement and saves `dora-far-combat.state` at frame 123481. This is not a Scene 4 clear; Goah and Trix have not replayed the running jump yet.
