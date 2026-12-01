@@ -275,3 +275,28 @@ approaches from `stair-regroup-134-64`, varying retreat distance, double-tap
 run-up, jump timing, direction, and Jump versus Attack+Jump. It did not
 verify a first landing across the gap. No new Stage 4 combination was
 verified in this pass.
+
+### Dora pair checkpoints
+
+Dora/Goah reached Stage 2 cavern combat with both named HUDs at 87300
+(`cavern-23/087300.png`). Dora/Trix advanced to the broken bridge with
+both named HUDs at 75400 (`next-2,4/075400.png`). Neither crossed the
+bridge in this pass. Use positional player count `2`, the listed physical
+pads, and load each previous output's `end.state`:
+
+| Pads | Load → output under `build/combinations/` | Options |
+| --- | --- | --- |
+| `2,3` | `boss-only-23` → `next-2,3` | `--policy aim-live --native-lane --target 79426 --target 7c275 --target 94dc5 --target 7ee5d --target 6b071 --target 8424c --target 85830 --reach 18 --frames 6500` |
+| `2,3` | `next-2,3` → `gate-2,3` | `--policy aim-live --native-lane --only-targets --target 8424c --target 85830 --target 9a5fc --target 9a5aa --target 92114 --reach 12 --cave-go --frames 6500` |
+| `2,3` | `gate-2,3` → `cavern-23` | `--policy aim-live --native-lane --target 79426 --target 7c275 --target 94dc5 --target 7ee5d --reach 18 --frames 6400` |
+| `2,4` | `cavern-24` → `next-2,4` | Same options as `next-2,3` |
+| `2,4` | `next-2,4` → `bridge-ready-24` | `--policy lane --native-lane --lane 160 --fall-y 500 --frames 104` |
+
+The Dora/Goah gate replay saw Up at 77713 and the cave's Right at 78001.
+For Dora/Trix, extending the bridge approach to 160 frames first dropped
+Trix at 75529. A 78-case Trix-only sweep from `bridge-ready-24` (Dora
+neutral, 0–24 frames of lead-in in steps of two, Right or either diagonal,
+Jump or Attack+Jump) did not find a fall-free crossing. Retain the safe
+75504 launch checkpoint. Goah/Trix moved beyond the cart and reached
+outdoor combat but did not verify a Stage 2 entry. Stage 4 coverage is
+unchanged.
