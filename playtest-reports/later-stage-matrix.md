@@ -61,3 +61,15 @@ four HUDs visible (`build/scene4-palace-next-4/182580.png`). The 2P, Dora,
 and Trix follow-ups also ran for 2600 frames without a native stop; that
 alone does not establish a scene clear. No Scene 5 entry or full clear was
 verified in this pass.
+
+The first cliff grid held Dora and Goah neutral while testing Stern from
+`cliff-ready-3/end.state`. It varied jump onset, straight/diagonal steering,
+a double-tap, release timing, and a 30-frame retreat followed by a running
+approach. None of the tested inputs got Stern past the gap without a fall.
+Some traces returned to an ordinary screen y after exceeding 1200; those
+were respawns, not landings. Keep the original three-player checkpoint.
+
+A separate 2100-frame `--policy lane --lane 272` follow-up from each
+`scene4-palace-next-{2,4,dora,trix}/end.state` completed without a native
+stop. The 2P endpoint at frame 158833 visibly retains Stern and Dora at the
+palace walkway with mounted enemies still present. This is not a clear.
