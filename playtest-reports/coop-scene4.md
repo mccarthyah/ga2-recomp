@@ -433,3 +433,69 @@ repeat its aim options for 1800 frames for `ship-23`, or 2600 frames for
 All named HUDs and avatars were visible; the independent pad checks used
 the same Left/Down and pulsed Attack sequence as above. Stage 4 entry is
 now verified for **10 of 15** combinations. Neither route tested a clear.
+
+### Remaining-roster fork and cart follow-ups
+
+Dora/Trix tried the **Right fork** instead of continuing to retry the
+broken bridge. Starting from `long-2,4/end.state`, repeat the `boss-2,4`
+options with only 5965 frames (`fork-before-24`), then switch off
+`--cave-go`. Chain these segments with `--pads 2,4`:
+
+| Output | Options |
+| --- | --- |
+| `right-fork-24` | `aim-live`, native lane, targets `829b8 6ce94 6cf1f 7c275 7ee5d`, reach 18, 7500 frames |
+| `settlement-24` | `aim-live`, native lane, targets `7c275 79426 71487 94dc5 92114`, reach 18, 8000 frames |
+| `wall-24` | `forward --direction 80 --action 2`, 3500 frames |
+| `trees-24` | `aim-live`, native lane, targets `7ee5d 7fef7`, reach 27, 6200 frames |
+
+The Right fork reached the settlement with both HUDs at 66465. The
+separate Up-fork Dora-only run-up grid (306 cases, with Trix neutral) did
+not yield a verified bridge crossing.
+
+Goah/Trix cleared the first boss and passed the cavern boulder with both
+HUDs at 122400 (`boulder-up-34`). Starting with `field-34/end.state`, chain
+these native replays with `--pads 3,4`:
+
+| Output | Options |
+| --- | --- |
+| `obstacle-3,4` | `aim-live`, native lane, `--only-targets --cave-go`, targets `6f780 6cf1f 6ce94 8424c 85830`, reach 12, 5800 frames |
+| `pull-34` | `aim-live`, native lane, `--cave-go`, targets `6efa9 6ee58 6ed64 8424c 85830`, reach 15, 7800 frames |
+| `pull-lane-34` | `lane --native-lane --lane 216 --cave-go`, 4800 frames |
+| `finalboss-34` | `aim-live`, native lane, `--only-targets --cave-go`, targets `8424c 85830 92114`, reach 16, 7500 frames |
+| `cavern-34` | `aim-live`, native lane, targets `79426 7c275 94dc5 7ee5d`, reach 18, 9000 frames |
+| `boulder-up-34` | `up-quiet`, 3200 frames |
+| `lit-34` | `aim-live`, native lane, targets `7ee5d 79426 7c275`, reach 18, 5300 frames |
+
+The first boss replay detected cave GO Up at 107237 and GO Right at 108029.
+
+Dora/Trix then regrouped on the far side of the forest gap and reached
+festival combat at **103362** with both HUDs (`festival-24/103362.png`).
+Trix advanced after a fall; Dora rejoined with Start. From `trees-24`,
+chain the following with `--pads 2,4`:
+
+| Output | Options |
+| --- | --- |
+| `forest-lane-24` | `lane --native-lane --lane 265`, 1700 frames |
+| `trees-live-24` | `aim-live`, native lane, target `7ee5d`, reach 30, 4000 frames |
+| `stairs-24` | Segments `4:66 70:64 6:0 2:64 2:0 8:96 6:98 56:96` |
+| `stair-regroup-24` | Segments `12:0,66 25:0,64 12:0,66 20:0` |
+| `forest-gap-24-12` | Segments `12:32 7:66,64 12:64 7:64,66 175:64` |
+| `forest-rejoin-24` | Segments `8:256,1 25:0,1 8:256,1 420:65` |
+| `forest-exit-24` | `aim-live`, native lane, targets `7ee5d 829b8 6ce94 6cf1f 7c275`, reach 18, 6400 frames |
+| `festival-24` | `aim-live`, native lane, targets `79426 7c275 92114 6cf1f 6ce94`, reach 18, 6200 frames |
+
+Goah/Trix also got both players past the broken bridge through an arcade
+continue. From `lit-34`, run `--policy lane --native-lane --lane 163
+--frames 1100` (`bridge-prep-34`), then `8:1,256 24:1,0 8:1,256 200:65`
+(`bridge-rejoin-34`). Follow with `aim-live` plus native lane, targets
+`79426 7ee5d 7c275 829b8 8146c 6cec9 7eb39`, reach 18, 6200 frames
+(`ice-fight-34`), then `forward --direction 80 --action 2`, 2500 frames
+(`ice-down-34`). Both avatars are visible at the ice steps at 137740.
+
+Stern/Goah cleared the cart and first boss, saw GO Up at 98885 and the
+cave's GO Right at 99701 (`finalboss-13`), and fought in the cavern with
+both HUDs at 110680 (`cavern-13/110680.png`). The latest `ground-cavern-13`
+checkpoint is at the boulder approach. Stern/Dora/Trix cleared the cart
+and reached the first-stage fork area; no cavern entry was verified.
+Stern/Trix is still blocked near the cart approach. No new Stage 4 entry
+was verified in this pass (coverage remains 10 of 15).
