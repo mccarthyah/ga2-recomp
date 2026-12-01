@@ -769,6 +769,13 @@ struct Machine {
         psw = (psw & ~7u) | word_sz(value);
     }
 
+    void remainder_unsigned_byte(unsigned dest, std::uint8_t divisor) {
+        auto value = static_cast<std::uint8_t>(r[dest]);
+        if (divisor) value %= divisor;
+        r[dest] = (r[dest] & ~0xffu) | value;
+        psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 6) & 2u);
+    }
+
     void and_word_at(std::uint32_t dest, std::uint32_t source) {
         const auto value = read32(dest) & source;
         write32(dest, value);

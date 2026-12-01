@@ -189,6 +189,9 @@ class RecompileTests(unittest.TestCase):
             ('b2 60 82', 's.xor_half_postincrement(0, 2);'),
             ('ab 20 f4 ff', 's.shift_half(0, -1);'),
             ('a4 80 f4 ff 00 ff 00 6a', 's.and_word_at(s.r[10], 0xff00ffu);'),
+            ('1d 80 f4 f1 00 14 16', 's.write32((s.r[20] + 0x16u), 0xf1u);'),
+            ('f2 34 60 ff', 's.test_half(s.read16((s.r[20] + 0xffffff60u)));'),
+            ('51 21 e3', 's.remainder_unsigned_byte(1, 3);'),
             ('8c 41 8a', 's.or_word_postincrement(1, 10);'),
             ('09 22 6d', 's.set_byte(2, s.read8(s.r[13]));'),
         )

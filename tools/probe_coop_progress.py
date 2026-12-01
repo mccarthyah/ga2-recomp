@@ -57,7 +57,7 @@ def lane_input(state, player, frame, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
-    parser.add_argument('players', type=int, choices=(2, 3, 4))
+    parser.add_argument('players', type=int, choices=(1, 2, 3, 4))
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int, default=16000)
     parser.add_argument('--output', type=Path, required=True)
