@@ -182,3 +182,40 @@ The RGB capture at 71100 confirms all three named HUDs in the cavern.
 From there `--policy aim-live --target 79426 --target 7ee5d --target 7c275
 --reach 18 --frames 4600` reached active cavern combat at frame 75700
 (`cavern-fight-234/075700.png`), still with all three HUDs.
+
+### Stage 2 terrain steering and platforming checkpoints
+
+Extend `--native-lane` to aim policies as well: elevated terrain can put the
+shadow's depth on the opposite side of the target from the avatar's true
+lane. On the settlement trace (avatar lane 128, shadow depth 315, enemy lane
+151), the old aim moved Up; native aim moved Down. Checked the correction
+for both P1 and the noncontiguous physical P3. Existing aim recipes retain
+their original behavior unless `--native-lane` is specified.
+
+For both parties, chain the following checkpoint segments (use the same
+physical pad list as before). Aim rows with `native` use `--native-lane`.
+Targets listed are additional `--target` entries; reach defaults to 24
+unless specified.
+
+| Pads | Load directory → output directory (under `build/combinations/`) | Options |
+| --- | --- | --- |
+| `1,3,4` | `native-lane-134` → `ground-aim-134` | `aim-live`, native, reach 18, targets `92114 79426 7c275 94dc5 71487`, 5800 frames |
+| `1,3,4` | `ground-aim-134` → `settlement-forward-134` | `forward --action 3`, 3200 frames |
+| `1,3,4` | `settlement-forward-134` → `wall-134-80` | `forward --direction 80 --action 2`, 2100 frames |
+| `1,3,4` | `wall-134-80` → `trees-134` | `aim-live`, native, reach 18, target `7fef7`, 4000 frames |
+| `1,3,4` | `trees-134` → `forest-lane-134` | `lane --native-lane --lane 265`, 1600 frames |
+| `1,3,4` | `forest-lane-134` → `trees-live-134` | `aim-live`, native, reach 30, target `7ee5d`, 3400 frames |
+| `2,3,4` | `cavern-fight-234` → `ground-aim-234` | same aim options as `ground-aim-134`, 5800 frames |
+| `2,3,4` | `ground-aim-234` → `dark-forward-234` | `forward --action 4`, 3700 frames |
+| `2,3,4` | `dark-forward-234` → `dark-aim-234` | `aim-live`, native, reach 17, targets `7c275 6b071 79426`, 4500 frames |
+| `2,3,4` | `dark-aim-234` → `lit-234` | `aim-live`, native, reach 18, targets `7ee5d 79426 7c275`, 5000 frames |
+| `2,3,4` | `lit-234` → `stalagmites-234` | `lane --native-lane --lane 216`, 2700 frames |
+| `2,3,4` | `stalagmites-234` → `bridge-safe-234` | `lane --native-lane --lane 163`, 170 frames |
+
+Stern/Goah/Trix crossed the settlement wall at 92920 and reached the forest
+ledge at 101920 with all three HUDs. A shared dash-and-jump follow-up lost
+Stern at the ledge; keep `trees-live-134/end.state`. Dora/Goah/Trix passed
+from the dark to the lit cavern and reached the broken bridge at 97570
+with all three HUDs. A 925-frame bridge approach fell and respawned; keep
+`bridge-safe-234/end.state` instead. Neither route has a verified gap
+crossing or Scene 4 entry in this pass.

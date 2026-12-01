@@ -23,12 +23,25 @@ def pad_segment(value):
         raise argparse.ArgumentTypeError('expected positive FRAMES:MASK[,MASK...] with 8-bit masks') from exc
 
 
-def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), only=False):
+def avatar_lane(state, player, fallback):
+    """Read ground depth, not the shadow depth biased by terrain elevation."""
+    if state is None:
+        return fallback
+    if player == 0:
+        return state.lane
+    avatar = state.objs.get(2 * player)
+    return avatar[3] if avatar else fallback
+
+
+def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), only=False,
+        native_lane=False):
     """Steer each joined pad from its own actor, not P1's position."""
     actor = state.objs.get(1 + 2 * player) if state else None
     if actor is None:
         return 64
     _, x, _, lane, _ = actor
+    if native_lane:
+        lane = avatar_lane(state, player, lane)
     foes = [(ex, el) for slot, (handler, ex, _, el, status) in state.objs.items()
             if slot >= 8 and handler in (extra if only else (0x72880, 0x7660e, 0x86fe6, 0x8424c, 0x85830) + extra)
             and status not in ((22, 49) if live else (22,))
@@ -48,12 +61,9 @@ def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), onl
 
 def lane_input(state, player, frame, target, *, native_lane=False):
     actor = state.objs.get(1 + 2 * player) if state else None
-    if native_lane and state:
-        # Shadow depth includes a terrain-height term on raised stages.
-        avatar = state.objs.get(2 * player)
-        lane = state.lane if player == 0 else avatar[3] if avatar else target
-    else:
-        lane = actor[3] + 5 if actor else target
+    lane = actor[3] + 5 if actor else target
+    if native_lane:
+        lane = avatar_lane(state, player, lane)
     phase = frame + 4 * player
     return (64 | (32 if lane > target + 4 else 16 if lane < target - 4 else 0)
             | (4 if (frame + 47 * player) % 300 < 6 else 3 if phase % 24 < 6 else 0))
@@ -75,7 +85,7 @@ def main():
     parser.add_argument('--only-targets', action='store_true', help='aim exclusively at the supplied handlers')
     parser.add_argument('--lane', type=int, default=216)
     parser.add_argument('--native-lane', action='store_true',
-                        help='with lane policy, use avatar ground depth instead of shadow depth')
+                        help='with lane or aim policies, use avatar ground depth instead of shadow depth')
     parser.add_argument('--center-x', type=int, help='center pads within eight pixels of this x before Up')
     parser.add_argument('--trace-actors', action='store_true', help='print per-pad positions at RGB samples')
     parser.add_argument('--stride', type=int, default=900)
@@ -93,8 +103,8 @@ def main():
     slots = tuple(p - 1 for p in pads_one)
     if args.frames < 1 or args.stride < 1:
         parser.error('--frames and --stride must be positive')
-    if args.native_lane and (args.policy != 'lane' or args.segment):
-        parser.error('--native-lane requires --policy lane without --segment')
+    if args.native_lane and (args.policy not in ('lane', 'aim', 'aim-wide', 'aim-live') or args.segment):
+        parser.error('--native-lane requires a lane or aim policy without --segment')
     if args.cave_go and (not args.load or args.segment):
         parser.error('--cave-go requires --load and cannot override --segment')
     if args.segment:
@@ -147,7 +157,7 @@ def main():
                 elif aimed:
                     pads = tuple(aim(state, p, i, wide=args.policy == 'aim-wide',
                                      live=args.policy == 'aim-live', reach=args.reach, extra=tuple(args.target),
-                                     only=args.only_targets) for p in slots)
+                                     only=args.only_targets, native_lane=args.native_lane) for p in slots)
                 elif args.policy == 'up-quiet':
                     pads = (32,) * args.players
                 elif args.policy == 'lane':
@@ -201,13 +211,13 @@ def main():
                     save_png(root / f'{offset+i+1:06d}.png', f'P6\n{w} 224\n255\n'.encode() + rgb)
                     lead = state.objs.get(1 + 2 * slots[0])
                     position = (f'x={state.x} lane={state.lane}' if slots[0] == 0 else
-                                f'pad{pads_one[0]} x={lead[1]} lane={lead[3]}' if lead else
+                                f'pad{pads_one[0]} x={lead[1]} lane={avatar_lane(state, slots[0], lead[3])}' if lead else
                                 f'pad{pads_one[0]} position unavailable')
                     print(f'{args.players}P {offset+i+1}: {position} '
                           f'scroll={state.scroll} actors={actors} GO={go}', flush=True)
                     if args.trace_actors:
                         positions = {p: state.objs[2 * p - 1][1:4] for p in actors}
-                        print(f'  screen x/y and lane: {positions}', flush=True)
+                        print(f'  shadow screen x/y and depth: {positions}', flush=True)
     finally:
         g.close()
     if not save.is_file():
