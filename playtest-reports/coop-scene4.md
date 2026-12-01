@@ -333,3 +333,35 @@ historical Stern/Dora/Goah `12/18/35` replay also shows Stern and Dora
 falling during that short segment; its matching ending image alone does
 not establish a fall-free jump. The later Scene 4 checkpoint still
 verifies that full party in active play.
+
+### Eighth roster verified in playable Scene 4
+
+Dora/Goah/Trix (`--pads 2,3,4`, player count `3`) exited the treasure
+cavern into the banner battlefield, cleared the courtyard and tavern, and
+reached the Scene 4 waterfront at 167475. The replay below continued into
+active ship combat with all three HUDs at **168276**
+(`build/combinations/scene4-234/168276.png`). It left a full-party save at
+169275. This route uses the bridge continues documented above.
+
+Starting from `treasure-234/end.state`, chain the following output
+checkpoints under `build/combinations/`. Aim rows use `--policy aim-live
+--native-lane`; the listed addresses are `--target` arguments.
+
+| Output | Options |
+| --- | --- |
+| `treasure-push-234-80` | `--policy forward --direction 80 --action 1 --frames 3000` |
+| `barrels-234` | Aim, targets `6519f 673f3 9a14b 6cf1f 6cec9 8168f`, reach 18, 5400 frames |
+| `market-234` | Aim, targets `79426 7c275 92114 8424c 85830`, reach 20, 6400 frames |
+| `court-entry-234` | `--policy center-up --center-x 182 --frames 1450` |
+| `court-fight-234` | Aim, targets `8424c 85830 6efa9 6ee58 6ed64 92114`, reach 17, 8500 frames |
+| `court-push-234` | `--policy forward --direction 80 --action 3 --frames 3700` |
+| `court-live-234` | Aim, `--only-targets`, targets `72880 7660e 8424c 85830`, reach 20, 6200 frames |
+| `tavern-234` | Aim, targets `86fe6 86ca7`, reach 16, 6800 frames |
+| `tavern-green-234` | Aim, `--only-targets`, targets `8a4e1 85830 8424c 86fe6`, reach 18, 7200 frames |
+| `scene4-234` | Aim, targets `8168f 97bda`, reach 20, 1800 frames |
+
+From the final checkpoint, the same 220-frame single-pad comparison used
+above independently changed the respective avatar's position/depth versus
+neutral on 142/220 samples for Dora, 214/220 for Goah, and 142/220 for Trix.
+This brings verified playable Scene 4 coverage to **8 of 15** unordered
+character combinations. No Scene 4 clear was tested here.
