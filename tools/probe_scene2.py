@@ -174,6 +174,20 @@ def follow_dark_go(args, path):
             width, pixels = last
             save_png(args.output / 'dark-go-final.png', f'P6\n{width} 224\n255\n'.encode() + pixels)
 
+
+def courtyard_boss_input(frame, state, armored_pair=False):
+    """Line up with the armored boss and close into jumping-attack range."""
+    handler = 0x85830 if armored_pair else 0x8424c
+    candidates = [v for v in state.objs.values() if v[0] == handler and v[-1] != 22] if state else []
+    boss = min(candidates, key=lambda v: abs(v[1] - state.x) + abs(v[3] - state.lane), default=None)
+    move = 96
+    if boss:
+        dx, lane_delta = boss[1] - state.x, boss[3] - state.lane
+        move = (32 if lane_delta < -5 else 16 if lane_delta > 5 else 0)
+        if abs(dx) > 20 or (frame % 24 < 3 and abs(dx) > 5):
+            move |= 64 if dx > 0 else 128
+    return move | (3 if frame % 24 < 8 else 0)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
@@ -190,6 +204,8 @@ def main():
     combat.add_argument('--cavern-bridge', action='store_true', help='advance from the chest with Up + Right and Magic pulses')
     combat.add_argument('--cavern-hold', action='store_true', help='pulse Attack + Jump without steering')
     combat.add_argument('--cavern-rally', action='store_true', help='fight in place first, then advance once the camera moves')
+    parser.add_argument('--armored-pair', action='store_true', help='target the two armored enemies after the courtyard')
+    parser.add_argument('--courtyard-boss', action='store_true', help='use position-guided jumping attacks against the armored courtyard boss')
     parser.add_argument('--village-exit', action='store_true', help='alternate rightward and stationary jumping attacks at the settlement exit')
     parser.add_argument('--village-wall-cross', action='store_true', help='jump right from the wall checkpoint')
     parser.add_argument('--village-wall', action='store_true', help='jump onto the village wall, then fight while moving to the lower lane')
@@ -207,7 +223,7 @@ def main():
         parser.error('--dark-combat requires --dark-go')
     if (args.cavern_rally or args.cavern_hold or args.cavern_bridge or args.cavern_gap or args.cavern_right_magic or args.cavern_right_jump or args.cavern_right_attack) and not args.stalagmites:
         parser.error('cavern combat modes require --stalagmites')
-    if (args.mushroom_jump or args.village_hold or args.village_wall or args.village_wall_cross or args.village_exit) and not args.village:
+    if (args.mushroom_jump or args.village_hold or args.village_wall or args.village_wall_cross or args.village_exit or args.courtyard_boss or args.armored_pair) and not args.village:
         parser.error('village movement modes require --village')
     if args.frames < 1:
         parser.error('--frames must be positive')
@@ -218,10 +234,13 @@ def main():
         native = guest(args, GA2_LOAD_STATE=str(checkpoint_path.resolve()))
         try:
             initial_scroll = None
+            state = None
             advance = not (args.cavern_rally or args.cavern_hold or args.mushroom_jump or args.village_hold)
             for i in range(args.frames):
                 draw = i % 300 == 0 or i == args.frames - 1
                 mask = ((64 if advance else 0) | (3 if i % 18 < 7 else 0)) if (args.stalagmites or args.village) else 32
+                if args.courtyard_boss or args.armored_pair:
+                    mask = courtyard_boss_input(i, state, args.armored_pair)
                 if args.village_exit:
                     mask = (64 if i % 480 < 160 else 0) | (3 if i % 18 < 7 else 0)
                 if args.village_wall_cross:
@@ -244,7 +263,7 @@ def main():
                     action = 4 if args.cavern_right_magic else 2 if args.cavern_right_jump else 1
                     mask = 64 | (action if i % 18 < 7 else 0)
                 frame = native.step(LOCKS | mask | (0 if draw else 1024))
-                if frame or args.cavern_rally or args.mushroom_jump or args.village_wall:
+                if frame or args.cavern_rally or args.mushroom_jump or args.village_wall or args.courtyard_boss or args.armored_pair:
                     state = State(native.state_line)
                     if initial_scroll is None:
                         initial_scroll = state.scroll
