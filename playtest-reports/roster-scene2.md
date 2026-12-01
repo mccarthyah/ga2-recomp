@@ -113,3 +113,44 @@ below are frames, action mask, and reach, followed by hex actor handlers.
   The targeted mantis probe produced GO Right. From `trix-settlement.state`,
   `100:96 8:98 110:96` with `trace_checkpoint.py` put Trix on the rocks
   (`build/trix-wall.state`), but has not confirmed entry to the forest.
+
+### Goah and Trix: playable Scene 4 verified
+
+Both characters landed on the far side of the forest gap, fought through the
+settlement and banner field, and exited the tavern by rope. These are solo
+replays with the health and magic locks, not full game clears.
+
+Forest checkpoints and decisive inputs (`FRAMES:MASK`, via `trace_checkpoint.py`):
+
+- Goah: after backing left and realigning, `goah-realign.state` to
+  `goah-stair.state`: `4:66 70:64 6:0 2:64 2:0 8:96 6:98 122:96`.
+  Follow with 1100 frames of Right, steering toward lane 265 with a
+  four-unit dead zone and Attack+Jump for six of every 24 frames, to
+  `goah-high.state`. The successful gap input was
+  `4:66 81:64 6:0 2:64 2:0 8:64 6:66 111:64`.
+- Trix: from `trix-wall.state`, `95:98 120:64` reached the forest side of
+  the rocks. The tree at x339 was outside the original target window;
+  extending that probe's upper bound from 336 to 368 let Trix finish it.
+  From `trix-high-ledge.state`, the successful gap input was
+  `4:66 70:64 6:0 2:64 2:0 8:96 6:98 65:96 6:0 2:64 2:0 8:64 6:66 140:64`.
+
+For both characters, the settlement stall was resolved by targeting the
+barrels and nearby objects (`829b8 6ce94 6cf1f 7c275`, Attack+Jump, reach 12,
+2700 frames). In the courtyard, targeting chains and prisoner fixtures
+(`6efa9 6ee58 6ed64` alongside `8424c 85830`, Attack, reach 18, 3500 frames)
+opened the path to the armored pair. Goah's banner-field attack replay
+reproduced an indexed jump stop at `0x10b94f`; lifting the two ROM branch
+rows before its base allowed the same 3600-frame replay to finish.
+
+From `build/roster-progress/{goah,trix}-inner.state`, run the village
+probe with `--courtyard-boss --frames 4800`. The ending frames show the
+characters in outdoor Scene 4 combat, not merely the transition:
+
+| Character | Active checkpoint (absolute frame) | Screenshot |
+| --- | --- | --- |
+| Goah | `goah-scene4.state` (197740) | `build/goah-scene4/village-4799.png` |
+| Trix | `trix-scene4.state` (248081) | `build/trix-scene4/village-4799.png` |
+
+A separate 167-frame directional/combat trace from each ending checkpoint
+showed continued player movement and actor state changes. Scene 4 completion
+was not tested.
