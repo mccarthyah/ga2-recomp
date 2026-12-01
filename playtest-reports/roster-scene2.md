@@ -61,3 +61,15 @@ python3 tools/probe_roster_progress.py "$EEPROM" dora --exe build/native/ga2_boo
 The 14,600-frame replay uses position-guided Attack against the riders, then Magic against the shield encounter. It saves `dora-shared-field.state` at frame 138081, after the campfire/scroll sequence and in active combat in the grassy battlefield with banners. All three replay segments completed without a guest stop.
 
 Additional targeted field probes advanced to scroll 160 and reached the catapults (`dora-field-next-3-12.state`, frame 154281), but did not enter the courtyard. An alternate Attack-only trial reached an untranslated object callback (`0x11ad08`, installed at `0x11acd8`); that variant was not fixed in this pass. No new Goah or Trix clear was tested.
+
+### Dora advances through the banner field
+
+The short attack replay from `dora-field-3-12.state` reproduced the `0x11ad08` callback stop. Its installer is at `0x11acd8`; its sibling `0x11afe8` is installed at `0x11af7f`. Continuing exposed two entries before the base of the `0x108871` jump table, callbacks installed in `0x064f98..0x0651dd`, and three V60 operand/condition forms. The corrected native replay completes all 3,600 inputs.
+
+Reproduce the sequence after `--dora-settlement`, using the same EEPROM and native binary:
+
+1. Run `probe_scene2.py` with `--village dora-shared-field.state --frames 9000` (default input) and save at frame **147081**.
+2. Run `probe_roster_progress.py "$EEPROM" dora --exe build/native/ga2_boot --dora-field approach <step-1.state>`. It saves `dora-field-approach.state` at **150681**.
+3. Run the same command with `--dora-field dispatch dora-field-approach.state`. It saves `dora-field-dispatch.state` at **154281**.
+4. From the dispatch snapshot, use `probe_scene2.py --village <dispatch.state> --village-wall --frames 4800` and save at **159081**. The lane sweep reaches the field captain; plain Right stayed blocked.
+5. Run the roster probe with `--dora-field captain <step-4.state>`. It saves `dora-field-captain.state` at **162681**. Dora defeats the captain and reaches combat at the stone marketplace entrance. Neither the courtyard boss nor Scene 4 is verified for Dora yet.

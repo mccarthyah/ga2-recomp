@@ -105,6 +105,14 @@ def dora_settlement(args, start):
         offset += frames
         start = output
 
+
+# Each experiment starts at a verified native replay boundary, not at an arbitrary save.
+DORA_FIELD_PROBES = {
+    'approach': (147081, (0x72880, 0x74454, 0x7660e), 3, 12),
+    'dispatch': (150681, (0x72880, 0x7660e), 1, 38),
+    'captain': (159081, (0x86fe6,), 3, 12),
+}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
@@ -113,12 +121,24 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('build/roster-progress'))
     parser.add_argument('--reuse', action='store_true', help='reuse a compatible opening checkpoint from this probe')
     parser.add_argument('--follow-up', action='store_true', help='continue the existing 8,500-frame forward checkpoint')
+    parser.add_argument('--dora-field', nargs=2, metavar=('PROBE', 'STATE'),
+                        help='replay Dora’s approach, dispatch, or captain probe')
     parser.add_argument('--dora-settlement', type=Path, metavar='STATE',
                         help='replay Dora’s settlement exit from the frame-123481 checkpoint')
     parser.add_argument('--trix-gate', action='store_true', help='target the surviving fork enemy from Trix’s follow-up checkpoint')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     slot, opening_frames = ROSTER[args.character]
+    if args.dora_field:
+        name, filename = args.dora_field
+        path = Path(filename)
+        if args.character != 'dora' or name not in DORA_FIELD_PROBES or not path.is_file():
+            parser.error('--dora-field requires dora, a known probe, and a valid input checkpoint')
+        offset, handlers, action, reach = DORA_FIELD_PROBES[name]
+        steer = partial(target_input, handlers=handlers, action=action, reach=reach)
+        run(args, [0] * 3600, args.output / f'dora-field-{name}.state', offset, path,
+            sample=True, steer=steer)
+        return
     if args.dora_settlement:
         if args.character != 'dora' or not args.dora_settlement.is_file():
             parser.error('--dora-settlement requires dora and a valid input checkpoint')

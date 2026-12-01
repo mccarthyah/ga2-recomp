@@ -18,7 +18,7 @@ GA2_EXCEPTION_CONTINUATIONS = {0x100559: 0x10055b}
 
 # Statically verified or replay-observed targets for JSR [2[R20]].
 GA2_OBJECT_CALLBACKS = (
-    0x06dad3, 0x103c01, 0x106086, 0x08b93f, 0x074369, 0x09b2b1, 0x09b19f, 0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
+    0x06dad3, 0x11ad08, 0x11afe8, 0x103c01, 0x106086, 0x08b93f, 0x074369, 0x09b2b1, 0x09b19f, 0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
     0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764, 0x101e19,
     0x101ca1, 0x064483, 0x105054, 0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
     0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b, 0x06fae6, 0x06fb78, 0x06fc7a,
@@ -764,8 +764,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.exchange_word_at({flags}, {dest});'
     if opcode == 0x47:
         flags, cond = take(), take()
-        if cond in (0xe4, 0xe5, 0xe8, 0xe9, 0xea, 0xeb):
-            value = {0xe4: 's.psw & 1u', 0xe5: '!(s.psw & 1u)', 0xe8: '(s.psw >> 1) & 1u', 0xe9: '!(s.psw & 2u)', 0xea: '1u', 0xeb: '0u'}[cond]
+        if cond in (0xe4, 0xe5, 0xe7, 0xe8, 0xe9, 0xea, 0xeb):
+            value = {0xe4: 's.psw & 1u', 0xe5: '!(s.psw & 1u)', 0xe7: '!(s.psw & 9u)', 0xe8: '(s.psw >> 1) & 1u', 0xe9: '!(s.psw & 2u)', 0xea: '1u', 0xeb: '0u'}[cond]
             if flags >> 5 == 1:
                 return cursor, f's.set_byte({flags & 31}, {value});'
             mode = take()
@@ -798,6 +798,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.subtract_word({mode & 31}, s.r[{flags & 31}]);'
     if opcode == 0x0c:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 4:
+            return cursor, f's.r[{flags & 31}] = static_cast<std::int8_t>(s.read_byte_postincrement({mode & 31}));'
         if flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.r[{mode & 31}] = static_cast<std::int8_t>(s.r[{flags & 31}]);'
         if flags >> 5 == 1 and (mode == 0xf4 or 0xe0 <= mode <= 0xef):
@@ -856,6 +858,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.subtract_byte({flags & 31}, s.read8({src}));'
     if opcode == 0xb8:
         flags, mode = take(), take()
+        if flags == 0xc0 and mode < 0x60:
+            pointer = cpp_address(mode)
+            offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & MASK)
+            dest = cpp_address(take())
+            return cursor, f's.compare_byte(s.read8({dest}), s.read8(s.read32({pointer}) + {offset}));'
         if flags == 0xc0 and mode >> 5 == 6:
             src = indexed_address(mode, 1)
             dest = cpp_address(take())
@@ -1322,7 +1329,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x06318b: (0, 0x7a, 3, 2, 7),
             0x0632f2: (0, 0x7a, 3, 4, 7),
             0x10e793: (0, 0x7a, 3, 68, 0x1d01),
-            0x108871: (0, 0x7a, 3, 71, 0x1db2),
+            0x108871: (0, 0x7a, 3, 73, 0x1db2),
             0x10b94f: (0, 0x7a, 3, 69, 0x1c44),
             0x10ef25: (3, 0x7a, 3, 14, 0x16c2),
             0x10909d: (3, 0x7a, 3, 14, 0x16e2),
@@ -1366,7 +1373,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x8431b: 3, 0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
+            start = base - {0x108871: 6, 0x8431b: 3, 0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
@@ -1868,7 +1875,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069241, 0x0696a4), (0x06988c, 0x069a5e), (0x0743b2, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x07638b, 0x076394), (0x06e105, 0x06e323), (0x083ffd, 0x084006), (0x08563e, 0x085a13), (0x068a5c, 0x068c1d), (0x068dd0, 0x068fae), (0x086e4e, 0x086ed3), (0x08b978, 0x08b981), (0x06c999, 0x06ccb7), (0x09af67, 0x09b30a)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069241, 0x0696a4), (0x06988c, 0x069a5e), (0x0743b2, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x07638b, 0x076394), (0x06e105, 0x06e323), (0x083ffd, 0x084006), (0x08563e, 0x085a13), (0x068a5c, 0x068c1d), (0x068dd0, 0x068fae), (0x086e4e, 0x086ed3), (0x08b978, 0x08b981), (0x064f98, 0x0651dd), (0x06c999, 0x06ccb7), (0x09af67, 0x09b30a)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)

@@ -10,6 +10,15 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('3b 20 14 46'), 0),
                          (4, 's.negate_half(0, s.read16((s.r[20] + 0x46u)));'))
 
+    def test_dora_field_extended_operands(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('b8 c0 14 34 ff 14 3c'), 0),
+                         (7, 's.compare_byte(s.read8((s.r[20] + 0x3cu)), s.read8(s.read32((s.r[20] + 0x34u)) + 0xffffffu));'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('0c 62 8a'), 0),
+                         (3, 's.r[2] = static_cast<std::int8_t>(s.read_byte_postincrement(10));'))
+
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('47 80 e7 14 3d'), 0),
+                         (5, 's.write8((s.r[20] + 0x3du), !(s.psw & 9u));'))
+
     def test_compare_half_register_to_immediate(self):
         self.assertEqual(rc.lift_instruction(bytes.fromhex("ba 01 f4 10 00"), 0),
                          (5, "s.compare_half_values(0x10u, s.r[1]);"))
