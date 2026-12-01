@@ -50,3 +50,14 @@ python3 tools/trace_checkpoint.py "$EEPROM" "$p/dora-ledge-village-wall.state" \
 ```
 
 The 220-frame trace ends with Dora visibly on the far side. A separate 7,200-frame `--village-hold` continuation reaches active combat in the next settlement and saves `dora-far-combat.state` at frame 123481. This is not a Scene 4 clear; Goah and Trix have not replayed the running jump yet.
+
+### Dora exits the settlement
+
+```sh
+python3 tools/probe_roster_progress.py "$EEPROM" dora --exe build/native/ga2_boot \
+  --dora-settlement build/roster-progress/dora-far-combat.state
+```
+
+The 14,600-frame replay uses position-guided Attack against the riders, then Magic against the shield encounter. It saves `dora-shared-field.state` at frame 138081, after the campfire/scroll sequence and in active combat in the grassy battlefield with banners. All three replay segments completed without a guest stop.
+
+Additional targeted field probes advanced to scroll 160 and reached the catapults (`dora-field-next-3-12.state`, frame 154281), but did not enter the courtyard. An alternate Attack-only trial reached an untranslated object callback (`0x11ad08`, installed at `0x11acd8`); that variant was not fixed in this pass. No new Goah or Trix clear was tested.

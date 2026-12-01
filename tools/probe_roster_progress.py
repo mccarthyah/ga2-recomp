@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Save solo roster checkpoints and test Stern's forward combat input on each."""
 import argparse
+from functools import partial
 from pathlib import Path
 
 from check_scene1_clear import roster_route
@@ -74,6 +75,36 @@ def trix_gate_input(frame, state):
             move |= 64 if dx > 0 else 128
     return 6144 | move | (3 if frame % 24 < 8 else 0)
 
+
+def target_input(frame, state, *, handlers, action, reach):
+    """Align to the nearest live actor from the selected encounter."""
+    targets = (v for v in state.objs.values()
+               if v[0] in handlers and v[-1] != 22 and -24 <= v[1] <= 336) if state else ()
+    target = min(targets, key=lambda v: abs(v[1] - state.x) + abs(v[3] - state.lane), default=None)
+    move = 64
+    if target is not None:
+        dx, dl = target[1] - state.x, target[3] - state.lane
+        move = 32 if dl < -6 else 16 if dl > 6 else 0
+        if abs(dx) > reach or (frame % 30 < 4 and abs(dx) > 5):
+            move |= 64 if dx > 0 else 128
+    return 6144 | move | (action if frame % 30 < 8 else 0)
+
+
+def dora_settlement(args, start):
+    offset = 123481  # Verified checkpoint after the forest crossing and 7200-frame hold.
+    stages = (
+        ('dora-riders', 3600, (0x7c275, 0x79426), 1, 38),
+        ('dora-shield', 6000, (0x7c275, 0x79426, 0x72880, 0x8424c, 0x7660e), 4, 42),
+        ('dora-shared-field', 5000, (), 3, 0),
+    )
+    for name, frames, handlers, action, reach in stages:
+        output = args.output / f'{name}.state'
+        steer = partial(target_input, handlers=handlers, action=action, reach=reach) if handlers else None
+        masks = [6144 | 64 | (3 if i % 18 < 7 else 0) for i in range(frames)]
+        run(args, masks, output, offset, start, sample=True, steer=steer)
+        offset += frames
+        start = output
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
@@ -82,10 +113,17 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('build/roster-progress'))
     parser.add_argument('--reuse', action='store_true', help='reuse a compatible opening checkpoint from this probe')
     parser.add_argument('--follow-up', action='store_true', help='continue the existing 8,500-frame forward checkpoint')
+    parser.add_argument('--dora-settlement', type=Path, metavar='STATE',
+                        help='replay Dora’s settlement exit from the frame-123481 checkpoint')
     parser.add_argument('--trix-gate', action='store_true', help='target the surviving fork enemy from Trix’s follow-up checkpoint')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     slot, opening_frames = ROSTER[args.character]
+    if args.dora_settlement:
+        if args.character != 'dora' or not args.dora_settlement.is_file():
+            parser.error('--dora-settlement requires dora and a valid input checkpoint')
+        dora_settlement(args, args.dora_settlement)
+        return
     if args.trix_gate:
         if args.character != 'trix':
             parser.error('--trix-gate requires trix')
