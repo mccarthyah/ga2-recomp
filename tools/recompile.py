@@ -1922,7 +1922,8 @@ def main():
                 words(0x137c48, 0x137c48 + 2 * 4) + words(0x137c52, 0x137c52 + 10 * 4)
                 + words(0x137c7c, 0x137c7c + 2 * 4) + words(0x137c8e, 0x137c8e + 9 * 4)
                 + words(0x137cb4, 0x137cb4 + 3 * 4))),
-            0x139444: (0x139614, 0x139651),
+            # Game Assignments dispatch: nine menu row handlers.
+            0x139444: tuple(words(0x139544, 0x139568)),
             0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266, 0x138350, 0x138335, 0x1384b6, 0x13831a),
             0x132945: tuple(dict.fromkeys(GA2_OBJECT_CALLBACKS + tuple(object_installs))),
             # Actor animation pointers in four contiguous ROM tables.

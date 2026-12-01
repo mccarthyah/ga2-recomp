@@ -94,3 +94,37 @@ neutral. This confirms independently playable pads, not a Scene 4 clear.
 - The 4P treasure exit additionally hit `0x1053d3`. The two documented
   branch rows immediately before the indexed base are now lifted. The
   2,800-frame continuation from 122780 completed after that change.
+
+## Alternate character combinations
+
+In the 4P cabinet the physical slots are Stern (1), Dora (2), Goah (3),
+and Trix (4). `probe_coop_progress.py --pads` activates a subset; pass the
+same list when resuming. Manual `--segment` masks are in that list's order,
+but recorded inputs still have four physical columns. P1's coin and cabinet
+controls remain on the first column even when Stern is not playing.
+
+The eight previously untested combinations all have the expected named HUDs
+in native combat at frame 3201, with `Push Button` in the unused slots:
+
+| Pads | Party | Opening capture under `build/combinations/` |
+| --- | --- | --- |
+| `1,3` | Stern / Goah | `long-1,3/003201.png` |
+| `1,4` | Stern / Trix | `long-1,4/003201.png` |
+| `2,3` | Dora / Goah | `sim-2,3/003201.png` |
+| `2,4` | Dora / Trix | `sim-2,4/003201.png` |
+| `3,4` | Goah / Trix | `sim-3,4/003201.png` |
+| `1,2,4` | Stern / Dora / Trix | `long-1,2,4/003201.png` |
+| `1,3,4` | Stern / Goah / Trix | `long-1,3,4/003201.png` |
+| `2,3,4` | Dora / Goah / Trix | `sim-2,3,4/003201.png` |
+
+Reproduce any opening with `--frames 3201 --pads LIST`, positional player
+count equal to the list length, and the same EEPROM and executable as above.
+Without Stern, staggered starts left only one player active; the probe now
+pulses Start together for these parties. These openings are not Scene 4
+verification. The previously verified Scene 4 party list above is unchanged.
+
+Separate Test-menu probes exposed missing assignment callbacks at `0x139444`.
+The recompiler now lifts all nine entries from its ROM table at `0x139544`.
+Both alternate menu traces complete without the previous native stop; this
+is not gameplay verification in the separate cabinet settings. The original
+four-player opening still matches its exact RGB hash and CTest passes 4/4.

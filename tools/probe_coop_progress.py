@@ -58,6 +58,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
     parser.add_argument('players', type=int, choices=(1, 2, 3, 4))
+    parser.add_argument('--pads', type=lambda v: tuple(map(int, v.split(','))),
+                        help='active physical pads in the 4P cabinet (e.g. 1,3)')
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int, default=16000)
     parser.add_argument('--output', type=Path, required=True)
@@ -75,6 +77,11 @@ def main():
     parser.add_argument('--load', type=Path)
     parser.add_argument('--policy', choices=('practice', 'forward', 'up', 'up-quiet', 'aim', 'aim-wide', 'aim-live', 'center-up', 'lane'), default='practice')
     args = parser.parse_args()
+    pads_one = args.pads if args.pads is not None else tuple(range(1, args.players + 1))
+    if (len(pads_one) != args.players or tuple(sorted(set(pads_one))) != pads_one
+            or any(p not in range(1, 5) for p in pads_one)):
+        parser.error('--pads must list one distinct physical pad per player in ascending order')
+    slots = tuple(p - 1 for p in pads_one)
     if args.frames < 1 or args.stride < 1:
         parser.error('--frames and --stride must be positive')
     if args.segment:
@@ -108,7 +115,14 @@ def main():
         with (root / 'inputs.txt').open('w', encoding='ascii') as log:
             for i in range(args.frames):
                 if not args.load and i < 3201:
-                    pads = next(boot)[:args.players]
+                    opening = next(boot)
+                    pads = tuple(opening[p] for p in slots)
+                    # Without P1, start together: staggered Starts left only
+                    # the first requested pad active in the native opening.
+                    if slots[0] != 0 and 1400 <= i < 2400:
+                        j = i - 1400
+                        join = (256 if j % 32 < 8 else 1 if j % 32 < 16 else 0)
+                        pads = ((join if 100 <= j < 900 else 0),) * args.players
                 elif args.segment:
                     pads = next(fixed)
                     if len(pads) == 1:
@@ -119,25 +133,31 @@ def main():
                 elif aimed:
                     pads = tuple(aim(state, p, i, wide=args.policy == 'aim-wide',
                                      live=args.policy == 'aim-live', reach=args.reach, extra=tuple(args.target),
-                                     only=args.only_targets) for p in range(args.players))
+                                     only=args.only_targets) for p in slots)
                 elif args.policy == 'up-quiet':
                     pads = (32,) * args.players
                 elif args.policy == 'lane':
-                    pads = tuple(lane_input(state, p, i, args.lane) for p in range(args.players))
+                    pads = tuple(lane_input(state, p, i, args.lane) for p in slots)
                 elif args.policy == 'center-up':
                     left, right = (145, 190) if args.center_x is None else (args.center_x - 8, args.center_x + 8)
                     pads = tuple((128 if a[1] > right else 64 if a[1] < left else 32)
                                  if (a := state.objs.get(1 + 2 * p) if state else None) else 32
-                                 for p in range(args.players))
+                                 for p in slots)
                 else:
                     direction = 32 if args.policy == 'up' else args.direction
                     pads = tuple(direction | (4 if (i + 47 * p) % 300 < 6 else
-                                 3 if (i + 4 * p) % 24 < 6 else 0) for p in range(args.players))
+                                 3 if (i + 4 * p) % 24 < 6 else 0) for p in slots)
                     if args.action is not None:
                         pads = (direction | (args.action if i % 18 < 7 else 0),) * args.players
                 draw = i in (3200, args.frames - 1) or i % args.stride == 0
-                pads = (pads[0] | 6144 | (0 if draw else 1024), *pads[1:])
-                pads += (0,) * (4 - len(pads))
+                words = [0] * 4
+                for p, mask in zip(slots, pads):
+                    words[p] = mask
+                if not args.load and i < 2400:
+                    # Cabinet controls and shared coin stay on physical P1.
+                    words[0] |= opening[0] & (512 | 8192 | 16384)
+                words[0] |= 6144 | (0 if draw else 1024)
+                pads = tuple(words)
                 log.write(','.join(map(str, pads)) + '\n')
                 try:
                     frame = g.step(pads)
@@ -148,7 +168,7 @@ def main():
                 if frame:
                     w, rgb = frame
                     go = sorted({d for _, _, d in find_go_prompts(w, rgb)})
-                    actors = [p + 1 for p in range(args.players) if 1 + 2 * p in state.objs]
+                    actors = [p + 1 for p in slots if 1 + 2 * p in state.objs]
                     save_png(root / f'{offset+i+1:06d}.png', f'P6\n{w} 224\n255\n'.encode() + rgb)
                     print(f'{args.players}P {offset+i+1}: x={state.x} lane={state.lane} '
                           f'scroll={state.scroll} actors={actors} GO={go}', flush=True)
