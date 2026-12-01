@@ -128,3 +128,57 @@ The recompiler now lifts all nine entries from its ROM table at `0x139544`.
 Both alternate menu traces complete without the previous native stop; this
 is not gameplay verification in the separate cabinet settings. The original
 four-player opening still matches its exact RGB hash and CTest passes 4/4.
+
+### Visual cave steering and first alternate Scene 2 route
+
+`--cave-go` is an opt-in checkpoint mode for the fork approach. It samples
+RGB every 12 frames independently of the screenshot stride. On GO Up it
+steers all requested pads toward the background; it resumes Right on the
+high GO Right inside the cave. It does not select the Right fork itself.
+From `build/coop-3-cave/end.state`, use `--cave-go --policy forward --action 4
+--frames 3800 --stride 300`. With Stern/Dora/Goah the cues triggered at
+39201 (Up) and 40017 (Right), and frame 43000 shows all three HUDs inside the
+cavern. Repeating the first 900 frames with screenshot stride 77 produced
+the same cues and identical gameplay input words (excluding the render bit).
+
+Stern/Goah/Trix took the **Right fork** and reached the burning settlement
+with all three HUDs visible at frame 69020. Chain the following runs with
+positional player count `3`, `--pads 1,3,4`, and the same EEPROM and native
+executable. After the first row, load the preceding output's `end.state`.
+
+| Output directory under `build/combinations/` | Replay options |
+| --- | --- |
+| `long-1,3,4` | From boot, `--frames 53000` (default practice policy) |
+| `aim-1,3,4` | `--policy aim-live --target 6efa9 --target 6ee58 --target 6ed64 --target 6cf1f --target 6f780 --target 8424c --target 85830 --reach 18 --frames 5400` |
+| `return-fork-134` | `--segment 120:128` |
+| `right-fork-134` | `--policy aim-live --target 829b8 --target 6ce94 --target 6cf1f --target 7c275 --frames 7000` |
+| `mushrooms-134` | `--policy aim-live --target 7ee5d --reach 18 --frames 3500` |
+
+The surviving `7ee5d` enemy was behind the party; adding that target broke
+past the mushroom stall. No new Scene 4 combination was verified in this pass.
+
+In the settlement, the legacy lane policy directed the three players Up
+because their shadow depths included elevation (Stern's shadow reported
+315 while his avatar lane was 128). From frame 77620, `--policy lane
+--native-lane --lane 216 --frames 4200` brought Stern's avatar to lane 214
+by frame 77971. The party still stopped at scroll 128. The original lane
+policy is unchanged for existing replay recipes.
+
+Dora/Goah/Trix also cleared the first boss and took the **Up fork** without
+Stern. Use player count `3` and `--pads 2,3,4` on every row; start at boot
+and then load each prior output's `end.state`:
+
+| Output directory under `build/combinations/` | Replay options |
+| --- | --- |
+| `sim-2,3,4` | `--frames 3201` |
+| `long-2,3,4` | `--frames 49799` (default practice policy) |
+| `aim-2,3,4` | `--policy aim-live --target 6efa9 --target 6ee58 --target 6ed64 --target 8424c --target 85830 --target 9a2c3 --reach 18 --frames 5400` |
+| `cave-234` | `--cave-go --policy forward --action 4 --frames 4000` |
+| `lane-234` | `--policy lane --lane 216 --cave-go --frames 4500` |
+| `boss-234` | `--policy aim-live --only-targets --target 8424c --target 85830 --reach 18 --cave-go --frames 4200` |
+
+The final row detected GO Up at 70165 and the cave's GO Right at 70465.
+The RGB capture at 71100 confirms all three named HUDs in the cavern.
+From there `--policy aim-live --target 79426 --target 7ee5d --target 7c275
+--reach 18 --frames 4600` reached active cavern combat at frame 75700
+(`cavern-fight-234/075700.png`), still with all three HUDs.

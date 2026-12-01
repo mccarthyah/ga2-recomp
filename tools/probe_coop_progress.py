@@ -7,7 +7,7 @@ from pathlib import Path
 from probe_four_player import four_player_route
 from probe_scene2 import State, guest, save_png
 from stress_native_play import default_exe, practice_clear_route
-from find_go_prompt import find_go_prompts
+from find_go_prompt import CaveSteering, find_go_prompts
 
 
 def pad_segment(value):
@@ -46,9 +46,14 @@ def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), onl
     return move | (4 if (frame + 61 * player) % 330 < 6 else 3 if phase % 24 < 7 else 0)
 
 
-def lane_input(state, player, frame, target):
+def lane_input(state, player, frame, target, *, native_lane=False):
     actor = state.objs.get(1 + 2 * player) if state else None
-    lane = actor[3] + 5 if actor else target
+    if native_lane and state:
+        # Shadow depth includes a terrain-height term on raised stages.
+        avatar = state.objs.get(2 * player)
+        lane = state.lane if player == 0 else avatar[3] if avatar else target
+    else:
+        lane = actor[3] + 5 if actor else target
     phase = frame + 4 * player
     return (64 | (32 if lane > target + 4 else 16 if lane < target - 4 else 0)
             | (4 if (frame + 47 * player) % 300 < 6 else 3 if phase % 24 < 6 else 0))
@@ -69,11 +74,15 @@ def main():
     parser.add_argument('--target', type=lambda value: int(value, 16), action='append', default=[])
     parser.add_argument('--only-targets', action='store_true', help='aim exclusively at the supplied handlers')
     parser.add_argument('--lane', type=int, default=216)
+    parser.add_argument('--native-lane', action='store_true',
+                        help='with lane policy, use avatar ground depth instead of shadow depth')
     parser.add_argument('--center-x', type=int, help='center pads within eight pixels of this x before Up')
     parser.add_argument('--trace-actors', action='store_true', help='print per-pad positions at RGB samples')
     parser.add_argument('--stride', type=int, default=900)
     parser.add_argument('--segment', type=pad_segment, action='append',
                         help='apply FRAMES:MASK[,MASK...] from a checkpoint; repeatable')
+    parser.add_argument('--cave-go', action='store_true',
+                        help='from a cave approach checkpoint, steer all active pads on visual Up/Right GO')
     parser.add_argument('--load', type=Path)
     parser.add_argument('--policy', choices=('practice', 'forward', 'up', 'up-quiet', 'aim', 'aim-wide', 'aim-live', 'center-up', 'lane'), default='practice')
     args = parser.parse_args()
@@ -84,6 +93,10 @@ def main():
     slots = tuple(p - 1 for p in pads_one)
     if args.frames < 1 or args.stride < 1:
         parser.error('--frames and --stride must be positive')
+    if args.native_lane and (args.policy != 'lane' or args.segment):
+        parser.error('--native-lane requires --policy lane without --segment')
+    if args.cave_go and (not args.load or args.segment):
+        parser.error('--cave-go requires --load and cannot override --segment')
     if args.segment:
         if not args.load:
             parser.error('--segment requires --load')
@@ -110,6 +123,7 @@ def main():
     for _ in range(850):
         next(practice)
     aimed = args.policy in ('aim', 'aim-wide', 'aim-live')
+    steering = CaveSteering(start=0, stride=12, phase=0, follow_right=True) if args.cave_go else None
     state = None
     try:
         with (root / 'inputs.txt').open('w', encoding='ascii') as log:
@@ -137,7 +151,8 @@ def main():
                 elif args.policy == 'up-quiet':
                     pads = (32,) * args.players
                 elif args.policy == 'lane':
-                    pads = tuple(lane_input(state, p, i, args.lane) for p in slots)
+                    pads = tuple(lane_input(state, p, i, args.lane, native_lane=args.native_lane)
+                                 for p in slots)
                 elif args.policy == 'center-up':
                     left, right = (145, 190) if args.center_x is None else (args.center_x - 8, args.center_x + 8)
                     pads = tuple((128 if a[1] > right else 64 if a[1] < left else 32)
@@ -149,7 +164,11 @@ def main():
                                  3 if (i + 4 * p) % 24 < 6 else 0) for p in slots)
                     if args.action is not None:
                         pads = (direction | (args.action if i % 18 < 7 else 0),) * args.players
-                draw = i in (3200, args.frames - 1) or i % args.stride == 0
+                if steering and steering.trigger_frame is not None:
+                    pads = (steering.input(i, 0) & 255,) * args.players
+                capture = i in (3200, args.frames - 1) or i % args.stride == 0
+                sample_go = steering is not None and steering.samples(i)
+                draw = capture or sample_go
                 words = [0] * 4
                 for p, mask in zip(slots, pads):
                     words[p] = mask
@@ -167,10 +186,24 @@ def main():
                     state = State(g.state_line)
                 if frame:
                     w, rgb = frame
-                    go = sorted({d for _, _, d in find_go_prompts(w, rgb)})
+                    matches = list(find_go_prompts(w, rgb))
+                    if sample_go:
+                        before = (steering.trigger_frame, steering.right_frame)
+                        steering.observe_matches(i, matches)
+                        after = (steering.trigger_frame, steering.right_frame)
+                        for direction, old, new in zip(('up', 'right'), before, after):
+                            if old != new:
+                                print(f'Cave GO {direction}: frame {offset + new + 1}', flush=True)
+                    if not capture:
+                        continue
+                    go = sorted({d for _, _, d in matches})
                     actors = [p + 1 for p in slots if 1 + 2 * p in state.objs]
                     save_png(root / f'{offset+i+1:06d}.png', f'P6\n{w} 224\n255\n'.encode() + rgb)
-                    print(f'{args.players}P {offset+i+1}: x={state.x} lane={state.lane} '
+                    lead = state.objs.get(1 + 2 * slots[0])
+                    position = (f'x={state.x} lane={state.lane}' if slots[0] == 0 else
+                                f'pad{pads_one[0]} x={lead[1]} lane={lead[3]}' if lead else
+                                f'pad{pads_one[0]} position unavailable')
+                    print(f'{args.players}P {offset+i+1}: {position} '
                           f'scroll={state.scroll} actors={actors} GO={go}', flush=True)
                     if args.trace_actors:
                         positions = {p: state.objs[2 * p - 1][1:4] for p in actors}
