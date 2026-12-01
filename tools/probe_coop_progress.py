@@ -16,11 +16,11 @@ def pad_segment(value):
         duration, masks = value.split(':', 1)
         frames = int(duration, 0)
         pads = tuple(int(item, 0) for item in masks.split(','))
-        if frames < 1 or not 1 <= len(pads) <= 4 or any(not 0 <= m < 256 for m in pads):
+        if frames < 1 or not 1 <= len(pads) <= 4 or any(not 0 <= m < 512 for m in pads):
             raise ValueError
         return frames, pads
     except ValueError as exc:
-        raise argparse.ArgumentTypeError('expected positive FRAMES:MASK[,MASK...] with 8-bit masks') from exc
+        raise argparse.ArgumentTypeError('expected positive FRAMES:MASK[,MASK...] with 9-bit pad masks (including Start)') from exc
 
 
 def avatar_lane(state, player, fallback):

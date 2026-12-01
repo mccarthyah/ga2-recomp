@@ -300,3 +300,36 @@ Jump or Attack+Jump) did not find a fall-free crossing. Retain the safe
 75504 launch checkpoint. Goah/Trix moved beyond the cart and reached
 outdoor combat but did not verify a Stage 2 entry. Stage 4 coverage is
 unchanged.
+
+### Continue-path fix and Dora/Goah/Trix bridge recovery
+
+Goah made the far side during the 925-frame lane-163 attempt; Dora and Trix
+fell. Keeping Goah live and pulsing the other two Start buttons exposed a
+native stop at frame 100327 (`0x132945` → `0x0645a0`). The callback is
+installed by the ROM at `0x064556`. After lifting that target, the same
+input segment finished and restored both HUDs. The follow-up verified all
+three avatars in play on the far side, eventually reaching the dark
+cavern's treasure area at 118825. This is an **arcade continue**, not a
+fall-free crossing or a Stage 4 entry. The probe now accepts Start (256)
+in fixed segments; coin and global controls are still excluded.
+
+Use player count `3` and `--pads 2,3,4` throughout; each output below loads
+the preceding `end.state`:
+
+| Output under `build/combinations/` | Input/policy |
+| --- | --- |
+| `bridge-prepare-234` | From `bridge-safe-234`'s predecessor **`stalagmites-234`**, `--policy lane --native-lane --lane 163 --frames 925` |
+| `bridge-recovery-234` | `--policy forward --action 2 --frames 2000` |
+| `bridge-rejoin-234` | `--segment 8:256,1,256 --segment 24:0,1,0 --segment 8:256,1,256 --segment 60:1` |
+| `bridge-regroup-234` | `--policy aim-live --native-lane --target 7ee5d --target 92114 --target 79426 --target 7c275 --reach 18 --frames 2200` |
+| `ice-down-234` | `--policy forward --direction 80 --action 2 --frames 2500` |
+| `ice-fight-234` | `--policy aim-live --native-lane --target 829b8 --target 8146c --target 6cec9 --target 7eb39 --reach 18 --frames 4800` |
+| `ice-exit-234-96` | `--policy forward --direction 96 --action 2 --frames 3600` |
+| `treasure-234` | `--policy aim-live --native-lane --target 7c275 --target 6cf1f --target 6ce94 --reach 18 --frames 5300` |
+
+A 240-case Trix-only run-up sweep from the separate `bridge-ready-24`
+checkpoint did not verify a crossing. A frame-by-frame check of the
+historical Stern/Dora/Goah `12/18/35` replay also shows Stern and Dora
+falling during that short segment; its matching ending image alone does
+not establish a fall-free jump. The later Scene 4 checkpoint still
+verifies that full party in active play.
