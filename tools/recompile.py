@@ -139,6 +139,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # Audited PC-relative V60 branch-stub tables. Each row records the
     # instruction's base and the bounded span around it, not guessed pointers.
     audited_jumps = {
+        0x9b6b0: (0x9b6b7, 0, 0, 2),
+        0x9b55a: (0x9b561, 0, 0, 3),
         0x68720: (0x68727, 0, 0, 2),
         0x68629: (0x68630, 0, 0, 3),
         0x9a2a2: (0x9a2a9, 0, 0, 4),
@@ -1844,7 +1846,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0672f3, 0x067800), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)
