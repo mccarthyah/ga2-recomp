@@ -73,3 +73,17 @@ Reproduce the sequence after `--dora-settlement`, using the same EEPROM and nati
 3. Run the same command with `--dora-field dispatch dora-field-approach.state`. It saves `dora-field-dispatch.state` at **154281**.
 4. From the dispatch snapshot, use `probe_scene2.py --village <dispatch.state> --village-wall --frames 4800` and save at **159081**. The lane sweep reaches the field captain; plain Right stayed blocked.
 5. Run the roster probe with `--dora-field captain <step-4.state>`. It saves `dora-field-captain.state` at **162681**. Dora defeats the captain and reaches combat at the stone marketplace entrance. Neither the courtyard boss nor Scene 4 is verified for Dora yet.
+
+### Dora: playable Scene 4
+
+From `build/roster-progress/dora-inner-aim-3-12.state` (frame 196281),
+run `probe_scene2.py --village <checkpoint> --courtyard-boss --frames 4800`
+with the same EEPROM and native ROM build. The aperture at the starting
+checkpoint leads to a rope sequence, not directly to playable Scene 4.
+Idle and Right alone left Dora on the rope. The courtyard-boss input policy
+advanced the sequence and reproduced a missing object callback (`0x069d23`)
+at indirect call `0x132945`. After lifting that entry, the same replay
+showed the map (+2400), West Gate (+2700), and Dora moving and fighting
+outdoors (+3000 through +4799). The final active-combat checkpoint is
+`build/dora-rope-exit.state` (frame 201081); this verifies playability, not
+a Scene 4 clear. Screenshots are under `build/dora-rope-exit/`.
