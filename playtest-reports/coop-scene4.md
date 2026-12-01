@@ -365,3 +365,71 @@ above independently changed the respective avatar's position/depth versus
 neutral on 142/220 samples for Dora, 214/220 for Goah, and 142/220 for Trix.
 This brings verified playable Scene 4 coverage to **8 of 15** unordered
 character combinations. No Scene 4 clear was tested here.
+
+### Forest recovery and two-player battlefield entry
+
+Stern/Goah/Trix reached the far side of the Right-fork forest gap using
+falls, respawns, and Start pulses, not a fall-free jump. From
+`stair-regroup-134-64/end.state`, replay with `--pads 1,3,4`:
+
+| Output under `build/combinations/` | Repeated `--segment` arguments |
+| --- | --- |
+| `ledge-up-134` | `28:32 16:0` |
+| `forest-far-134` | `7:66,66,64 2:64 7:64,64,66 156:64` |
+| `forest-rejoin-134` | `100:0,0,65 8:256,256,65 24:0,0,65 8:256,256,65 180:65` |
+| `forest-regroup-134` | `8:256,1,1 25:0,1,1 8:256,1,1 300:65` |
+
+All three avatars and HUDs are on the far side at 103020. From there
+`--policy aim-live --native-lane --target 7ee5d --target 829b8 --target
+6ce94 --target 6cf1f --target 7c275 --reach 18 --frames 6200` first stopped
+at frame 108324 (`0x132945` → `0x083282`). The callback is installed at
+ROM address `0x083209`. After lifting it, the identical replay reached
+festival combat at 109220 with all three HUDs (`forest-exit-134`).
+
+Dora/Goah advanced from `cavern-23` to the banner battlefield at 136550 with
+both avatars and HUDs. Chain with `--pads 2,3` and player count `2`:
+
+| Output | Options |
+| --- | --- |
+| `cavern-ground-23` | `aim-live`, native lane, targets `92114 79426 7c275 94dc5 71487`, reach 18, 8000 frames |
+| `dark-forward-23` | `forward --action 4`, 3700 frames |
+| `dark-aim-23` | `aim-live`, native lane, targets `7c275 6b071 79426`, reach 17, 4500 frames |
+| `lit-23` | `aim-live`, native lane, targets `7ee5d 79426 7c275`, reach 18, 5200 frames |
+| `stalagmites-23` | `lane --native-lane --lane 216`, 2700 frames |
+| `bridge-approach-23` | `lane --native-lane --lane 163`, 950 frames |
+| `bridge-jump-23` | `forward --action 2`, 1200 frames |
+| `ice-fight-23` | `aim-live`, native lane, targets `79426 7ee5d 7c275 829b8 8146c 6cec9 7eb39`, reach 18, 5500 frames |
+| `ice-exit-23-96` | `forward --direction 96 --action 2`, 3800 frames |
+| `treasure-23` | `aim-live`, native lane, targets `7c275 6cf1f 6ce94`, reach 18, 5300 frames |
+| `treasure-push-23` | `forward --direction 80 --action 1`, 3000 frames |
+| `barrels-23` | `aim-live`, native lane, targets `6519f 673f3 9a14b 6cf1f 6cec9 8168f`, reach 18, 5400 frames |
+
+The bridge approach dropped Dora, who respawned during the jump replay;
+both were fighting on the far side at 113550. Dora/Trix remain blocked at
+the bridge: neither remained on the far side in the 1050-frame approaches
+at target lanes 155, 163, 175, and 185.
+
+Later segments reuse the `234` Stage 4 route's policies, targets, and frame
+counts, with the physical pad lists for each party:
+
+- `23`: from `barrels-23`, run `market`, `court-entry`, `court-fight`,
+  `court-push`, `court-live`, `tavern`, `tavern-green`, and `scene4` as above,
+  replacing the `234` output suffix with `23`.
+- `134`: from `forest-exit-134`, first use `--policy aim-live --native-lane
+  --target 829b8 --target 6ce94 --target 6cf1f --target 7c275 --target 94dc5
+  --reach 18 --frames 7000` to `settlement-next-134`. Then use the same
+  `234` options for `market` with **6500** frames, and reuse the succeeding
+  options, replacing the output suffix with `134`.
+
+Both parties reached playable Stage 4. From each `scene4` output above,
+repeat its aim options for 1800 frames for `ship-23`, or 2600 frames for
+`ship-134` (use `--stride 200` for the named captures).
+
+| Party | Active ship combat capture under `build/combinations/` | Pad samples different from neutral (out of 220) |
+| --- | --- | --- |
+| Dora / Goah | `ship-23/179601.png` | P2 213, P3 219 |
+| Stern / Goah / Trix | `ship-134/160970.png` | P1 217, P3 216, P4 217 |
+
+All named HUDs and avatars were visible; the independent pad checks used
+the same Left/Down and pulsed Attack sequence as above. Stage 4 entry is
+now verified for **10 of 15** combinations. Neither route tested a clear.
