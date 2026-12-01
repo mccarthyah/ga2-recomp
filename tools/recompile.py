@@ -139,6 +139,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # Audited PC-relative V60 branch-stub tables. Each row records the
     # instruction's base and the bounded span around it, not guessed pointers.
     audited_jumps = {
+        0x6ccd0: (0x6ccd7, 0, 0, 3),
+        0x6f2f4: (0x6f2fb, 0, 0, 2),
+        0x6f48a: (0x6f491, 0, 0, 3),
+        0x6f5c1: (0x6f5c8, 0, 0, 3),
+        0x6b9fa: (0x6ba01, 0, 0, 9),
         0x67a85: (0x67a8c, 0, 0, 3),
         0x67c8e: (0x67c95, 0, 0, 3),
         0x9b6b0: (0x9b6b7, 0, 0, 2),
@@ -313,6 +318,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.set_half({flags & 31}, static_cast<std::int8_t>(s.read8({src})));'
     if opcode == 0x0b:
         flags, mode = take(), take()
+        if flags >> 5 == 3 and mode >> 5 == 6:
+            src = indexed_address(mode, 1)
+            return cursor, f's.set_half({flags & 31}, s.read8({src}));'
         if flags == 0xc0 and mode >> 5 == 4:
             dest = cpp_address(take())
             return cursor, (f'{{ const auto value = s.read_byte_postincrement({mode & 31}); '
@@ -1848,7 +1856,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x06c999, 0x06ccb7)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)
