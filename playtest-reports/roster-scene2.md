@@ -21,3 +21,19 @@ Additional checkpoints can be reproduced by running `probe_scene2.py "$EEPROM" -
 | Trix | `trix-gate` | `--mushroom-jump` | 7000 | 130801 | Camera reached 480, then stopped at 432; no verified mushroom exit yet |
 
 None of these runs reached Stern's playable Scene 4 checkpoint. They cover the Right branch only; no alternate-character Up branch clear is claimed.
+
+## Forest gap: checkpoint comparison, not a scroll target
+
+Follow-up runs moved Trix past the mushrooms into the burning village and moved Dora and Goah across the stone wall into the forest. Dora's position-guided attacks cleared the nearby tree enemies (`dora-tree-3-30.state`); the existing `--village-wall` lane sweep from there reached the GO Right ledge (`dora-ledge-village-wall.state`). The ledge is not an exit marker by itself.
+
+To isolate the crossing, sample every frame from the same snapshot with walking as a control and one four-frame Jump press as the experimental input. Only the player input changes:
+
+```sh
+p=build/roster-progress/dora-ledge-village-wall.state
+python3 tools/trace_checkpoint.py "$EEPROM" "$p" 150:64 --exe build/native/ga2_boot --output build/dora-walk-control
+python3 tools/trace_checkpoint.py "$EEPROM" "$p" 4:66 146:64 --exe build/native/ga2_boot --output build/dora-jump-control
+```
+
+At relative frame 149, walking held scroll 335 and screen y 145. Jumping reached scroll 455 but screen y 541: a fall, not a landing. A second Jump at frames 84, 94, or 104 still left Dora absent from the platform at frame 219. Longer attempts can return to the attract sequence; those are failures, not transitions. The original Stern crossing replay also shows a fall (screen y 355 at frame 680) before later active play. A route that survives or recovers that fall must not be used as a clean-jump timing reference.
+
+Track a visible foothold and continued player control on the far side before declaring a crossing. The next useful reference is a known-good jump captured from the same ledge with no fall, rather than a longer rightward pulse train.
