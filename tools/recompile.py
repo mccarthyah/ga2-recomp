@@ -139,6 +139,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # Audited PC-relative V60 branch-stub tables. Each row records the
     # instruction's base and the bounded span around it, not guessed pointers.
     audited_jumps = {
+        0x68e1d: (0x68e24, 0, 0, 2),
         0x68424: (0x6842b, 0, 0, 2),
         0x6e15c: (0x6e163, 0, 0, 5),
         0x9b341: (0x9b4c9, 0, 0, 4),
@@ -1346,7 +1347,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x6ee70: (0, 0x7a, 3, 3, 0x7),
             0x6ed7d: (0, 0x7a, 3, 4, 0x7),
             0x92238: (0, 0x7a, 3, 41, 0xbf6),
-            0x8431b: (0, 0x7a, 3, 96, 0x1b31),
+            0x8431b: (0, 0x7a, 3, 97, 0x1b31),
             0x84a10: (3, 0x7a, 3, 10, 0x153e),
             0x134a4b: (0, 0x7a, 3, 8, 0x7),
             0x60547: (0, 0x7a, 3, 5, 0x7),
@@ -1359,7 +1360,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
+            start = base - {0x8431b: 3, 0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
@@ -1861,7 +1862,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x0743b2, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x07638b, 0x076394), (0x06e105, 0x06e323), (0x083ffd, 0x084006), (0x08563e, 0x085a13), (0x068a5c, 0x068c1d), (0x06c999, 0x06ccb7), (0x09af67, 0x09b30a)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x0743b2, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x07638b, 0x076394), (0x06e105, 0x06e323), (0x083ffd, 0x084006), (0x08563e, 0x085a13), (0x068a5c, 0x068c1d), (0x068dd0, 0x068fae), (0x086e4e, 0x086ed3), (0x06c999, 0x06ccb7), (0x09af67, 0x09b30a)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)
