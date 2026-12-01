@@ -18,7 +18,7 @@ GA2_EXCEPTION_CONTINUATIONS = {0x100559: 0x10055b}
 
 # Statically verified or replay-observed targets for JSR [2[R20]].
 GA2_OBJECT_CALLBACKS = (
-    0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
+    0x06dad3, 0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
     0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764, 0x101e19,
     0x101ca1, 0x064483, 0x105054, 0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
     0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b, 0x06fae6, 0x06fb78, 0x06fc7a,
@@ -139,6 +139,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     # Audited PC-relative V60 branch-stub tables. Each row records the
     # instruction's base and the bounded span around it, not guessed pointers.
     audited_jumps = {
+        0x68720: (0x68727, 0, 0, 2),
+        0x68629: (0x68630, 0, 0, 3),
         0x9a2a2: (0x9a2a9, 0, 0, 4),
         0x9a1cf: (0x9a1d6, 0, 0, 4),
         0x68011: (0x68018, 0, 0, 2),
@@ -1842,7 +1844,7 @@ def main():
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
         for start, end in ((0x0672f3, 0x067800), (0x06e4ca, 0x06e800),
-                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x068500), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9)):
+                           (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069597, 0x0696a4), (0x074429, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
                 target = pc + int.from_bytes(match[0][3:7], 'little', signed=True)

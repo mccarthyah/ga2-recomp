@@ -190,6 +190,7 @@ def main():
     combat.add_argument('--cavern-bridge', action='store_true', help='advance from the chest with Up + Right and Magic pulses')
     combat.add_argument('--cavern-hold', action='store_true', help='pulse Attack + Jump without steering')
     combat.add_argument('--cavern-rally', action='store_true', help='fight in place first, then advance once the camera moves')
+    parser.add_argument('--mushroom-jump', action='store_true', help='fight with jumping attacks, then jump right across the mushrooms')
     modes.add_argument('--village', type=Path, metavar='STATE', help='continue the Right branch from the village entry checkpoint')
     modes.add_argument('--stalagmites', type=Path, metavar='STATE', help='probe Right and Attack + Jump from the post-boulder checkpoint')
     modes.add_argument('--boulder-up', action='store_true', help='probe Up from a native boulder checkpoint')
@@ -202,6 +203,8 @@ def main():
         parser.error('--dark-combat requires --dark-go')
     if (args.cavern_rally or args.cavern_hold or args.cavern_bridge or args.cavern_gap or args.cavern_right_magic or args.cavern_right_jump or args.cavern_right_attack) and not args.stalagmites:
         parser.error('cavern combat modes require --stalagmites')
+    if args.mushroom_jump and not args.village:
+        parser.error('--mushroom-jump requires --village')
     if args.frames < 1:
         parser.error('--frames must be positive')
     args.output.mkdir(parents=True, exist_ok=True)
@@ -211,10 +214,12 @@ def main():
         native = guest(args, GA2_LOAD_STATE=str(checkpoint_path.resolve()))
         try:
             initial_scroll = None
-            advance = not (args.cavern_rally or args.cavern_hold)
+            advance = not (args.cavern_rally or args.cavern_hold or args.mushroom_jump)
             for i in range(args.frames):
                 draw = i % 300 == 0 or i == args.frames - 1
                 mask = ((64 if advance else 0) | (3 if i % 18 < 7 else 0)) if (args.stalagmites or args.village) else 32
+                if args.mushroom_jump:
+                    mask = (64 if advance else 0) | ((2 if advance else 3) if i % 18 < 7 else 0)
                 if args.cavern_bridge:
                     mask = 96 | (4 if i % 18 < 7 else 0)
                 elif args.cavern_gap:
@@ -223,11 +228,12 @@ def main():
                     action = 4 if args.cavern_right_magic else 2 if args.cavern_right_jump else 1
                     mask = 64 | (action if i % 18 < 7 else 0)
                 frame = native.step(LOCKS | mask | (0 if draw else 1024))
-                if frame or args.cavern_rally:
+                if frame or args.cavern_rally or args.mushroom_jump:
                     state = State(native.state_line)
                     if initial_scroll is None:
                         initial_scroll = state.scroll
-                    if args.cavern_rally and not advance and state.scroll >= initial_scroll + 112:
+                    if not advance and ((args.cavern_rally and state.scroll >= initial_scroll + 112)
+                                        or (args.mushroom_jump and state.scroll >= initial_scroll + 104)):
                         advance = True
                         print(f'{name} +{i}: camera advanced to {state.scroll}; moving right', flush=True)
                 if frame:
