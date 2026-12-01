@@ -210,6 +210,7 @@ def main():
     parser.add_argument('--village-exit', action='store_true', help='alternate rightward and stationary jumping attacks at the settlement exit')
     parser.add_argument('--village-wall-cross', action='store_true', help='jump right from the wall checkpoint')
     parser.add_argument('--village-wall', action='store_true', help='jump onto the village wall, then fight while moving to the lower lane')
+    parser.add_argument('--tavern-hold', action='store_true', help='pulse Attack without steering in the tavern')
     parser.add_argument('--village-hold', action='store_true', help='fight in place with Attack + Jump at the burning village')
     parser.add_argument('--mushroom-jump', action='store_true', help='fight with jumping attacks, then jump right across the mushrooms')
     modes.add_argument('--village', type=Path, metavar='STATE', help='continue the Right branch from the village entry checkpoint')
@@ -224,7 +225,7 @@ def main():
         parser.error('--dark-combat requires --dark-go')
     if (args.cavern_rally or args.cavern_hold or args.cavern_bridge or args.cavern_gap or args.cavern_right_magic or args.cavern_right_jump or args.cavern_right_attack) and not args.stalagmites:
         parser.error('cavern combat modes require --stalagmites')
-    if (args.mushroom_jump or args.village_hold or args.village_wall or args.village_wall_cross or args.village_exit or args.courtyard_boss or args.armored_pair or args.armored_pair_flank) and not args.village:
+    if (args.mushroom_jump or args.village_hold or args.village_wall or args.village_wall_cross or args.village_exit or args.courtyard_boss or args.armored_pair or args.armored_pair_flank or args.tavern_hold) and not args.village:
         parser.error('village movement modes require --village')
     if args.frames < 1:
         parser.error('--frames must be positive')
@@ -240,6 +241,8 @@ def main():
             for i in range(args.frames):
                 draw = i % 300 == 0 or i == args.frames - 1
                 mask = ((64 if advance else 0) | (3 if i % 18 < 7 else 0)) if (args.stalagmites or args.village) else 32
+                if args.tavern_hold:
+                    mask = 1 if i % 18 < 7 else 0
                 if args.armored_pair_flank:
                     mask = 16 | (1 if i % 18 < 7 else 0)
                 if args.courtyard_boss or args.armored_pair:
