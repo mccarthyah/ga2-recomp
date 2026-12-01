@@ -219,3 +219,32 @@ from the dark to the lit cavern and reached the broken bridge at 97570
 with all three HUDs. A 925-frame bridge approach fell and respawned; keep
 `bridge-safe-234/end.state` instead. Neither route has a verified gap
 crossing or Scene 4 entry in this pass.
+
+### Staggered gap attempts
+
+Stern/Goah/Trix regrouped on the upper forest lip at frame **102143** with
+all three HUDs. From `trees-live-134/end.state`, use the following segments
+with `--pads 1,3,4` (one `--segment` per item):
+
+- To `stair-step-134`: `4:66 70:64 6:0 2:64 2:0 8:96 6:98 56:96`.
+- To `stair-regroup-134-64`: `12:0,66,66 25:0,64,64 12:0,66,66 20:0`.
+  Stern stays neutral while Goah and Trix climb. The final shadow coordinates
+  are approximately (160,119), (154,131), and (163,127).
+
+From that lip, 125 dash/jump offsets (each pad 0/4/8/12/16 frames) and
+125 ordinary-jump offsets (0/3/6/9/12 frames) did not yield a full-party
+crossing without falls. Keep the regroup checkpoint rather than the grid
+endpoints.
+
+For Dora/Goah/Trix, from `bridge-safe-234`, a 240-frame lane-163 follow-up
+first dropped Dora at 97687 (shadow y=1259). Two 125-trial staggered dash
+and jump grids from earlier checkpoints (97651 at target lane 163 and
+97685 at target lane 155) did not produce a fall-free crossing. Ordinary
+end-frame positions after a respawn were rejected. No new Stage 4 entry.
+
+For checkpoint probes, `--fall-y 500` checks each selected physical pad's
+shadow every frame, reports the first pad and absolute frame at or below
+the cutoff, and exits nonzero without publishing an end checkpoint. This
+is a platforming heuristic, not a generic survival oracle. Replaying the
+240-frame lane-163 attempt above with the guard reproduced Dora's fall and
+left no `end.state`.

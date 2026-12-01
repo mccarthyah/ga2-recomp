@@ -87,6 +87,8 @@ def main():
     parser.add_argument('--native-lane', action='store_true',
                         help='with lane or aim policies, use avatar ground depth instead of shadow depth')
     parser.add_argument('--center-x', type=int, help='center pads within eight pixels of this x before Up')
+    parser.add_argument('--fall-y', type=int,
+                        help='abort if a selected shadow reaches this screen y (platforming probes)')
     parser.add_argument('--trace-actors', action='store_true', help='print per-pad positions at RGB samples')
     parser.add_argument('--stride', type=int, default=900)
     parser.add_argument('--segment', type=pad_segment, action='append',
@@ -101,6 +103,8 @@ def main():
             or any(p not in range(1, 5) for p in pads_one)):
         parser.error('--pads must list one distinct physical pad per player in ascending order')
     slots = tuple(p - 1 for p in pads_one)
+    if args.fall_y is not None and args.fall_y <= 224:
+        parser.error('--fall-y must be below the visible screen (greater than 224)')
     if args.frames < 1 or args.stride < 1:
         parser.error('--frames and --stride must be positive')
     if args.native_lane and (args.policy not in ('lane', 'aim', 'aim-wide', 'aim-live') or args.segment):
@@ -192,8 +196,15 @@ def main():
                     frame = g.step(pads)
                 except RuntimeError as error:
                     parser.exit(1, f'{args.players}P frame {offset + i + 1}: {error}\n')
-                if frame or aimed or args.policy in ('lane', 'center-up'):
+                if frame or aimed or args.fall_y is not None or args.policy in ('lane', 'center-up'):
                     state = State(g.state_line)
+                if args.fall_y is not None:
+                    for p in slots:
+                        shadow = state.objs.get(1 + 2 * p)
+                        if shadow and shadow[2] >= args.fall_y:
+                            save.unlink(missing_ok=True)
+                            parser.exit(1, f'Frame {offset + i + 1}: pad {p + 1} '
+                                           f'shadow y={shadow[2]} reached fall cutoff {args.fall_y}\n')
                 if frame:
                     w, rgb = frame
                     matches = list(find_go_prompts(w, rgb))
