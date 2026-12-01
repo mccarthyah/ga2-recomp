@@ -87,3 +87,29 @@ showed the map (+2400), West Gate (+2700), and Dora moving and fighting
 outdoors (+3000 through +4799). The final active-combat checkpoint is
 `build/dora-rope-exit.state` (frame 201081); this verifies playability, not
 a Scene 4 clear. Screenshots are under `build/dora-rope-exit/`.
+
+### Goah and Trix: forest approach
+
+These are intermediate checkpoints, not Scene 4 verification. Targeted
+probes use `target_input` in `tools/probe_roster_progress.py`; the triples
+below are frames, action mask, and reach, followed by hex actor handlers.
+
+- Goah: from `goah-push-next.state` (116661), aim `(3600, 3, 30)` at
+  `7ee5d`, then `--village-wall` for 4800 frames. Aim `(2400, 3, 30)` at
+  `7ee5d 79426`, then `(2400, 3, 22)` at `72880 79426` to reproduce
+  `build/roster-progress/goah-ledge-clear.state` (129861). GO Right was
+  visible. The first wall approach pinned Goah at lane 304; backing left
+  restored lane control. The running-jump attempt at lane 271 did not
+  verify a landing on the far side.
+- Trix: `trix-push-next.state` is actually frame 137501. Default village
+  input for 1800 frames, then aim at the following encounters in order:
+  `(1800, 4, 42) 72880 7660e 8424c 7c275 79426`;
+  `(2400, 3, 12) 71487 7c275`; `(2400, 1, 27) 79426 7c275`;
+  `(3000, 4, 34) 79426 7c275 72880 8424c 7660e`;
+  `(2400, 3, 23) 92114`; `(2400, 3, 23) 92114 72880 7660e 8424c`;
+  `(3000, 3, 20) 7ee5d 72880 79426 7c275 92114`.
+  The rider probe exposed two omitted branch rows immediately before the
+  indexed base at `0x10e793`; after lifting them it ran all 2400 frames.
+  The targeted mantis probe produced GO Right. From `trix-settlement.state`,
+  `100:96 8:98 110:96` with `trace_checkpoint.py` put Trix on the rocks
+  (`build/trix-wall.state`), but has not confirmed entry to the forest.

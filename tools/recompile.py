@@ -1328,7 +1328,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x06326b: (0, 0x7a, 3, 13, 7),
             0x06318b: (0, 0x7a, 3, 2, 7),
             0x0632f2: (0, 0x7a, 3, 4, 7),
-            0x10e793: (0, 0x7a, 3, 68, 0x1d01),
+            0x10e793: (0, 0x7a, 3, 70, 0x1d01),
             0x108871: (0, 0x7a, 3, 73, 0x1db2),
             0x10b94f: (0, 0x7a, 3, 69, 0x1c44),
             0x10ef25: (3, 0x7a, 3, 14, 0x16c2),
@@ -1373,7 +1373,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x108871: 6, 0x8431b: 3, 0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
+            start = base - {0x10e793: 6, 0x108871: 6, 0x8431b: 3, 0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
