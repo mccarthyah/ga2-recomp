@@ -34,3 +34,30 @@ The 3P deterministic replays exposed more palace callbacks and branch
 families, REMUB, a MOVZHW immediate-to-memory form, TSTH, and the stage
 callback `0x104b7c`. After the fixes, each previously failing segment
 completed. The three instruction forms have decoder regression cases.
+
+### Cliff approach and palace follow-up
+
+The original 3P `aim-live` continuation from the balcony lost Goah between
+frames 149546 and 149666 and reached Game Over at 151105. The actor trace
+still included Goah after the fall, so it is not a survival check.
+
+The following continuation instead reaches the cliff lip at frame 150301
+with all three HUDs visible and all three characters on the upper ledge.
+Stern, Dora, and Goah are at screen x≈178/157/143 respectively. The cliff
+crossing itself is not verified. Do not continue with a shared held Right.
+With the same executable and EEPROM as the matrix, chain these runs (use
+`end.state` from each output directory as the next `--load`):
+
+| Output directory under `build/` | Starting state | Options after `--load`/`--output` |
+|---|---|---|
+| `cliff-safe-3` | `scene4-balcony-3/end.state` | `--policy aim-live --target 7d762 --target 8168f --target 97bda --target 984cb --target 79426 --target 7c275 --reach 32 --frames 1321` |
+| `cliff-regroup-3` | `cliff-safe-3/end.state` | `--segment 30:1,1,160 --segment 75:4 --segment 40:1` |
+| `cliff-fight-3` | `cliff-regroup-3/end.state` | `--policy aim-live --only-targets --target 7c275 --reach 25 --frames 490` |
+| `cliff-ready-3` | `cliff-fight-3/end.state` | `--policy aim-live --only-targets --target 7c275 --reach 25 --frames 240` |
+
+The right GO cue appeared at samples 150237 and 150262, before the lip.
+The 4P mounted-fight follow-up reached the palace at frame 182580 with all
+four HUDs visible (`build/scene4-palace-next-4/182580.png`). The 2P, Dora,
+and Trix follow-ups also ran for 2600 frames without a native stop; that
+alone does not establish a scene clear. No Scene 5 entry or full clear was
+verified in this pass.
