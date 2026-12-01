@@ -248,3 +248,30 @@ the cutoff, and exits nonzero without publishing an end checkpoint. This
 is a platforming heuristic, not a generic survival oracle. Replaying the
 240-frame lane-163 attempt above with the guard reproduced Dora's fall and
 left no `end.state`.
+
+### Two-player follow-up without Stern
+
+Dora/Trix cleared the first boss, took the Up fork and reached active
+combat in the dark cavern at frame **68900** with both named HUDs. To
+reproduce, use positional player count `2`, `--pads 2,4`, and chain the
+following checkpoints under `build/combinations/`:
+
+| Output directory | Replay options |
+| --- | --- |
+| `sim-2,4` | From boot, `--frames 3201` |
+| `long-2,4` | Default practice policy, `--frames 49799` |
+| `boss-2,4` | `--policy aim-live --native-lane --cave-go --target 6efa9 --target 6ee58 --target 6ed64 --target 8424c --target 85830 --target 9a2c3 --reach 18 --frames 9500` |
+| `cavern-24` | `--policy aim-live --native-lane --target 79426 --target 7c275 --target 94dc5 --target 7ee5d --reach 18 --frames 6400` |
+
+The boss segment detected GO Up at 58965 and the cave's GO Right at 59253.
+The equivalent boss segment with Dora/Goah needed another targeted run
+(`boss-only-23`, `--policy aim-live --native-lane --only-targets --target
+8424c --target 85830 --reach 18 --cave-go --frames 5400`). It detected Up
+at 62729 but did not verify cave entry. Goah/Trix retained both HUDs but
+was still near the cart encounter at 62500.
+
+A separate forest test held Goah/Trix neutral and tried 432 Stern-only
+approaches from `stair-regroup-134-64`, varying retreat distance, double-tap
+run-up, jump timing, direction, and Jump versus Attack+Jump. It did not
+verify a first landing across the gap. No new Stage 4 combination was
+verified in this pass.
