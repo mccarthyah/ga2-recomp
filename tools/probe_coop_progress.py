@@ -8,17 +8,29 @@ from probe_four_player import four_player_route
 from probe_scene2 import State, guest, save_png
 from stress_native_play import default_exe, practice_clear_route
 from find_go_prompt import find_go_prompts
-from trace_checkpoint import segment
 
 
-def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=()):
+def pad_segment(value):
+    """Parse FRAMES:MASK[,MASK...] with one common mask or one per pad."""
+    try:
+        duration, masks = value.split(':', 1)
+        frames = int(duration, 0)
+        pads = tuple(int(item, 0) for item in masks.split(','))
+        if frames < 1 or not 1 <= len(pads) <= 4 or any(not 0 <= m < 256 for m in pads):
+            raise ValueError
+        return frames, pads
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError('expected positive FRAMES:MASK[,MASK...] with 8-bit masks') from exc
+
+
+def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), only=False):
     """Steer each joined pad from its own actor, not P1's position."""
     actor = state.objs.get(1 + 2 * player) if state else None
     if actor is None:
         return 64
     _, x, _, lane, _ = actor
     foes = [(ex, el) for slot, (handler, ex, _, el, status) in state.objs.items()
-            if slot >= 8 and handler in (0x72880, 0x7660e, 0x86fe6, 0x8424c, 0x85830) + extra
+            if slot >= 8 and handler in (extra if only else (0x72880, 0x7660e, 0x86fe6, 0x8424c, 0x85830) + extra)
             and status not in ((22, 49) if live else (22,))
             and (
                 -80 <= ex <= 400 if wide or live else -48 <= ex <= 368
@@ -51,11 +63,15 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reach', type=int, default=24)
     parser.add_argument('--direction', type=int, choices=(16, 32, 64, 80, 96, 128), default=64)
+    parser.add_argument('--action', type=int, choices=range(8), help='override forward action with a pulse every 18 frames')
     parser.add_argument('--target', type=lambda value: int(value, 16), action='append', default=[])
+    parser.add_argument('--only-targets', action='store_true', help='aim exclusively at the supplied handlers')
     parser.add_argument('--lane', type=int, default=216)
+    parser.add_argument('--center-x', type=int, help='center pads within eight pixels of this x before Up')
+    parser.add_argument('--trace-actors', action='store_true', help='print per-pad positions at RGB samples')
     parser.add_argument('--stride', type=int, default=900)
-    parser.add_argument('--segment', type=segment, action='append',
-                        help='apply FRAMES:MASK to every joined pad from a checkpoint; repeatable')
+    parser.add_argument('--segment', type=pad_segment, action='append',
+                        help='apply FRAMES:MASK[,MASK...] from a checkpoint; repeatable')
     parser.add_argument('--load', type=Path)
     parser.add_argument('--policy', choices=('practice', 'forward', 'up', 'up-quiet', 'aim', 'aim-wide', 'aim-live', 'center-up', 'lane'), default='practice')
     args = parser.parse_args()
@@ -65,6 +81,8 @@ def main():
         if not args.load:
             parser.error('--segment requires --load')
         args.frames = sum(frames for frames, _ in args.segment)
+    if any(len(pads) not in (1, args.players) for _, pads in args.segment or ()):
+        parser.error('--segment requires one common mask or one mask per joined pad')
     fixed = chain.from_iterable(repeat(mask, frames) for frames, mask in args.segment or ())
     root = args.output
     root.mkdir(parents=True, exist_ok=True)
@@ -92,25 +110,31 @@ def main():
                 if not args.load and i < 3201:
                     pads = next(boot)[:args.players]
                 elif args.segment:
-                    pads = (next(fixed),) * args.players
+                    pads = next(fixed)
+                    if len(pads) == 1:
+                        pads *= args.players
                 elif args.policy == 'practice':
                     mask = next(practice) & 255
                     pads = (mask,) * args.players
                 elif aimed:
                     pads = tuple(aim(state, p, i, wide=args.policy == 'aim-wide',
-                                     live=args.policy == 'aim-live', reach=args.reach, extra=tuple(args.target)) for p in range(args.players))
+                                     live=args.policy == 'aim-live', reach=args.reach, extra=tuple(args.target),
+                                     only=args.only_targets) for p in range(args.players))
                 elif args.policy == 'up-quiet':
                     pads = (32,) * args.players
                 elif args.policy == 'lane':
                     pads = tuple(lane_input(state, p, i, args.lane) for p in range(args.players))
                 elif args.policy == 'center-up':
-                    pads = tuple((128 if a[1] > 190 else 64 if a[1] < 145 else 32)
+                    left, right = (145, 190) if args.center_x is None else (args.center_x - 8, args.center_x + 8)
+                    pads = tuple((128 if a[1] > right else 64 if a[1] < left else 32)
                                  if (a := state.objs.get(1 + 2 * p) if state else None) else 32
                                  for p in range(args.players))
                 else:
                     direction = 32 if args.policy == 'up' else args.direction
                     pads = tuple(direction | (4 if (i + 47 * p) % 300 < 6 else
                                  3 if (i + 4 * p) % 24 < 6 else 0) for p in range(args.players))
+                    if args.action is not None:
+                        pads = (direction | (args.action if i % 18 < 7 else 0),) * args.players
                 draw = i in (3200, args.frames - 1) or i % args.stride == 0
                 pads = (pads[0] | 6144 | (0 if draw else 1024), *pads[1:])
                 pads += (0,) * (4 - len(pads))
@@ -126,7 +150,11 @@ def main():
                     go = sorted({d for _, _, d in find_go_prompts(w, rgb)})
                     actors = [p + 1 for p in range(args.players) if 1 + 2 * p in state.objs]
                     save_png(root / f'{offset+i+1:06d}.png', f'P6\n{w} 224\n255\n'.encode() + rgb)
-                    print(f'{args.players}P {offset+i+1}: x={state.x} lane={state.lane} scroll={state.scroll} actors={actors} GO={go}', flush=True)
+                    print(f'{args.players}P {offset+i+1}: x={state.x} lane={state.lane} '
+                          f'scroll={state.scroll} actors={actors} GO={go}', flush=True)
+                    if args.trace_actors:
+                        positions = {p: state.objs[2 * p - 1][1:4] for p in actors}
+                        print(f'  screen x/y and lane: {positions}', flush=True)
     finally:
         g.close()
     if not save.is_file():

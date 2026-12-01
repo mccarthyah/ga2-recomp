@@ -1310,7 +1310,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x1338cf: (0, 0x7a, 3, 3, 7),
             0x102c49: (0, 0x7a, 3, 2, 7),
             0x0656a4: (0, 0x7a, 3, 8, 7),
-            0x1053d3: (0, 0x7a, 3, 68, 0x2012),
+            0x1053d3: (0, 0x7a, 3, 70, 0x2012),
             0x06f79c: (0, 0x7a, 3, 4, 7),
             0x105b3c: (3, 0x7a, 3, 14, 0x19fc),
             0x0729bc: (0, 0x7a, 3, 103, 0x1ff3),
@@ -1373,7 +1373,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         }[pc]
         if take() == (0xc0 | index) and take() == 0xf2:
             base = (pc + take(4, signed=True)) & MASK
-            start = base - {0x10b94f: 6, 0x10e793: 6, 0x108871: 6, 0x8431b: 3, 0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
+            start = base - {0x1053d3: 6, 0x10b94f: 6, 0x10e793: 6, 0x108871: 6, 0x8431b: 3, 0x79d8c: 99 * 3, 0x79d97: 93 * 3, 0x115886: 34 * 3, 0x95547: 31 * 3, 0x7957f: 3, 0x1329b0: 3, 0x105b3c: 9, 0x0729bc: 3, 0x076756: 3, 0x10ef25: 9, 0x10909d: 9, 0x10c0e2: 9, 0x732cc: 9, 0x076f2a: 6}.get(pc, 0)
             entries = tuple(start + stride * i for i in range(count))
             if base == pc + delta and all(rom[rom_offset(entry)] == branch for entry in entries):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
@@ -1405,7 +1405,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x1087b3, 0x10b891, 0x10e6d5, 0x10120d):
         if pc in (0x134c18, 0x10120d) and take() == 0x6a:
             return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
-                               for dest in ((0x072880, 0x07660e, 0x094dc5, 0x071487, 0x07282a, 0x0765b9, 0x092114, 0x079426, 0x079396, 0x07c1e5, 0x07c275, 0x07ee5d) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
+                               for dest in ((0x072880, 0x07660e, 0x094dc5, 0x071487, 0x07282a, 0x0765b9, 0x092114, 0x079426, 0x079396, 0x07c1e5, 0x07c275, 0x07ee5d, 0x08168f) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
         if pc in (0x134c18, 0x10120d):
             raise Unsupported("gameplay jump operand")
         if take() == 0x6a:

@@ -1,4 +1,4 @@
-# Couch co-op Scene 4 attempts
+# Couch co-op Scene 4 verification
 
 These were three independent runs from native boot, with health and magic
 practice locks. We used the 4P cabinet setting for all three and left the
@@ -6,14 +6,16 @@ unused pads neutral. This does not verify the separate 2P or 3P cabinet
 settings. RGB snapshots confirm the intended party sizes, with these joins:
 Stern/Dora, Stern/Dora/Goah, and Stern/Dora/Goah/Trix.
 
-| Party | Best verified result with the full roster | Evidence |
+## Initial bridge attempts
+
+| Party | Best verified result in the initial pass | Evidence |
 | --- | --- | --- |
 | 2P | Cleared Scene 1, entered the Up cavern, crossed the broken bridge, and reached the ice steps with both players. | `build/coop-2-gap-48/075533.png`, `build/coop-2-ice/079933.png` |
 | 3P | Cleared Scene 1 and reached the broken bridge in the Up cavern. Dora and Goah made the far side on one attempt, but Stern did not. | `build/coop-3-bridge-prepare/071020.png`, `build/coop-3-gap-25/071085.png` |
 | 4P | Cleared Scene 1 and passed the boulder with all four in active combat in the lit cavern. Later bridge attempts lost players. | `build/coop-4-up/088300.png`, `build/coop-4-gap-entry/099500.png` |
 
-No run has finished the Up route with its full party or started the outdoor
-Right route. Scene 4 has not been reached in co-op. Actor slots alone are
+At the end of the initial pass, none of the parties had finished the Up
+route. Actor slots alone are
 not a join/retention oracle: a slot can still exist in the stream after a
 fall or while the HUD is back to `Push Button`. Check HUDs and actual
 control/landings before counting progression.
@@ -47,3 +49,48 @@ For the verified 2P gap launch, start at `build/coop-2-bridge-setup/end.state`
 - 2P frame 76792 on a failed bridge attempt: callback `0x063464` at
   `0x132945`, after both players were lost. This continue-path stop was
   not fixed or used for milestone verification.
+
+## Follow-up: all party sizes reached playable Scene 4
+
+We completed the Up cavern route at each size. Its treasure exit carried the
+party into the shared banner battlefield, so this replay did not select the
+Right fork separately. Each party then cleared the courtyard, armored pair,
+and tavern and made it through West Gate to active Scene 4 combat.
+
+| Party | Absolute frame | Native checkpoint | Active combat screenshot |
+| --- | ---: | --- | --- |
+| 2P | 140033 | `build/2-exit-probe/end.state` | `build/2-exit-probe/140033.png` |
+| 3P | 132105 | `build/3-scene4/end.state` | `build/3-scene4/132105.png` |
+| 4P | 165880 | `build/4-scene4/end.state` | `build/4-scene4/165880.png` |
+
+All screenshots have the expected HUDs. For each joined pad, a 220-frame
+single-pad test (Left for 110 frames, then Down; Attack pulsed 6 of 24)
+from the same checkpoint changed that pad's avatar position relative to the
+neutral-input replay. The control captures are in `build/{2,3,4}-controls/`;
+`build/coop-scene4-control-comparison.txt` records the first differences from
+neutral. This confirms independently playable pads, not a Scene 4 clear.
+
+### Bridge and cavern regression notes
+
+- For 3P, from `build/coop-3-cross/end.state`, steer `--policy lane --lane 163`
+  for 925 frames to prepare the bridge. Start each pad's dash sequence at a
+  different offset: Stern 12, Dora 18, Goah 35. Each holds Right until its
+  offset, then uses `6:0 2:64 2:0 8:64 7:66`, then holds Right for the rest
+  of the 180-frame segment. Replaying with separate `--segment` masks
+  produced a byte-identical ending PNG at frame 71105.
+- For 4P, start from `build/4-early-gap/end.state` (96900). Align all pads in
+  the bridge approach before attempting the dash. The 1,400-frame setup used
+  Right for the first 220 frames or while scroll was below 40; otherwise
+  steer Right below world x405 or Left above x422. Correct lanes outside
+  157–165 and pulse Attack (Attack+Jump below world x365) for 7 of 24
+  frames. For the position estimate use P1's state or each secondary
+  player's primary actor and add the camera scroll. From `build/4-align.state`
+  apply the shared `10:64 6:0 2:64 2:0 8:64 7:66 145:64` sequence. All four
+  were on the far side at frame 98480.
+- All sizes hit `0x134c18 → 0x08168f` on the late cavern lane-80 replay.
+  The handler was already lifted for another entry; this patch admits it
+  at the observed bounded dispatch site. All three 3,000-frame lane replays
+  completed after the change.
+- The 4P treasure exit additionally hit `0x1053d3`. The two documented
+  branch rows immediately before the indexed base are now lifted. The
+  2,800-frame continuation from 122780 completed after that change.
