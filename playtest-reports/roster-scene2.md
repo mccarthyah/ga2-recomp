@@ -154,3 +154,43 @@ characters in outdoor Scene 4 combat, not merely the transition:
 A separate 167-frame directional/combat trace from each ending checkpoint
 showed continued player movement and actor state changes. Scene 4 completion
 was not tested.
+
+### Varied solo replays into Scene 4
+
+`tools/probe_solo_variation.py` interleaves guided progression with seeded
+5–20 frame bursts of directional, idle, attack, jump, and magic inputs. It
+writes the exact mask stream, RGB samples, and the ending checkpoint. It
+reports the first stopped frame and does not equate completion of the mask
+stream with scene entry.
+
+From `build/tavern-green.state` (Stern) and
+`build/roster-progress/{dora-green,goah-tavern,trix-tavern2}.state`, run
+8,300 frames each with seeds 11 and 47. Trix arrived at West Gate and needed
+another 1,800 frames with `--center-gate` and the same seed. Active Scene 4
+was visually verified in all eight variants: Stern on the ship, Dora and
+Goah at the waterfront, and Trix beyond West Gate. These were continuations
+of the existing runs, not new boot-to-Scene-4 replays.
+
+A separate seed-29 batch used `--locks-off --exit-steering --frames 4700`
+from `tavern-after-green.state` (Stern) and the roster checkpoints
+`dora-inner-aim-3-12.state`, `goah-inner.state`, and `trix-inner.state`.
+All four reached active combat without health and magic locks in this
+segment, though some died afterward. The starting saves came from practice
+runs, so this is not proof of an entirely locks-off route.
+
+| Character | Example seed-29 RGB frame under `build/variation-<character>-29-unlocked/` |
+| --- | --- |
+| Stern | `205743.png` |
+| Dora | `200981.png` |
+| Goah | `197640.png` |
+| Trix | `246642.png` |
+
+Stern's varied inputs exercised `0x069da3`, its four-row table at `0x069db5`,
+and callback `0x07008b`. The same 0x82dxx–0x830xx callback family appeared
+in both Stern and Goah runs; the six ROM-installed entries are now lifted
+as a batch. Goah with locks off also exercised `0x097bcd → 0x097bda` and
+the 29-row table at `0x097d01`. Replaying the affected seeds completed.
+The separate old 2P bridge-loss repro from `build/coop-2-jump/end.state`
+now completes its 1,800-frame continuation through the continue timeout
+after lifting `0x063464` and implementing its memory AND.W and
+postincrement OR.W operands. This does not verify buying back in.

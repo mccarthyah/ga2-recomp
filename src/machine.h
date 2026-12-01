@@ -761,6 +761,20 @@ struct Machine {
         psw = (psw & ~7u) | (value == 0 ? 1u : 0u) | ((value >> 30) & 2u);
     }
 
+    void or_word_postincrement(unsigned source, unsigned dest) {
+        const auto addr = r[dest];
+        const auto value = read32(addr) | r[source];
+        r[dest] += 4;
+        write32(addr, value);
+        psw = (psw & ~7u) | word_sz(value);
+    }
+
+    void and_word_at(std::uint32_t dest, std::uint32_t source) {
+        const auto value = read32(dest) & source;
+        write32(dest, value);
+        psw = (psw & ~7u) | word_sz(value);
+    }
+
     void not_word_postincrement(unsigned source, unsigned dest) {
         const auto value = ~r[source];
         store_postincrement_word_value(value, dest);

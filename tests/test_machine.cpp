@@ -7,6 +7,20 @@
 int main() {
     const std::vector<std::uint8_t> rom(0x200000);
     Machine machine(rom);
+    {
+        Machine logic(rom);
+        logic.write32(0x200500, 0x12345678);
+        logic.psw = 0x107;
+        logic.and_word_at(0x200500, 0x00ff00ff);
+        assert(logic.read32(0x200500) == 0x00340078);
+        assert(logic.psw == 0x100);
+        logic.r[1] = 0x80000000;
+        logic.r[10] = 0x200500;
+        logic.or_word_postincrement(1, 10);
+        assert(logic.read32(0x200500) == 0x80340078);
+        assert(logic.r[10] == 0x200504);
+        assert(logic.psw == 0x102);
+    }
 
     machine.r[20] = 0x20ff00;
     machine.pc = 0x60405;

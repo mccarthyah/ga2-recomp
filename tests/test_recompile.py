@@ -188,6 +188,8 @@ class RecompileTests(unittest.TestCase):
             ('2d e0 82 83', 's.copy_word_postincrement(2, 3);'),
             ('b2 60 82', 's.xor_half_postincrement(0, 2);'),
             ('ab 20 f4 ff', 's.shift_half(0, -1);'),
+            ('a4 80 f4 ff 00 ff 00 6a', 's.and_word_at(s.r[10], 0xff00ffu);'),
+            ('8c 41 8a', 's.or_word_postincrement(1, 10);'),
             ('09 22 6d', 's.set_byte(2, s.read8(s.r[13]));'),
         )
         for encoded, statement in cases:
