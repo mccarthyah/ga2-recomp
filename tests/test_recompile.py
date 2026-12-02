@@ -95,7 +95,7 @@ class RecompileTests(unittest.TestCase):
         rom[pc:] = bytes.fromhex('e8 94 02')  # JSR [R20+2]
         _, _, *edges = rc.lift_instruction(
             rom, pc, indirect_calls={pc: rc.GA2_OBJECT_CALLBACKS})
-        for target in (0x70d9c, 0x70e5c, 0x70eee, 0x70a48, 0x70c03, 0x6aeaf, 0x8bdc1, 0x8be1f):
+        for target in (0x70d9c, 0x70e5c, 0x70eee, 0x70a48, 0x70c03, 0x6aeaf, 0x8bdc1, 0x8be1f, 0x7016f, 0x702e4, 0x704d1):
             self.assertIn((target, f'(s.read32(s.r[20] + 0x2u) & 0xffffffu) == {target:#x}u'), edges)
 
         pc = 0x70da4
@@ -103,6 +103,14 @@ class RecompileTests(unittest.TestCase):
         rom[pc:] = bytes.fromhex('d7 c0 f2 07 00 00 00 7a 06 00 7a 1f 00')
         self.assertEqual(rc.lift_instruction(rom, pc)[2:],
                          ((0x70dab, 's.r[0] == 0x0u'), (0x70dae, 's.r[0] == 0x3u')))
+
+    def test_stage4_ship_transition_table(self):
+        pc = 0x70188
+        data = bytes.fromhex('d7 c0 f2 07 00 00 00 7a 12 00 7a 6b 00 7a 81 00 '
+                             '7a c7 00 7a 17 01 7a 40 01')
+        rom = bytearray(pc) + data
+        self.assertEqual(rc.lift_instruction(rom, pc)[2:],
+                         tuple((pc + 7 + i, f's.r[0] == {i:#x}u') for i in range(0, 18, 3)))
 
     def test_indexed_jump_discovery_checks_table(self):
         rom = bytearray(0x130850)
