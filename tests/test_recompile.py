@@ -104,6 +104,10 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(rom, pc)[2:],
                          ((0x70dab, 's.r[0] == 0x0u'), (0x70dae, 's.r[0] == 0x3u')))
 
+    def test_compare_byte_immediate_deferred_destination(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('b8 a0 e3 14 30 3d'), 0),
+                         (6, 's.compare_byte(s.read8(s.read32((s.r[20] + 0x30u)) + 0x3du), 3);'))
+
     def test_stage4_ship_transition_table(self):
         pc = 0x70188
         data = bytes.fromhex('d7 c0 f2 07 00 00 00 7a 12 00 7a 6b 00 7a 81 00 '
