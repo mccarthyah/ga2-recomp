@@ -27,6 +27,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Trix | [Scene 2 opening](solo/trix/scene2-opening.state) | 98001 |
 | Trix | [Mushroom approach](solo/trix/mushroom-approach.state) | 130301 |
 | Trix | [Settlement recovery](solo/trix/settlement-recovery.state) | 137001 |
+| Trix | [Forest approach](solo/trix/forest-approach.state), alive beyond the rock wall before the forest gap | 174910 |
 
 ## Resume a checkpoint
 
