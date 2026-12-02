@@ -95,7 +95,8 @@ class RecompileTests(unittest.TestCase):
         rom[pc:] = bytes.fromhex('e8 94 02')  # JSR [R20+2]
         _, _, *edges = rc.lift_instruction(
             rom, pc, indirect_calls={pc: rc.GA2_OBJECT_CALLBACKS})
-        self.assertIn((0x70d9c, '(s.read32(s.r[20] + 0x2u) & 0xffffffu) == 0x70d9cu'), edges)
+        for target in (0x70d9c, 0x70e5c, 0x70eee, 0x70a48, 0x70c03, 0x6aeaf, 0x8bdc1, 0x8be1f):
+            self.assertIn((target, f'(s.read32(s.r[20] + 0x2u) & 0xffffffu) == {target:#x}u'), edges)
 
         pc = 0x70da4
         rom = bytearray(pc + 13)
