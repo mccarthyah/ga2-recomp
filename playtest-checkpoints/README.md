@@ -57,3 +57,16 @@ python3 tools/probe_coop_progress.py ga2-settings.bin.txt 1 \
 ```
 
 For new milestones, keep one named checkpoint per distinct recovery point, add its absolute frame and what was verified to the index, and preserve the earlier good save when trying risky inputs. Keep trial states, bulk captures, and recordings out of this directory. Record actual Stage 4 clears separately with the last live roster evidence and Scene 5 title capture.
+
+## Two-player recovery points
+
+Use `tools/probe_coop_progress.py ga2-settings.bin.txt 2 --pads <pads> --load <save> --output <dir>` to continue. All six native saves were reload-tested with both assigned actors present at frame 43,508. These are early-route saves at frame 43,500, not Stage 4 clears.
+
+| Pair | Physical pads | Save |
+| --- | --- | --- |
+| Stern / Dora | `1,2` | [Early route](pairs/12/early-route.state) |
+| Stern / Goah | `1,3` | [Early route](pairs/13/early-route.state) |
+| Stern / Trix | `1,4` | [Early route](pairs/14/early-route.state) |
+| Dora / Goah | `2,3` | [Early route](pairs/23/early-route.state) |
+| Dora / Trix | `2,4` | [Early route](pairs/24/early-route.state) |
+| Goah / Trix | `3,4` | [Early route](pairs/34/early-route.state) |
