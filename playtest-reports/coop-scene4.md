@@ -683,3 +683,9 @@ From `gap-a-14` use physical pads `1,4`. All `aim-live` rows use native lane:
 | `court-up-alt-14` | `center-up --center-x 182`, 1450 frames, after reaching the Up cue |
 | `court-boss-alt-14` | Same options as `court-fight-124`, 8500 frames |
 | `court-push-alt-14`, `court-live-alt-14`, `tavern-alt-14`, `tavern-up-alt-14`, `ship-alt-14` | Same options as the last five Stern/Goah rows |
+
+## Stage 4 completion follow-up
+
+All 15 rosters were replayed into Stage 4 with practice locks. **No roster has a verified clear.** The furthest verified run (Stern, Dora, Goah) crossed the cliff gap, entered the inner castle, and defeated the visible armored boss. [Frame 161131](evidence/scene4-stern-dora-goah-inner-pit.png) records the trio at the next pit. The longer replay went to Continue after falls, not to the next stage. Alternate lane and jump trials did not get all three across. Other rosters remain at earlier checkpoints, including the ship stairs and palace balcony.
+
+Fixed two native dispatch stops found on the trio route. Replaying the original input logs with dispatch tracing confirmed `0x134c18 → 0x829b8` in both cliff runs (1,324 and 1,331 recorded frames), and `0x132945 → 0x8423f` in the inner castle run (576 recorded frames). Each replay continued for another 30 frames with neutral controls and practice locks. This verifies the fixes against the original stop paths, not a stage clear.

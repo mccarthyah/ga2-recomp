@@ -79,6 +79,16 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('78 c7 00'), 0),
                          (3, '', (0xc7, 's.psw & 2')))
 
+    def test_stage4_enemy_activation_tail(self):
+        pc = 0x134c18
+        rom = bytearray(pc + 2)
+        rom[pc:] = bytes.fromhex('d6 6a')  # JMP [R10]
+        target, effects, *edges = rc.lift_instruction(rom, pc)
+        self.assertIsNone(target)
+        self.assertEqual(effects, '')
+        self.assertIn((0x829b8, '(s.r[10] & 0xffffffu) == 0x829b8u'), edges)
+        self.assertIn((0x8163a, '(s.r[10] & 0xffffffu) == 0x8163au'), edges)
+
     def test_indexed_jump_discovery_checks_table(self):
         rom = bytearray(0x130850)
         rom[0x13083b:0x130842] = bytes.fromhex('d7 c2 f2 07 00 00 00')
