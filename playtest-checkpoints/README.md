@@ -16,6 +16,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Goah | [Inner courtyard](solo/goah/inner-courtyard.state), active boss fight after the outdoor courtyard | 197261 |
 | Goah | [Stage 4 ship](solo/goah/stage4-ship.state), live route after the tavern | 223861 |
 | Goah | [Stage 4 upper deck](solo/goah/stage4-upper-deck.state), past the ship stairs at scroll 423 | 237256 |
+| Goah | [Stage 4 ship interior](solo/goah/stage4-ship-interior.state), fighting the interior wave | 247256 |
 | Trix | [Scene 2 opening](solo/trix/scene2-opening.state) | 98001 |
 | Trix | [Mushroom approach](solo/trix/mushroom-approach.state) | 130301 |
 | Trix | [Settlement recovery](solo/trix/settlement-recovery.state) | 137001 |
