@@ -729,3 +729,5 @@ Key route checkpoints: `goah-edge-12-15` → `goah-pillar-64-45` → `goah-far-6
 Stern/Trix and Dora/Goah/Trix replays now pass `70677` (ROM spawn-table dispatch), `70575` (deferred byte comparison), `69b25` (four-state exit table), and `68a55` (additional ROM callback records). They are now blocked by object callback `6a8e8`; neither is counted as cleared.
 
 The next native build resolves `6a8e8`, `67f0b`, `70f90` (including its four-state table at `70fa9`), `71142`, and `711d9`. Stern/Trix and Dora/Goah/Trix now advance beyond the scroll-400 ship encounter, but both lose party members after the transition. Stern/Trix eventually returns to the main title, not the Scene 5 title. Dora/Goah advanced to ship scroll 290 with both actors present after targeting the `7ee5d` guards; Stern/Goah/Trix reached scroll 144 with all three present. Solo Trix cleared the first bridge wave and reached the second wave (`trix-bridge-center-18`, frame 296847). None of these runs adds a verified clear. Native tests: 4/4 passed.
+
+For versioned recovery saves and load instructions, see the [native checkpoint index](../playtest-checkpoints/README.md).

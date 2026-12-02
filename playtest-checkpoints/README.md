@@ -1,0 +1,34 @@
+# Native playtest checkpoints
+
+Start here when resuming a playtest after the ignored `build/` directory is lost. Each `.state` file is an uncompressed `GA2-WORLD-STATE-2` save, organized by roster. These saves were made with the World ROM, the repository's `ga2-settings.bin.txt`, and health/magic practice locks. They are **recovery points, not Stage 4 clears**. The older Stage 4 saves were lost with the previous build directory; verified results and screenshots are in the [Stage 4 report](../playtest-reports/coop-scene4.md).
+
+| Roster | Save point | Absolute frame |
+| --- | --- | ---: |
+| Dora | [Scene 2 opening](solo/dora/scene2-opening.state) | 59661 |
+| Dora | [Settlement recovery](solo/dora/settlement-recovery.state) | 110561 |
+| Goah | [Scene 2 opening](solo/goah/scene2-opening.state) | 59661 |
+| Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
+| Trix | [Scene 2 opening](solo/trix/scene2-opening.state) | 98001 |
+| Trix | [Mushroom approach](solo/trix/mushroom-approach.state) | 130301 |
+| Trix | [Settlement recovery](solo/trix/settlement-recovery.state) | 137001 |
+
+## Resume a checkpoint
+
+From the repository root, build the native game and extract the graphics if needed:
+
+```sh
+make prep
+cmake -S . -B build/cmake-linux
+cmake --build build/cmake-linux --parallel 4
+```
+
+Then load the save directly (no intermediate copy needed). This example advances eight neutral frames under the probe's practice settings and writes a new save and a screenshot under `build/`:
+
+```sh
+python3 tools/probe_coop_progress.py ga2-settings.bin.txt 1 \
+  --exe build/native/ga2_boot \
+  --load playtest-checkpoints/solo/trix/settlement-recovery.state \
+  --segment 8:0 --trace-actors --output build/trix-resume
+```
+
+For new milestones, keep one named checkpoint per distinct recovery point, add its absolute frame and what was verified to the index, and preserve the earlier good save when trying risky inputs. Keep trial states, bulk captures, and recordings out of this directory. Record actual Stage 4 clears separately with the last live roster evidence and Scene 5 title capture.
