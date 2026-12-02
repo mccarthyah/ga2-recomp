@@ -1,6 +1,6 @@
 # Native playtest checkpoints
 
-Start here when resuming a playtest after the ignored `build/` directory is lost. Each `.state` file is an uncompressed `GA2-WORLD-STATE-2` save, organized by roster. These saves were made with the World ROM, the repository's `ga2-settings.bin.txt`, and health/magic practice locks. They are **recovery points, not Stage 4 clears**. The older Stage 4 saves were lost with the previous build directory; verified results and screenshots are in the [Stage 4 report](../playtest-reports/coop-scene4.md).
+Start here when resuming a playtest after the ignored `build/` directory is lost. Each `.state` file is an uncompressed `GA2-WORLD-STATE-2` save, organized by roster. These saves were made with the World ROM, the repository's `ga2-settings.bin.txt`, and health/magic practice locks. They are **recovery points, not Stage 4 clears**. Most older Stage 4 saves were lost with the previous build directory; verified results and screenshots are in the [Stage 4 report](../playtest-reports/coop-scene4.md).
 
 | Roster | Save point | Absolute frame |
 | --- | --- | ---: |
@@ -8,11 +8,13 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Dora | [Settlement recovery](solo/dora/settlement-recovery.state) | 110561 |
 | Dora | [Upper rocks](solo/dora/upper-rocks.state), before the forest crossing | 114581 |
 | Dora | [Forest approach](solo/dora/forest-approach.state), beyond the rock wall and before the forest gap | 132505 |
+| Dora | [Upper forest stair](solo/dora/upper-forest-stair.state), before the forest gap | 138608 |
 | Goah | [Scene 2 opening](solo/goah/scene2-opening.state) | 59661 |
 | Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
 | Goah | [Forest crossing](solo/goah/forest-crossing.state), alive in the next forest encounter | 120681 |
 | Goah | [Banner battlefield](solo/goah/banner-battlefield.state), active combat after the festival | 132381 |
 | Goah | [Inner courtyard](solo/goah/inner-courtyard.state), active boss fight after the outdoor courtyard | 197261 |
+| Goah | [Stage 4 ship](solo/goah/stage4-ship.state), live route after the tavern | 223861 |
 | Trix | [Scene 2 opening](solo/trix/scene2-opening.state) | 98001 |
 | Trix | [Mushroom approach](solo/trix/mushroom-approach.state) | 130301 |
 | Trix | [Settlement recovery](solo/trix/settlement-recovery.state) | 137001 |
