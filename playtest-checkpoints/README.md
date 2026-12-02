@@ -31,6 +31,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Trix | [Upper forest stair](solo/trix/upper-forest-stair.state), stable foothold before the gap at scroll 355 | 180773 |
 | Trix | [Forest crossing](solo/trix/forest-crossing.state), landed alive beyond the gap | 180973 |
 | Trix | [Marketplace](solo/trix/marketplace.state), past the banner-field captain | 232923 |
+| Trix | [Stage 4 ship](solo/trix/stage4-ship.state), live on the lower deck | 288423 |
 
 ## Resume a checkpoint
 
