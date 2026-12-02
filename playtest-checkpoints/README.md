@@ -10,6 +10,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Dora | [Forest approach](solo/dora/forest-approach.state), beyond the rock wall and before the forest gap | 132505 |
 | Dora | [Upper forest stair](solo/dora/upper-forest-stair.state), before the forest gap | 138608 |
 | Dora | [Forest crossing](solo/dora/forest-crossing.state), landed alive beyond the gap | 140531 |
+| Dora | [Courtyard boss](solo/dora/courtyard-boss.state), active fight after the festival and banner field | 210631 |
 | Goah | [Scene 2 opening](solo/goah/scene2-opening.state) | 59661 |
 | Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
 | Goah | [Forest crossing](solo/goah/forest-crossing.state), alive in the next forest encounter | 120681 |
