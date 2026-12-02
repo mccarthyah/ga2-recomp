@@ -12,6 +12,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Dora | [Forest crossing](solo/dora/forest-crossing.state), landed alive beyond the gap | 140531 |
 | Dora | [Courtyard boss](solo/dora/courtyard-boss.state), active fight after the festival and banner field | 210631 |
 | Dora | [Stage 4 ship](solo/dora/stage4-ship.state), live after the courtyard and tavern | 225131 |
+| Dora | [Stage 4 upper-deck gate](solo/dora/stage4-upper-deck.state), past the stairs with GO Right at scroll 439 | 241926 |
 | Goah | [Scene 2 opening](solo/goah/scene2-opening.state) | 59661 |
 | Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
 | Goah | [Forest crossing](solo/goah/forest-crossing.state), alive in the next forest encounter | 120681 |
