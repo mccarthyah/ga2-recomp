@@ -12,6 +12,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
 | Goah | [Forest crossing](solo/goah/forest-crossing.state), alive in the next forest encounter | 120681 |
 | Goah | [Banner battlefield](solo/goah/banner-battlefield.state), active combat after the festival | 132381 |
+| Goah | [Inner courtyard](solo/goah/inner-courtyard.state), active boss fight after the outdoor courtyard | 197261 |
 | Trix | [Scene 2 opening](solo/trix/scene2-opening.state) | 98001 |
 | Trix | [Mushroom approach](solo/trix/mushroom-approach.state) | 130301 |
 | Trix | [Settlement recovery](solo/trix/settlement-recovery.state) | 137001 |
