@@ -7,6 +7,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Dora | [Scene 2 opening](solo/dora/scene2-opening.state) | 59661 |
 | Dora | [Settlement recovery](solo/dora/settlement-recovery.state) | 110561 |
 | Dora | [Upper rocks](solo/dora/upper-rocks.state), before the forest crossing | 114581 |
+| Dora | [Forest approach](solo/dora/forest-approach.state), beyond the rock wall and before the forest gap | 132505 |
 | Goah | [Scene 2 opening](solo/goah/scene2-opening.state) | 59661 |
 | Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
 | Goah | [Forest crossing](solo/goah/forest-crossing.state), alive in the next forest encounter | 120681 |
