@@ -89,6 +89,20 @@ class RecompileTests(unittest.TestCase):
         self.assertIn((0x829b8, '(s.r[10] & 0xffffffu) == 0x829b8u'), edges)
         self.assertIn((0x8163a, '(s.r[10] & 0xffffffu) == 0x8163au'), edges)
 
+    def test_stage4_post_pit_object_callback(self):
+        pc = 0x132945
+        rom = bytearray(pc + 3)
+        rom[pc:] = bytes.fromhex('e8 94 02')  # JSR [R20+2]
+        _, _, *edges = rc.lift_instruction(
+            rom, pc, indirect_calls={pc: rc.GA2_OBJECT_CALLBACKS})
+        self.assertIn((0x70d9c, '(s.read32(s.r[20] + 0x2u) & 0xffffffu) == 0x70d9cu'), edges)
+
+        pc = 0x70da4
+        rom = bytearray(pc + 13)
+        rom[pc:] = bytes.fromhex('d7 c0 f2 07 00 00 00 7a 06 00 7a 1f 00')
+        self.assertEqual(rc.lift_instruction(rom, pc)[2:],
+                         ((0x70dab, 's.r[0] == 0x0u'), (0x70dae, 's.r[0] == 0x3u')))
+
     def test_indexed_jump_discovery_checks_table(self):
         rom = bytearray(0x130850)
         rom[0x13083b:0x130842] = bytes.fromhex('d7 c2 f2 07 00 00 00')
