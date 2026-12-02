@@ -4,6 +4,8 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 
 | Roster | Save point | Absolute frame |
 | --- | --- | ---: |
+| Stern | [Scene 2 opening](solo/stern/scene2-opening.state), verified boot replay | 65001 |
+| Stern | [Cave fork](solo/stern/cave-fork.state), dark passage near the PULL prompt | 79701 |
 | Dora | [Scene 2 opening](solo/dora/scene2-opening.state) | 59661 |
 | Dora | [Settlement recovery](solo/dora/settlement-recovery.state) | 110561 |
 | Dora | [Upper rocks](solo/dora/upper-rocks.state), before the forest crossing | 114581 |
