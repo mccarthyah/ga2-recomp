@@ -113,6 +113,8 @@ int play_stream(Machine& machine) {
     // Debug aid: GA2_RAM_DUMP=first:last and GA2_RAM_DUMP_PATH=file append raw work RAM after each frame in range.
     unsigned dump_first = 1, dump_last = 0;
     const bool state_stream = std::getenv("GA2_STATE_STREAM") != nullptr;
+    // The guest object update loop at 0x132936 visits slots 0 through 254.
+    const unsigned state_slot_limit = std::getenv("GA2_STATE_ALL_OBJECTS") ? 255 : 48;
     std::ofstream ram_dump;
     if (const char* range = std::getenv("GA2_RAM_DUMP"); range && std::getenv("GA2_RAM_DUMP_PATH")) {
         if (std::sscanf(range, "%u:%u", &dump_first, &dump_last) == 2)
@@ -164,8 +166,8 @@ int play_stream(Machine& machine) {
             for (unsigned layer = 0; layer < 4; ++layer)
                 std::cout << ' ' << (tile_preview::word(machine, 0x1ff12 + 8 * layer) & 1023u);
             std::cout << ' ' << (tile_preview::word(machine, 0x1ff10) & 0xff00u) << " |";
-            // Object slots 1..47 (stride 0xa0 from 0x2000a0): handler:x:y:lane:state for every populated slot.
-            for (unsigned slot = 1; slot < 48; ++slot) {
+            // Keep the default stream stable; deeper slots are useful in crowded scenes.
+            for (unsigned slot = 1; slot < state_slot_limit; ++slot) {
                 const auto base = 0x2000a0u + 0xa0u * slot;
                 const auto handler = machine.read32(base + 2);
                 if (!handler) continue;

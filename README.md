@@ -485,6 +485,8 @@ random register at `0xd80000-0xdfffff` uses deterministic xorshift bytes;
 this is not MAME's random sequence or a claim of MAME parity.
 
 `GA2_STATE_STREAM=1` enables per-frame state diagnostics in `--play-stream`.
+With it, `GA2_STATE_ALL_OBJECTS=1` includes populated object slots 48–254
+that the default stream omits, useful when enemies spawn into higher slots.
 `GA2_RAM_DUMP=first:last` with `GA2_RAM_DUMP_PATH=path` writes raw work RAM
 for an inclusive range of zero-based frames. Both are opt-in debug features.
 

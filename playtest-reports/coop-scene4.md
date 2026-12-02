@@ -499,3 +499,37 @@ checkpoint is at the boulder approach. Stern/Dora/Trix cleared the cart
 and reached the first-stage fork area; no cavern entry was verified.
 Stern/Trix is still blocked near the cart approach. No new Stage 4 entry
 was verified in this pass (coverage remains 10 of 15).
+
+### Dora/Trix verified on Stage 4
+
+The pair reached live ship combat with both avatars visible at **166563**
+(`build/combinations/ship-24/166563.png`). From `ship-24/end.state`
+at 167662, independent 220-frame input replays changed pad 2's actor
+trajectory on 59 frames and pad 4's on 54 frames versus neutral.
+Coverage is now **11 of 15**; this was not a Stage 4 clear.
+
+From `court-fight-24/end.state` (127312), the final replay chain uses
+physical pads `2,4`. All `aim-live` rows use `--native-lane`:
+
+| Output | Options |
+| --- | --- |
+| `court-up-24` | `center-up --center-x 182`, 1450 frames |
+| `court-boss-24` | `aim-live`, targets `8424c 85830 6efa9 6ee58 6ed64 92114`, reach 17, 8500 frames |
+| `court-push-24` | `forward --direction 80 --action 3`, 3700 frames |
+| `court-live-24` | `aim-live --only-targets`, targets `72880 7660e 8424c 85830`, reach 20, 6800 frames |
+| `tavern-24` | `aim-live`, targets `86fe6 86ca7`, reach 16, 6800 frames |
+| `tavern-green-24` | `aim-live --only-targets`, targets `8a4e1 85830 8424c 86fe6`, reach 18, 9200 frames |
+| `ship-24` | `aim-live`, targets `8168f 97bda`, reach 20, 3900 frames |
+
+Stern/Goah also crossed the broken bridge without Start in this replay:
+from `bridge-prep-13`, run `forward --action 2` for 1600 frames. Both
+avatars are visible beyond the bridge in `bridge-jump-13/129630.png`.
+Goah/Trix reached the settlement beyond the cavern with both avatars
+visible in `treasure-clear-34/169540.png`.
+
+The default state stream omits slots beyond 47, even though the game
+updates object slots 0–254. Opt into higher-slot telemetry with
+`GA2_STATE_ALL_OBJECTS=1`. The 220-frame Dora/Trix neutral replay reported
+25 additional slots (highest 140) with identical avatar trajectories.
+The stalled Stern/Dora/Trix fork checkpoint had a defeated enemy in slot
+48; higher-slot telemetry alone does not establish what blocks that exit.
