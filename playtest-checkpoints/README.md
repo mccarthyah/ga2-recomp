@@ -8,6 +8,7 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Dora | [Settlement recovery](solo/dora/settlement-recovery.state) | 110561 |
 | Goah | [Scene 2 opening](solo/goah/scene2-opening.state) | 59661 |
 | Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
+| Goah | [Forest crossing](solo/goah/forest-crossing.state), alive in the next forest encounter | 120681 |
 | Trix | [Scene 2 opening](solo/trix/scene2-opening.state) | 98001 |
 | Trix | [Mushroom approach](solo/trix/mushroom-approach.state) | 130301 |
 | Trix | [Settlement recovery](solo/trix/settlement-recovery.state) | 137001 |
