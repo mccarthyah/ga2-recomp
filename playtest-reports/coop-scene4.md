@@ -737,3 +737,9 @@ For versioned recovery saves and load instructions, see the [native checkpoint i
 Dora survived the ship interior, cleared the skeleton room, and finished the outer-deck boss and remaining wave with health and magic practice locks. The [Stage 4 exit at frame 293399](evidence/scene4-dora-exit.png) shows Dora alive, and the [Scene 5 title at frame 293934](evidence/scene5-title-after-dora.png) confirms the transition. The longer replay stops at the known Scene 5 startup instruction `0x102b04` (mode `0x94`) on frame 293937; no Scene 5 gameplay is claimed. **Stage 4: 4 of 15 verified clears; 11 remaining.**
 
 Resume the tracked [final-wave save](../playtest-checkpoints/solo/dora/stage4-final-wave.state) with `GA2_STATE_ALL_OBJECTS=1`, one player, `--policy aim-live --native-lane --only-targets --reach 16 --frames 1048 --stride 8`, and repeated `--target` options for `8168f 7ee5d 7c275 79426 72880 7660e 8a4e1`. The [exact input log](../playtest-checkpoints/solo/dora/stage4-final-wave-inputs.txt) and [title save](../playtest-checkpoints/solo/dora/scene5-title.state) are tracked alongside it.
+
+### Fifth verified Stage 4 clear: Trix solo
+
+Trix survived the ship transition pit, cleared the skeleton room, and finished the outer-deck fight with health and magic practice locks. Trix is alive at the [Stage 4 exit, frame 372639](evidence/scene4-trix-exit.png); the [Scene 5 title at frame 373400](evidence/scene5-title-after-trix.png) confirms the clear. The longer replay stops at the known `0x102b04` Scene 5 startup instruction on frame 373402. **Stage 4: 5 of 15 verified clears; 10 remaining.**
+
+The [exit save](../playtest-checkpoints/solo/trix/stage4-exit.state), [761-frame input log](../playtest-checkpoints/solo/trix/stage4-exit-inputs.txt), and [title save](../playtest-checkpoints/solo/trix/scene5-title.state) are committed together. The probe used the same target list and reach as Dora's finishing replay, with `GA2_STATE_ALL_OBJECTS=1`.
