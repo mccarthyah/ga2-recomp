@@ -533,3 +533,25 @@ updates object slots 0–254. Opt into higher-slot telemetry with
 25 additional slots (highest 140) with identical avatar trajectories.
 The stalled Stern/Dora/Trix fork checkpoint had a defeated enemy in slot
 48; higher-slot telemetry alone does not establish what blocks that exit.
+
+### Goah/Trix verified on Stage 4
+
+Both are visible on the Stage 4 dock in live gameplay at **209341**
+(`build/combinations/ship-deck-34/209341.png`). At the following checkpoint
+(209390), pad 3 changed its trajectory on 190 of 220 comparable frames and
+pad 4 on 219 of 220. An inactive pad 1 produced zero comparable frames and
+failed the check as expected. This brings coverage to **12 of 15**, not a
+Stage 4 clear.
+
+From `tavern-34/end.state` (203590), use physical pads `3,4` and chain:
+
+| Output | Options |
+| --- | --- |
+| `tavern-up-34` | `center-up --center-x 248`, 1700 frames; Stage 4 title at 205290 |
+| `ship-verified-34` | `aim-live --native-lane`, targets `8168f 97bda`, reach 20, 3900 frames |
+| `ship-deck-34` | Segments `60:64,80 140:65` |
+
+Use `python tools/check_coop_controls.py EEPROM CHECKPOINT --pads 3,4`
+to repeat the response check. It compares each driven pad against the same
+neutral start under practice locks; review the RGB captures separately to
+confirm roster and scene.
