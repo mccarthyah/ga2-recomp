@@ -18,7 +18,7 @@ Additional checkpoints can be reproduced by running `probe_scene2.py "$EEPROM" -
 | Goah | `goah-follow-up` | `--village-hold` | 7000 | 87461 | Repeated GO Right in the burning settlement |
 | Goah | Previous row | default | 6000 | 93461 | Further into the catapult encounter |
 | Goah | Previous row | `--village-hold` | 7000 | 100461 | Camera advanced from 137 to 233; GO Right still visible |
-| Trix | `trix-gate` | `--mushroom-jump` | 7000 | 130801 | Camera reached 480, then stopped at 432; no verified mushroom exit yet |
+| Trix | `trix-gate` | `--mushroom-jump` | 7000 | 130301 | Camera reached 480, then stopped at 432; no verified mushroom exit yet |
 
 None of these runs reached Stern's playable Scene 4 checkpoint. They cover the Right branch only; no alternate-character Up branch clear is claimed.
 
