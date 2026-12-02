@@ -1,6 +1,6 @@
 # Native playtest checkpoints
 
-Start here when resuming a playtest after the ignored `build/` directory is lost. Each `.state` file is an uncompressed `GA2-WORLD-STATE-2` save, organized by roster. These saves were made with the World ROM, the repository's `ga2-settings.bin.txt`, and health/magic practice locks. They are **recovery points, not Stage 4 clears**. Most older Stage 4 saves were lost with the previous build directory; verified results and screenshots are in the [Stage 4 report](../playtest-reports/coop-scene4.md).
+Start here when resuming a playtest after the ignored `build/` directory is lost. Each `.state` file is an uncompressed `GA2-WORLD-STATE-2` save, organized by roster. These saves were made with the World ROM, the repository's `ga2-settings.bin.txt`, and health/magic practice locks. Recovery points do not count as clears; the indexed Scene 5 title save is explicitly marked. Most older Stage 4 saves were lost with the previous build directory; verified results and screenshots are in the [Stage 4 report](../playtest-reports/coop-scene4.md).
 
 | Roster | Save point | Absolute frame |
 | --- | --- | ---: |
@@ -14,6 +14,8 @@ Start here when resuming a playtest after the ignored `build/` directory is lost
 | Dora | [Stage 4 ship](solo/dora/stage4-ship.state), live after the courtyard and tavern | 225131 |
 | Dora | [Stage 4 upper-deck gate](solo/dora/stage4-upper-deck.state), past the stairs with GO Right at scroll 439 | 241926 |
 | Dora | [Stage 4 ship interior](solo/dora/stage4-ship-interior.state), alive past the transition pit at scroll 384 | 265086 |
+| Dora | [Stage 4 final wave](solo/dora/stage4-final-wave.state), immediately before the verified finishing replay | 292886 |
+| Dora | [Scene 5 title](solo/dora/scene5-title.state), after the verified clear; startup stops three frames later | 293934 |
 | Goah | [Scene 2 opening](solo/goah/scene2-opening.state) | 59661 |
 | Goah | [Settlement recovery](solo/goah/settlement-recovery.state) | 109761 |
 | Goah | [Forest crossing](solo/goah/forest-crossing.state), alive in the next forest encounter | 120681 |

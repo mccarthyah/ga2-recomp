@@ -731,3 +731,9 @@ Stern/Trix and Dora/Goah/Trix replays now pass `70677` (ROM spawn-table dispatch
 The next native build resolves `6a8e8`, `67f0b`, `70f90` (including its four-state table at `70fa9`), `71142`, and `711d9`. Stern/Trix and Dora/Goah/Trix now advance beyond the scroll-400 ship encounter, but both lose party members after the transition. Stern/Trix eventually returns to the main title, not the Scene 5 title. Dora/Goah advanced to ship scroll 290 with both actors present after targeting the `7ee5d` guards; Stern/Goah/Trix reached scroll 144 with all three present. Solo Trix cleared the first bridge wave and reached the second wave (`trix-bridge-center-18`, frame 296847). None of these runs adds a verified clear. Native tests: 4/4 passed.
 
 For versioned recovery saves and load instructions, see the [native checkpoint index](../playtest-checkpoints/README.md).
+
+### Fourth verified Stage 4 clear: Dora solo
+
+Dora survived the ship interior, cleared the skeleton room, and finished the outer-deck boss and remaining wave with health and magic practice locks. The [Stage 4 exit at frame 293399](evidence/scene4-dora-exit.png) shows Dora alive, and the [Scene 5 title at frame 293934](evidence/scene5-title-after-dora.png) confirms the transition. The longer replay stops at the known Scene 5 startup instruction `0x102b04` (mode `0x94`) on frame 293937; no Scene 5 gameplay is claimed. **Stage 4: 4 of 15 verified clears; 11 remaining.**
+
+Resume the tracked [final-wave save](../playtest-checkpoints/solo/dora/stage4-final-wave.state) with `GA2_STATE_ALL_OBJECTS=1`, one player, `--policy aim-live --native-lane --only-targets --reach 16 --frames 1048 --stride 8`, and repeated `--target` options for `8168f 7ee5d 7c275 79426 72880 7660e 8a4e1`. The [exact input log](../playtest-checkpoints/solo/dora/stage4-final-wave-inputs.txt) and [title save](../playtest-checkpoints/solo/dora/scene5-title.state) are tracked alongside it.
