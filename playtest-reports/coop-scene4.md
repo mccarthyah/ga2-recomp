@@ -1,5 +1,9 @@
 # Couch co-op Scene 4 verification
 
+**Final entry coverage: 15 of 15 unordered nonempty rosters.** All four
+solos, six pairs, four trios, and the quartet reached live native Scene 4.
+This is entry coverage under practice locks, not a Scene 4 clear.
+
 These were three independent runs from native boot, with health and magic
 practice locks. We used the 4P cabinet setting for all three and left the
 unused pads neutral. This does not verify the separate 2P or 3P cabinet
@@ -555,3 +559,127 @@ Use `python tools/check_coop_controls.py EEPROM CHECKPOINT --pads 3,4`
 to repeat the response check. It compares each driven pad against the same
 neutral start under practice locks; review the RGB captures separately to
 confirm roster and scene.
+
+### Stern/Goah verified on Stage 4
+
+Both characters are clearly visible in ship combat at **226981**
+([capture](evidence/scene4-stern-goah.png)). At the 228880 checkpoint, pad 1
+changed its trajectory on 153 of 220 comparable frames and pad 3 on 152.
+Coverage is **13 of 15**; this was not a Stage 4 clear.
+
+From `barrels-deep-13/end.state` (159730), chain these passes with
+`--pads 1,3`. The first `aim-live` pass uses full object telemetry
+(`GA2_STATE_ALL_OBJECTS=1` for `courtyard-boss-13` only); all `aim-live`
+and `lane` rows use `--native-lane`.
+
+| Output | Options |
+| --- | --- |
+| `courtyard-boss-13` | `aim-live --only-targets`, targets `86fe6 86ca7`, reach 14, 10000 frames |
+| `barricade-13` | `aim-live`, targets `6e14a 72880`, reach 18, 5000 frames |
+| `court-center-13` | `center-up --center-x 180`, 1800 frames |
+| `court-live-13` | `aim-live`, targets `8424c 85830 92114 86fe6`, reach 18, 8500 frames |
+| `market-lower-13` | `lane --lane 269`, 3500 frames |
+| `market-fight-13` | `aim-live`, targets `79426 7c275 92114 8424c 85830`, reach 18, 7500 frames |
+| `court-entry-13` | `center-up --center-x 182`, 1450 frames |
+| `court-boss-13` | `aim-live`, targets `8424c 85830 6efa9 6ee58 6ed64 92114`, reach 17, 8500 frames |
+| `courtyard-push-13` | `forward --direction 80 --action 3`, 3700 frames |
+| `courtyard-live-13` | `aim-live --only-targets`, targets `72880 7660e 8424c 85830`, reach 20, 6800 frames |
+| `tavern-new-13` | `aim-live`, targets `86fe6 86ca7`, reach 16, 6800 frames |
+| `tavern-up-13` | `center-up --center-x 248`, 1700 frames |
+| `ship-new-13` | `aim-live`, targets `8168f 97bda`, reach 20, 3900 frames |
+
+### Unblocking the cart and first fork for the last two rosters
+
+The two stalled replays had no free pairs in the ordinary object pool
+(slots 8–103). In both, most occupied slots were settled drops handled by
+`0x653a8`. The cart wave advanced the scheduled-event count to 52 but the
+activation count remained 50; the first-fork wave showed 59 versus 57.
+Steering at the already-stalled gate did not restore those spawns.
+
+Instead, reload before the trigger and use `--policy pickup --frames 2600`.
+It uses the full object stream and taps Attack without Jump at nearby drops.
+The target selection stays away from the right screen edge. Both pickup
+replays matched their prototype input logs and end states byte for byte.
+
+- `1,4`: `long-1,4` (53000) → `food-14` (55600), then full-object
+  `aim-live --native-lane`, targets `765b9 94dc5 86fe6`, reach 18,
+  8500 frames (`cart-open-14`). Scroll passed the previous cap by 56601.
+  Follow with `center-up --center-x 162`, 1900 frames (`cart-bossup-14`)
+  and `aim-live --native-lane`, targets `86fe6 86ca7 8424c 85830 6f780`,
+  reach 18, 9200 frames (`cart-bosslive-14`). The replay took the Right fork.
+- `1,2,4`: `pull-124` (98980) → `food-124` (101580), then full-object
+  `aim-live --native-lane --cave-go`, targets `92107 92114 8424c 85830`,
+  reach 17, 9000 frames (`fork-food-fight-124`). GO Up at 104569 and
+  cave GO Right at 104869; all three reached the cavern.
+
+The trio's successful bridge continuation starts at `fork-food-fight-124`.
+For `aim-live` use `--native-lane`:
+
+| Output | Options |
+| --- | --- |
+| `cavern-124` | `aim-live`, targets `79426 7c275 94dc5 7ee5d`, reach 18, 9000 frames |
+| `boulder-up-124` | `up-quiet`, 3200 frames |
+| `lit-124` | `aim-live`, targets `7ee5d 79426 7c275`, reach 18, 5300 frames |
+| `bridge-direct-124` | `forward --action 2`, 640 frames from `lit-124` (no lane prep) |
+| `bridge-far-124` | Repeat `8:65,65,256 24:65,65,0` 24 times; Trix uses the arcade continue |
+| `ice-fight-124` | `aim-live`, targets `79426 7ee5d 7c275 829b8 8146c 6cec9 7eb39`, reach 18, 5500 frames |
+| `ice-exit-124` | `forward --direction 96 --action 2`, 4200 frames |
+| `treasure-124` | `aim-live`, targets `7c275 6cf1f 6ce94`, reach 18, 5300 frames |
+| `treasure-push-124` | `forward --direction 80 --action 1`, 3000 frames |
+| `barrels-124` | `aim-live`, targets `6519f 673f3 9a14b 6cf1f 6cec9 8168f`, reach 18, 5400 frames |
+| `treasure-down-124` | `forward --direction 80 --action 1`, 3300 frames |
+| `treasure-clear-124` | `aim-live`, same targets as `barrels-124`, reach 18, 6000 frames |
+| `market-124` | `aim-live`, targets `79426 7c275 92114 8424c 85830`, reach 20, 6800 frames |
+| `chest-skeletons-124` | `aim-live`, targets `8168f 6cf1f 9a14b`, reach 20, 6800 frames |
+| `market-new-124` | Same options as `market-124`, 6800 frames |
+| `court-entry-124` | `center-up --center-x 182`, 1450 frames |
+| `court-fight-124` | `aim-live`, same options as `court-boss-13`, 8500 frames |
+| `court-push-124` | `forward --direction 80 --action 3`, 3700 frames |
+| `court-live-124` | `aim-live --only-targets`, same options as `courtyard-live-13`, 6800 frames |
+| `tavern-124` through `ship-124` | Same options as the final three Stern/Goah rows |
+
+The resumed trio is visible at the ice steps at **129021**
+(`bridge-far-124/129021.png`), and at the live treasure fight at **168988**
+(`market-124/168988.png`).
+
+For Stern/Trix, chain from `cart-bosslive-14` with physical pads `1,4`:
+
+| Output | Options |
+| --- | --- |
+| `prisoner-14` | `aim-live --native-lane --cave-go`, targets `6efa9 6ee58 6ed64 92114`, reach 17, 9800 frames |
+| `mushrooms-14` | Same options as `right-fork-24` except 6500 frames |
+| `settlement-14` through `trees-live-14` | Same options as `settlement-24`, `wall-24`, `trees-24`, `forest-lane-24`, `trees-live-24` |
+| `stairs-14` then `stair-regroup-14` | Same segments as `stairs-24` and `stair-regroup-24` |
+| `forest-gap-14` | Same segments as `forest-gap-24-12`; here they approach the gap rather than clearing it |
+| `forest-exit-14` then `festival-14` | Same options as the equivalent `-24` rows; here they arrive at the foot of the forest lip |
+| `ledge-long-14` | `forward --direction 96 --action 2`, 180 frames |
+| `gap-a-14` | Segments `12:32 7:66,64 12:64 7:64,66 175:64` |
+
+At **128329** (`gap-a-14/128329.png`), both are on the far forest bank.
+
+### Stern/Dora/Trix verified on Stage 4
+
+The trio reached the ship at **215438** (`ship-124/215438.png`). A short
+`40:0,16,128` follow-up visibly separates all three avatars at **215478**
+([capture](evidence/scene4-stern-dora-trix.png)). At the 215438 checkpoint, pads 1, 2 and 4
+changed their respective actor trajectories on 219, 219 and 215 of 220
+comparable frames. Coverage is **14 of 15** at this point, not a clear.
+
+### Stern/Trix verified on Stage 4
+
+The final pair is visible in live ship gameplay at **189830**
+([capture](evidence/scene4-stern-trix.png)). At the 190529 checkpoint,
+pad 1 changed its trajectory on 219 of 220 comparable frames and pad 4
+on 215 of 220. That completes **15 of 15** playable Scene 4 entries.
+
+From `gap-a-14` use physical pads `1,4`. All `aim-live` rows use native lane:
+
+| Output | Options |
+| --- | --- |
+| `forest-far-exit-14`, `festival-new-14` | Same options as `forest-exit-24`, `festival-24` |
+| `market-new-14` | Same options as `market-124`, 6800 frames |
+| `court-entry-new-14` | `center-up --center-x 182`, 1450 frames |
+| `court-fight-new-14` | Same options as `court-fight-124`, 8500 frames |
+| `court-up-alt-14` | `center-up --center-x 182`, 1450 frames, after reaching the Up cue |
+| `court-boss-alt-14` | Same options as `court-fight-124`, 8500 frames |
+| `court-push-alt-14`, `court-live-alt-14`, `tavern-alt-14`, `tavern-up-alt-14`, `ship-alt-14` | Same options as the last five Stern/Goah rows |

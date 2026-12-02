@@ -69,6 +69,26 @@ def lane_input(state, player, frame, target, *, native_lane=False):
             | (4 if (frame + 47 * player) % 300 < 6 else 3 if phase % 24 < 6 else 0))
 
 
+def pickup_inputs(state, players, frame):
+    """Use Attack without Jump near settled drops, away from the right edge."""
+    drops = [(x, lane) for handler, x, _, lane, _ in state.objs.values()
+             if handler == 0x653a8 and 6 <= x <= 226 and lane <= 266] if state else []
+    if not drops:
+        return (0,) * len(players)
+    masks = []
+    for p in players:
+        _, x, _, lane, _ = state.objs.get(2 * p + 1, (0, 80, 0, 216, 0))
+        lane = avatar_lane(state, p, lane)
+        target_x, target_lane = min(drops, key=lambda item: abs(item[0] - x) + abs(item[1] - lane))
+        dx, dl = target_x - x, target_lane - lane
+        if abs(dx) < 12 and abs(dl) < 12 and frame % 18 == 0:
+            masks.append(1)
+        else:
+            masks.append((128 if dx < -4 else 64 if dx > 4 else 0)
+                         | (32 if dl < -4 else 16 if dl > 4 else 0))
+    return tuple(masks)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eeprom', type=Path)
@@ -96,7 +116,7 @@ def main():
     parser.add_argument('--cave-go', action='store_true',
                         help='from a cave approach checkpoint, steer all active pads on visual Up/Right GO')
     parser.add_argument('--load', type=Path)
-    parser.add_argument('--policy', choices=('practice', 'forward', 'up', 'up-quiet', 'aim', 'aim-wide', 'aim-live', 'center-up', 'lane'), default='practice')
+    parser.add_argument('--policy', choices=('practice', 'forward', 'up', 'up-quiet', 'aim', 'aim-wide', 'aim-live', 'center-up', 'lane', 'pickup'), default='practice')
     args = parser.parse_args()
     pads_one = args.pads if args.pads is not None else tuple(range(1, args.players + 1))
     if (len(pads_one) != args.players or tuple(sorted(set(pads_one))) != pads_one
@@ -109,6 +129,8 @@ def main():
         parser.error('--frames and --stride must be positive')
     if args.native_lane and (args.policy not in ('lane', 'aim', 'aim-wide', 'aim-live') or args.segment):
         parser.error('--native-lane requires a lane or aim policy without --segment')
+    if args.policy == 'pickup' and (not args.load or args.segment or args.cave_go):
+        parser.error('--policy pickup requires --load and cannot be combined with --segment or --cave-go')
     if args.cave_go and (not args.load or args.segment):
         parser.error('--cave-go requires --load and cannot override --segment')
     if args.segment:
@@ -122,7 +144,7 @@ def main():
     root.mkdir(parents=True, exist_ok=True)
     save = root / 'end.state'
     offset = 0
-    env = {}
+    env = {'GA2_STATE_ALL_OBJECTS': '1'} if args.policy == 'pickup' else {}
     if args.load:
         with args.load.open('rb') as stream:
             header = stream.read(21)
@@ -162,6 +184,8 @@ def main():
                     pads = tuple(aim(state, p, i, wide=args.policy == 'aim-wide',
                                      live=args.policy == 'aim-live', reach=args.reach, extra=tuple(args.target),
                                      only=args.only_targets, native_lane=args.native_lane) for p in slots)
+                elif args.policy == 'pickup':
+                    pads = pickup_inputs(state, slots, i)
                 elif args.policy == 'up-quiet':
                     pads = (32,) * args.players
                 elif args.policy == 'lane':
@@ -196,7 +220,7 @@ def main():
                     frame = g.step(pads)
                 except RuntimeError as error:
                     parser.exit(1, f'{args.players}P frame {offset + i + 1}: {error}\n')
-                if frame or aimed or args.fall_y is not None or args.policy in ('lane', 'center-up'):
+                if frame or aimed or args.fall_y is not None or args.policy in ('lane', 'center-up', 'pickup'):
                     state = State(g.state_line)
                 if args.fall_y is not None:
                     for p in slots:
