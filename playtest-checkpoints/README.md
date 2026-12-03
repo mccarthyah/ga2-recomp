@@ -131,3 +131,5 @@ Stern: [Stage 4 interior far bank](solo/stern/stage4-interior-far-bank.state), f
 4. `5:64 7:66 85:64 65:0`
 
 Long follow-up combat replays fell back and reached attract mode. No clear counted.
+
+Stern: [Stage 4 interior guard](solo/stern/stage4-interior-guard.state), frame 264,987. The reload-tested save places Stern beside the black-armored guard below the interior stairs. Stationary magic and follow-up running jumps did not get past scroll 431. No clear counted.
