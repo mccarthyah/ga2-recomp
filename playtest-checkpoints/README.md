@@ -147,3 +147,5 @@ The three remaining rosters have frame-56,000 opening-forest checkpoints with he
 | Dora/Goah/Trix | `2,3,4` | [opening forest](trios/234/opening-forest.state) |
 
 The first two reached scroll 64 after the transition; Dora/Goah/Trix remained at the preceding scroll 495. These are restart points, not Stage 4 clears.
+
+Stern/Dora/Trix: [forest cart checkpoint](trios/124/forest-cart.state), frame 85,000. Native-lane targeting followed by Down+Right with pulsed Attack+Jump advanced the trio to scroll 162. Reload verified all three assigned actors; no clear counted.
