@@ -34,7 +34,7 @@ def avatar_lane(state, player, fallback):
 
 
 def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), only=False,
-        native_lane=False):
+        native_lane=False, attack=3):
     """Steer each joined pad from its own actor, not P1's position."""
     actor = state.objs.get(1 + 2 * player) if state else None
     if actor is None:
@@ -50,13 +50,13 @@ def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), onl
             )]
     phase = frame + 5 * player
     if not foes:
-        return 64 | (3 if phase % 24 < 7 else 0)
+        return 64 | (attack if phase % 24 < 7 else 0)
     ex, el = min(foes, key=lambda pos: abs(pos[0] - x) + abs(pos[1] - lane))
     dx, dl = ex - x, el - lane
     move = 32 if dl < -7 else 16 if dl > 7 else 0
     if abs(dx) > reach or (phase % 24 < 4 and abs(dx) > 5):
         move |= 64 if dx > 0 else 128
-    return move | (4 if (frame + 61 * player) % 330 < 6 else 3 if phase % 24 < 7 else 0)
+    return move | (4 if (frame + 61 * player) % 330 < 6 else attack if phase % 24 < 7 else 0)
 
 
 def lane_input(state, player, frame, target, *, native_lane=False):
@@ -101,6 +101,8 @@ def main():
     parser.add_argument('--reach', type=int, default=24)
     parser.add_argument('--direction', type=int, choices=(16, 32, 64, 80, 96, 128), default=64)
     parser.add_argument('--action', type=int, choices=range(8), help='override forward action with a pulse every 18 frames')
+    parser.add_argument('--aim-attack', type=int, choices=(1, 2, 3), default=3,
+                        help='action pulsed by aim policies (1: ground attack, 2: jump, 3: both)')
     parser.add_argument('--target', type=lambda value: int(value, 16), action='append', default=[])
     parser.add_argument('--only-targets', action='store_true', help='aim exclusively at the supplied handlers')
     parser.add_argument('--lane', type=int, default=216)
@@ -183,7 +185,7 @@ def main():
                 elif aimed:
                     pads = tuple(aim(state, p, i, wide=args.policy == 'aim-wide',
                                      live=args.policy == 'aim-live', reach=args.reach, extra=tuple(args.target),
-                                     only=args.only_targets, native_lane=args.native_lane) for p in slots)
+                                     only=args.only_targets, attack=args.aim_attack, native_lane=args.native_lane) for p in slots)
                 elif args.policy == 'pickup':
                     pads = pickup_inputs(state, slots, i)
                 elif args.policy == 'up-quiet':

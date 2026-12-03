@@ -743,3 +743,7 @@ Resume the tracked [final-wave save](../playtest-checkpoints/solo/dora/stage4-fi
 Trix survived the ship transition pit, cleared the skeleton room, and finished the outer-deck fight with health and magic practice locks. Trix is alive at the [Stage 4 exit, frame 372639](evidence/scene4-trix-exit.png); the [Scene 5 title at frame 373400](evidence/scene5-title-after-trix.png) confirms the clear. The longer replay stops at the known `0x102b04` Scene 5 startup instruction on frame 373402. **Stage 4: 5 of 15 verified clears; 10 remaining.**
 
 The [exit save](../playtest-checkpoints/solo/trix/stage4-exit.state), [761-frame input log](../playtest-checkpoints/solo/trix/stage4-exit-inputs.txt), and [title save](../playtest-checkpoints/solo/trix/scene5-title.state) are committed together. The probe used the same target list and reach as Dora's finishing replay, with `GA2_STATE_ALL_OBJECTS=1`.
+
+### Goah/Trix festival blocker
+
+From the pair's `festival-guards.state` (155972), retreating Left, Down+Left, or Up+Left for 65 frames, holding Magic for 200 frames, and retargeting the live `7937d` enemy did not move the camera beyond scroll 152. Ground-only aimed attacks (`--aim-attack 1`) and split-lane follow-ups also retained both actors without advancing. The original festival save remains the recovery point. No Stage 4 clear is counted.
