@@ -185,3 +185,5 @@ Stern/Dora/Trix: [banner field](trios/124/banner-field.state), frame 273,557; [a
 2. `forward`, direction 80/action 2, 6500 frames. Stern and Dora crossed, but Trix fell.
 3. Repeat `8:65,65,256 24:65,65,0` 65 times to bring Trix back.
 4. Full-object native-lane `aim-live`, targets `79426 7c275 92114 6cf1f 6ce94 8424c 85830`, reach 18, 12000 frames.
+
+Stern/Dora/Trix: [Stage 4 ship](trios/124/stage4-ship.state), frame 330,107; [all three HUDs](../playtest-reports/evidence/trio-124-ship.png). The replay used practice locks and Trix rejoined after the forest gap. Courtyard native-lane targeting at reach 24 bypassed the `0x65054` stop seen with reaches 17 and 30.
