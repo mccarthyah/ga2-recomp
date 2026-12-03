@@ -70,3 +70,5 @@ Use `tools/probe_coop_progress.py ga2-settings.bin.txt 2 --pads <pads> --load <s
 | Dora / Goah | `2,3` | [Early route](pairs/23/early-route.state) |
 | Dora / Trix | `2,4` | [Early route](pairs/24/early-route.state) |
 | Goah / Trix | `3,4` | [Early route](pairs/34/early-route.state) |
+
+Later **frame 101,300** recovery saves, also reload-tested with both assigned actors: [Stern/Dora](pairs/12/settlement-progress.state), [Stern/Goah](pairs/13/settlement-progress.state), [Stern/Trix](pairs/14/settlement-progress.state), [Dora/Goah](pairs/23/settlement-progress.state), [Dora/Trix](pairs/24/settlement-progress.state), and [Goah/Trix](pairs/34/settlement-progress.state). Goah/Trix are at the forest ledge with a visible GO Right prompt; the gap has not been crossed. These saves do not count as Stage 4 clears.
