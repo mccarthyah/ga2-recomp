@@ -94,3 +94,5 @@ Stern/Goah: [upper forest ledge](pairs/13/forest-ledge.state), frame 129,050. Bo
 Stern/Goah: [forest far bank](pairs/13/forest-far-bank.state), frame 144,427. Both heroes are active past the gap after arcade Start rejoins and separate jumps. Reload-tested; not a clear.
 
 Stern/Goah: [Stage 4 ship](pairs/13/stage4-ship.state), frame 338,727. Both assigned actors survived the reload; this is an entry checkpoint, not a clear.
+
+Stern/Goah **verified Stage 4 clear**: [final wave](pairs/13/stage4-final-wave.state) (386,208), [exit](pairs/13/stage4-exit.state) (391,209), and [Scene 5 title](pairs/13/scene5-title.state) (391,746). Practice locks and arcade Start rejoins were used.

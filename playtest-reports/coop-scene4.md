@@ -759,3 +759,9 @@ From `pairs/34/stage4-ship-interior.state`, use physical pads `3,4`, `GA2_STATE_
 Dora and Goah survived to the [Stage 4 exit at frame 279666](evidence/scene4-dora-goah-exit.png), then reached the [Scene 5 title at frame 280116](evidence/scene5-title-after-dora-goah.png). The route used health/magic practice locks and earlier arcade Start rejoins. The native guest hit the known `0x102b04` startup stop at frame 280124, after showing the title. **Stage 4: 7/15 rosters, 2/6 pairs verified.**
 
 From `pairs/23/stage4-skeleton-room.state`, replay with two players, physical pads `2,3`, `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12`, and targets `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. A 9001-frame run ends on the title; the exact inputs and both saves are in the checkpoints directory.
+
+### Eighth verified Stage 4 clear: Stern/Goah
+
+Both heroes are alive at the [exit at frame 391209](evidence/scene4-stern-goah-exit.png), followed by the [Scene 5 title at frame 391746](evidence/scene5-title-after-stern-goah.png). The route used health/magic practice locks and arcade Start rejoins, including Goah's rejoin inside the ship. The known startup stop occurred on frame 391747. **Stage 4: 8/15 rosters, 3/6 pairs verified.**
+
+From `pairs/13/stage4-final-wave.state`, replay 5538 frames on physical pads `1,3` with `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12`, and targets `8168f 7ee5d 8a4e1 79426 72880 7660e`. The exact inputs and exit/title saves are indexed alongside the final-wave save.
