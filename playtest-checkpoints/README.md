@@ -151,3 +151,11 @@ The first two reached scroll 64 after the transition; Dora/Goah/Trix remained at
 Stern/Dora/Trix: [forest cart checkpoint](trios/124/forest-cart.state), frame 85,000. Native-lane targeting followed by Down+Right with pulsed Attack+Jump advanced the trio to scroll 162. Reload verified all three assigned actors; no clear counted.
 
 Stern/Dora/Trix: [settlement boulders](trios/124/settlement-boulders.state), frame 124,800. All three HUDs were visible, and all three pads were active on reload. From the cart save, chain `forward` direction 64/action 1 (2800 frames); native-lane `aim-live` targeting `6ce94 6f780 72880 79426 7c275 7660e` at reach 22 (9500); `forward` direction 64/action 3 (6400); `center-up --center-x 185` (3200); native-lane `aim-live --cave-go` targeting `6efa9 6ee58 6ed64 72880 7660e 8424c` at reach 20 (8500); `forward` direction 80/action 3 (1800); and native-lane `aim-live` targeting `6efa9 6ee58 6ed64 72880 7660e 8424c 85830 8168f` at reach 18 (7600). Use `GA2_STATE_ALL_OBJECTS=1` throughout. This is not a Stage 4 clear.
+
+Stern/Dora/Trix: [mushroom cavern](trios/124/mushroom-cavern.state), frame 162,000, scroll 304. All three HUDs visible; reload verified all three pads. From `settlement-boulders.state`, chain the following with `GA2_STATE_ALL_OBJECTS=1` and pads `1,2,4`:
+
+1. `forward`, direction 64/action 3, 2300 frames.
+2. Native-lane `aim-live --cave-go`, targets `6efa9 6ee58 6ed64 72880 7660e 8424c 85830 92114`, reach 22, 10500 frames.
+3. Native-lane `aim-live --only-targets`, targets `74775 6efa9`, reach 12, 10000 frames.
+4. `forward`, direction 96/action 3, 3400 frames; then `forward`, direction 80, default action, 3800 frames.
+5. Native-lane `aim-live`, targets `74775 6efa9 6ee58 6ed64 92114`, reach 12, 7200 frames.
