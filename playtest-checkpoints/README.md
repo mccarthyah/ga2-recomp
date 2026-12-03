@@ -189,3 +189,5 @@ Stern/Dora/Trix: [banner field](trios/124/banner-field.state), frame 273,557; [a
 Stern/Dora/Trix: [Stage 4 ship](trios/124/stage4-ship.state), frame 330,107; [all three HUDs](../playtest-reports/evidence/trio-124-ship.png). The replay used practice locks and Trix rejoined after the forest gap. Courtyard native-lane targeting at reach 24 bypassed the `0x65054` stop seen with reaches 17 and 30.
 
 Stern/Dora/Trix: [ship interior far bank](trios/124/stage4-interior-far-bank.state), frame 353,498, scroll 352, all three grounded. The interior crossing used arcade Start rejoins.
+
+Stern/Dora/Trix **verified Stage 4 clear**: [final approach](trios/124/stage4-final-approach.state) (372,398), [exit](trios/124/stage4-exit.state) (380,148), [Scene 5 title](trios/124/scene5-title.state) (380,691), and [exact finishing inputs](trios/124/stage4-finish-inputs.txt). Practice locks and arcade Start rejoins were used.

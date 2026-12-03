@@ -795,3 +795,11 @@ Stern was alive at the [Stage 4 exit](evidence/scene4-stern-exit.png) at frame 3
 From the solo interior-guard save, use `GA2_STATE_ALL_OBJECTS=1` and native-lane `aim-live` with `--only-targets`, targets `74775 71487 72880 79426`, reach 10, for 12500 frames. Follow with `forward`, direction 80, action 3, for 1400 frames. Use the finishing policy below with targets `74775 71487` appended for 13000 frames, then `forward`, direction 64, action 2, for 1800 frames to reach the skeleton-room checkpoint.
 
 From the skeleton-room checkpoint, use one player on pad 1, `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12`, and targets `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. Replay 10400 frames for the exit or 10890 for the title.
+
+### Thirteenth verified Stage 4 clear: Stern/Dora/Trix
+
+All three heroes and their HUDs are visible at the [Stage 4 exit](evidence/scene4-stern-dora-trix-exit.png), frame 380148. The native replay reached the [Scene 5 title](evidence/scene5-title-after-stern-dora-trix.png), frame 380691, before stopping at `0x102b04` (mode `0x94`) on frame 380692. Health and magic practice locks and arcade Start rejoins were used. **13/15 verified clears**; Stern/Goah/Trix and Dora/Goah/Trix remain.
+
+From `trios/124/stage4-interior-far-bank.state`, run `forward` direction 80/action 3 for 1800 frames. Then use full-object native-lane `aim-live --only-targets --reach 12`, targeting `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1 74775 71487` for 14500 frames. Run `forward` direction 80/action 2 for 2600 frames to reach the final approach.
+
+From `trios/124/stage4-final-approach.state`, use `GA2_STATE_ALL_OBJECTS=1`, three players on pads `1,2,4`, and `--policy aim-live --native-lane --only-targets --reach 12` targeting `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. Replay 7750 frames for the exit or 8293 for the title.
