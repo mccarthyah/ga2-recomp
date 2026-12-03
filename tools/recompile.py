@@ -26,6 +26,7 @@ GA2_OBJECT_CALLBACKS = (
     0x06d09b, 0x06d162, 0x06d203,
     0x10f09f, 0x063464, 0x0645a0, 0x06531f, 0x069da3, 0x07008b, 0x082dba, 0x082e56, 0x082e8a, 0x082f5d, 0x082fdb, 0x083092, 0x083282, 0x097bcd, 0x097bda, 0x069d23, 0x06dad3, 0x11ad08, 0x11afe8, 0x103c01, 0x106086, 0x08b93f, 0x074369, 0x09b2b1, 0x09b19f, 0x09a5e3, 0x09a1b4, 0x09a14b, 0x06cec9, 0x067eed,
     0x138196, 0x13847d, 0x1382e9, 0x064200, 0x06440c, 0x104fb4, 0x063c2d, 0x064764, 0x101e19,
+    0x060a61, 0x060c6d,  # Scene 5 script installers at 0x0609a7 and 0x060c1c.
     0x101ca1, 0x064483, 0x105054, 0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
     0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b, 0x06fae6, 0x06fb78, 0x06fc7a,
     0x06fbf6, 0x06fd03, 0x06fd7e, 0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f,
@@ -619,6 +620,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                    else f's.read16({cpp_address(mode)})')
             dest = cpp_address(take())
             return cursor, f's.compare_half_values(s.read16({dest}), {src});'
+        if opcode == 0xba and flags == 0xc0 and mode >> 5 == 6:
+            src = indexed_address(mode, 2)
+            dest = cpp_address(take())
+            return cursor, f's.compare_half_values(s.read16({dest}), s.read16({src}));'
         if opcode == 0xba and flags == 0xc0 and mode >> 5 == 4:
             dest = cpp_address(take())
             return cursor, (f'{{ const auto value = s.read_half_postincrement({mode & 31}); '
@@ -1455,6 +1460,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         # The enclosing 0x0727cd path loads R10 with PC + 0xb3.
         return 0x072880, ('if ((s.r[10] & 0xffffffu) != 0x072880u) '
                           'return "untranslated combat jump target";')
+    if opcode == 0xd6 and pc == 0x102b04:
+        # The scene transition at 0x101a73 installs this RAM callback.
+        ptr = cpp_address(take())
+        return None, '', (0x101ca1, f'({ptr} & 0xffffffu) == 0x101ca1u')
     if opcode == 0xd6 and pc == 0x138671:
         ptr = cpp_address(take())
         return None, "", *((dest, f"({ptr} & 0xffffffu) == {hx(dest)}")
@@ -1938,6 +1947,9 @@ def main():
             # Ship transition records: four halfwords followed by a callback; stop before 0xffff.
             0x070677: tuple(dict.fromkeys(words(p + 8, p + 12)[0]
                                          for p in range(0x070710, 0x070884, 12))),
+            # Scene 5's first script: trigger halfword and handler pointer,
+            # two records followed by the 0xffff terminator at 0x061162.
+            0x06099b: tuple(words(p + 2, p + 6)[0] for p in range(0x061156, 0x061162, 6)),
             # Actor animation pointers in four contiguous ROM tables.
             0x06f776: tuple(dict.fromkeys(words(0x06fde3, 0x06fe83))),
             0x11c4ee: (0x073a89, 0x087f70),
@@ -1960,7 +1972,7 @@ def main():
             0x06c376: (0x084149,),
             # Keep separately observed targets outside the ROM table.
             0x064cc5: tuple(dict.fromkeys(actor_states + (0x09bf90, 0x06e4ca, 0x079146, 0x06e91c, 0x0675b6, 0x07c090, 0x06c819, 0x0676d0, 0x06dbf3, 0x06c63c, 0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x09a4df, 0x06f6a8, 0x086f15, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x6e933, 0x71392, 0x9a4a5, 0x06988c, 0x6c404, 0x6dafb, 0x6db67, 0x72646, 0x9a155, 0x6c0e4, 0x6af90, 0x7641b, 0x762c0, 0x725c4, 0x091ffb, 0x9a410, 0x9a4d5, 0x135219, 0x07923d, 0x07922c, 0x0762aa, 0x0762b5, 0x094d6c))),
-            0x101056: (0x102a54, 0x104b7c, 0x103f89, 0x102905, 0x102947, 0x104042, 0x1040c5, 0x104e55, 0x10277d, 0x1027cc, 0x1040f9, 0x1041a6, 0x063176,
+            0x101056: (0x102a54, 0x102ab0, 0x104b7c, 0x103f89, 0x102905, 0x102947, 0x104042, 0x1040c5, 0x104e55, 0x10277d, 0x1027cc, 0x1040f9, 0x1041a6, 0x063176,
             # Further stage states stored into [R25+0x2d0c] by `44 80 f2 <disp32> 39 0c 2d` in 0x103a00-0x103f80.
             # 0x104aea observed at runtime (stored by 0x103d21); the rest are static-only.
             0x104aea, 0x104339, 0x1044a7, 0x104528, 0x104650, 0x1047e3, 0x1048e2, 0x10496a, 0x1049c0,

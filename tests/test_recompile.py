@@ -19,6 +19,10 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('47 80 e7 14 3d'), 0),
                          (5, 's.write8((s.r[20] + 0x3du), !(s.psw & 9u));'))
 
+    def test_compare_half_indexed_source_to_memory(self):
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('ba c0 c0 f2 9d 00 00 00 39 00 2d'), 0),
+                         (11, 's.compare_half_values(s.read16((s.r[25] + 0x2d00u)), s.read16(0x9du + 2u * s.r[0]));'))
+
     def test_compare_half_register_to_immediate(self):
         self.assertEqual(rc.lift_instruction(bytes.fromhex("ba 01 f4 10 00"), 0),
                          (5, "s.compare_half_values(0x10u, s.r[1]);"))
