@@ -178,3 +178,10 @@ Stern/Dora/Trix: [beyond the village rocks](trios/124/village-rocks-far-bank.sta
 4. `forward` direction 80/action 3 for 6800 frames.
 
 Stern/Dora/Trix: [forest gap approach](trios/124/forest-gap-approach.state), frame 252,681, scroll 319. All three pads active on reload. From the village far-bank save, run full-object native-lane `aim-live` with targets `803d3 804de 7ee5d 79426 92114 94dc5 72880`, reach 20, for 7300 frames; then `forward` direction 80/action 3 for 3100; then full-object native-lane `aim-live --only-targets` with targets `804de 803d3 79426 72880 7ee5d`, reach 24, for 6500. Finish with segments `4:66 70:64 6:0 2:64 2:0 8:96 6:98 56:96 40:0`. Synchronized jump timings did not cross the gap.
+
+Stern/Dora/Trix: [banner field](trios/124/banner-field.state), frame 273,557; [all three HUDs](../playtest-reports/evidence/trio-124-banner-field.png). Trix used an arcade Start rejoin after falling. From the forest-gap approach with pads `1,2,4`:
+
+1. Segments `55:80 6:0 2:64 2:0 8:80 7:82,64,64 9:64,66,64 7:64,64,66 140:64 60:0`.
+2. `forward`, direction 80/action 2, 6500 frames. Stern and Dora crossed, but Trix fell.
+3. Repeat `8:65,65,256 24:65,65,0` 65 times to bring Trix back.
+4. Full-object native-lane `aim-live`, targets `79426 7c275 92114 6cf1f 6ce94 8424c 85830`, reach 18, 12000 frames.
