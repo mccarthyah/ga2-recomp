@@ -108,3 +108,5 @@ Stern/Trix: [Stage 4 ship interior](pairs/14/stage4-ship-interior.state), frame 
 Stern/Trix **verified Stage 4 clear**: [skeleton room](pairs/14/stage4-skeleton-room.state) (297,909), [exit](pairs/14/stage4-exit.state) (307,510), and [Scene 5 title](pairs/14/scene5-title.state) (308,007). Practice locks and arcade Start rejoins were used.
 
 Dora/Trix: [Stage 4 ship](pairs/24/stage4-ship.state) (229,950) and [night deck](pairs/24/stage4-night-deck.state) (249,785). Both reload with the assigned pair; no clear verified.
+
+Dora/Trix **verified Stage 4 clear**: [interior](pairs/24/stage4-ship-interior.state) (251,989), [skeleton room](pairs/24/stage4-skeleton-room.state) (258,889), [exit](pairs/24/stage4-exit.state) (266,789), and [Scene 5 title](pairs/24/scene5-title.state) (267,268). Practice locks and a Dora Start rejoin were used.
