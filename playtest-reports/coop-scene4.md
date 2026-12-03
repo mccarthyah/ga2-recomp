@@ -765,3 +765,9 @@ From `pairs/23/stage4-skeleton-room.state`, replay with two players, physical pa
 Both heroes are alive at the [exit at frame 391209](evidence/scene4-stern-goah-exit.png), followed by the [Scene 5 title at frame 391746](evidence/scene5-title-after-stern-goah.png). The route used health/magic practice locks and arcade Start rejoins, including Goah's rejoin inside the ship. The known startup stop occurred on frame 391747. **Stage 4: 8/15 rosters, 3/6 pairs verified.**
 
 From `pairs/13/stage4-final-wave.state`, replay 5538 frames on physical pads `1,3` with `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12`, and targets `8168f 7ee5d 8a4e1 79426 72880 7660e`. The exact inputs and exit/title saves are indexed alongside the final-wave save.
+
+### Ninth verified Stage 4 clear: Stern/Trix
+
+Both heroes are alive at the [exit, frame 307510](evidence/scene4-stern-trix-exit.png). The [Scene 5 title appears at frame 308007](evidence/scene5-title-after-stern-trix.png), one frame before the known `0x102b04` startup stop. Health and magic practice locks and earlier arcade Start rejoins for both heroes were used. **Stage 4: 9/15 rosters, 4/6 pairs verified.**
+
+From `pairs/14/stage4-skeleton-room.state` use two players, physical pads `1,4`, `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12 --frames 10098`, and targets `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. The exact finishing inputs and exit/title saves are indexed with the skeleton-room save.
