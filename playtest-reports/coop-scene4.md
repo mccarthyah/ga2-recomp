@@ -787,3 +787,11 @@ From `pairs/12/forest-approach.state` (132650), the paired stair sequence `4:66 
 Both heroes survived to the [Stage 4 exit at frame 251521](evidence/scene4-stern-dora-exit.png) and reached the [Scene 5 title at frame 252030](evidence/scene5-title-after-stern-dora.png). The run used health and magic practice locks and earlier arcade Start rejoins. The known startup stop occurred at `0x102b04` on frame 252031. **Stage 4: 11/15 rosters, all 6/6 pairs verified.**
 
 From `pairs/12/stage4-skeleton-room.state`, use two players on pads `1,2`, `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12 --frames 8509`, and targets `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. The saves and exact inputs are indexed with the other checkpoints.
+
+### Twelfth verified Stage 4 clear: solo Stern
+
+Stern was alive at the [Stage 4 exit](evidence/scene4-stern-exit.png) at frame 304087 and reached the [Scene 5 title](evidence/scene5-title-after-stern.png) at frame 304577, using health and magic practice locks. The replay stopped one frame later at the known `0x102b04` startup instruction (mode `0x94`). **12/15 rosters verified, including all solos and pairs.**
+
+From the solo interior-guard save, use `GA2_STATE_ALL_OBJECTS=1` and native-lane `aim-live` with `--only-targets`, targets `74775 71487 72880 79426`, reach 10, for 12500 frames. Follow with `forward`, direction 80, action 3, for 1400 frames. Use the finishing policy below with targets `74775 71487` appended for 13000 frames, then `forward`, direction 64, action 2, for 1800 frames to reach the skeleton-room checkpoint.
+
+From the skeleton-room checkpoint, use one player on pad 1, `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12`, and targets `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. Replay 10400 frames for the exit or 10890 for the title.
