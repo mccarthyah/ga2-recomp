@@ -122,3 +122,12 @@ Stern: [courtyard entry](solo/stern/courtyard-entry.state), frame 181,301, via t
 Stern: [Stage 4 ship](solo/stern/stage4-ship.state), frame 211,001. From courtyard entry, the same native-lane fight targeting with reach 24 for 10,000 frames bypassed the `0x65054` stop without changing native code. Both the tavern exit and live ship entry were reached; the save reloads with Stern active. Not a clear.
 
 Stern: [Stage 4 interior pit approach](solo/stern/stage4-interior-pit.state), frame 246,437. Stern cleared the night-deck encounter and is active at interior scroll 176. Reload-tested; the following jump attempts fell, so no clear is counted.
+
+Stern: [Stage 4 interior far bank](solo/stern/stage4-interior-far-bank.state), frame 246,987, scroll 345. From `stage4-interior-pit.state`, run these four solo `--segment` sequences in order (decimal pad masks):
+
+1. `12:0 13:64 7:66 45:64 60:0`
+2. `2:64 2:0 1:64 7:66 45:64 65:0`
+3. `12:96 7:98 45:96 65:0`
+4. `5:64 7:66 85:64 65:0`
+
+Long follow-up combat replays fell back and reached attract mode. No clear counted.
