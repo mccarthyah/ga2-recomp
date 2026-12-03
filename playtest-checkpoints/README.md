@@ -187,3 +187,5 @@ Stern/Dora/Trix: [banner field](trios/124/banner-field.state), frame 273,557; [a
 4. Full-object native-lane `aim-live`, targets `79426 7c275 92114 6cf1f 6ce94 8424c 85830`, reach 18, 12000 frames.
 
 Stern/Dora/Trix: [Stage 4 ship](trios/124/stage4-ship.state), frame 330,107; [all three HUDs](../playtest-reports/evidence/trio-124-ship.png). The replay used practice locks and Trix rejoined after the forest gap. Courtyard native-lane targeting at reach 24 bypassed the `0x65054` stop seen with reaches 17 and 30.
+
+Stern/Dora/Trix: [ship interior far bank](trios/124/stage4-interior-far-bank.state), frame 353,498, scroll 352, all three grounded. The interior crossing used arcade Start rejoins.
