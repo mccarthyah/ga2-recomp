@@ -82,3 +82,5 @@ Goah/Trix: [festival guards](pairs/34/festival-guards.state), frame 155,972. Bot
 Goah/Trix: [Stage 4 ship](pairs/34/stage4-ship.state), frame 251,650, lower deck near the stairs. This alternate cavern route bypasses the festival blocker; both assigned actors survived the reload. Stage 4 entry, not a clear.
 
 Goah/Trix: [Stage 4 ship interior](pairs/34/stage4-ship-interior.state), frame 265,273. Trix rejoined via Start after the night-deck fall; both are visible and reload-tested inside. Long aim-only runs lose the roster, so resume with shorter inputs and check each transition.
+
+Goah/Trix **verified Stage 4 clear**: [skeleton room](pairs/34/stage4-skeleton-room.state) (271,223), [exit](pairs/34/stage4-exit.state) (280,223), and [Scene 5 title](pairs/34/scene5-title.state) (280,704). Both heroes were alive at the exit. Health/magic locks and a prior Trix Start rejoin were used.
