@@ -176,3 +176,5 @@ Stern/Dora/Trix: [beyond the village rocks](trios/124/village-rocks-far-bank.sta
 2. Segments `30:64,0,64 6:0 2:64,0,64 2:0 8:80,0,80 7:82,0,82 80:80,0,80 40:0`.
 3. Repeat `7:67,1,67 11:64,0,64` 65 times, then apply `15:0,80,0 7:66,82,66 130:64,80,64 90:0`.
 4. `forward` direction 80/action 3 for 6800 frames.
+
+Stern/Dora/Trix: [forest gap approach](trios/124/forest-gap-approach.state), frame 252,681, scroll 319. All three pads active on reload. From the village far-bank save, run full-object native-lane `aim-live` with targets `803d3 804de 7ee5d 79426 92114 94dc5 72880`, reach 20, for 7300 frames; then `forward` direction 80/action 3 for 3100; then full-object native-lane `aim-live --only-targets` with targets `804de 803d3 79426 72880 7ee5d`, reach 24, for 6500. Finish with segments `4:66 70:64 6:0 2:64 2:0 8:96 6:98 56:96 40:0`. Synchronized jump timings did not cross the gap.
