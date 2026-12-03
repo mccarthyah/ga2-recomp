@@ -781,3 +781,9 @@ From `pairs/24/stage4-skeleton-room.state`, run two players on pads `2,4` with `
 ### Stern/Dora forest approach follow-up
 
 From `pairs/12/forest-approach.state` (132650), the paired stair sequence `4:66 70:64 6:0 2:64 2:0 8:96 6:98 56:96 40:0` left both heroes on the near side at scroll 319. A 2300-frame Down+Right jump approach followed by 9500 frames of native-lane aim at `804de 79426 803d3 72880 7ee5d` (reach 18, only those targets) still showed GO Right at scroll 319. Moving down and sweeping the lower lane brought both farther right on screen, but did not advance the camera or cross the gap. Keep the existing forest-approach save; no Stage 4 clear was verified.
+
+### Eleventh verified Stage 4 clear: Stern/Dora
+
+Both heroes survived to the [Stage 4 exit at frame 251521](evidence/scene4-stern-dora-exit.png) and reached the [Scene 5 title at frame 252030](evidence/scene5-title-after-stern-dora.png). The run used health and magic practice locks and earlier arcade Start rejoins. The known startup stop occurred at `0x102b04` on frame 252031. **Stage 4: 11/15 rosters, all 6/6 pairs verified.**
+
+From `pairs/12/stage4-skeleton-room.state`, use two players on pads `1,2`, `GA2_STATE_ALL_OBJECTS=1`, `--policy aim-live --native-lane --only-targets --reach 12 --frames 8509`, and targets `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. The saves and exact inputs are indexed with the other checkpoints.

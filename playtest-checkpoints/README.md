@@ -114,3 +114,5 @@ Dora/Trix **verified Stage 4 clear**: [interior](pairs/24/stage4-ship-interior.s
 Stern/Dora: [forest approach](pairs/12/forest-approach.state), frame 132,650. Both heroes are active on reload; the forest gap has not been crossed.
 
 Stern/Dora: [Stage 4 ship](pairs/12/stage4-ship.state), frame 215,720. The alternate cavern route bypassed the forest gap and used a Dora arcade Start rejoin. Both heroes remain active on reload; this is not a clear.
+
+Stern/Dora **verified Stage 4 clear**: [interior](pairs/12/stage4-ship-interior.state) (241,721), [skeleton room](pairs/12/stage4-skeleton-room.state) (243,521), [exit](pairs/12/stage4-exit.state) (251,521), and [Scene 5 title](pairs/12/scene5-title.state) (252,030). Practice locks and arcade Start rejoins were used.
