@@ -159,3 +159,5 @@ Stern/Dora/Trix: [mushroom cavern](trios/124/mushroom-cavern.state), frame 162,0
 3. Native-lane `aim-live --only-targets`, targets `74775 6efa9`, reach 12, 10000 frames.
 4. `forward`, direction 96/action 3, 3400 frames; then `forward`, direction 80, default action, 3800 frames.
 5. Native-lane `aim-live`, targets `74775 6efa9 6ee58 6ed64 92114`, reach 12, 7200 frames.
+
+Stern/Dora/Trix: [mushroom guard approach](trios/124/mushroom-guard-far.state), frame 187,800, scroll 376. From the mushroom cavern save: forward direction 96/action 3 for 3300 frames; native-lane aim-live with cave-go, reach 16 and targets `6efa9 6ee58 6ed64 92114 92107 8424c 85830 79426` for 8800; native-lane aim-live with only-targets, reach 24 and targets `7ee5d 803d3 74454` for 9500; forward direction 80/action 3 for 4200. Use full object telemetry and pads `1,2,4`. Reload verified; no clear.
