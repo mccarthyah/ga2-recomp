@@ -191,3 +191,5 @@ Stern/Dora/Trix: [Stage 4 ship](trios/124/stage4-ship.state), frame 330,107; [al
 Stern/Dora/Trix: [ship interior far bank](trios/124/stage4-interior-far-bank.state), frame 353,498, scroll 352, all three grounded. The interior crossing used arcade Start rejoins.
 
 Stern/Dora/Trix **verified Stage 4 clear**: [final approach](trios/124/stage4-final-approach.state) (372,398), [exit](trios/124/stage4-exit.state) (380,148), [Scene 5 title](trios/124/scene5-title.state) (380,691), and [exact finishing inputs](trios/124/stage4-finish-inputs.txt). Practice locks and arcade Start rejoins were used.
+
+Stern/Goah/Trix **verified Stage 4 clear**: [ship](trios/134/stage4-ship.state) (278,420), [interior](trios/134/stage4-ship-interior.state) (300,103), [final approach](trios/134/stage4-final-approach.state) (336,403), [exit](trios/134/stage4-exit.state) (344,353), [Scene 5 title](trios/134/scene5-title.state) (344,883), and [exact finishing inputs](trios/134/stage4-finish-inputs.txt). Practice locks and arcade Start rejoins were used.

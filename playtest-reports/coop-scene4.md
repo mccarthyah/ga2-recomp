@@ -803,3 +803,9 @@ All three heroes and their HUDs are visible at the [Stage 4 exit](evidence/scene
 From `trios/124/stage4-interior-far-bank.state`, run `forward` direction 80/action 3 for 1800 frames. Then use full-object native-lane `aim-live --only-targets --reach 12`, targeting `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1 74775 71487` for 14500 frames. Run `forward` direction 80/action 2 for 2600 frames to reach the final approach.
 
 From `trios/124/stage4-final-approach.state`, use `GA2_STATE_ALL_OBJECTS=1`, three players on pads `1,2,4`, and `--policy aim-live --native-lane --only-targets --reach 12` targeting `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. Replay 7750 frames for the exit or 8293 for the title.
+
+### Fourteenth verified Stage 4 clear: Stern/Goah/Trix
+
+All three heroes survived to the [Stage 4 exit](evidence/scene4-stern-goah-trix-exit.png), frame 344353. The native replay reached the [Scene 5 title](evidence/scene5-title-after-stern-goah-trix.png), frame 344883, then hit the known `0x102b04` stop (mode `0x94`) at frame 344884. Health and magic practice locks were active; Stern and Trix used arcade Start rejoins in the ship interior. **14/15 verified clears; only Dora/Goah/Trix remains.**
+
+From `trios/134/stage4-final-approach.state`, use `GA2_STATE_ALL_OBJECTS=1`, three players on physical pads `1,3,4`, `--policy aim-live --native-lane --only-targets --reach 12`, and targets `8168f 7c275 79426 8424c 72880 7660e 7ee5d 8a4e1`. Replay 7950 frames for the exit or 8480 for the title.
