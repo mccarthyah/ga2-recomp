@@ -821,3 +821,7 @@ Replay with three players on physical pads `2,3,4`. From `trios/234/stage4-late-
 A fresh boot replay with Stern, Dora, Goah, and Trix reached the [opening forest at frame 56000](evidence/quartet-full-run-opening.png) with all four HUDs, using health and magic practice locks. The earlier quartet clear verifies Stage 4 only.
 
 To isolate the shared Scene 5 blocker without conflating separate runs, replayed the existing Dora/Goah/Trix title checkpoint independently. The runtime now lifts the RAM-installed transition jump at `0x102b04`, the initial Scene 5 script handlers, an indexed halfword comparison, and the observed next stage-state callback. The same checkpoint advanced beyond the old stop at frame 247246 and reached a new untranslated object callback (`0x132945 → 0x0723c2`) at frame 247406. This is a startup smoke test, not a quartet Scene 5 verification or a full-game clear.
+
+### Scene 5 native progression (no clear yet)
+
+The Scene 5 callback, script-table, and operand changes let Dora/Goah/Trix progress from the saved Scene 5 title through the [storage hall](evidence/scene5-dora-goah-trix-storage.png), the green armored encounter, and into an outdoor arena. All three named HUDs appear in the arena at frame 316586. A replay stopped at the arena callback `0x132945 → 0x090408` on frame 316591; the target is now listed for the next replay. The checkpoint index links the durable route and replay inputs. No next-stage title or ending has been verified.
