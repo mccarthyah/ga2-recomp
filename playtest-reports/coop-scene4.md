@@ -825,3 +825,9 @@ To isolate the shared Scene 5 blocker without conflating separate runs, replayed
 ### Scene 5 native progression (no clear yet)
 
 The Scene 5 callback, script-table, and operand changes let Dora/Goah/Trix progress from the saved Scene 5 title through the [storage hall](evidence/scene5-dora-goah-trix-storage.png), the green armored encounter, and into an outdoor arena. All three named HUDs appear in the arena at frame 316586. A replay stopped at the arena callback `0x132945 → 0x090408` on frame 316591; the target is now listed for the next replay. The checkpoint index links the durable route and replay inputs. No next-stage title or ending has been verified.
+
+### First verified native Stage 5 clear: Dora/Goah/Trix
+
+Dora, Goah, and Trix retain their named HUDs at the [ship exit](evidence/scene5-dora-goah-trix-exit.png) on frame 341286, after the ship boss's final defeat. The same replay reaches the [Fin screen](evidence/scene5-dora-goah-trix-fin.png) on frame 343386. The scripted cinematic includes Stern, so roster verification uses the live exit, not the cinematic cast. Health and magic practice locks were active; the earlier Stage 4 route used Start rejoins. **Stage 5: 1/15 verified.** The longer replay stops after Fin at `0x132945 → 0x06ae3b` on frame 343413; the post-ending loop is not verified.
+
+From `scene5-final-approach.state`, use player count 3 on pads `2,3,4`, and repeat `--segment 4:4 --segment 12:0` for 3101 frames (193 cycles plus `13:4`). The exit is 1001 frames from the same checkpoint. See the checkpoint index for the exact logs.

@@ -31,10 +31,15 @@ GA2_OBJECT_CALLBACKS = (
     0x060bf3, 0x060bda, 0x060c6d, 0x060e56, 0x060e04, 0x060fee, 0x06107d,
     0x0723c2,  # Observed just after the Scene 5 title.
     0x06ab0e,  # Observed in the Scene 5 storage hall.
-    0x08dde7, 0x08ddda, 0x08ddcc, 0x08ddf4,  # Scene 5 enemy state installers.
+    0x08dde7, 0x08ddda, 0x08ddcc, 0x08ddf4, 0x08dd5f, 0x08de21,  # Scene 5 enemy state installers.
     0x09020b,  # Observed after the Scene 5 transition.
     0x08dbba, 0x08dc6f, 0x09030a,  # Related late-scene callback installers.
-    0x090408,  # Observed in the outdoor arena after the interior fight.
+    0x090408, 0x09045d, 0x0904bb, 0x09065c, 0x0905c5, 0x090607,  # Observed in the outdoor arena after the interior fight.
+    0x11cb74,  # Observed during the outdoor arena battle.
+    0x09003e, 0x090047,  # Post-boss ship callbacks.
+    0x06ace2, 0x06ad7b, 0x06ae2b,  # Observed in the post-ship cinematic.
+    0x08fb2b, 0x08fbc4, 0x08fdfa, 0x08fc79, 0x08fdcc,  # Late ship boss callback chain.
+    0x08e790, 0x08e824, 0x08e95a, 0x08eb64, 0x08ec7f, 0x08ec4e, 0x08eca3,
     0x101ca1, 0x064483, 0x105054, 0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
     0x0670b4, 0x067177, 0x06f8b4, 0x06f94b, 0x06f9e2, 0x06fa5b, 0x06fae6, 0x06fb78, 0x06fc7a,
     0x06fbf6, 0x06fd03, 0x06fd7e, 0x065b8f, 0x072811, 0x072880, 0x064e51, 0x1052f3, 0x13386f,
@@ -219,6 +224,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         0x11ca04: (0x11dcdf, 4, 0, 0),
         0x0766e3: (0x0782f8, 47, 8, 0),
         0x087077: (0x088864, 44, 8, 0),
+        0x08defa: (0x09071b, 43, 8, 0),
     }
     if opcode == 0xe9 and pc in indexed_calls:
         expected, count, index, offset = indexed_calls[pc]
@@ -402,6 +408,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if opcode == 0x87 and flags <= 0x1f and mode < 0x80:
             src = cpp_address(mode)
             return cursor, f's.test_bit(s.read32({src}), s.r[{flags}] & 31u);'
+        if opcode == 0x97 and flags >> 5 == 2 and mode >> 5 == 3:
+            dest = mode & 31
+            return cursor, (f'{{ const auto bit = s.r[{flags & 31}] & 31u; '
+                            f's.test_bit(s.r[{dest}], bit); s.r[{dest}] |= 1u << bit; }}')
         if opcode == 0x87 and flags >> 5 == 2 and mode >> 5 == 3:
             return cursor, f's.test_bit(s.r[{mode & 31}], s.r[{flags & 31}] & 31u);'
         if opcode == 0x87 and flags >> 5 == 1 and mode == 0xf4:
@@ -591,6 +601,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 pointer = cpp_address(dest)
                 offset = hx(take((1, 2, 4)[dest >> 5], signed=True) & 0xffffffff)
                 return cursor, f's.write16(s.read32({pointer}) + {offset}, {hx(value)});'
+            if dest >> 5 == 6:
+                address_expr = indexed_address(dest, 2)
+                return cursor, f's.write16({address_expr}, {hx(value)});'
             if dest >> 5 == 5:
                 return cursor, f's.r[{dest & 31}] -= 2; s.write16(s.r[{dest & 31}], {hx(value)});'
             if dest >> 5 == 4:
@@ -940,6 +953,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             return cursor, f's.compare_byte({dest}, {src});'
     if opcode == 0xbc:
         flags, mode = take(), take()
+        if flags <= 0x1f and mode < 0x80:
+            src = cpp_address(mode)
+            return cursor, f's.compare_word(s.read32({src}), s.r[{flags}]);'
         if flags >> 5 == 1 and 0xe0 <= mode <= 0xef:
             return cursor, f's.compare_word(s.r[{flags & 31}], {mode - 0xe0});'
         if flags >> 5 == 2 and mode >> 5 == 3:
@@ -1022,6 +1038,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return cursor, f's.test_half(s.read16({src}));'
     if opcode == 0xf3:
         mode = take()
+        if mode < 0x60:
+            pointer = cpp_address(mode)
+            offset = hx(take((1, 2, 4)[mode >> 5], signed=True) & 0xffffffff)
+            return cursor, f's.test_half(s.read16(s.read32({pointer}) + {offset}));'
         if mode >> 5 == 5:
             reg = mode & 31
             return cursor, f's.r[{reg}] -= 2; s.test_half(s.read16(s.r[{reg}]));'
@@ -1331,7 +1351,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         if flags >> 5 == 1 and (mode < 0xe0 or mode == 0xf3):
             src = cpp_address(mode)
             return cursor, f's.r[{flags & 31}] = s.read16({src});'
-    if opcode == 0xd7 and pc in (0x104378, 0x1044e3, 0x104567, 0x104689, 0x10481f, 0x10491e, 0x1049fc, 0x104b26, 0x104caa, 0x104d17, 0x084478, 0x137db5, 0x137e8e, 0x115886, 0x95547, 0x6e577, 0x6c8f6, 0x677ef, 0x6c75b, 0x11e773, 0x11e524, 0x79d8c, 0x79d97, 0x7957f, 0x1041e5, 0x111864, 0x104135, 0x60577, 0x60547, 0x134a4b, 0x84a10, 0x8431b, 0x92238, 0x6ed7d, 0x6ee70, 0x6efc8, 0x6dcc7, 0x6dcf6, 0x8773b, 0x87183, 0x87086, 0x69029, 0x7151c, 0x6b083, 0x6e9e7, 0x9a6dd, 0x732cc, 0x10c0e2, 0x10909d, 0x10ef25, 0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x11db3f, 0x06f167, 0x076756, 0x076f1f, 0x076f2a, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f, 0x069db5, 0x097d01, 0x069eab, 0x06a596, 0x06a719, 0x070da4, 0x070188, 0x069b25, 0x070fa9, 0x06d0b4, 0x06ab2d, 0x090213):
+    if opcode == 0xd7 and pc in (0x104378, 0x1044e3, 0x104567, 0x104689, 0x10481f, 0x10491e, 0x1049fc, 0x104b26, 0x104caa, 0x104d17, 0x084478, 0x137db5, 0x137e8e, 0x115886, 0x95547, 0x6e577, 0x6c8f6, 0x677ef, 0x6c75b, 0x11e773, 0x11e524, 0x79d8c, 0x79d97, 0x7957f, 0x1041e5, 0x111864, 0x104135, 0x60577, 0x60547, 0x134a4b, 0x84a10, 0x8431b, 0x92238, 0x6ed7d, 0x6ee70, 0x6efc8, 0x6dcc7, 0x6dcf6, 0x8773b, 0x87183, 0x87086, 0x69029, 0x7151c, 0x6b083, 0x6e9e7, 0x9a6dd, 0x732cc, 0x10c0e2, 0x10909d, 0x10ef25, 0x13083b, 0x1381a4, 0x1329b0, 0x060153, 0x130d5d, 0x10399d, 0x064208, 0x101ed1, 0x101cb6, 0x1338cf, 0x102c49, 0x0656a4, 0x1053d3, 0x06f79c, 0x105b3c, 0x0729bc, 0x0732c1, 0x11d148, 0x11db3f, 0x06f167, 0x076756, 0x076f1f, 0x076f2a, 0x094eec, 0x115238, 0x1012aa, 0x064034, 0x06326b, 0x06318b, 0x0632f2, 0x063593, 0x0636b8, 0x10e793, 0x108871, 0x10b94f, 0x069db5, 0x097d01, 0x069eab, 0x06a596, 0x06a719, 0x070da4, 0x070188, 0x069b25, 0x070fa9, 0x06d0b4, 0x06ab2d, 0x090213, 0x08df09, 0x08dfac, 0x08e48b):
         index, branch, stride, count, delta = {
             0x13083b: (2, 0x6a, 2, 7, 7), 0x1381a4: (0, 0x7a, 3, 3, 7),
             0x137db5: (0, 0x7a, 3, 2, 7), 0x137e8e: (0, 0x7a, 3, 2, 7),
@@ -1372,6 +1392,9 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             0x06a719: (0, 0x7a, 3, 2, 7),
             0x06ab2d: (0, 0x7a, 3, 6, 7),
             0x090213: (0, 0x7a, 3, 4, 7),
+            0x08df09: (0, 0x7a, 3, 95, 0x2776),
+            0x08dfac: (3, 0x7a, 3, 10, 0x27d2),
+            0x08e48b: (3, 0x7a, 3, 10, 0x22f3),
             0x070da4: (0, 0x7a, 3, 2, 7),
             0x070188: (0, 0x7a, 3, 6, 7),
             0x069b25: (0, 0x7a, 3, 4, 7),
@@ -1429,6 +1452,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
                 if pc == 0x102c49 and rom[rom_offset(base + 6)] == 0xa2:
                     edges += ((base + 6, f's.r[{index}] == 6'),)
+                if pc in (0x0656a4, 0x134a4b) and rom[rom_offset(base + 24)] == {0x0656a4: 0xf0, 0x134a4b: 0xba}[pc]:
+                    edges += ((base + 24, f's.r[{index}] == 24'),)
                 return None, "", *edges
     if opcode == 0xd6 and pc in (0x115b78, 0x112169) and rom[rom_offset(cursor)] == 0x60:
         return None, "", *((dest, f"(s.r[0] & 0xffffffu) == {hx(dest)}")
@@ -1455,7 +1480,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x1087b3, 0x10b891, 0x10e6d5, 0x10120d):
         if pc in (0x134c18, 0x10120d) and take() == 0x6a:
             return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
-                               for dest in ((0x072880, 0x07660e, 0x094dc5, 0x071487, 0x07282a, 0x0765b9, 0x092114, 0x079426, 0x079396, 0x07c1e5, 0x07c275, 0x07ee5d, 0x08168f, 0x08163a, 0x0829b8, 0x08424c, 0x097bda, 0x08ddf4) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
+                               for dest in ((0x072880, 0x07660e, 0x094dc5, 0x071487, 0x07282a, 0x0765b9, 0x092114, 0x079426, 0x079396, 0x07c1e5, 0x07c275, 0x07ee5d, 0x08168f, 0x08163a, 0x0829b8, 0x08424c, 0x097bda, 0x08ddf4, 0x08de21) if pc == 0x134c18 else (0x10120f, 0x101230, 0x101251)))
         if pc in (0x134c18, 0x10120d):
             raise Unsupported("gameplay jump operand")
         if take() == 0x6a:
