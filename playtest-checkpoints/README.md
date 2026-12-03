@@ -76,3 +76,5 @@ Later **frame 101,300** recovery saves, also reload-tested with both assigned ac
 Goah/Trix: [forest ledge](pairs/34/forest-ledge.state) at frame 101,732. Goah is on the upper ledge; Trix is alive below him. The gap remains uncrossed.
 
 Goah/Trix: [forest far bank](pairs/34/forest-far-bank.state), frame 103,272. Goah crossed; Trix fell and used a native Start rejoin. Both HUDs and avatars are visible past the gap, and the save reloads. This is not a fall-free crossing or a Stage 4 clear. From the ledge use `--policy forward --direction 64 --action 2 --frames 900`, then repeat `--segment 8:65,256 --segment 32:65,0` sixteen times with physical pads `3,4`.
+
+Goah/Trix: [festival guards](pairs/34/festival-guards.state), frame 155,972. Both players are active at scroll 152 after the forest rejoin. Follow-up aiming and ground magic did not pass the encounter; live handler `7937d` was observed near the right edge.
