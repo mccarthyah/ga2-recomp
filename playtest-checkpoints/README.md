@@ -96,3 +96,5 @@ Stern/Goah: [forest far bank](pairs/13/forest-far-bank.state), frame 144,427. Bo
 Stern/Goah: [Stage 4 ship](pairs/13/stage4-ship.state), frame 338,727. Both assigned actors survived the reload; this is an entry checkpoint, not a clear.
 
 Stern/Goah **verified Stage 4 clear**: [final wave](pairs/13/stage4-final-wave.state) (386,208), [exit](pairs/13/stage4-exit.state) (391,209), and [Scene 5 title](pairs/13/scene5-title.state) (391,746). Practice locks and arcade Start rejoins were used.
+
+Stern/Trix: [forest far bank](pairs/14/forest-far-bank.state) (156,513) and [banner field](pairs/14/banner-field.state) (200,813). Both saves reload with the assigned pair active. Neither is a Stage 4 clear.
