@@ -118,3 +118,5 @@ Stern/Dora: [Stage 4 ship](pairs/12/stage4-ship.state), frame 215,720. The alter
 Stern/Dora **verified Stage 4 clear**: [interior](pairs/12/stage4-ship-interior.state) (241,721), [skeleton room](pairs/12/stage4-skeleton-room.state) (243,521), [exit](pairs/12/stage4-exit.state) (251,521), and [Scene 5 title](pairs/12/scene5-title.state) (252,030). Practice locks and arcade Start rejoins were used.
 
 Stern: [courtyard entry](solo/stern/courtyard-entry.state), frame 181,301, via the cavern route. It reloads with Stern active. The following native-lane fight replay stops at `0x65054` (indirect control-flow mode `0x70`) at frame 182,588; not a clear.
+
+Stern: [Stage 4 ship](solo/stern/stage4-ship.state), frame 211,001. From courtyard entry, the same native-lane fight targeting with reach 24 for 10,000 frames bypassed the `0x65054` stop without changing native code. Both the tavern exit and live ship entry were reached; the save reloads with Stern active. Not a clear.
