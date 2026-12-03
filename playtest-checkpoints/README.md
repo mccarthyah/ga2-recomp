@@ -169,3 +169,10 @@ Stern/Dora/Trix: [village rocks](trios/124/village-rocks.state), frame 215,200, 
 3. `forward`, direction 64/default action, 6200 frames.
 4. Full-object native-lane `aim-live --only-targets`, targets `79426 7c275 92114 804de 71487`, reach 24, 9000 frames.
 5. `forward`, direction 64/action 3, 2500 frames.
+
+Stern/Dora/Trix: [beyond the village rocks](trios/124/village-rocks-far-bank.state), frame 235,587, scroll 96 after crossing. All three HUDs visible and all three actors active on reload. From `village-rocks.state` on pads `1,2,4`:
+
+1. `forward` direction 64/action 2 for 3200 frames, then full-object native-lane `aim-live` targeting `79426 7c275 92114 804de 803d3 72880 7ee5d`, reach 18, for 8800 frames.
+2. Segments `30:64,0,64 6:0 2:64,0,64 2:0 8:80,0,80 7:82,0,82 80:80,0,80 40:0`.
+3. Repeat `7:67,1,67 11:64,0,64` 65 times, then apply `15:0,80,0 7:66,82,66 130:64,80,64 90:0`.
+4. `forward` direction 80/action 3 for 6800 frames.
