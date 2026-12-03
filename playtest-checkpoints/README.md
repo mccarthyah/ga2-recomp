@@ -86,3 +86,5 @@ Goah/Trix: [Stage 4 ship interior](pairs/34/stage4-ship-interior.state), frame 2
 Goah/Trix **verified Stage 4 clear**: [skeleton room](pairs/34/stage4-skeleton-room.state) (271,223), [exit](pairs/34/stage4-exit.state) (280,223), and [Scene 5 title](pairs/34/scene5-title.state) (280,704). Both heroes were alive at the exit. Health/magic locks and a prior Trix Start rejoin were used.
 
 Dora/Goah: [Stage 4 ship](pairs/23/stage4-ship.state), frame 221,300. Both heroes are active on the lower deck after the cavern route and an earlier Dora Start rejoin. Reload-tested; not a clear.
+
+Dora/Goah **verified Stage 4 clear**: [skeleton room](pairs/23/stage4-skeleton-room.state) (271,115), [exit](pairs/23/stage4-exit.state) (279,666), and [Scene 5 title](pairs/23/scene5-title.state) (280,116). Both heroes are alive at the exit; the route used health/magic practice locks and arcade Start rejoins.
