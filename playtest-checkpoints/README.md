@@ -92,3 +92,5 @@ Dora/Goah **verified Stage 4 clear**: [skeleton room](pairs/23/stage4-skeleton-r
 Stern/Goah: [upper forest ledge](pairs/13/forest-ledge.state), frame 129,050. Both heroes are active and the save reloads. Staggered running jumps did not verify a far-bank landing.
 
 Stern/Goah: [forest far bank](pairs/13/forest-far-bank.state), frame 144,427. Both heroes are active past the gap after arcade Start rejoins and separate jumps. Reload-tested; not a clear.
+
+Stern/Goah: [Stage 4 ship](pairs/13/stage4-ship.state), frame 338,727. Both assigned actors survived the reload; this is an entry checkpoint, not a clear.
