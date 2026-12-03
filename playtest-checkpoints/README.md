@@ -100,3 +100,5 @@ Stern/Goah **verified Stage 4 clear**: [final wave](pairs/13/stage4-final-wave.s
 Stern/Trix: [forest far bank](pairs/14/forest-far-bank.state) (156,513) and [banner field](pairs/14/banner-field.state) (200,813). Both saves reload with the assigned pair active. Neither is a Stage 4 clear.
 
 Stern/Trix: [tavern](pairs/14/tavern.state), frame 283,413. Both assigned actors survived the reload. The camera remains at scroll 488 near the bar; no Stage 4 entry on this replay yet.
+
+Stern/Trix: [Stage 4 ship](pairs/14/stage4-ship.state), frame 263,513. Rebranching before the tavern avoided the scroll-488 stall. Both heroes are active on reload; not a clear.
