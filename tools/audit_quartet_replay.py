@@ -29,6 +29,11 @@ def missing_player_slots(state_line):
     return tuple(slot for slot in (1, 3, 5, 7) if slot not in slots)
 
 
+def lock_flags(p1):
+    """Return the independent magic and health practice-lock flags."""
+    return bool(p1 & 2048), bool(p1 & 4096)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inputs', type=Path, default=ROOT / 'playtest-checkpoints/quartet/boot-to-settlement-inputs.txt')
@@ -44,6 +49,7 @@ def main():
     missing_counts = Counter()
     first_missing = {}
     late_start_frames, lock_off_frames = 0, 0
+    magic_lock_frames, health_lock_frames = 0, 0
     with tempfile.TemporaryDirectory(prefix='quartet-audit-') as temporary:
         save = Path(temporary) / 'end.state'
         env = dict(os.environ, GA2_STATE_STREAM='1', GA2_SAVE_STATE=str(save), GA2_SAVE_AFTER=str(len(lines)))
@@ -53,8 +59,11 @@ def main():
                 words = [int(word) for word in line.strip().split(',')]
                 if len(words) != 4:
                     raise ValueError(f'frame {frame} does not contain four pads')
-                if words[0] & 6144 != 6144:
+                magic_locked, health_locked = lock_flags(words[0])
+                if not (magic_locked and health_locked):
                     lock_off_frames += 1
+                magic_lock_frames += magic_locked
+                health_lock_frames += health_locked
                 if frame >= args.audit_from and any(word & 256 for word in words):
                     late_start_frames += 1
                 # Rendering is suppressed only for the audit; final state equality checks this alteration.
@@ -77,6 +86,8 @@ def main():
         'missing_slot_key_note': '() means no player-associated slots are missing',
         'first_missing': first_missing, 'late_start_frames': late_start_frames,
         'lock_off_frames': lock_off_frames,
+        'lock_off_frames_note': 'frames with at least one lock off; not evidence that both are off',
+        'magic_lock_frames': magic_lock_frames, 'health_lock_frames': health_lock_frames,
         'qualification': 'slot presence does not prove all heroes alive or a full-game clear',
     }
     print(json.dumps(result, indent=2))

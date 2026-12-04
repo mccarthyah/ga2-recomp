@@ -60,6 +60,59 @@ python3 tools/check_coop_controls.py ga2-settings.bin.txt \
   --exe build/ga2_boot --pads 1,2,3,4 --locks 0 --frames 220
 ```
 
+## Further no-lock forest probes
+
+Four 5000-frame continuations from the same frame-21280 regroup used the
+previous guarded aim policy, with staggered magic periods of 120, 180, 300,
+and 420 frames. They are exploratory policies, not an exhaustive search. In
+the period-300 run, all four named HUDs are visible at
+[24281](evidence/quartet-forest-staggered/024281.png) and
+[25281](evidence/quartet-forest-staggered/025281.png), the latter during a
+large spell animation. At [26280](evidence/quartet-forest-staggered/026280.png),
+Dora's HUD shows Continue. The other sampled strategies also lost HUDs or
+showed Continue, so none demonstrates a quartet clear.
+
+We retained the 4200-frame [exact continuation](../playtest-checkpoints/quartet/forest-next/staggered-300/inputs.txt)
+and [frame-25480 state](../playtest-checkpoints/quartet/forest-next/staggered-300/checkpoint.state).
+This is a later point on a **different branch of inputs** from the earlier
+24680 checkpoint, not an extension of it. A neutral next-frame capture
+[25481](evidence/quartet-forest-staggered/025481-neutral.png) shows four
+HUDs. In the 220-frame independent pad probes from 25480, the four shadow
+position differential counts were **165/180/180/157**. At 24880 they were
+**219/213/189/219**, but at 25080 and 25280 all four were zero; zero counts
+alone do not prove the heroes died or the controls failed, especially around
+spell animations. A screenshot and differential response do not prove
+uninterrupted survival, grounded position, or completion.
+
+Three further 4000-frame probes from 25480 (guarded aim with magic periods
+180 and 600, and forward attacks with period 300) did not find a stable route:
+by frame 29480 the guarded period-600 run shows only the Goah HUD and
+[Continue indicators](evidence/quartet-forest-staggered/029480-guard600.png);
+the forward run has reached a [non-gameplay ranking screen](evidence/quartet-forest-staggered/028481-forward.png)
+by frame 28481. These are sampled outcomes, not precise loss times.
+
+A second replay from boot reproduced frame 25480 exactly. The
+[replay audit](quartet-forest-staggered-audit.json) reports all four
+player-associated slots from frame 3201 and no late Start. Its full input
+SHA-256 is `030518fdb6ca06302ad251b2d4facf806016e0eaa58129c788a92d7058b1e3f1`
+and state SHA-256 is `f479a9d45c7dd7bf43f088350269353987c9a91a802edd9de81047f5147cabb9`.
+The audit now reports each lock's enabled-frame count independently; the
+older `lock_off_frames` count merely means *at least one* lock was off.
+Both new counts are zero for this replay.
+
+```sh
+cat playtest-checkpoints/quartet/no-lock-progress/0[1-3]-*.txt \
+    playtest-checkpoints/quartet/rock-regroup/0[1-4]-*.txt \
+    playtest-checkpoints/quartet/forest-next/staggered-300/inputs.txt \
+    > build/quartet-25480.txt
+python3 tools/audit_quartet_replay.py --inputs build/quartet-25480.txt \
+  --expected playtest-checkpoints/quartet/forest-next/staggered-300/checkpoint.state \
+  --eeprom ga2-settings.bin.txt --exe build/ga2_boot
+python3 tools/check_coop_controls.py ga2-settings.bin.txt \
+  playtest-checkpoints/quartet/forest-next/staggered-300/checkpoint.state \
+  --exe build/ga2_boot --pads 1,2,3,4 --locks 0 --frames 220
+```
+
 ## MAME video-state experiment
 
 The [previous investigation](jump-callback-troubleshooting.md#mame-stage-4-and-state-reload-experiment)

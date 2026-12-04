@@ -5,11 +5,16 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from audit_quartet_replay import missing_player_slots
+from audit_quartet_replay import lock_flags, missing_player_slots
 QUARTET = ROOT / 'playtest-checkpoints/quartet'
 
 
 class QuartetReplayTests(unittest.TestCase):
+    def test_lock_flags_are_independent_of_render_and_pad_bits(self):
+        for bits, expected in ((0, (False, False)), (2048, (True, False)),
+                               (4096, (False, True)), (6144, (True, True))):
+            self.assertEqual(lock_flags(bits | 1024 | 65), expected)
+
     def test_slot_audit_reports_missing_not_present_slots(self):
         self.assertEqual(missing_player_slots('S 0 | 1:a:0:0:0:0 3:a:0:0:0:0 5:a:0:0:0:0 7:a:0:0:0:0'), ())
         self.assertEqual(missing_player_slots('S 0 | 1:a:0:0:0:0 7:a:0:0:0:0'), (3, 5))
