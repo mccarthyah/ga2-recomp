@@ -518,3 +518,10 @@ Generate a static inventory with `python3 tools/recompile.py ga2.zip build/dispa
 To reproduce the boulder route from the verified dark-passage state: `GA2_SAVE_STATE=build/scene2-boulder.state GA2_SAVE_AFTER=75001 python3 tools/probe_scene2.py build/ga2-settings.bin.txt --exe build/native/ga2_boot --reuse --dark-go --dark-combat --frames 10000`. Then run `python3 tools/probe_scene2.py build/ga2-settings.bin.txt --exe build/native/ga2_boot --boulder-up --frames 6000` to sample the onward route. The green rendering after the boulder is not a verified scene transition or clear.
 
 The late cavern route uses the `--cavern-bridge`, `--cavern-gap`, `--cavern-right-magic`, `--cavern-right-jump`, and `--cavern-right-attack` variants of `--stalagmites STATE`. Version 2 snapshots use 64-bit execution budgets; pre-overflow version 1 snapshots still load, but snapshots taken after the old budget wrapped must be regenerated from an earlier one. To take the Right branch at the fork, run `find_go_prompt.py --route scene2` without `--follow-up`; the `--village STATE` probe continues from an entry checkpoint.
+
+## Jump and fall investigations
+
+The [first native jump matrix](playtest-reports/jump-matrix.md) records 750
+controlled checkpoint-based trials, selected replay inputs, and native versus
+browser checks. It is not an exhaustive sweep and has not yet been compared
+with a matched MAME state.
