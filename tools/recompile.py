@@ -76,6 +76,34 @@ class Unsupported(ValueError):
     pass
 
 
+def post_fin_script_targets(rom):
+    """Decode the bounded post-Fin timed spawn lists used by JSR [R10]."""
+    # 0x061ea2 installs the schedule at 0x0624b6; 0x061f3b reads
+    # callbacks from each counted list before the call at 0x061f3e.
+    if (rom[0x061ea2:0x061eac] != bytes.fromhex('40 80 f2 14 06 00 00 39 3c 2d')
+            or rom[0x061f3b:0x061f40] != bytes.fromhex('2d 6a 93 e8 6a')):
+        raise ValueError('Unexpected post-Fin script dispatcher layout')
+    targets = []
+    previous_time = -1
+    for address in range(0x0624b6, 0x06258e, 6):
+        when = int.from_bytes(rom[address:address + 2], 'little')
+        table = int.from_bytes(rom[address + 2:address + 6], 'little')
+        if when <= previous_time or not 0x06258e <= table <= 0x06266e:
+            raise ValueError('Unexpected post-Fin schedule')
+        previous_time = when
+        count = int.from_bytes(rom[table:table + 2], 'little')
+        if not 1 <= count <= 2 or table + 2 + count * 4 > 0x062674:
+            raise ValueError('Unexpected post-Fin spawn list')
+        for entry in range(table + 2, table + 2 + count * 4, 4):
+            target = int.from_bytes(rom[entry:entry + 4], 'little')
+            if not 0x061fcd <= target < 0x0624b6:
+                raise ValueError('Unexpected post-Fin spawn callback')
+            targets.append(target)
+    if previous_time != 0x142c:
+        raise ValueError('Unexpected post-Fin schedule terminator')
+    return tuple(dict.fromkeys(targets))
+
+
 def rom_offset(address):
     try:
         return program_offset(address)
@@ -1962,7 +1990,8 @@ def main():
         # MOV.A disp32[PC], 2[R20] installs an object callback. Collect
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
-        for start, end in ((0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
+        for start, end in ((0x061fcd, 0x0624b6),  # post-Fin timed spawn handlers
+                           (0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
                            (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069241, 0x0696a4), (0x06988c, 0x069a5e), (0x0743b2, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x07638b, 0x076394), (0x06e105, 0x06e323), (0x083ffd, 0x084006), (0x08563e, 0x085a13), (0x068a5c, 0x068c1d), (0x068dd0, 0x068fae), (0x086e4e, 0x086ed3), (0x08b978, 0x08b981), (0x064f98, 0x0651dd), (0x06c999, 0x06ccb7), (0x09af67, 0x09b30a)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
@@ -1988,6 +2017,8 @@ def main():
             0x139444: tuple(words(0x139544, 0x139568)),
             0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266, 0x138350, 0x138335, 0x1384b6, 0x13831a),
             0x132945: tuple(dict.fromkeys(GA2_OBJECT_CALLBACKS + tuple(object_installs))),
+            # Timed post-Fin schedule selects a counted callback list.
+            0x061f3e: post_fin_script_targets(rom),
             # Ship transition records: four halfwords followed by a callback; stop before 0xffff.
             0x070677: tuple(dict.fromkeys(words(p + 8, p + 12)[0]
                                          for p in range(0x070710, 0x070884, 12))),

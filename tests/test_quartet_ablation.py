@@ -61,6 +61,38 @@ class QuartetAblationTests(unittest.TestCase):
             self.assertEqual(state[:17], b'GA2-WORLD-STATE-2')
             self.assertEqual(int.from_bytes(state[17:21], 'little'), frame)
 
+    def test_regroup_and_post_fin_inputs_and_checkpoints(self):
+        base = ROOT / 'playtest-checkpoints/quartet'
+        data = b''.join(path.read_bytes() for path in sorted((base / 'no-lock-progress').glob('0[1-3]-*.txt')))
+        data += b''.join(path.read_bytes() for path in sorted((base / 'rock-regroup').glob('0[1-4]-*.txt')))
+        rows = data.splitlines()
+        self.assertEqual(len(rows), 21280)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), '87fa715ae89679e85a9293f4a2dba7eaddf0d69e6a6e8580519ae8adbe31c1d4')
+        for frame, row in enumerate(rows, 1):
+            words = [int(word) for word in row.split(b',')]
+            self.assertEqual(len(words), 4)
+            self.assertEqual(words[0] & 6144, 0, frame)
+            if frame >= 3201:
+                self.assertFalse(any(w & 256 for w in words), frame)
+        for filename, frame, sha in (
+            ('rock-experiments/dora-far-side-20320.state', 20320, 'dbe4d5365bf7df8c6c94d8a7ee78c3dc70a1bf69acf99a4b1e2ba911e7e85b7b'),
+            ('rock-regroup/stern-dora-far-20640.state', 20640, 'ecc65e54c7edef993c03c7fb8b69ddaafca1312840be6be7b82b468d043e8436'),
+            ('rock-regroup/three-far-20960.state', 20960, 'e6be17488764fd96898622f86d976d1318ab83dccdf4038bc2c2419bcbaea7cb'),
+            ('rock-regroup/quartet-far-21280.state', 21280, '9c5208caaad2cb1113f77220a5fb5d86907a93aeff945d7a74391dd0f08a6a21'),
+            ('post-fin/attract-381500.state', 381500, 'e1612aa8544443354de88a671d2e213f4c61ea60fc96f4d06a114e8bf23d9351'),
+        ):
+            state = (base / filename).read_bytes()
+            self.assertEqual(hashlib.sha256(state).hexdigest(), sha)
+            self.assertEqual(state[:17], b'GA2-WORLD-STATE-2')
+            self.assertEqual(int.from_bytes(state[17:21], 'little'), frame)
+        fin = (base / 'post-fin/fin-to-attract-inputs.txt').read_bytes()
+        self.assertEqual(len(fin.splitlines()), 12000)
+        self.assertEqual(hashlib.sha256(fin).hexdigest(), 'ddef50bbe12d261da47351d44719fcaf06417aad6901411b71b55408785bc7ec')
+        for row in fin.splitlines():
+            p1, p2, p3, p4 = map(int, row.split(b','))
+            self.assertEqual(p1 & ~1024, 6144)
+            self.assertEqual((p2, p3, p4), (0, 0, 0))
+
     def test_ablation_artifact_hashes_and_matching_inputs(self):
         report = json.loads((ROOT / 'playtest-reports/quartet-lock-ablation.json').read_text())
         directory = ROOT / 'playtest-checkpoints/quartet/lock-ablation'

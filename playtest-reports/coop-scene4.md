@@ -1,5 +1,9 @@
 # Couch co-op Scene 4 verification
 
+Historical progress notes below retain the stops known at the time. The later
+[post-Fin troubleshooting](jump-callback-troubleshooting.md#post-fin-dispatch)
+reaches title and attract on one native quartet replay.
+
 **Final entry coverage: 15 of 15 unordered nonempty rosters.** All four
 solos, six pairs, four trios, and the quartet reached live native Scene 4.
 This is entry coverage under practice locks, not a Scene 4 clear.
@@ -925,4 +929,4 @@ From solo Dora's Scene 5 title, idle with the health lock off until the Continue
 
 The last clear, solo Goah, used a native Continue at the Scene 5 opening: from Dora's title, Dora was left idle with **health lock off** until her Continue prompt, a coin was inserted, Start was pressed, and Goah was selected and confirmed. Magic lock remained on; Goah's Stage 5 run then used both health and magic locks. The [Goah-only HUD at frame 421004](evidence/scene5-goah-exit.png) precedes [Fin at 423084](evidence/scene5-goah-fin.png). The exact Continue, opening-to-ship, and ship-to-Fin inputs and states are saved under `solo/goah`; each leg was independently replayed to an identical native checkpoint. Goah's clear does not establish a continuous solo-Goah run from Stage 4.
 
-Stern/Dora/Goah and the quartet in this matrix used opening arcade joins from smaller-roster Scene 5 titles. The **matrix's** quartet clear therefore does not by itself verify a continuous four-player run from boot. A separate later practice-locked boot-to-Fin quartet replay is documented in the [continuous quartet report](reference-and-quartet.md#continuous-quartet-post-boss-to-fin); it has no later Start joins but is not verified deathless or no-lock. That historical replay stopped at `0x132945 → 0x06ae3b`; a later follow-up lifted it and reached a new post-Fin stop at `0x061f3e`. The post-ending loop remains unverified; see the [follow-up](quartet-no-lock-and-ablation.md#post-fin-follow-up).
+Stern/Dora/Goah and the quartet in this matrix used opening arcade joins from smaller-roster Scene 5 titles. The **matrix's** quartet clear therefore does not by itself verify a continuous four-player run from boot. A separate later practice-locked boot-to-Fin quartet replay is documented in the [continuous quartet report](reference-and-quartet.md#continuous-quartet-post-boss-to-fin); it has no later Start joins but is not verified deathless or no-lock. That historical replay stopped at `0x132945 → 0x06ae3b`; later follow-up lifted the post-Fin callback chain and reached title/attract on one native quartet replay. See the [follow-up](jump-callback-troubleshooting.md#post-fin-dispatch) for scope and limitations.

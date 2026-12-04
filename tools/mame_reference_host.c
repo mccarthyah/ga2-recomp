@@ -154,6 +154,27 @@ int main(int argc, char **argv) {
     game.path = argv[1];
     if (!retro_load_game(&game)) { fprintf(stderr, "game load failed\n"); return 1; }
     for (unsigned i = 0; i < 4; ++i) retro_set_controller_port_device(i, RETRO_DEVICE_JOYPAD);
+    unsigned load_frame = getenv("LOAD_FRAME") ? strtoul(getenv("LOAD_FRAME"), NULL, 10) : 0;
+    unsigned save_frame = getenv("SAVE_FRAME") ? strtoul(getenv("SAVE_FRAME"), NULL, 10) : 0;
+    const char *load_path = getenv("LOAD_STATE"), *save_path = getenv("SAVE_STATE");
+    if ((load_frame && !load_path) || (load_path && (!load_frame || load_frame >= count)) ||
+        (save_frame && (!save_path || save_frame <= load_frame || save_frame > count))) {
+        fprintf(stderr, "invalid MAME state frame/path\n"); return 1;
+    }
+    if (load_path) {
+        /* This core refuses unserialize until one frame has run. Never capture it. */
+        frame = 0;
+        retro_run();
+        size_t size = retro_serialize_size();
+        unsigned char *state = malloc(size);
+        FILE *in = fopen(load_path, "rb");
+        if (!size || !state || !in || fread(state, 1, size, in) != size || fgetc(in) != EOF ||
+            !retro_unserialize(state, size)) {
+            fprintf(stderr, "cannot load MAME state\n"); return 1;
+        }
+        fclose(in);
+        free(state);
+    }
     for (frame = 1; frame <= count; ++frame) {
         char line[256];
         if (!fgets(line, sizeof line, inputs) ||
@@ -164,7 +185,17 @@ int main(int argc, char **argv) {
         for (unsigned i = 0; i < 4; ++i) {
             if (pads[i] & ~0x3f7u) { fprintf(stderr, "unsupported flags at frame %u\n", frame); return 1; }
         }
+        if (frame <= load_frame) continue; /* Consume the original full timeline without running it. */
         retro_run();
+        if (frame == save_frame) {
+            size_t size = retro_serialize_size();
+            unsigned char *state = malloc(size);
+            FILE *out = fopen(save_path, "wb");
+            if (!size || !state || !out || !retro_serialize(state, size) || fwrite(state, 1, size, out) != size || fclose(out)) {
+                fprintf(stderr, "cannot save MAME state\n"); return 1;
+            }
+            free(state);
+        }
         if (frame % 1000 == 0) fprintf(stderr, "frame %u\n", frame);
     }
     fclose(inputs);

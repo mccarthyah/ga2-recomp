@@ -73,9 +73,9 @@ separate, authorized build process rather than committing or uploading it.
 - Rendering is experimental; sound is not implemented.
 - Real-time speed depends on the browser and device. Replay speed settings are
   targets, not guaranteed frame rates.
-- Some game paths can stop at an untranslated instruction or callback; the
-  post-Fin replay now stops at indirect jump `0x061f3e` after the `0x06ae3b`
-  callback was lifted. Stops are reported, not hidden.
+- Some game paths can stop at an untranslated instruction or callback. A native
+  post-Fin replay now reaches title and attract after lifting the observed
+  callback chain, but other paths may still stop. Stops are reported, not hidden.
 - The checked native-to-WASM state format assumes the compatible v2 checkpoint
   serialization and the pinned World Rev B program. The automated replay hash
   comparison detects mismatches instead of silently claiming verification.

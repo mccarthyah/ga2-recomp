@@ -89,15 +89,14 @@ actor checks, and other input policies, are needed.
 
 ## Post-Fin follow-up
 
-The original post-Fin `0x132945 → 0x06ae3b` stop at frame 369613 was lifted
-as an observed object callback. A neutral replay from
-[`continuous-fin.state`](../playtest-checkpoints/quartet/continuous-fin.state)
-then reached a new stage callback `0x101056 → 0x102858` at frame 369742; that
-observed target is also lifted. Replaying the same checkpoint now stops at
-frame **369747**, `0x061f3e`, on an untranslated indirect control-flow operand
-`0x6a`. The stop is not hidden and the post-ending loop remains unverified.
-The [247 attempted neutral inputs](../playtest-checkpoints/quartet/post-fin-neutral-to-stop-inputs.txt)
-include the stopping frame; their SHA-256 is
-`a84c53b0aefcef5ed8b1b99f4e0daa8307dd7855daeebd036ca49e3fb40fb397`.
-The frame 369701 [capture](evidence/quartet-postfin-369701.png) is from the
-same neutral probe. This checks only native progress, not hardware behavior.
+The original post-Fin `0x132945 → 0x06ae3b` stop at frame 369613 and the
+stage callback `0x101056 → 0x102858` were lifted. The next stop, an indirect
+**call** at `0x061f3e`, has since been investigated and lifted from its
+bounded ROM schedule; the observed resulting object-handler chain is also
+lifted. From [`continuous-fin.state`](../playtest-checkpoints/quartet/continuous-fin.state),
+12000 neutral-input frames now reach the title and attract sequence; an
+independent replay matched the frame-381500 state. Details, provenance,
+commands, and remaining limitations are in the [troubleshooting report](jump-callback-troubleshooting.md#post-fin-dispatch).
+The [old 247-input stop reproduction](../playtest-checkpoints/quartet/post-fin-neutral-to-stop-inputs.txt)
+and [frame-369701 capture](evidence/quartet-postfin-369701.png) remain as
+historical evidence. This checks native progress, not hardware equivalence.

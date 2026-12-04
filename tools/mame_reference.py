@@ -4,6 +4,8 @@
 This is a headless, frame-input smoke harness, not a native-state converter.
 Only low arcade input bits are supported: practice locks, native render flags,
 service/test switches and cross-emulator save states are intentionally rejected.
+Experimental MAME state reload has failed RGB equivalence and is not a trusted
+reference checkpoint; boot replays are required for comparison evidence.
 """
 import argparse
 import hashlib
@@ -85,7 +87,7 @@ def prepare(source, rom, output):
     print(f'{output}: mapped all 19 validated chips by SHA-1; ROM data remains local')
 
 
-def run(source, rom, seed, inputs, output, every, start):
+def run(source, rom, seed, inputs, output, every, start, load_state=None, load_frame=0, save_frame=0):
     if not (source / 'mame2003_plus_libretro.so').is_file():
         raise ValueError('build the pinned MAME 2003-Plus core first')
     if rom.name != 'ga2j.zip' or len(seed.read_bytes()) != 128:
@@ -94,6 +96,12 @@ def run(source, rom, seed, inputs, output, every, start):
     count = checked_inputs(inputs)
     if every < 1 or not 1 <= start <= count or ((start + every - 1) // every) * every > count:
         raise ValueError('capture settings must select at least one frame in the run')
+    if bool(load_state) != bool(load_frame) or not 0 <= load_frame < count:
+        raise ValueError('load state and a frame inside the input timeline must be provided together')
+    if load_state and (not load_state.is_file() or start <= load_frame):
+        raise ValueError('load state must exist and capture must start after the loaded frame')
+    if save_frame and not load_frame < save_frame <= count:
+        raise ValueError('save frame must follow the loaded frame and be inside the input timeline')
     if output.exists():
         raise ValueError('output already exists; use a fresh directory to avoid stale NVRAM and evidence')
     output.mkdir(parents=True)
@@ -109,8 +117,19 @@ def run(source, rom, seed, inputs, output, every, start):
                 'seed_sha256': sha256(seed), 'input_sha256': sha256(inputs), 'frames': count,
                 'capture_from': start, 'capture_every': every, 'game': 'ga2j',
                 'note': 'MAME 2003-Plus uses a historical driver name and reports imperfect video; no native state loaded.'}
-    (output / 'run.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     env = dict(os.environ, SHOT_FROM=str(start))
+    # Clear inherited host controls: only explicit arguments may alter a reference run.
+    for key in ('LOAD_FRAME', 'LOAD_STATE', 'SAVE_FRAME', 'SAVE_STATE'):
+        env.pop(key, None)
+    if load_state:
+        print('WARNING: experimental MAME state reload failed RGB equivalence; do not use as matched reference evidence.', file=sys.stderr)
+        env.update(LOAD_FRAME=str(load_frame), LOAD_STATE=str(load_state.resolve()))
+        metadata.update(load_frame=load_frame, load_state_sha256=sha256(load_state),
+                        state_reload_warning='Experimental; known RGB mismatch versus uninterrupted playback.')
+    if save_frame:
+        env.update(SAVE_FRAME=str(save_frame), SAVE_STATE=str((output / 'mame.state').resolve()))
+        metadata['save_frame'] = save_frame
+    (output / 'run.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     subprocess.run([str(executable.resolve()), str(rom.resolve()), str(output.resolve()),
                     str(inputs.resolve()), str(count), str(every)], env=env, check=True, cwd=ROOT)
     print(f'{output}: ran {count} MAME frames; metadata in run.json')
@@ -131,12 +150,16 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--capture-every', type=int, default=1000)
     p.add_argument('--capture-from', type=int, default=1)
+    p.add_argument('--load-state', type=Path, help='EXPERIMENTAL MAME-only state; reload is known to fail RGB equivalence')
+    p.add_argument('--load-frame', type=int, default=0, help='absolute frame represented by --load-state (caller assertion)')
+    p.add_argument('--save-frame', type=int, default=0, help='experimental: write output/mame.state after this frame')
     args = parser.parse_args()
     try:
         if args.command == 'prepare':
             prepare(args.source.resolve(), args.rom, args.output)
         else:
-            run(args.source.resolve(), args.rom, args.seed, args.inputs, args.output, args.capture_every, args.capture_from)
+            run(args.source.resolve(), args.rom, args.seed, args.inputs, args.output, args.capture_every, args.capture_from,
+                args.load_state, args.load_frame, args.save_frame)
     except (ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         print(f'mame_reference: {error}', file=sys.stderr)
         return 1

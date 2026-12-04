@@ -1,0 +1,5483 @@
+{
+  "checkpoint_sha256": "e6be17488764fd96898622f86d976d1318ab83dccdf4038bc2c2419bcbaea7cb",
+  "checkpoint_frame": 20960,
+  "pad": 3,
+  "locks": 0,
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "qualification": "Positions and screenshots are observations, not a landing or survival oracle.",
+  "results": [
+    {
+      "id": "up00-run40-dir64-jump0",
+      "up": 0,
+      "approach": 40,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "f72f3bdc48461697653d83ebb0c7a2f114cc3ed08bdba1f47d2a3ab8f494e5ac",
+      "end_state_sha256": "f04758a385d623bb311ff9c2d15e9d261f3d6f8981829bbd54cb2f26c9126644",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            166,
+            198,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          174,
+          204,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run40-dir64-jump1",
+      "up": 0,
+      "approach": 40,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "bf7d259b0f1ff27d053bd15affd5e7fc0432846724db7e4d0ab2aaa38f203842",
+      "end_state_sha256": "9c596e617da1c62ca8f4f5802f6439181d0a8f0f2ec28666cd7fa5b7c7fefe35",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            99,
+            131,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            242,
+            118,
+            150,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          242,
+          126,
+          204,
+          39
+        ],
+        "p1_state": [
+          272,
+          109,
+          184,
+          27
+        ]
+      }
+    },
+    {
+      "id": "up00-run40-dir80-jump0",
+      "up": 0,
+      "approach": 40,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "1aaf01a1731a270ea16f4dd7340f9d7fa07b1f63828a390f52d00267d92dffa9",
+      "end_state_sha256": "8aa4bd07d7c3ddf9c026767845fe22ea2df9534b4336deec416b1a21b6a638fb",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run40-dir80-jump1",
+      "up": 0,
+      "approach": 40,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "162976e2688f6539419b0d0e4867bfc77956e28fd0c6d703a74ad352282486a5",
+      "end_state_sha256": "af3f2b25fe2ee039cd053d694f0a6da9ec0053eaaf6a61afecba81208a779796",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            200,
+            232,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          208,
+          238,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run40-dir96-jump0",
+      "up": 0,
+      "approach": 40,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "9deb521180f41ead1f43a617f961f7beae85f04fe3c443b225063102a8bb8a44",
+      "end_state_sha256": "7ccbe52c947ddf4899a7c18f80b49249c0e63b16220ba4ac5d3df83605eaf87a",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run40-dir96-jump1",
+      "up": 0,
+      "approach": 40,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "46812244b143f338b86f9a795da1d837013ef7cfe2909101229142900f4aa308",
+      "end_state_sha256": "9c5208caaad2cb1113f77220a5fb5d86907a93aeff945d7a74391dd0f08a6a21",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            245,
+            99,
+            131,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            218,
+            84,
+            116,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          218,
+          92,
+          170,
+          0
+        ],
+        "p1_state": [
+          245,
+          109,
+          184,
+          27
+        ]
+      }
+    },
+    {
+      "id": "up00-run60-dir64-jump0",
+      "up": 0,
+      "approach": 60,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "2b2d8ec0d0d7bf76b1aac732da8e80f7809c57a69b64f03b77d7b366571a2319",
+      "end_state_sha256": "f04758a385d623bb311ff9c2d15e9d261f3d6f8981829bbd54cb2f26c9126644",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            166,
+            198,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          174,
+          204,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run60-dir64-jump1",
+      "up": 0,
+      "approach": 60,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "2d2b1d8a112358abb16bc1a16ec50fd0ca9e8eca1b7036c558c460e4e34f428e",
+      "end_state_sha256": "e2c2d22e4bdc23254df8e443f1d3b0b0f822c3cee75b4d51b3dc56e7cf057411",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            195,
+            117,
+            149,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          195,
+          122,
+          204,
+          31
+        ],
+        "p1_state": [
+          272,
+          106,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run60-dir80-jump0",
+      "up": 0,
+      "approach": 60,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "3293acb11d12d79b120578ea00de645c2030d54401ddb42adc0adfd460e0a219",
+      "end_state_sha256": "78660f3acbb784facb522aac5bcbe498a8542867aa14c0ab5584b5e50b784e40",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run60-dir80-jump1",
+      "up": 0,
+      "approach": 60,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "d8af981c5b8351b8daccdc36ecee381fbeda98a52375d650c2a8356882e45276",
+      "end_state_sha256": "cf94f4a4497a99c93da7ee0d3e4eac24b69e3668b8bf119693c94960c50142f8",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            216,
+            248,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          224,
+          254,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run60-dir96-jump0",
+      "up": 0,
+      "approach": 60,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "acdb3835e52640faa25e5c9267c6a8794cfe64e48df08f98c4d85bfadd6db483",
+      "end_state_sha256": "b2f9459df0f55bdb65b600448cbeafb52ce866f3086a3b436ce47e8b4687a3b5",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run60-dir96-jump1",
+      "up": 0,
+      "approach": 60,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "f49478a0b66404264a3e9492ea570d9758505882cdfe0904de6f06109ea9e2c8",
+      "end_state_sha256": "09625180df1fce19388e6ce78a21d4cf2b42a16411702cb0f0d0c352d1b601fb",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            167,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          167,
+          106,
+          184,
+          39
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run80-dir64-jump0",
+      "up": 0,
+      "approach": 80,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "27a439427f3caaf59ef2bdfa0df201853642ab5c9d4a3cf7f7c5226e374f60f0",
+      "end_state_sha256": "f04758a385d623bb311ff9c2d15e9d261f3d6f8981829bbd54cb2f26c9126644",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            166,
+            198,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          174,
+          204,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run80-dir64-jump1",
+      "up": 0,
+      "approach": 80,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "1e95146968967ffcd47a7446cd0510d226b9b2d64fa83f2a10601d548ea66e2f",
+      "end_state_sha256": "f04758a385d623bb311ff9c2d15e9d261f3d6f8981829bbd54cb2f26c9126644",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            166,
+            198,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          174,
+          204,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run80-dir80-jump0",
+      "up": 0,
+      "approach": 80,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "679b08f2e5b388ac56eff0cd8356e935cfecf85cd222170ce8dc3d622faf17e4",
+      "end_state_sha256": "78660f3acbb784facb522aac5bcbe498a8542867aa14c0ab5584b5e50b784e40",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run80-dir80-jump1",
+      "up": 0,
+      "approach": 80,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "dd4898ea5dfab8a2b099aaa28859eb773cd7b75591b61cd4c51af003d4cef484",
+      "end_state_sha256": "cab22198295e110a36ea6b4a44966de0da214a36b96094a40a6988546db9adf4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            99,
+            242,
+            274,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          99,
+          254,
+          279,
+          27
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run80-dir96-jump0",
+      "up": 0,
+      "approach": 80,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "4e7734fcdf44d9352f76a8d2e86574c11cd100f12ee3666458bb914cf35ff2ab",
+      "end_state_sha256": "b2f9459df0f55bdb65b600448cbeafb52ce866f3086a3b436ce47e8b4687a3b5",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run80-dir96-jump1",
+      "up": 0,
+      "approach": 80,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "bcac992108fd5cd473db4c4f4df62bb43596eb1d8a1dd45a0e0569741f9c25e7",
+      "end_state_sha256": "b2f9459df0f55bdb65b600448cbeafb52ce866f3086a3b436ce47e8b4687a3b5",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run100-dir64-jump0",
+      "up": 0,
+      "approach": 100,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "91841c42256c164d7f0e6cdc710f68218d7c55da9495e0e0189af311f2117904",
+      "end_state_sha256": "f04758a385d623bb311ff9c2d15e9d261f3d6f8981829bbd54cb2f26c9126644",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            166,
+            198,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          174,
+          204,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run100-dir64-jump1",
+      "up": 0,
+      "approach": 100,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "dbade171206cd36f17ee330139c6dae9a0d3db93d1d85ef733925cb64c237259",
+      "end_state_sha256": "3c4bd18fca7394ae3ab281545430440f09d91c9f2d3f266b7ed6cc16bfe1e35b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            166,
+            198,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          174,
+          204,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up00-run100-dir80-jump0",
+      "up": 0,
+      "approach": 100,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "ae82065758e1c8e3a7c15eac4f104680a5d9f64ea2fc17d20c1eef1eac77d245",
+      "end_state_sha256": "78660f3acbb784facb522aac5bcbe498a8542867aa14c0ab5584b5e50b784e40",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run100-dir80-jump1",
+      "up": 0,
+      "approach": 100,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "94dd78ecbf6ac7a1d888cbfeedbb7f86fe0df6f4ccb6c8d48d465ca742e47826",
+      "end_state_sha256": "2471661c95c19a51a9d5a7fedc9058a93b3f6c39ef10bb63932e94405d8db24c",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run100-dir96-jump0",
+      "up": 0,
+      "approach": 100,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "f58ec191aebce5e807f3a2671b78b0139075d4888d5452f3a5f4a235873db07b",
+      "end_state_sha256": "b2f9459df0f55bdb65b600448cbeafb52ce866f3086a3b436ce47e8b4687a3b5",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up00-run100-dir96-jump1",
+      "up": 0,
+      "approach": 100,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "1aacf7a024bccca16903a899ac3f229b6938125c6cbb65cf1be3a51a02dc7f20",
+      "end_state_sha256": "56682d83767f974bb400e60906f8a19efe679f93a1e0a1e9235256119f9815c1",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run40-dir64-jump0",
+      "up": 16,
+      "approach": 40,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "dea297656b0269f38bf49b48ec180bdf0722a288ddabb63d9c52a750f43dfcb9",
+      "end_state_sha256": "1e9a53662a99bc841255eb137f291ff6884b51e294787db47e6c8259c5635ecf",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run40-dir64-jump1",
+      "up": 16,
+      "approach": 40,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "b853a6e4b7f9830bcf5d4d870fb0f86939348f0077545836a29e95aca51bffda",
+      "end_state_sha256": "922f3bba85de42f11907643a490e375e989744eeeab70bc2c7eecec36fc5ef55",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            99,
+            131,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            236,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          236,
+          122,
+          200,
+          34
+        ],
+        "p1_state": [
+          272,
+          109,
+          184,
+          27
+        ]
+      }
+    },
+    {
+      "id": "up16-run40-dir80-jump0",
+      "up": 16,
+      "approach": 40,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "f535d8aa5a8ceac68967188a1556dfd19f60fb355469af56d74db90aab80e32d",
+      "end_state_sha256": "8747ffecae1338ce2f316729c3aeb3bb3b2ed26787fba25c3ca4f8a589167507",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run40-dir80-jump1",
+      "up": 16,
+      "approach": 40,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "c02691fdfff16b3b2b409b697beae05169eefe29d709cb3839a3c73e5e42c1d6",
+      "end_state_sha256": "c6823e0202a51d142c8a4b54feaa2707b4f63345d99ffb95e9780e7667cf9714",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            99,
+            234,
+            266,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          99,
+          246,
+          271,
+          27
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run40-dir96-jump0",
+      "up": 16,
+      "approach": 40,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "d1b8c685a07f34702fe0ba22f99c984dea0d7b7a9c92c5a32af61403d1566b08",
+      "end_state_sha256": "fafd300fe4d13241123b52db901312ded3cf9cfab771f7c8bc5d037eb54ee4a4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run40-dir96-jump1",
+      "up": 16,
+      "approach": 40,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "d61cd64dbfc23fa45a2258eaad01c3973df18ecd7d5634574ef0e9ea25717bb2",
+      "end_state_sha256": "5e811391aa84ccf3569cd266121451d81f0cf0e08e777f3f8c7552e76a83755b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            256,
+            75,
+            107,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          256,
+          87,
+          160,
+          27
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up16-run60-dir64-jump0",
+      "up": 16,
+      "approach": 60,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "f054084bea4488be02ad8e7264e0561b469fed9bdf94de8d7f8572dc54a65afe",
+      "end_state_sha256": "1e9a53662a99bc841255eb137f291ff6884b51e294787db47e6c8259c5635ecf",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run60-dir64-jump1",
+      "up": 16,
+      "approach": 60,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "357c4defc420a4bf6c041e00335457c52b057ee53e070e32f40980905498690e",
+      "end_state_sha256": "1e9a53662a99bc841255eb137f291ff6884b51e294787db47e6c8259c5635ecf",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run60-dir80-jump0",
+      "up": 16,
+      "approach": 60,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "6194e147041eee42c3d700562329edddbfaa82fa041a9070c2b7fc3fa3808654",
+      "end_state_sha256": "3025e6e65cb4c38db60e6c9e5fe9e1ce2d1f833d5dde4d5b89f812b0c0ff6bae",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run60-dir80-jump1",
+      "up": 16,
+      "approach": 60,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "854c274294f46f7ae37ff22221d7aae890599e3c1f6f837a29c657ac1a6a994c",
+      "end_state_sha256": "f6a380171fed83207d4cb9dead702c87b7bb36e449e7ed6bb237d86fab8b2c50",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            213,
+            245,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          221,
+          251,
+          0
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run60-dir96-jump0",
+      "up": 16,
+      "approach": 60,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "57918b2aaf9c77645c42c2bab55c47593d094f3cb7a59306f43e1afecf57866b",
+      "end_state_sha256": "fafd300fe4d13241123b52db901312ded3cf9cfab771f7c8bc5d037eb54ee4a4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run60-dir96-jump1",
+      "up": 16,
+      "approach": 60,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "c50aecfb21b766ad0146932d723b27b6d9aac1282be87e4a9e94349b57fa5e4a",
+      "end_state_sha256": "fafd300fe4d13241123b52db901312ded3cf9cfab771f7c8bc5d037eb54ee4a4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run80-dir64-jump0",
+      "up": 16,
+      "approach": 80,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "a58ed71296e30e60e906660eb4e21d6b9ad88c519c4ff32b10157193159353db",
+      "end_state_sha256": "1e9a53662a99bc841255eb137f291ff6884b51e294787db47e6c8259c5635ecf",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run80-dir64-jump1",
+      "up": 16,
+      "approach": 80,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "fe4bcac625b989761d4abd935f3381a904c4bc649d2a024b5da8a70002e00fc4",
+      "end_state_sha256": "1e9a53662a99bc841255eb137f291ff6884b51e294787db47e6c8259c5635ecf",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run80-dir80-jump0",
+      "up": 16,
+      "approach": 80,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "bcf217be4359d7fdb84dca7a27623f1c51ccaa68a375caddb6d74765c3d47d1a",
+      "end_state_sha256": "d4f3338a0afd8ddb9d7b40d27285ec26404d063ed1abd0bb4c3753bb7f2a9d53",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run80-dir80-jump1",
+      "up": 16,
+      "approach": 80,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "a0f67defe1012e6d79c63a22c669af08107354429859c353ae74792b7dfaacb9",
+      "end_state_sha256": "985f031543acb0a920b52537361d2f37973caa370c4a6c822558b5ba7368e082",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            123,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          123,
+          249,
+          279,
+          34
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run80-dir96-jump0",
+      "up": 16,
+      "approach": 80,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "b942dd3020af099da2c3b95d466aa6f49e5d8e2964473d04c9cea1876d7ceb1e",
+      "end_state_sha256": "fafd300fe4d13241123b52db901312ded3cf9cfab771f7c8bc5d037eb54ee4a4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run80-dir96-jump1",
+      "up": 16,
+      "approach": 80,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "eae198ef6d08d7731ac4b521dbda8fa379027ced506fc7e4f696daef9c73ee8f",
+      "end_state_sha256": "fafd300fe4d13241123b52db901312ded3cf9cfab771f7c8bc5d037eb54ee4a4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run100-dir64-jump0",
+      "up": 16,
+      "approach": 100,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "bd0cbb1b2b982f4efa92266092f5026837ab58f35f7c7555b8ad62a86e740837",
+      "end_state_sha256": "1e9a53662a99bc841255eb137f291ff6884b51e294787db47e6c8259c5635ecf",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run100-dir64-jump1",
+      "up": 16,
+      "approach": 100,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "17e9437c7f6403d6ce86f55ef2a2a2a77e6148e404451d5e82deee6444ead932",
+      "end_state_sha256": "1e9a53662a99bc841255eb137f291ff6884b51e294787db47e6c8259c5635ecf",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run100-dir80-jump0",
+      "up": 16,
+      "approach": 100,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "fa0086789f130b57b25f7708907be2eb742d78fd05cb0fc01e8db18cdefb342d",
+      "end_state_sha256": "5ca79e2e6e67425bacadfc4bca3a29bb9687090f1bdaa4c2adb526989962a778",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          249,
+          279,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run100-dir80-jump1",
+      "up": 16,
+      "approach": 100,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "8787de56f595bda0c1dded13edb5445bc725c660d473ec6d026e4b0feca87300",
+      "end_state_sha256": "78a0ca590c1783e36b35a998824f5a96599bbf336ebae313d2ac2885265a41ec",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            115,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          115,
+          249,
+          279,
+          42
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run100-dir96-jump0",
+      "up": 16,
+      "approach": 100,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "76a95c69f17a864cfa498ef5310adca086fd7b30ff68b3070d1349d724e24088",
+      "end_state_sha256": "fafd300fe4d13241123b52db901312ded3cf9cfab771f7c8bc5d037eb54ee4a4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up16-run100-dir96-jump1",
+      "up": 16,
+      "approach": 100,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "875767745f74610828bfb400db4e629288efe1e2b4a333c7f867a5bd440dba8b",
+      "end_state_sha256": "fafd300fe4d13241123b52db901312ded3cf9cfab771f7c8bc5d037eb54ee4a4",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run40-dir64-jump0",
+      "up": 32,
+      "approach": 40,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "37cfe1217a932e4380212184acc4bc101d1ad1b0d4dd789a01c2771586dd70b2",
+      "end_state_sha256": "6a3af6576a126ded8ff5b1e1cc3c85919c86a74ed7decec4f5c1fed3d165f593",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run40-dir64-jump1",
+      "up": 32,
+      "approach": 40,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "782e0064e83f2b7549c95f5fb9659b715a50734daf3dc7841eddfb8a1da6b1b4",
+      "end_state_sha256": "4f6e1d8fe2ff1be407a0d391c53008b654e880c68149b1ea435add40218d78c7",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run40-dir80-jump0",
+      "up": 32,
+      "approach": 40,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "fea9f4e2580d95b8d44761716d9a1b932c351346495525a8419ac717347a0564",
+      "end_state_sha256": "34ccb84d104f8e39ff635c6ae1e6f6318d8fdb34ebfd11e7a2c0d26d3d5b1af3",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run40-dir80-jump1",
+      "up": 32,
+      "approach": 40,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "e85c60c6009d67acf5fc7770805506c348a0995507c8a3b1e5f5bac322fc5899",
+      "end_state_sha256": "639b68903e8cc8eea31fe93f46502854b4afa2d6b7d7ae15460262f95ea36dc0",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            216,
+            248,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          224,
+          254,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up32-run40-dir96-jump0",
+      "up": 32,
+      "approach": 40,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "b914e29f05df60dce46f6887cadf851a9bbe5a89b6445e07585b17ebc1bcf8bb",
+      "end_state_sha256": "a6016fa539038811a7f83a03590a333f6ee774efc0f4066c44357777ccc6b164",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run40-dir96-jump1",
+      "up": 32,
+      "approach": 40,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "5e21676ed6e32710b47db5d3e33db07b3a88e5829d75f5217c32bed2044d26ae",
+      "end_state_sha256": "816fe758568f4198f22646da4d62224cc6e20828a206e0587bc424448126dcbb",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run60-dir64-jump0",
+      "up": 32,
+      "approach": 60,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "601736d5dc2c9ff3d0403fd9fef70eeb0fb6aefc2f21d91875ebe025e7e334a3",
+      "end_state_sha256": "6a3af6576a126ded8ff5b1e1cc3c85919c86a74ed7decec4f5c1fed3d165f593",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run60-dir64-jump1",
+      "up": 32,
+      "approach": 60,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "f1f10024cb11cc142268743923beab959b5cb08ee127b81f105dbab59d31617f",
+      "end_state_sha256": "6a3af6576a126ded8ff5b1e1cc3c85919c86a74ed7decec4f5c1fed3d165f593",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run60-dir80-jump0",
+      "up": 32,
+      "approach": 60,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "8abc0e6ce3551097d30bad1638281f20d35df1188cf60f9873a1524a31148ed7",
+      "end_state_sha256": "58bb41bb0c44e1beb799f52e0efcbb97e5469d9e1c7001b34fa7d6fb3e7b95d2",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run60-dir80-jump1",
+      "up": 32,
+      "approach": 60,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "8d18d377c723f3cf35dc45b4c4e9cfb358ce26ba0b4a25dd7b2e2634521db24b",
+      "end_state_sha256": "3bb9937e5cb0b02d8c17bfdf42a6d832bcec64024917d6ef9b04bf2fca688e61",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            213,
+            245,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          221,
+          251,
+          0
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run60-dir96-jump0",
+      "up": 32,
+      "approach": 60,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "aa6e9581f6a65e2db0da61d897f3ef123a6fcf3319f2e116a77312b7baa9d710",
+      "end_state_sha256": "a6016fa539038811a7f83a03590a333f6ee774efc0f4066c44357777ccc6b164",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run60-dir96-jump1",
+      "up": 32,
+      "approach": 60,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "985b68e566184ed7a749da107d9b6083d17f0588e53e35253cf4c3a308de3bc2",
+      "end_state_sha256": "a6016fa539038811a7f83a03590a333f6ee774efc0f4066c44357777ccc6b164",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run80-dir64-jump0",
+      "up": 32,
+      "approach": 80,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "0624d76cc078cea920c5129245a3e29973eb0a7c8bde7c45d4155a02cb5defa6",
+      "end_state_sha256": "6a3af6576a126ded8ff5b1e1cc3c85919c86a74ed7decec4f5c1fed3d165f593",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run80-dir64-jump1",
+      "up": 32,
+      "approach": 80,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "bd026e319b6b661648c4ff440b19cbb920f5e872e8103f47c936767b7f6167f5",
+      "end_state_sha256": "6a3af6576a126ded8ff5b1e1cc3c85919c86a74ed7decec4f5c1fed3d165f593",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run80-dir80-jump0",
+      "up": 32,
+      "approach": 80,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "976c1bd55f579d7903dbd39adcf8f3f03548b1553774e6b89eed6508025f6501",
+      "end_state_sha256": "c553c1b97110e3c434914c37965ecabd9f82cd4c79cfcdc7f1103e1d5f1875c6",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run80-dir80-jump1",
+      "up": 32,
+      "approach": 80,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "2d0129ca38a4570931976e88bea99616c01a358d28f65cc7969bb026c877b135",
+      "end_state_sha256": "be7f8c04bc5d204d1ef8d3db78fda07d1b7866b552d4eafce63b5689dfea35b5",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            230,
+            262,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          239,
+          267,
+          39
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run80-dir96-jump0",
+      "up": 32,
+      "approach": 80,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "b5790950e3167162931870f68e1bcfdb9acf9397865a77e87e71909030510792",
+      "end_state_sha256": "a6016fa539038811a7f83a03590a333f6ee774efc0f4066c44357777ccc6b164",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run80-dir96-jump1",
+      "up": 32,
+      "approach": 80,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "1366dc9001b5dc0c82b47dc3718b1ee82b4ca585cff1b5e1f71989e16f5a24a1",
+      "end_state_sha256": "a6016fa539038811a7f83a03590a333f6ee774efc0f4066c44357777ccc6b164",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run100-dir64-jump0",
+      "up": 32,
+      "approach": 100,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "cce9871b519b4477e8e091f9a779abeb293ee23e1f68cbf066bc34669d6a46ee",
+      "end_state_sha256": "6a3af6576a126ded8ff5b1e1cc3c85919c86a74ed7decec4f5c1fed3d165f593",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run100-dir64-jump1",
+      "up": 32,
+      "approach": 100,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "9b5416e03f4a693fdd47bc482680cff37f3943115fed8e6d96695a1cc6f6b921",
+      "end_state_sha256": "8fc243fa39ed1446fd1240efb8e137a0941e6b22352b81152a0250381cff5775",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            100,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          100,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up32-run100-dir80-jump0",
+      "up": 32,
+      "approach": 100,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "ed4a2f3fa0914ef47bc295de8d3974768adb87ed743f0a6ead873e41a18611e0",
+      "end_state_sha256": "c553c1b97110e3c434914c37965ecabd9f82cd4c79cfcdc7f1103e1d5f1875c6",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run100-dir80-jump1",
+      "up": 32,
+      "approach": 100,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "a541db4abea4fce4ad9e8103ef592d26dd65e10f8e3ea24fe76dea3813bfa8b0",
+      "end_state_sha256": "2feb6f2593fd97d6ea4458df8847fbc0d7017f407b21d618a86400e00b9f900e",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            83,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          83,
+          249,
+          279,
+          34
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run100-dir96-jump0",
+      "up": 32,
+      "approach": 100,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "514d29c052ed55d830cb541d6a206bffbc76c381da99b98b5b0c664b8c7bd6e1",
+      "end_state_sha256": "a6016fa539038811a7f83a03590a333f6ee774efc0f4066c44357777ccc6b164",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up32-run100-dir96-jump1",
+      "up": 32,
+      "approach": 100,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "1c9c42620d8715bf398e6396adb9b27bcf3b906ec637c16b0cdbfb00f310769f",
+      "end_state_sha256": "a2df49eb4981a002baac8e03c12b7201dae6a1e48cf45964fd3b7c4e81b95c1b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            96,
+            157,
+            189,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          96,
+          165,
+          195,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up48-run40-dir64-jump0",
+      "up": 48,
+      "approach": 40,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "6e2fee7e20672cead82d68c494179950db965bc6314404ba1b87169714cdcefa",
+      "end_state_sha256": "4668606e144311c971d135addcc602a085d3ef2b7bd62aecb97cf1330097fc32",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run40-dir64-jump1",
+      "up": 48,
+      "approach": 40,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "988f620c52c7fa9fda7e55d74a2040398c6587f92e0eb6f359d5fff60cc5d0f7",
+      "end_state_sha256": "4668606e144311c971d135addcc602a085d3ef2b7bd62aecb97cf1330097fc32",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run40-dir80-jump0",
+      "up": 48,
+      "approach": 40,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "ec293ae93698af011bae3878befa3c075d7f92f23375b8c5c4cfe3a8517817de",
+      "end_state_sha256": "faa53c33c6d3714d662f690ab274654275dc8e5cff63566ed434efd2664f400e",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run40-dir80-jump1",
+      "up": 48,
+      "approach": 40,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "f0b2d74a3177eb0769c6bdbbd46265ff584a67123a7bbb34dbe9e3d7a80505dd",
+      "end_state_sha256": "92ac78b70a905d4d7b3cdd78fae27cc55a2d92c307766122768b85c478888edc",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            127,
+            233,
+            265,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          127,
+          241,
+          271,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up48-run40-dir96-jump0",
+      "up": 48,
+      "approach": 40,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "088b75a286428e032fd48e4936497a813d112f24ab8d1cf5837b169a150f93d8",
+      "end_state_sha256": "1bb70568d0bd280f175a887263ea14a9db17bc451c53426534f34fa77fb0e38b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run40-dir96-jump1",
+      "up": 48,
+      "approach": 40,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "08ef33f45d536532397cca65b4c6e24fd37e6e3640c673b7d8f097fae5d97fde",
+      "end_state_sha256": "1bb70568d0bd280f175a887263ea14a9db17bc451c53426534f34fa77fb0e38b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run60-dir64-jump0",
+      "up": 48,
+      "approach": 60,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "6c9ab0d6224bb2f61e7a2602e9170ff08d3a75047aeb8089d20685968e9ec199",
+      "end_state_sha256": "4668606e144311c971d135addcc602a085d3ef2b7bd62aecb97cf1330097fc32",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run60-dir64-jump1",
+      "up": 48,
+      "approach": 60,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "cc4544a29965a4aa6752ffe0d68ea271ffcb3eaf8b48f3c6e35a97990ea32530",
+      "end_state_sha256": "4668606e144311c971d135addcc602a085d3ef2b7bd62aecb97cf1330097fc32",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run60-dir80-jump0",
+      "up": 48,
+      "approach": 60,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "02929eff32888b5e952ccb6b989ab088a18b1ac175e328a9f7ad71a745e4f062",
+      "end_state_sha256": "f15da4e83d348876d69f355b0d9176ef6cb6f420cc3aec9e899e0097e93562a0",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run60-dir80-jump1",
+      "up": 48,
+      "approach": 60,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "38854dbc1aaed5f3b8fcb222aa33d097973d49c392fefd90f2f26e60616eab5e",
+      "end_state_sha256": "19fbea162d1b360797a0ed0050aec2fdec7578b10140a7f59a69d7e17236b5f1",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run60-dir96-jump0",
+      "up": 48,
+      "approach": 60,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "86fde9a36a624db39476ac07a167f5792d16e7a440e429fed4b80a6693f570c0",
+      "end_state_sha256": "1bb70568d0bd280f175a887263ea14a9db17bc451c53426534f34fa77fb0e38b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run60-dir96-jump1",
+      "up": 48,
+      "approach": 60,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "a0ff5593cd6b6ec1114fac49b5dd34c03079d39475accb0b590735a68be10f38",
+      "end_state_sha256": "1bb70568d0bd280f175a887263ea14a9db17bc451c53426534f34fa77fb0e38b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run80-dir64-jump0",
+      "up": 48,
+      "approach": 80,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "2e9e43050b5980f2674a0558f65b533a6827ccd5d2864958ea4da1741c994ed0",
+      "end_state_sha256": "4668606e144311c971d135addcc602a085d3ef2b7bd62aecb97cf1330097fc32",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run80-dir64-jump1",
+      "up": 48,
+      "approach": 80,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "82abd7fcb4d018d5d8c106cbcfda479852b880705393137ede9c2affb827b650",
+      "end_state_sha256": "f76e431d4f960baa4b923696f13aaa6d4af7f8bb1479953201033309b5f3ec67",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            100,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          100,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up48-run80-dir80-jump0",
+      "up": 48,
+      "approach": 80,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "27775515d13bb612755d05d7cdf3ad98c953f0f8673a82f6bd0d40ae46286a82",
+      "end_state_sha256": "cc9250b6370fced4428ad63669c67a1e479b2f0c71620e94d2adb5cfda6cb7ca",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run80-dir80-jump1",
+      "up": 48,
+      "approach": 80,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "da4302de73724188c5f5e3d2420df38f29e17ab09c38373d2a2ac9e41107fd38",
+      "end_state_sha256": "219d9f356095accbcb4b93393a6dba6f0b5d1326d1ae185e3cc291231d6a21e1",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run80-dir96-jump0",
+      "up": 48,
+      "approach": 80,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "d34e7c1b85a86cc956360f99ca0dcdf2bf0c7000f8d01a18e0dffeb4e4f5989c",
+      "end_state_sha256": "1bb70568d0bd280f175a887263ea14a9db17bc451c53426534f34fa77fb0e38b",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run80-dir96-jump1",
+      "up": 48,
+      "approach": 80,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "6657bb8f0b5c4e5e0bdf27ec5a8fd049866538c79235e77e948be6ba68a890ea",
+      "end_state_sha256": "ce6a4efef7fdb27663222b57333d09a9726b0eed03eb30946698697a4bd7c1eb",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            258,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            96,
+            157,
+            189,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          96,
+          165,
+          195,
+          0
+        ],
+        "p1_state": [
+          258,
+          104,
+          184,
+          0
+        ]
+      }
+    },
+    {
+      "id": "up48-run100-dir64-jump0",
+      "up": 48,
+      "approach": 100,
+      "direction": 64,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "63b160c44934c3f83368c8df2c442faaaf6db14a3361e724b0ef40aa09f3679f",
+      "end_state_sha256": "9c1775645040bc8ef23da9d2dfe617b46577faaed06b7eb349e4394d732bb468",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run100-dir64-jump1",
+      "up": 48,
+      "approach": 100,
+      "direction": 64,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "70cc2792a76591c947386aa061696c8817c542e2bcd93c2a067bb12b62a0b6b4",
+      "end_state_sha256": "f833b2327e9eede297030d02c85092737f0308bf4e8a70db4eadb2b74feabbaa",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            81,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          81,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run100-dir80-jump0",
+      "up": 48,
+      "approach": 100,
+      "direction": 80,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "ab051707bfb2c20612303890f1e0d7e15c4f9fa49dbd26fb893e176b3bd979d6",
+      "end_state_sha256": "d6c62cdd21d7d77a208b573b9042459d73ce60c211f3bbfdeea3621f9a388a7f",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run100-dir80-jump1",
+      "up": 48,
+      "approach": 100,
+      "direction": 80,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "a3c42fa94be7308cef165528faeeed34674a483ce2853e06de71f518f3842bf8",
+      "end_state_sha256": "b46c98f48689ab62c11ec1719353a63a7757a5dfd0067ccaeaa603be47da538d",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            272,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            241,
+            273,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          247,
+          279,
+          31
+        ],
+        "p1_state": [
+          272,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run100-dir96-jump0",
+      "up": 48,
+      "approach": 100,
+      "direction": 96,
+      "jump": false,
+      "error": null,
+      "inputs_sha256": "c1f782c81da60e3906a0f70ca01f63a8c6c4c625dad56208de4d54f8fb9669cc",
+      "end_state_sha256": "ad06e70229fd47a680f4a64ede1a37b2bfe108af74927c1e5226a77d56ac09ea",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            119,
+            162,
+            194,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          119,
+          170,
+          200,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    },
+    {
+      "id": "up48-run100-dir96-jump1",
+      "up": 48,
+      "approach": 100,
+      "direction": 96,
+      "jump": true,
+      "error": null,
+      "inputs_sha256": "13afc053b23f5a5d7bac8d28c2c54316339cc589673c7d620adbf30cff3bde0f",
+      "end_state_sha256": "6d64abe6f553dfa9ef9914d69e12cbdeb321954de23b8e66e8fe9f4a9cc3d9ce",
+      "final": {
+        "frame": 21280,
+        "scroll": 24,
+        "shadows": [
+          [
+            412958,
+            266,
+            98,
+            130,
+            0
+          ],
+          [
+            412958,
+            272,
+            114,
+            146,
+            0
+          ],
+          [
+            412958,
+            69,
+            149,
+            181,
+            0
+          ],
+          [
+            412958,
+            285,
+            101,
+            133,
+            0
+          ]
+        ],
+        "driven_actor": [
+          1095791,
+          69,
+          157,
+          187,
+          0
+        ],
+        "p1_state": [
+          266,
+          107,
+          184,
+          42
+        ]
+      }
+    }
+  ]
+}

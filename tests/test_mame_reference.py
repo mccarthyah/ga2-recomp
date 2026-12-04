@@ -27,6 +27,19 @@ class ReferenceInputTests(unittest.TestCase):
             with self.subTest(content=content), self.assertRaises(ValueError):
                 self.check(content)
 
+    def test_experimental_reference_artifacts_are_exact(self):
+        import hashlib
+        import json
+        root = Path(__file__).resolve().parents[1] / 'playtest-checkpoints/reference/mame2003-plus'
+        state = (root / 'state-experiment/scene1-frame4000.state').read_bytes()
+        self.assertEqual(hashlib.sha256(state).hexdigest(), '7c34464c56243a4580ad79076499e4c206a37307937cf9c6ea8262110f4b3a3c')
+        meta = json.loads((root / 'state-experiment/resumed-run.json').read_text())
+        self.assertEqual(meta['load_frame'], 4000)
+        self.assertEqual(meta['load_state_sha256'], hashlib.sha256(state).hexdigest())
+        attempt = root / 'stage4-attempt/forward-inputs.txt'
+        self.assertEqual(checked_inputs(attempt), 22060)
+        self.assertEqual(hashlib.sha256(attempt.read_bytes()).hexdigest(), 'd3978011733329202ee92ac097830e3b73d1d5e2a082c4902d67d49d3e654eb5')
+
     def test_checked_in_jump_and_control_differ_only_in_jump_window(self):
         root = Path(__file__).resolve().parents[1] / 'playtest-checkpoints/reference/mame2003-plus'
         jump = root / 'scene1-jump-inputs.txt'

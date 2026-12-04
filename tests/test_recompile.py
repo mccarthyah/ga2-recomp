@@ -93,6 +93,27 @@ class RecompileTests(unittest.TestCase):
         self.assertIn((0x829b8, '(s.r[10] & 0xffffffu) == 0x829b8u'), edges)
         self.assertIn((0x8163a, '(s.r[10] & 0xffffffu) == 0x8163au'), edges)
 
+    def test_post_fin_script_table_and_indirect_call(self):
+        rom = bytearray(0x62700)
+        rom[0x61ea2:0x61eac] = bytes.fromhex('40 80 f2 14 06 00 00 39 3c 2d')
+        rom[0x61f3b:0x61f40] = bytes.fromhex('2d 6a 93 e8 6a')
+        # A compact synthetic table exercises both single and paired lists.
+        rom[0x6258e:0x62598] = bytes.fromhex('02 00 c3 22 06 00 cd 1f 06 00')
+        for i, address in enumerate(range(0x624b6, 0x6258e, 6)):
+            when = 0x142c if address == 0x62588 else i
+            rom[address:address + 6] = when.to_bytes(2, 'little') + (0x6258e).to_bytes(4, 'little')
+        targets = rc.post_fin_script_targets(rom)
+        self.assertEqual(targets, (0x622c3, 0x61fcd))
+        _, effects, *edges = rc.lift_instruction(rom, 0x61f3e, indirect_calls={0x61f3e: targets})
+        self.assertIn('untranslated indirect call target', effects)
+        self.assertIn((0x622c3, '(s.r[10] & 0xffffffu) == 0x622c3u'), edges)
+        rom[0x6258e] = 3
+        with self.assertRaisesRegex(ValueError, 'spawn list'):
+            rc.post_fin_script_targets(rom)
+        rom[0x61ea2] = 0
+        with self.assertRaisesRegex(ValueError, 'dispatcher layout'):
+            rc.post_fin_script_targets(rom)
+
     def test_post_fin_object_callback(self):
         pc = 0x132945
         rom = bytearray(pc + 3)
