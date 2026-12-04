@@ -130,6 +130,22 @@ class QuartetDamageTraceTests(unittest.TestCase):
             expected = ''.join(','.join(map(str, row)) + '\n' for row in inputs_for(action, 900)).encode('ascii')
             self.assertEqual(inputs, expected)
 
+    def test_saved_split_pad_regroup_trials(self):
+        summary = json.loads((REPORT / 'quartet-regroup-31980.json').read_text())
+        self.assertEqual(summary['checkpoint_sha256'], digest((BASE / 'up-combat-31980/checkpoint.state').read_bytes()))
+        self.assertEqual((summary['checkpoint_frame'], summary['frames'], summary['locks']), (31980, 1200, 0))
+        for entry in summary['results']:
+            name = entry['name']
+            inputs = (BASE / f'regroup-probes/{name}.txt').read_bytes()
+            image = (EVIDENCE / f'regroup-{name}-33180.png').read_bytes()
+            self.assertEqual(digest(inputs), entry['input_sha256'])
+            self.assertEqual(digest(image), entry['image_sha256'])
+            self.assertEqual(len(inputs.splitlines()), 1200)
+            for row in inputs.splitlines():
+                words = [int(word) for word in row.split(b',')]
+                self.assertFalse(words[0] & 6144)
+                self.assertFalse(any(word & 256 for word in words))
+
     def test_saved_forward_followups(self):
         summary = json.loads((REPORT / 'quartet-35180-followups.json').read_text())
         self.assertEqual(summary['checkpoint_sha256'], digest((BASE / 'forward-jump-35180/checkpoint.state').read_bytes()))
