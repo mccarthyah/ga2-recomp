@@ -896,3 +896,7 @@ A replay branched earlier in the storage hall: forward movement with pulsed Jump
 Solo Goah recovery: an alternate targeted fight from the Stage 4 ship-interior save reached the [deck guard at frame 281756](evidence/scene4-goah-deck-guard.png) with the Goah HUD and practice locks. The checkpoint index has the exact 34500-frame replay; the remaining guard wave and Stage 5 title are not verified on this recovery route. A later probe that joined Trix is explicitly rejected as solo evidence.
 
 The successful quartet opening-to-arena and arena-to-Fin inputs were independently replayed and reproduced both native checkpoints byte-for-byte.
+
+### Solo Goah Stage 5 opening (not a clear)
+
+From solo Dora's Scene 5 title, idle with the health lock off until the Continue countdown, then insert a coin, press Start, select Goah with Down and confirm. The [live opening at frame 295743](evidence/scene5-goah-solo-opening.png) shows Goah as the sole named hero. Magic lock remained active, and both locks were enabled after the Continue. The checkpoint and exact inputs are indexed. This character-switch route does not establish a continuous solo-Goah run from Stage 4; a Stage 5 ending remains to be verified.
