@@ -1,5 +1,9 @@
 # Jump and callback troubleshooting
 
+A [later investigation](continued-jump-and-reference-troubleshooting.md)
+advanced the no-lock quartet and tested a separate experimental MAME video-state
+patch; the limitations of the unmodified core described below still apply.
+
 ## Results and limits
 
 * The previous post-Fin native stop is resolved on the saved quartet path: a

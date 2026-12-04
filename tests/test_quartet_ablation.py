@@ -93,6 +93,25 @@ class QuartetAblationTests(unittest.TestCase):
             self.assertEqual(p1 & ~1024, 6144)
             self.assertEqual((p2, p3, p4), (0, 0, 0))
 
+    def test_forest_next_checkpoint_and_boot_inputs(self):
+        base = ROOT / 'playtest-checkpoints/quartet'
+        data = b''.join(path.read_bytes() for path in sorted((base / 'no-lock-progress').glob('0[1-3]-*.txt')))
+        data += b''.join(path.read_bytes() for path in sorted((base / 'rock-regroup').glob('0[1-4]-*.txt')))
+        data += (base / 'forest-next/rock-to-forest-24680-inputs.txt').read_bytes()
+        rows = data.splitlines()
+        self.assertEqual(len(rows), 24680)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), '35a21783258494511392b6e9383cd8de5ebe4f5f9b262b785053090a290676b5')
+        for frame, row in enumerate(rows, 1):
+            words = list(map(int, row.split(b',')))
+            self.assertEqual(len(words), 4)
+            self.assertEqual(words[0] & 6144, 0, frame)
+            if frame >= 3201:
+                self.assertFalse(any(w & 256 for w in words), frame)
+        state = (base / 'forest-next/forest-24680.state').read_bytes()
+        self.assertEqual(state[:17], b'GA2-WORLD-STATE-2')
+        self.assertEqual(int.from_bytes(state[17:21], 'little'), 24680)
+        self.assertEqual(hashlib.sha256(state).hexdigest(), '911c3789a5c87eb7ba146d4b804c02c77040419ce5b001bdc5103b20c291b3ae')
+
     def test_ablation_artifact_hashes_and_matching_inputs(self):
         report = json.loads((ROOT / 'playtest-reports/quartet-lock-ablation.json').read_text())
         directory = ROOT / 'playtest-checkpoints/quartet/lock-ablation'

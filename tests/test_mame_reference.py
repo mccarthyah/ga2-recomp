@@ -40,6 +40,28 @@ class ReferenceInputTests(unittest.TestCase):
         self.assertEqual(checked_inputs(attempt), 22060)
         self.assertEqual(hashlib.sha256(attempt.read_bytes()).hexdigest(), 'd3978011733329202ee92ac097830e3b73d1d5e2a082c4902d67d49d3e654eb5')
 
+    def test_video_state_experiment_provenance_and_frame_comparison(self):
+        import hashlib
+        import json
+        from mame_video_state_probe import compare_frames
+        root = Path(__file__).resolve().parents[1]
+        patch = root / 'tools/reference-patches/mame2003-system32-video-state-experiment.patch'
+        summary = json.loads((root / 'playtest-reports/mame-video-state-experiment.json').read_text())
+        self.assertEqual(hashlib.sha256(patch.read_bytes()).hexdigest(), summary['patch_sha256'])
+        directory = root / 'playtest-checkpoints/reference/mame2003-plus/video-state-experiment'
+        for filename, key in (('scene1-4000.state', 'scene1_state_sha256'), ('combat-6000.state', 'combat_state_sha256')):
+            self.assertEqual(hashlib.sha256((directory / filename).read_bytes()).hexdigest(), summary[key])
+        self.assertTrue(summary['checks']['combat_final_state_identical'])
+        for check in ('scene1_frames', 'combat_frames', 'patched_vs_clean_boot_frames'):
+            self.assertEqual(summary['checks'][check]['mismatched'], [])
+        with tempfile.TemporaryDirectory() as temp:
+            a, b = Path(temp) / 'a', Path(temp) / 'b'
+            a.mkdir(); b.mkdir()
+            for frame in (5, 10):
+                (a / f'frame-{frame:06}.ppm').write_bytes(b'frame')
+                (b / f'frame-{frame:06}.ppm').write_bytes(b'frame' if frame == 5 else b'different')
+            self.assertEqual(compare_frames(a, b, (5, 10)), [10])
+
     def test_checked_in_jump_and_control_differ_only_in_jump_window(self):
         root = Path(__file__).resolve().parents[1] / 'playtest-checkpoints/reference/mame2003-plus'
         jump = root / 'scene1-jump-inputs.txt'
