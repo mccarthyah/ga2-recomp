@@ -524,4 +524,6 @@ The late cavern route uses the `--cavern-bridge`, `--cavern-gap`, `--cavern-righ
 The [first native jump matrix](playtest-reports/jump-matrix.md) records 750
 controlled checkpoint-based trials, selected replay inputs, and native versus
 browser checks. It is not an exhaustive sweep and has not yet been compared
-with a matched MAME state.
+with a matched MAME state. The [reference and quartet report](playtest-reports/reference-and-quartet.md)
+documents the older MAME-derived core bring-up and a reproducible four-player
+boot-to-settlement run; neither establishes a complete-game quartet clear.

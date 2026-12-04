@@ -1,9 +1,10 @@
 # Jump-and-fall matrix: first native sweep
 
 This is a **bounded first pass**, not proof that every jump or glitch is covered.
-No MAME executable was available in this environment, and native save states
-cannot simply be loaded into MAME. **There are no confirmed MAME discrepancies
-and no newly confirmed gameplay glitches in this report.** Observed falls,
+At the time of this sweep no MAME executable was available, and native save
+states cannot simply be loaded into MAME. A later [MAME-derived reference bring-up](reference-and-quartet.md)
+reached Scene 1 but did not reach a matched Stern Stage 4 state. **There are no
+confirmed MAME discrepancies and no newly confirmed gameplay glitches in this report.** Observed falls,
 off-screen actors, and ignored buttons may be normal game behavior, terrain,
 enemy interference, or a defect; the reference comparison remains open.
 
@@ -149,8 +150,9 @@ case can be regenerated and verified from the matrix's segments and hashes.
 
 ## Outstanding reference work
 
-MAME is not installed here. A defensible reference test needs the same ROM
-revision and cabinet/settings, a MAME-native state independently reached at a
+The later [reference bring-up](reference-and-quartet.md) runs an older
+MAME-derived core, but has not reached this Stern location. A defensible
+reference test needs the same ROM revision and cabinet/settings, a MAME-native state independently reached at a
 visually and semantically matching approach, and the same per-frame inputs.
 The native checkpoint format is not MAME's save-state format; matching frame
 numbers, health locks, RNG, or scroll alone does not establish equivalent
