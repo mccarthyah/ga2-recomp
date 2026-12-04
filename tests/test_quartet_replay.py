@@ -83,8 +83,27 @@ class QuartetReplayTests(unittest.TestCase):
         folder = QUARTET / 'early-boss'
         boot = (folder / 'boot-to-boss-13220.txt').read_bytes()
         reconstructed = (QUARTET / 'no-lock-progress/01-boot-to-3200.txt').read_bytes()
-        reconstructed += b''.join(p.read_bytes() for p in sorted((folder / 'segments').glob('*.txt')))
+        segments = sorted((folder / 'segments').glob('*.txt'))
+        reconstructed += b''.join(p.read_bytes() for p in segments[:5])
         self.assertEqual(boot, reconstructed)
+        after_boss = (folder / 'boot-to-after-boss-18220.txt').read_bytes()
+        self.assertEqual(after_boss, reconstructed + b''.join(p.read_bytes() for p in segments[5:]))
+        self.assertEqual(len(after_boss.splitlines()), 18220)
+        self.assertEqual(hashlib.sha256(after_boss).hexdigest(),
+                         'b0204cafe29898415a082d37ec900a7bbfc6d827a2b2183d3f9eadb1fa30c42a')
+        state_after = (folder / 'checkpoints/18220-after-boss.state').read_bytes()
+        self.assertEqual(int.from_bytes(state_after[17:21], 'little'), 18220)
+        self.assertEqual(hashlib.sha256(state_after).hexdigest(),
+                         'b49b02500ad104862ef2dd13ac0b83b40a0f99351eecb346fadb0f9e9389c76b')
+        later_trace = folder / 'traces/trace-18220'
+        damage_after = (later_trace / 'player-damage-bytes.bin').read_bytes()
+        counters_after = (later_trace / 'player-counters.bin').read_bytes()
+        self.assertEqual(len(damage_after), 18220 * 4)
+        self.assertEqual(len(counters_after), len(damage_after))
+        self.assertEqual(hashlib.sha256(damage_after).hexdigest(),
+                         '1ffbd7d4bc3998d9b8b33e5b1a784e12ba9f85e353cbee9ac7c7d0fa9d28ed3d')
+        self.assertTrue(all(byte > 0 for byte in damage_after[3200 * 4:]))
+        self.assertTrue(all(byte == 2 for byte in counters_after[3200 * 4:]))
         self.assertEqual(len(boot.splitlines()), 13220)
         self.assertEqual(hashlib.sha256(boot).hexdigest(),
                          'd8423770d14fb83cedf985ba2172708eabe1a8f1655a3ef5697b5e13ba7bec1f')

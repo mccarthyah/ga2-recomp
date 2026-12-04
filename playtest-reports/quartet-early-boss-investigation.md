@@ -24,10 +24,25 @@ After the standard native build (`make -j4 prep`), from the repository root:
 
 ```sh
 D=playtest-checkpoints/quartet/early-boss
-cat playtest-checkpoints/quartet/no-lock-progress/01-boot-to-3200.txt "$D"/segments/*.txt | cmp - "$D/boot-to-boss-13220.txt"
+cat playtest-checkpoints/quartet/no-lock-progress/01-boot-to-3200.txt "$D"/segments/0[2-6]-*.txt | cmp - "$D/boot-to-boss-13220.txt"
 python3 tools/audit_quartet_replay.py --inputs "$D/boot-to-boss-13220.txt" --expected "$D/checkpoints/13220-boss.state" --exe build/ga2_boot
 python3 tools/quartet_damage_trace.py --inputs "$D/boot-to-boss-13220.txt" --expected "$D/checkpoints/13220-boss.state" --exe build/ga2_boot --counters --output build/replay-early-boss-trace
 python3 tools/check_coop_controls.py ga2-settings.bin.txt "$D/checkpoints/13220-boss.state" --exe build/ga2_boot --pads 1,2,3,4 --locks 0 --frames 220
 ```
 
 To rerun an individual fixed-input pulse trial from a checkpoint, concatenate the preceding boot-route prefix and that trial's recorded input, generate its endpoint state, and invoke the same audit/trace tools with that state as `--expected`. The trial summaries contain exact input and state hashes. Inputs were generated with no health or magic lock bits; the native emulator and experimental MAME reference have not been shown to agree at this encounter.
+
+## Magic-assisted continuation to frame 18220
+
+A further 48-case matrix from frame 13220 added staggered magic (`4` for six frames when `(local_frame + 61 * pad_index) % 330 < 6`, overriding the pulse action) to directions 16, 32, 64 and 80 and the same period/width/stagger combinations above. The rightward period-24 width-4 synchronous pulse, followed by 3500 frames `aim-live --native-lane --reach 48 --aim-attack 1` with magic enabled, reached frame 18220. The boss bar and enemy are no longer visible and a GO prompt appears; this is consistent with clearing that encounter, **not a verified full-game clear**. Inputs, 48 alternate logs, [screenshots](evidence/quartet-early-boss/), traces, and checkpoints are in the repository.
+
+Independent boot audit reproduced frame 18220 state SHA-256 `b49b02500ad104862ef2dd13ac0b83b40a0f99351eecb346fadb0f9e9389c76b`, with input SHA-256 `b0204cafe29898415a082d37ec900a7bbfc6d827a2b2183d3f9eadb1fa30c42a`. All four candidate damage bytes stayed nonzero and counters stayed at 2 from frame 3201 to 18220; final bytes `[6,10,4,12]`. Full damage trace SHA-256 `1ffbd7d4bc3998d9b8b33e5b1a784e12ba9f85e353cbee9ac7c7d0fa9d28ed3d`. The [audit](quartet-early-audit-18220.json) found no missing slots, late Starts, or locks in their documented windows. These candidate signals still do not prove uninterrupted life.
+
+From 18220, 5000-frame targeted/rightward continuations stayed at the GO scene. Two 4000-frame upward continuations left it, but at the endpoint the combat policy had counters `[2,2,1,1]`, while quiet-up had zeroed counters and damage; neither is a no-counter-loss solution. Continue from 18220 with another navigation/combat policy rather than treating these as successful checkpoints.
+
+```sh
+D=playtest-checkpoints/quartet/early-boss
+cat playtest-checkpoints/quartet/no-lock-progress/01-boot-to-3200.txt "$D"/segments/*.txt | cmp - "$D/boot-to-after-boss-18220.txt"
+python3 tools/audit_quartet_replay.py --inputs "$D/boot-to-after-boss-18220.txt" --expected "$D/checkpoints/18220-after-boss.state" --exe build/ga2_boot
+python3 tools/quartet_damage_trace.py --inputs "$D/boot-to-after-boss-18220.txt" --expected "$D/checkpoints/18220-after-boss.state" --exe build/ga2_boot --counters --output build/replay-after-boss-trace
+```
