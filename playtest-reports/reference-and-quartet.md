@@ -5,9 +5,10 @@
 A MAME-derived reference now runs the supplied ROM chips and accepts a jump
 input. **The Stern Stage 4 jump has not yet been compared at matched game
 state.** No new discrepancy or gameplay bug is established. We also extended
-and extended a four-player native run from boot to the post-boss ship hallway.
-It has **not** reached Fin, and uses health and magic practice locks
-throughout. A later continuation fell and reached Game Over.
+and completed a continuous four-player native input stream from boot to Fin.
+It uses health and magic practice locks throughout. Survival on every frame
+was not established, so this is not a no-lock or verified deathless clear;
+its limitations and checkpoints are detailed below.
 
 ## MAME 2003-Plus reference
 
@@ -191,5 +192,99 @@ is not required to observe these slots. The audit checks slot population, not
 their handlers, and slot presence cannot establish continued life. It has
 been renamed in the JSON output to avoid this ambiguity.
 
-The continuous quartet run from boot to Fin is still unverified, as is a
-no-lock full-game run. The matched MAME Stage 4 comparison also remains open.
+The preceding section describes the earlier, incomplete post-boss route. A
+later continuation below reached Fin. A no-lock full-game run and the matched
+MAME Stage 4 comparison remain unverified.
+
+## Continuous quartet: post-boss to Fin
+
+From the saved post-boss approach, an upper-lane guarded advance and timed
+jump brought the party beyond the hallway hazards. A 60-case initial sweep of
+movement, delay and action combinations was followed by guarded bursts and
+individual jump trials. Those sweeps are exploratory: high shadow depth can
+occur during a jump or spell as well as during a fall, so it is not a reliable
+standalone survival classifier. From the [regroup save](../playtest-checkpoints/quartet/continuous-hallway-regroup.state)
+at frame 286000, the successful 400-frame jump leg holds Right for 120
+frames, adding Jump for the first seven, then waits 280 neutral frames. It
+reached the [skeleton room](../playtest-checkpoints/quartet/continuous-skeleton-room.state)
+at 286400; the [next-frame capture](evidence/quartet-continuous-skeleton-room.png)
+shows all four HUDs, and all four differential pad checks reported 219/220
+changed samples. Different earlier hallway attempts did reach Game Over; they
+are not part of this route.
+
+The same input stream continued through the remaining Stage 4 encounters, the
+[castle transition](evidence/quartet-continuous-scene5-transition.png), and
+[Stage 5 opening](../playtest-checkpoints/quartet/continuous-stage5-opening.state)
+at frame 302000. This save is in a scripted transition: a 220-frame pad
+comparison there produced **zero** changes for all four, so it does not prove
+interactive controls. At the [Stage 5 storage checkpoint](../playtest-checkpoints/quartet/continuous-stage5-storage.state)
+at frame 315000, all four named HUDs are visible and the differential pad
+checks reported 201, 201, 186 and 201 changed samples out of 220. The route
+then crossed the storage obstruction and entered the final arena.
+
+From the [arena checkpoint](../playtest-checkpoints/quartet/continuous-stage5-arena.state)
+at frame 357000, the successful continuation uses the first 12500 frames of
+the previously recorded quartet Stage 5 finishing stream; the exact prefix is
+saved separately as [continuous-arena-to-fin inputs](../playtest-checkpoints/quartet/continuous-arena-to-fin-inputs.txt).
+The [live final ship checkpoint](../playtest-checkpoints/quartet/continuous-stage5-final-ship.state)
+at frame 363000 has all four named HUDs in the [next-frame image](evidence/quartet-continuous-stage5-final-ship.png).
+Independent pad comparisons at that checkpoint produced 213, 219, 189 and 206
+changed samples out of 220. The [Fin checkpoint](../playtest-checkpoints/quartet/continuous-fin.state)
+at frame 369500 renders [Fin on the next frame](evidence/quartet-continuous-fin.png).
+The known untranslated callback `0x132945 → 0x06ae3b` stops a longer replay
+at frame 369613, after Fin; the post-ending loop is not verified.
+
+This is one native input stream from boot to Fin, **without checkpoint joins
+or later Start inputs**, but it uses health and magic practice locks and the
+party's survival on every frame has not been established. Pad-response tests and live HUD images establish
+that the named quartet was active at selected milestones, not that every hero
+remained alive or under independent control on every individual frame. The Fin
+cinematic alone is not roster evidence. No unassisted/no-lock or deathless
+four-player run is claimed.
+
+Reconstruct the complete stream, using the repository's original EEPROM and
+native build, then replay and verify the final checkpoint:
+
+```sh
+cat playtest-checkpoints/quartet/boot-to-settlement-inputs.txt \
+    playtest-checkpoints/quartet/settlement-to-ship-inputs.txt \
+    playtest-checkpoints/quartet/ship-to-postboss-inputs.txt \
+    playtest-checkpoints/quartet/postboss-to-stage5-inputs.txt \
+    playtest-checkpoints/quartet/continuous-stage5-opening-to-arena-inputs.txt \
+    playtest-checkpoints/quartet/continuous-arena-to-fin-inputs.txt > build/quartet-boot-to-fin.txt
+python3 tools/audit_quartet_replay.py --exe build/ga2_boot \
+    --inputs build/quartet-boot-to-fin.txt \
+    --expected playtest-checkpoints/quartet/continuous-fin.state
+python3 tools/check_coop_controls.py ga2-settings.bin.txt \
+    playtest-checkpoints/quartet/continuous-stage5-final-ship.state \
+    --exe build/ga2_boot --pads 1,2,3,4 --frames 220
+```
+
+The 369500-frame concatenated input SHA-256 is
+`1c310a43ddc5011237e1f5e34622cec097ef4cd86d7d744e57e6c413f34f54dd`;
+the Fin state SHA-256 is
+`00576eb6b5a451cda43db53c97de2f318d2fefd38ff8d08417c8578f6092569d`.
+The complete boot replay independently reproduced that Fin state byte-for-byte.
+The [audit output](quartet-boot-to-fin-audit.json) reports locks on for every
+frame, no Start from frame 3201 onward, and all four player-associated slots
+populated on all 366300 audited frames. As above, slot population is not a
+life or control test. The post-boss-to-Stage-5, Stage-5-opening-to-arena, and
+arena-to-Fin legs were also replayed individually from their recorded starting
+states. The first two matched their recorded destination states; replaying the
+arena leg created the Fin state above, which was reloaded to render Fin.
+
+## No-lock smoke test of the same opening inputs
+
+As a first no-lock check, replayed the first 16000 frames of the successful
+boot route with health and magic lock bits removed. Aside from render flags,
+the arcade inputs are identical; the [exact no-lock inputs](../playtest-checkpoints/quartet/no-lock-smoke/boot-to-demo-inputs.txt)
+and [endpoint state](../playtest-checkpoints/quartet/no-lock-smoke/demo.state)
+are saved separately. Four named HUDs appear at [frame 8000](evidence/quartet-no-lock-smoke-8000.png),
+but by [frame 16000](evidence/quartet-no-lock-smoke-demo.png) the game shows
+`Push Button` over attract-mode gameplay, not the quartet's active game. The
+independent [audit](quartet-no-lock-smoke-audit.json) reproduced the endpoint,
+confirmed both locks off for all 16000 frames and no Start after frame 3200,
+and first observed all four player-associated slots absent at frame 10859.
+Slot disappearance by itself does not identify the cause or the precise death
+time. This fixed-input smoke test failed to produce a no-lock quartet clear;
+it does not establish that a different no-lock strategy cannot succeed.

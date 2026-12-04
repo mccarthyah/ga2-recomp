@@ -46,6 +46,53 @@ class QuartetReplayTests(unittest.TestCase):
             self.assertEqual(state[:17], b'GA2-WORLD-STATE-2', filename)
             self.assertEqual(int.from_bytes(state[17:21], 'little'), frame, filename)
 
+    def test_continuous_boot_to_fin_route_integrity(self):
+        names = ('boot-to-settlement-inputs.txt', 'settlement-to-ship-inputs.txt',
+                 'ship-to-postboss-inputs.txt', 'postboss-to-stage5-inputs.txt',
+                 'continuous-stage5-opening-to-arena-inputs.txt', 'continuous-arena-to-fin-inputs.txt')
+        data = b''.join((QUARTET / name).read_bytes() for name in names)
+        self.assertEqual(len(data.splitlines()), 369500)
+        self.assertEqual(hashlib.sha256(data).hexdigest(),
+                         '1c310a43ddc5011237e1f5e34622cec097ef4cd86d7d744e57e6c413f34f54dd')
+        for frame, line in enumerate(data.splitlines(), 1):
+            words = [int(word) for word in line.split(b',')]
+            self.assertEqual(len(words), 4, f'frame {frame}')
+            self.assertEqual(words[0] & 6144, 6144, f'locks at frame {frame}')
+            if frame >= 3201:
+                self.assertFalse(any(word & 256 for word in words), f'Start at frame {frame}')
+        for filename, frame, sha in [
+            ('continuous-hallway-regroup.state', 286000, 'c6653fb616acc2ec8810aae6643694faafdcfebb6740be61655789bfd89e1d16'),
+            ('continuous-skeleton-room.state', 286400, '33472df11e1a2ca6c960cb1ca3e57327d04aae03b1176621cf47f330c223d87d'),
+            ('continuous-stage5-opening.state', 302000, 'a3b84aea43f8bd3c7a8dccf1bf7625898945eb21652691b5da477240a55cc641'),
+            ('continuous-stage5-storage.state', 315000, '0ffbf065eb9f9898b0e7f6be735e13bd80f42ce8c27ac68d532b2571ddb55532'),
+            ('continuous-stage5-arena.state', 357000, '94fc0ef566a8526d35cf0c88e9df160af7e04964f4d596d026f40e1cf28cc755'),
+            ('continuous-stage5-final-ship.state', 363000, '80373dd512632ee4b431047a6fb5b98cfbb349ed063652f89caf5be13544417b'),
+            ('continuous-fin.state', 369500, '00576eb6b5a451cda43db53c97de2f318d2fefd38ff8d08417c8578f6092569d'),
+        ]:
+            state = (QUARTET / filename).read_bytes()
+            self.assertEqual(hashlib.sha256(state).hexdigest(), sha, filename)
+            self.assertEqual(state[:17], b'GA2-WORLD-STATE-2', filename)
+            self.assertEqual(int.from_bytes(state[17:21], 'little'), frame, filename)
+
+    def test_no_lock_smoke_is_derived_from_boot_inputs(self):
+        smoke = (QUARTET / 'no-lock-smoke/boot-to-demo-inputs.txt').read_bytes()
+        self.assertEqual(hashlib.sha256(smoke).hexdigest(),
+                         'ecaf543f4fcae1b274b955486e2e307c091f828eed97707c2bf6a502b2320c07')
+        rows = smoke.splitlines()
+        original = (QUARTET / 'boot-to-settlement-inputs.txt').read_bytes().splitlines()[:16000]
+        self.assertEqual(len(rows), 16000)
+        for row, prior in zip(rows, original):
+            actual = [int(word) for word in row.split(b',')]
+            expected = [int(word) for word in prior.split(b',')]
+            self.assertEqual(actual[0] & 6144, 0)
+            self.assertEqual(actual[0] & ~7168, expected[0] & ~7168)
+            self.assertEqual(actual[1:], expected[1:])
+        state = (QUARTET / 'no-lock-smoke/demo.state').read_bytes()
+        self.assertEqual(hashlib.sha256(state).hexdigest(),
+                         'f65aee97b2b8d358fe8666c1911e6a24efc96d1c28e79bcdcc72cd7d2decf35c')
+        self.assertEqual(state[:17], b'GA2-WORLD-STATE-2')
+        self.assertEqual(int.from_bytes(state[17:21], 'little'), 16000)
+
     def test_boot_stream_and_checkpoint_integrity(self):
         replay = (QUARTET / 'boot-to-settlement-inputs.txt').read_bytes()
         self.assertEqual(hashlib.sha256(replay).hexdigest(),
