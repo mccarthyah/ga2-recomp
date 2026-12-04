@@ -886,3 +886,5 @@ Stern/Dora/Goah joined at the Scene 5 opening via the preserved arcade Start and
 ### Quartet Stage 5 progress (not a clear)
 
 The quartet entered Scene 5 after Goah joined the Stern/Dora/Trix title using the arcade controls. All four named HUDs remain present in the [storage encounter at frame 562301](evidence/scene5-quartet-storage.png). Pulsed jumping and forward movement got the three left-side heroes through the barrel obstruction to Goah, but the storage encounter remains unresolved. The checkpoint index links the complete input sequence from the opening. Health and magic practice locks were active. This is neither a Stage 5 clear nor proof of an entire four-player run.
+
+The stored trio opening-to-arena and quartet opening-to-storage input streams were replayed from their saved opening states; both reproduced their destination native checkpoint byte-for-byte. This validates the saved routes, not the quartet clear.
