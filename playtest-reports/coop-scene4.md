@@ -874,3 +874,7 @@ Dora and Trix solo Stage 5 titles remap each hero to the first input port. Right
 ### Stage 5: solo Dora verified
 
 Dora was the only named hero on the [live ship HUD at frame 377951](evidence/scene5-dora-exit.png), and reached [Fin at frame 380071](evidence/scene5-dora-fin.png). The exact finishing replay starts at the arena on frame 367990 and uses health and magic practice locks. The Stage 5 transition moved solo Dora's controls to port 1. **Stage 5: 11/15 verified.**
+
+### Stage 5: solo Trix verified
+
+From the arena at frame 506956, Trix reached the [live ship exit at 525157](evidence/scene5-trix-exit.png) and [Fin at 528277](evidence/scene5-trix-fin.png). Trix was the only named hero on the ship HUD. Health and magic practice locks were active, and the solo hero used port 1 after the Stage 5 transition. **Stage 5: 12/15 verified.**
