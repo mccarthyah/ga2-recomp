@@ -900,3 +900,29 @@ The successful quartet opening-to-arena and arena-to-Fin inputs were independent
 ### Solo Goah Stage 5 opening (not a clear)
 
 From solo Dora's Scene 5 title, idle with the health lock off until the Continue countdown, then insert a coin, press Start, select Goah with Down and confirm. The [live opening at frame 295743](evidence/scene5-goah-solo-opening.png) shows Goah as the sole named hero. Magic lock remained active, and both locks were enabled after the Continue. The checkpoint and exact inputs are indexed. This character-switch route does not establish a continuous solo-Goah run from Stage 4; a Stage 5 ending remains to be verified.
+
+### Stage 5 completion matrix
+
+**All 15 nonempty rosters reached the native Fin screen.** Roster identity is taken from the live ship HUD, not the fixed cinematic cast. All Stage 5 clears used health and magic practice locks for the active clearing roster; earlier routes include arcade rejoins as documented above.
+
+| Roster | Live ship evidence | Fin evidence |
+| --- | --- | --- |
+| Stern | [ship](evidence/scene5-stern-exit.png) | [Fin](evidence/scene5-stern-fin.png) |
+| Dora | [ship](evidence/scene5-dora-exit.png) | [Fin](evidence/scene5-dora-fin.png) |
+| Goah | [ship](evidence/scene5-goah-exit.png) | [Fin](evidence/scene5-goah-fin.png) |
+| Trix | [ship](evidence/scene5-trix-exit.png) | [Fin](evidence/scene5-trix-fin.png) |
+| Stern/Dora | [ship](evidence/scene5-stern-dora-exit.png) | [Fin](evidence/scene5-stern-dora-fin.png) |
+| Stern/Goah | [ship](evidence/scene5-stern-goah-exit.png) | [Fin](evidence/scene5-stern-goah-fin.png) |
+| Stern/Trix | [ship](evidence/scene5-stern-trix-exit.png) | [Fin](evidence/scene5-stern-trix-fin.png) |
+| Dora/Goah | [ship](evidence/scene5-dora-goah-exit.png) | [Fin](evidence/scene5-dora-goah-fin.png) |
+| Dora/Trix | [ship](evidence/scene5-dora-trix-exit.png) | [Fin](evidence/scene5-dora-trix-fin.png) |
+| Goah/Trix | [ship](evidence/scene5-goah-trix-exit.png) | [Fin](evidence/scene5-goah-trix-fin.png) |
+| Stern/Dora/Goah | [ship](evidence/scene5-stern-dora-goah-exit.png) | [Fin](evidence/scene5-stern-dora-goah-fin.png) |
+| Stern/Dora/Trix | [ship](evidence/scene5-stern-dora-trix-exit.png) | [Fin](evidence/scene5-stern-dora-trix-fin.png) |
+| Stern/Goah/Trix | [ship](evidence/scene5-stern-goah-trix-exit.png) | [Fin](evidence/scene5-stern-goah-trix-fin.png) |
+| Dora/Goah/Trix | [ship](evidence/scene5-dora-goah-trix-exit.png) | [Fin](evidence/scene5-dora-goah-trix-fin.png) |
+| Quartet | [ship](evidence/scene5-quartet-exit.png) | [Fin](evidence/scene5-quartet-fin.png) |
+
+The last clear, solo Goah, used a native Continue at the Scene 5 opening: from Dora's title, Dora was left idle with **health lock off** until her Continue prompt, a coin was inserted, Start was pressed, and Goah was selected and confirmed. Magic lock remained on; Goah's Stage 5 run then used both health and magic locks. The [Goah-only HUD at frame 421004](evidence/scene5-goah-exit.png) precedes [Fin at 423084](evidence/scene5-goah-fin.png). The exact Continue, opening-to-ship, and ship-to-Fin inputs and states are saved under `solo/goah`; each leg was independently replayed to an identical native checkpoint. Goah's clear does not establish a continuous solo-Goah run from Stage 4.
+
+Stern/Dora/Goah and the quartet used opening arcade joins from smaller-roster Scene 5 titles. In particular, the Stage 5 quartet clear is **not** a verified continuous four-player run from boot. The native guest stops on the known `0x132945 → 0x06ae3b` callback after Fin; the post-ending loop is not verified.
