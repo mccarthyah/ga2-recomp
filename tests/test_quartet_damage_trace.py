@@ -1,0 +1,126 @@
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from quartet_action_probe import inputs_for
+from quartet_damage_trace import DAMAGE_OFFSETS, summarize
+from quartet_forest_sweep import cases
+
+BASE = ROOT / 'playtest-checkpoints/quartet/forest-next'
+REPORT = ROOT / 'playtest-reports'
+EVIDENCE = REPORT / 'evidence/quartet-forest-sweep'
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class QuartetDamageTraceTests(unittest.TestCase):
+    def test_trace_summary_validates_layout_and_frame_numbers(self):
+        trace = bytes([1, 2, 3, 4, 1, 0, 3, 4, 5, 0, 3, 4])
+        players = summarize(trace, 2)
+        self.assertEqual(DAMAGE_OFFSETS, (0x10c, 0x24c, 0x38c, 0x4cc))
+        self.assertEqual(players['1']['transitions'], [[1, 1], [3, 5]])
+        self.assertEqual(players['2']['zero_frames_from_audit_start'], 2)
+        for data, start in ((b'', 1), (b'123', 1), (trace, 0), (trace, 4)):
+            with self.assertRaises(ValueError):
+                summarize(data, start)
+
+    def test_action_pulses_are_paired_and_do_not_enable_locks(self):
+        for action in range(4):
+            rows = inputs_for(action, 20)
+            self.assertEqual([row[0] & 3 for row in rows],
+                             [action if i % 18 < 7 else 0 for i in range(20)])
+            self.assertTrue(all(not row[0] & (6144 | 256) and row[1:] == (0, 0, 0) for row in rows))
+            self.assertTrue(all(row[0] & 1024 for row in rows[:-1]))
+            self.assertFalse(rows[-1][0] & 1024)
+        with self.assertRaises(ValueError):
+            inputs_for(4, 20)
+        with self.assertRaises(ValueError):
+            inputs_for(0, 0)
+
+    def test_long_trace_matches_its_report_and_boot_segments(self):
+        q = ROOT / 'playtest-checkpoints/quartet'
+        parts = sorted((q / 'no-lock-progress').glob('0[1-3]-*.txt'))
+        parts += sorted((q / 'rock-regroup').glob('0[1-4]-*.txt'))
+        parts += [BASE / 'staggered-300/inputs.txt', BASE / 'aim-no-magic-29480/inputs.txt',
+                  BASE / 'up-combat-31980/inputs.txt', BASE / 'forward-jump-35180/inputs.txt']
+        inputs = b''.join(p.read_bytes() for p in parts)
+        state = (BASE / 'forward-jump-35180/checkpoint.state').read_bytes()
+        trace = (BASE / 'forward-jump-35180/player-damage-bytes.bin').read_bytes()
+        summary = json.loads((REPORT / 'quartet-35180-damage-trace.json').read_text())
+        audit = json.loads((REPORT / 'quartet-35180-audit.json').read_text())
+        self.assertEqual(len(inputs.splitlines()), 35180)
+        self.assertEqual(digest(inputs), summary['input_sha256'])
+        self.assertEqual(digest(state), summary['checkpoint_sha256'])
+        self.assertEqual(digest(trace), summary['trace_sha256'])
+        self.assertEqual(len(trace), 35180 * 4)
+        self.assertEqual(summarize(trace, 3201), summary['players'])
+        self.assertEqual([summary['players'][str(p)]['zero_frames_from_audit_start'] for p in range(1, 5)],
+                         [41, 111, 91, 91])
+        self.assertEqual(audit['final_state_sha256'], digest(state))
+        self.assertEqual((audit['magic_lock_frames'], audit['health_lock_frames'], audit['late_start_frames']), (0, 0, 0))
+
+    def test_saved_paired_trials(self):
+        result = json.loads((REPORT / 'quartet-action-controls-29480.json').read_text())
+        self.assertEqual(result['frames'], 900)
+        self.assertEqual(result['checkpoint_sha256'], digest((BASE / 'aim-no-magic-29480/checkpoint.state').read_bytes()))
+        for trial in result['results']:
+            action = trial['action']
+            folder = BASE / f'action-controls-29480/{action}'
+            inputs, state, trace = ((folder / name).read_bytes() for name in ('inputs.txt', 'end.state', 'damage-bytes.bin'))
+            image = (EVIDENCE / f'action-{action}-30380.png').read_bytes()
+            for data, key in ((inputs, 'input_sha256'), (state, 'state_sha256'), (trace, 'trace_sha256'),
+                              (image, 'image_sha256')):
+                self.assertEqual(digest(data), trial[key])
+            self.assertEqual(summarize(trace, 1), trial['candidate_byte_transitions'])
+            self.assertEqual(set(trace[0::4]), {10})
+            expected = ''.join(','.join(map(str, row)) + '\n' for row in inputs_for(action, 900)).encode('ascii')
+            self.assertEqual(inputs, expected)
+
+    def test_saved_forward_followups(self):
+        summary = json.loads((REPORT / 'quartet-35180-followups.json').read_text())
+        self.assertEqual(summary['checkpoint_sha256'], digest((BASE / 'forward-jump-35180/checkpoint.state').read_bytes()))
+        self.assertEqual((summary['checkpoint_frame'], summary['frames'], summary['locks']), (35180, 4000, 0))
+        self.assertEqual({entry['name'] for entry in summary['results']}, {'continue', 'up', 'aim', 'ground'})
+        for entry in summary['results']:
+            inputs = (BASE / f"forward-followups/{entry['name']}.txt").read_bytes()
+            image = (EVIDENCE / f"followup-{entry['name']}-39180.png").read_bytes()
+            self.assertEqual(digest(inputs), entry['input_sha256'])
+            self.assertEqual(digest(image), entry['endpoint_image_sha256'])
+            self.assertEqual(len(inputs.splitlines()), 4000)
+            for row in inputs.splitlines():
+                words = [int(word) for word in row.split(b',')]
+                self.assertFalse(words[0] & 6144)
+                self.assertFalse(any(word & 256 for word in words))
+        for frame, expected in summary['continue_image_sha256'].items():
+            self.assertEqual(digest((EVIDENCE / f'{int(frame):06}.png').read_bytes()), expected)
+
+    def test_saved_26_policy_matrix(self):
+        summary = json.loads((REPORT / 'quartet-forest-sweep-31980.json').read_text())
+        self.assertEqual(summary['checkpoint_frame'], 31980)
+        self.assertEqual(len(summary['results']), 26)
+        self.assertEqual([(item['name'], item['arguments']) for item in summary['results']], cases())
+        self.assertEqual(summary['checkpoint_sha256'], digest((BASE / 'up-combat-31980/checkpoint.state').read_bytes()))
+        for item in summary['results']:
+            name = item['name']
+            inputs = (BASE / f'forest-sweep-31980/{name}.txt').read_bytes()
+            image = (EVIDENCE / f'{name}-35180.png').read_bytes()
+            self.assertEqual(digest(inputs), item['input_sha256'])
+            self.assertEqual(digest(image), item['image_sha256'])
+            self.assertEqual(len(inputs.splitlines()), 3200)
+            for row in inputs.splitlines():
+                words = [int(word) for word in row.split(b',')]
+                self.assertEqual(len(words), 4)
+                self.assertFalse(words[0] & 6144)
+                self.assertFalse(any(word & 256 for word in words))
+        chosen = next(item for item in summary['results'] if item['name'] == 'd64-a3')
+        self.assertEqual(chosen['state_sha256'], digest((BASE / 'forward-jump-35180/checkpoint.state').read_bytes()))
+
+
+if __name__ == '__main__':
+    unittest.main()

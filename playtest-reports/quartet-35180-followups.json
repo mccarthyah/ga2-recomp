@@ -1,0 +1,70 @@
+{
+  "checkpoint_sha256": "385c79c84f1e0f15ab4eb2fb3fca692da7eeaf4890a615d4f8d3a03b7f894cdc",
+  "checkpoint_frame": 35180,
+  "frames": 4000,
+  "locks": 0,
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "qualification": "sampled screenshots, not survival or completion evidence",
+  "results": [
+    {
+      "name": "continue",
+      "arguments": [
+        "--policy",
+        "forward",
+        "--direction",
+        "64",
+        "--action",
+        "3"
+      ],
+      "input_sha256": "9921224d339b8bbf84b4efe0d76d961184174f214ce0efea5fc7ef9961216ba9",
+      "endpoint_image_sha256": "133fe20a03685bcbbe44343ba3fd8e68847c5b412c8bf71133d6f63503606082",
+      "endpoint_state_sha256": "c3ae4101772425fed111776a3cd98b005daaad34824d4bc71cd23a86e7c4cb33"
+    },
+    {
+      "name": "up",
+      "arguments": [
+        "--policy",
+        "forward",
+        "--direction",
+        "96",
+        "--action",
+        "3"
+      ],
+      "input_sha256": "496905b00c28e5a28d880e778b3ca1036258d729064107d99f41c523ede2b08c",
+      "endpoint_image_sha256": "4107051d5177756da0476e8ce8dc25be25de25dd5afdcf59b5528e891b22cb3b",
+      "endpoint_state_sha256": "114dd49968f7b3589fa9c798be1124bbfb9a22d463b8ad2c0839cab2b0044f62"
+    },
+    {
+      "name": "aim",
+      "arguments": [
+        "--policy",
+        "aim-live",
+        "--native-lane",
+        "--aim-attack",
+        "3"
+      ],
+      "input_sha256": "e5575486208e673db059dde9a7117378588b68b58f798098ca3d4aa5b8ca1c5c",
+      "endpoint_image_sha256": "a0186e6ef3c1fd7f471faf423b65d974c3fcf47e0060e32ecb69ce77db611b13",
+      "endpoint_state_sha256": "bf7e7c95d4db3bb94cc5df888230e276b51d0b0485e03d0f5c22ac0a7bdb66c3"
+    },
+    {
+      "name": "ground",
+      "arguments": [
+        "--policy",
+        "forward",
+        "--direction",
+        "64",
+        "--action",
+        "1"
+      ],
+      "input_sha256": "346f2af1b4069263142eb0b4af3a9e4f4e768c4f83a24930fb64977992fa7249",
+      "endpoint_image_sha256": "b577cf8448581b454b7a8c6dcd49507eddd0b50bc41f09812a266a7ded7b8789",
+      "endpoint_state_sha256": "072df8871d41e497ad29f2a9a64b6c2032a151fb1b2608b9f94e9554b33bf1ca"
+    }
+  ],
+  "continue_image_sha256": {
+    "37581": "9d2463cc2a04a36fb7f88c7bfd641a7efc0e96946e8c304e7fcb481dcbaf7bc8",
+    "37981": "27233867060274247306bd754586d2416ee4cfd162e4ba9ff488dc7b3ff2b20d"
+  }
+}
