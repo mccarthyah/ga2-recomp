@@ -175,3 +175,34 @@ records both actual core binary hashes, and uses fresh NVRAM/output for each
 run. Build the patched core **after** applying the patch. Output paths must be
 new. Captures and full state remain local in ignored `build/`, except for the
 explicitly indexed experimental checkpoints and examples above.
+
+## Further no-lock quartet forest trials
+
+From the prior frame-25480 state, four 4000-frame policies (upper lane 180, lower lane 240, item pickup, and targeted ground attacks with no automatic magic) were tried with both locks off. Upper lane finished with only Goah's named HUD, and lower lane and pickup reached non-gameplay screens. The `aim-live --native-lane --no-magic --aim-attack 1` run reached [frame 29480](evidence/quartet-forest-continued/029480.png) with four named HUDs. A further 2500-frame `up` combat policy reached [frame 31980](evidence/quartet-forest-continued/031980.png) with four named HUDs and the forest encounter visible. The second leg pulses Attack+Jump and periodic magic; "no magic" applies only to the first leg. Both endpoint screenshots are samples, not continuous survival proof.
+
+Boot replays independently reproduced both saved native states byte for byte. The [29480 audit](quartet-29480-audit.json) has full input SHA-256 `de7c7527290120b1b1db0af3081752abf8d351ecc012759d84f0676530938d29`; the [31980 audit](quartet-31980-audit.json) has `d9bd57be0cbaa58d5a237273dd7242332e698484d01ad3444478afd83ed5157f`. Both report zero magic-lock frames, zero health-lock frames, zero late Start and no missing player-associated slots since frame 3201. Independent pad perturbations at 31980 yielded shadow-position changes on 169/176/191/219 of 220 comparable frames. Slot presence, HUDs and differential responses still do **not** prove each hero survived every frame, identify grounded actors or verify a clear.
+
+Three 5000-frame continuations from 31980 failed: targeted ground attacks reached the [title](evidence/quartet-forest-continued/boss-aim-36980.png); forward attacks reached [attract footage](evidence/quartet-forest-continued/boss-forward-36980.png); targeted attacks with jumping reached [Game Over](evidence/quartet-forest-continued/boss-jump-36980.png). In the last trial Trix already showed [Push Button at frame 32981](evidence/quartet-forest-continued/boss-jump-32981.png). No late Start was sent, and attract actors at 36980 are not players surviving the run. These findings do not resolve the no-lock quartet clear or matched reference Stage 4.
+
+[Saved segments and checkpoints](../playtest-checkpoints/quartet/forest-next/README.md). Reproduce and audit from boot:
+
+```sh
+python3 tools/probe_coop_progress.py ga2-settings.bin.txt 4 --exe build/ga2_boot \
+  --load playtest-checkpoints/quartet/forest-next/staggered-300/checkpoint.state \
+  --locks 0 --policy aim-live --native-lane --no-magic --aim-attack 1 \
+  --frames 4000 --stride 500 --trace-actors --output build/forest-aim-nomagic
+python3 tools/probe_coop_progress.py ga2-settings.bin.txt 4 --exe build/ga2_boot \
+  --load build/forest-aim-nomagic/end.state --locks 0 --policy up \
+  --frames 2500 --stride 500 --trace-actors --output build/forest-late-up-combat
+cat playtest-checkpoints/quartet/no-lock-progress/0[1-3]-*.txt \
+  playtest-checkpoints/quartet/rock-regroup/0[1-4]-*.txt \
+  playtest-checkpoints/quartet/forest-next/staggered-300/inputs.txt \
+  playtest-checkpoints/quartet/forest-next/aim-no-magic-29480/inputs.txt \
+  playtest-checkpoints/quartet/forest-next/up-combat-31980/inputs.txt > build/quartet-31980.txt
+python3 tools/audit_quartet_replay.py --inputs build/quartet-31980.txt \
+  --expected playtest-checkpoints/quartet/forest-next/up-combat-31980/checkpoint.state \
+  --eeprom ga2-settings.bin.txt --exe build/ga2_boot
+python3 tools/check_coop_controls.py ga2-settings.bin.txt \
+  playtest-checkpoints/quartet/forest-next/up-combat-31980/checkpoint.state \
+  --exe build/ga2_boot --pads 1,2,3,4 --locks 0 --frames 220
+```

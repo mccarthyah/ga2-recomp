@@ -98,6 +98,41 @@ class QuartetReplayTests(unittest.TestCase):
         self.assertEqual(state[:17], b'GA2-WORLD-STATE-2')
         self.assertEqual(int.from_bytes(state[17:21], 'little'), 16000)
 
+    def test_new_no_lock_forest_checkpoints_and_boss_trials(self):
+        import json
+        base = QUARTET / 'forest-next'
+        segments = sorted((QUARTET / 'no-lock-progress').glob('0[1-3]-*.txt'))
+        segments += sorted((QUARTET / 'rock-regroup').glob('0[1-4]-*.txt'))
+        segments += [base / 'staggered-300/inputs.txt', base / 'aim-no-magic-29480/inputs.txt',
+                     base / 'up-combat-31980/inputs.txt']
+        data = b''.join(p.read_bytes() for p in segments)
+        self.assertEqual(len(data.splitlines()), 31980)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), 'd9bd57be0cbaa58d5a237273dd7242332e698484d01ad3444478afd83ed5157f')
+        for frame, row in enumerate(data.splitlines(), 1):
+            words = [int(word) for word in row.split(b',')]
+            self.assertEqual(len(words), 4)
+            self.assertFalse(words[0] & 6144, f'locks at {frame}')
+            if frame >= 3201:
+                self.assertFalse(any(word & 256 for word in words), f'Start at {frame}')
+        for frame, name in ((29480, 'aim-no-magic-29480'), (31980, 'up-combat-31980')):
+            state = (base / name / 'checkpoint.state').read_bytes()
+            audit = json.loads((ROOT / f'playtest-reports/quartet-{frame}-audit.json').read_text())
+            self.assertEqual(state[:17], b'GA2-WORLD-STATE-2')
+            self.assertEqual(int.from_bytes(state[17:21], 'little'), frame)
+            self.assertEqual(hashlib.sha256(state).hexdigest(), audit['final_state_sha256'])
+            self.assertEqual((audit['health_lock_frames'], audit['magic_lock_frames'], audit['late_start_frames']), (0, 0, 0))
+            self.assertEqual(audit['missing_player_slot_counts'], {'()': frame - 3200})
+        for name, digest in (('aim', '13b654227a1e59945d76a5e56f74c7201f7ee5bc0f9a787628525fef9e909dac'),
+                             ('forward', 'cbb488cba8bef21549052c502546ff9e81df4bc59456d8fe6f7512c2a95405a5'),
+                             ('jump', '9c32aed83a97550942fce14f7acc16df704f1377a4dd5edc13269f908563d440')):
+            trial = (base / f'boss-probes/{name}-inputs.txt').read_bytes()
+            self.assertEqual(hashlib.sha256(trial).hexdigest(), digest)
+            self.assertEqual(len(trial.splitlines()), 5000)
+            for row in trial.splitlines():
+                words = [int(word) for word in row.split(b',')]
+                self.assertFalse(words[0] & 6144)
+                self.assertFalse(any(word & 256 for word in words))
+
     def test_boot_stream_and_checkpoint_integrity(self):
         replay = (QUARTET / 'boot-to-settlement-inputs.txt').read_bytes()
         self.assertEqual(hashlib.sha256(replay).hexdigest(),
