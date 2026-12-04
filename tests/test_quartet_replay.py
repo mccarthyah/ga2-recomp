@@ -122,6 +122,25 @@ class QuartetReplayTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(state).hexdigest(), audit['final_state_sha256'])
             self.assertEqual((audit['health_lock_frames'], audit['magic_lock_frames'], audit['late_start_frames']), (0, 0, 0))
             self.assertEqual(audit['missing_player_slot_counts'], {'()': frame - 3200})
+        alternate = data.splitlines(keepends=True)[:29480]
+        alternate = b''.join(alternate) + (base / 'up-jump-35480/inputs.txt').read_bytes()
+        audit = json.loads((ROOT / 'playtest-reports/quartet-35480-audit.json').read_text())
+        state = (base / 'up-jump-35480/checkpoint.state').read_bytes()
+        self.assertEqual(len(alternate.splitlines()), 35480)
+        self.assertEqual(hashlib.sha256(alternate).hexdigest(), audit['input_sha256'])
+        self.assertEqual(hashlib.sha256(state).hexdigest(), audit['final_state_sha256'])
+        self.assertEqual(int.from_bytes(state[17:21], 'little'), 35480)
+        self.assertEqual((audit['magic_lock_frames'], audit['health_lock_frames'], audit['late_start_frames']), (0, 0, 0))
+        self.assertEqual(audit['missing_player_slot_counts'], {'()': 32280})
+        for row in alternate.splitlines():
+            words = [int(word) for word in row.split(b',')]
+            self.assertFalse(words[0] & 6144)
+        for name, digest in (('aim-jump', '3bae196f7c625628238e60e73b78b526b961757cc5d440e54c033127f108cd16'),
+                             ('forward', '96ca74a3daf33a7320b0b524fc75b9b04667fffd36c5745522f007ef3811cebf'),
+                             ('forward-jump', '80506ac5e2490635189b1e55dfb6f4771a56bfbd83794de95110e17120de9e97')):
+            trial = (base / f'alternate-probes/{name}-inputs.txt').read_bytes()
+            self.assertEqual(hashlib.sha256(trial).hexdigest(), digest)
+            self.assertEqual(len(trial.splitlines()), 5000)
         for name, digest in (('aim', '13b654227a1e59945d76a5e56f74c7201f7ee5bc0f9a787628525fef9e909dac'),
                              ('forward', 'cbb488cba8bef21549052c502546ff9e81df4bc59456d8fe6f7512c2a95405a5'),
                              ('jump', '9c32aed83a97550942fce14f7acc16df704f1377a4dd5edc13269f908563d440')):

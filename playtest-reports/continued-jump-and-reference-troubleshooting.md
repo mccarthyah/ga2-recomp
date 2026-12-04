@@ -206,3 +206,9 @@ python3 tools/check_coop_controls.py ga2-settings.bin.txt \
   playtest-checkpoints/quartet/forest-next/up-combat-31980/checkpoint.state \
   --exe build/ga2_boot --pads 1,2,3,4 --locks 0 --frames 220
 ```
+
+An additional branch from 29480 used `--policy up --action 3` for 6000 frames (no magic, pulsed simultaneous Attack+Jump). It reached [35480](evidence/quartet-forest-continued/035480-up-jump.png) with four named HUDs at the same forest encounter; this is a different input branch and more elapsed frames, not necessarily further game progress than 31980. Boot replay reproduced the saved [checkpoint](../playtest-checkpoints/quartet/forest-next/up-jump-35480/) and [audit](quartet-35480-audit.json): full input SHA-256 `c47aa65c506669cf26765070b668918be272bc98cd4e9ebdbe4f9e1659f25b6d`, state `57c9fd243a6633745f676982a6d19f212dcecca22b0848fc68726bc3a4e06dea`, no lock frames or late Start, no missing player-associated slots after joining. Pad perturbations changed 171/210/161/191 of 220 comparable shadow samples; the same survival and landing qualifications apply.
+
+Three 5000-frame follow-ups from 35480 also failed to retain the quartet: forward jump-attack has only three named HUDs at [40480](evidence/quartet-forest-continued/alternate-forward-jump-40480.png), targeted jump-attack is at the [title](evidence/quartet-forest-continued/alternate-aim-jump-40480.png), and forward combat shows [attract footage](evidence/quartet-forest-continued/alternate-forward-40480.png). Inputs are in `alternate-probes/`. Ground-attack-only and jump-only `up` alternatives from 29480 also ended on non-gameplay screens at 35480. None demonstrates a no-lock clear.
+
+To reconstruct the alternate point, concatenate the boot input through 29480 as above (omit `up-combat-31980/inputs.txt`), then append `up-jump-35480/inputs.txt`; audit against its checkpoint using `tools/audit_quartet_replay.py`.
