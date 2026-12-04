@@ -119,7 +119,8 @@ def run(source, rom, seed, inputs, output, every, start, load_state=None, load_f
                 'note': 'MAME 2003-Plus uses a historical driver name and reports imperfect video; no native state loaded.'}
     env = dict(os.environ, SHOT_FROM=str(start))
     # Clear inherited host controls: only explicit arguments may alter a reference run.
-    for key in ('LOAD_FRAME', 'LOAD_STATE', 'SAVE_FRAME', 'SAVE_STATE'):
+    for key in ('LOAD_FRAME', 'LOAD_STATE', 'SAVE_FRAME', 'SAVE_STATE',
+                'GA2_MAME_RAM_DUMP', 'GA2_MAME_RAM_FIRST', 'GA2_MAME_RAM_LAST'):
         env.pop(key, None)
     if load_state:
         print('WARNING: experimental MAME state reload failed RGB equivalence; do not use as matched reference evidence.', file=sys.stderr)

@@ -157,6 +157,24 @@ int main(int argc, char **argv) {
     unsigned load_frame = getenv("LOAD_FRAME") ? strtoul(getenv("LOAD_FRAME"), NULL, 10) : 0;
     unsigned save_frame = getenv("SAVE_FRAME") ? strtoul(getenv("SAVE_FRAME"), NULL, 10) : 0;
     const char *load_path = getenv("LOAD_STATE"), *save_path = getenv("SAVE_STATE");
+    /* Opt-in exploratory telemetry; requires the separate GA2 RAM patch.
+     * Read only: never use this pointer to change the reference simulation. */
+    const char *ram_path = getenv("GA2_MAME_RAM_DUMP");
+    const char *ram_first_arg = getenv("GA2_MAME_RAM_FIRST"), *ram_last_arg = getenv("GA2_MAME_RAM_LAST");
+    unsigned ram_first = ram_first_arg ? strtoul(ram_first_arg, NULL, 10) : 0;
+    unsigned ram_last = ram_last_arg ? strtoul(ram_last_arg, NULL, 10) : 0;
+    FILE *ram_out = NULL;
+    if (ram_path || ram_first_arg || ram_last_arg) {
+        const uint16_t endian = 1;
+        if (!ram_path || !ram_first_arg || !ram_last_arg || !ram_first || ram_first > ram_last ||
+            ram_last > count || ram_first <= load_frame || *(const uint8_t *)&endian != 1 ||
+            !retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM) ||
+            retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM) != 0x10000) {
+            fprintf(stderr, "RAM trace needs a little-endian host, patched GA2 core and valid frame range\n"); return 1;
+        }
+        ram_out = fopen(ram_path, "wb");
+        if (!ram_out) { perror("RAM trace"); return 1; }
+    }
     if ((load_frame && !load_path) || (load_path && (!load_frame || load_frame >= count)) ||
         (save_frame && (!save_path || save_frame <= load_frame || save_frame > count))) {
         fprintf(stderr, "invalid MAME state frame/path\n"); return 1;
@@ -187,6 +205,12 @@ int main(int argc, char **argv) {
         }
         if (frame <= load_frame) continue; /* Consume the original full timeline without running it. */
         retro_run();
+        if (ram_out && frame >= ram_first && frame <= ram_last) {
+            const void *ram = retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+            if (!ram || fwrite(ram, 1, 0x10000, ram_out) != 0x10000) {
+                fprintf(stderr, "cannot write reference RAM trace\n"); return 1;
+            }
+        }
         if (frame == save_frame) {
             size_t size = retro_serialize_size();
             unsigned char *state = malloc(size);
@@ -198,6 +222,7 @@ int main(int argc, char **argv) {
         }
         if (frame % 1000 == 0) fprintf(stderr, "frame %u\n", frame);
     }
+    if (ram_out && fclose(ram_out)) { perror("RAM trace close"); return 1; }
     fclose(inputs);
     retro_unload_game();
     retro_deinit();

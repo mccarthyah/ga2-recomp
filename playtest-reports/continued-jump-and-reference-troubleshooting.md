@@ -1,5 +1,11 @@
 # Continued quartet and MAME state troubleshooting
 
+A [subsequent Scene 1 experiment](mame-opening-alignment.md) aligns native and
+MAME P1-object data and isolates an observed one-frame input-phase difference;
+it does not establish a matched Stage 4 state. A [deeper waterfall reload](mame-waterfall-state-investigation.md)
+crashed the video-only experimental core; a separate sound-bank restoration
+patch passed finite checks on that path, with the limitations stated there.
+
 ## Summary
 
 * A new no-lock quartet input stream reaches a forest encounter at **frame
