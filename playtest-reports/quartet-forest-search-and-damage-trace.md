@@ -14,6 +14,34 @@ The native [damage store](../src/machine.h) writes object offset `+0x6c`; the fo
 
 After frame 3201, the candidate byte was zero for **41/111/91/91 frames** for pads 1–4 respectively. In each case it subsequently returned to 24 (pad 1 frames 18329→18370, pad 2 8975→9086, pad 3 20703→20794, pad 4 13844→13935). Pad 2 also increased 2→8 at frame 30448 without an intervening zero. These are observations, **not a validated life counter or definitive death/respawn classifier**: healing and other game state have not been ruled out. They rule out claiming these bytes remained positive throughout this route and reinforce that slot presence and a named HUD cannot establish deathless survival. At the pad-2 transition, sampled images [8974](evidence/quartet-forest-sweep/8974.png), [8975](evidence/quartet-forest-sweep/8975.png), [9020](evidence/quartet-forest-sweep/9020.png), and [9086](evidence/quartet-forest-sweep/9086.png) provide context but do not resolve the byte's full semantics. The comparison is native-only, not a hardware or matched Stage 4 result.
 
+## Candidate per-player counters and executed decrement
+
+Further RAM comparisons found four candidate per-player counters at `0x20b430`, `0x20b530`, `0x20b630`, `0x20b730`. The native lift initializes the corresponding byte from a settings byte at guest PC `0x1014fc`, decrements it at `0x101642`, and tests it at `0x10164b`; instruction bytes are respectively `09 80 39 1b 33 15 30`, `d0 15 30`, and `f0 15 30`. The four addresses correspond to adjacent player structures. The [full counter trace](quartet-35180-counter-trace.json) records every frame; the [raw bytes](../playtest-checkpoints/quartet/forest-next/forward-jump-35180/player-counters.bin) SHA-256 is `23ad3a8660242d4e3e51426f4f08c228860a05eb5659f6a569689c09fce5adc6`.
+
+A separately instrumented native executable logged the **executed** decrement at PC `0x101642`. Two independent boot replays produced the same [events](quartet-35180-counter-events.json) and exact endpoint state. At each event, that player's damage byte changed 0→24 while its candidate counter changed 2→1; the other candidate counters did not change on that frame:
+
+| Pad | Frame | Decremented address |
+| --- | ---: | --- |
+| 2 | 9086 | `0x20b530` |
+| 4 | 13935 | `0x20b730` |
+| 1 | 18370 | `0x20b430` |
+| 3 | 20794 | `0x20b630` |
+
+This combination is **consistent with each player consuming a reserve life**, and materially weakens any deathless interpretation of the route. The field's full semantics have not been independently verified against the reference or hardware; the evidence establishes the native counter decrements and simultaneous damage-byte resets, not an authoritative life/death classifier. In particular, a no-lock, no-late-Start replay is not necessarily deathless.
+
+The instrumentation only adds an stderr diagnostic to a separate generated C++ file; it does not change guest state. `tools/quartet_counter_events.py` maps diagnostics to frontend frames and checks the complete endpoint. Its default requires at least one event to catch an accidentally uninstrumented executable. Reproduce it after the boot-input concatenation below:
+
+```sh
+python3 tools/instrument_counter_decrement.py build/reset.cpp build/reset-counter-trace.cpp
+g++ -O0 -std=c++20 -Isrc -Ibuild -c build/reset-counter-trace.cpp -o build/reset-counter-trace.o
+g++ -O2 -std=c++20 -Isrc -Ibuild src/main.cpp build/reset-counter-trace.o -o build/ga2-counter-trace
+python3 tools/quartet_counter_events.py --inputs build/quartet-35180.txt \\
+  --expected playtest-checkpoints/quartet/forest-next/forward-jump-35180/checkpoint.state \\
+  --exe build/ga2-counter-trace --minimum-events 4 --output build/quartet-counter-events.json
+```
+
+Pass `--counters` to the FIFO trace command below to reproduce both four-byte streams. Exact binary hashes depend on the local toolchain; the artifact JSON records the binaries used here. A native generated-code observation does not establish MAME or hardware equivalence.
+
 ## Controlled action comparison
 
 To check the hypothesis that simultaneous Attack+Jump *by itself* consumed the damage byte, we replayed the quiet frame-29480 checkpoint for 900 frames under four paired P1-only inputs: neutral, pulsed Attack, pulsed Jump, and pulsed Attack+Jump (seven frames on, eleven off); no movement, practice locks, or Starts were sent. Other pads were neutral. Across **all 900 post-frame samples**, the four damage-byte vectors stayed `[10, 2, 18, 6]` in every trial. The trials produced distinct final states; endpoint RGB is retained, including the [jump-only](evidence/quartet-forest-sweep/action-2-30380.png) case. A separate repeat reproduced each exact input, endpoint state and endpoint image.

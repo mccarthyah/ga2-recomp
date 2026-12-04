@@ -1,0 +1,31 @@
+{
+  "frames": 35180,
+  "input_sha256": "d3d795aba63b1a169de76aafbd5e145ccd913be4bc74850a2534bcf34d71d51c",
+  "checkpoint_sha256": "385c79c84f1e0f15ab4eb2fb3fca692da7eeaf4890a615d4f8d3a03b7f894cdc",
+  "instrumented_executable_sha256": "c4232217535fbac259737a1943945fe76217b0cf4f61613013f849c20bf0437b",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "events": [
+    {
+      "frame": 9086,
+      "address": "0x0020b530",
+      "old": 2
+    },
+    {
+      "frame": 13935,
+      "address": "0x0020b730",
+      "old": 2
+    },
+    {
+      "frame": 18370,
+      "address": "0x0020b430",
+      "old": 2
+    },
+    {
+      "frame": 20794,
+      "address": "0x0020b630",
+      "old": 2
+    }
+  ],
+  "other_stderr": [],
+  "qualification": "Native instrumented code only; no independent hardware or deathless classification."
+}

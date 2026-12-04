@@ -7,7 +7,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from quartet_action_probe import inputs_for
-from quartet_damage_trace import DAMAGE_OFFSETS, summarize
+from quartet_damage_trace import COUNTER_OFFSETS, DAMAGE_OFFSETS, summarize
+from quartet_counter_events import parse_event
+from instrument_counter_decrement import instrument
 from quartet_forest_sweep import cases
 
 BASE = ROOT / 'playtest-checkpoints/quartet/forest-next'
@@ -29,6 +31,27 @@ class QuartetDamageTraceTests(unittest.TestCase):
         for data, start in ((b'', 1), (b'123', 1), (trace, 0), (trace, 4)):
             with self.assertRaises(ValueError):
                 summarize(data, start)
+
+    def test_counter_instrumentation_checks_exact_generated_instruction(self):
+        src = ('#include "machine.h"\npc_101642:\n    s.pc = 0x101642u;\n'
+               '    if (s.poll_board_interrupt()) return resume_irq(s);\n'
+               '    if (s.executed >= s.budget) return "instruction budget exhausted";\n'
+               '    s.decrement_byte_at((s.r[21] + 0x30u));\n')
+        self.assertIn('COUNTER_DEC', instrument(src))
+        with self.assertRaises(ValueError):
+            instrument(src.replace('0x30u', '0x31u'))
+        self.assertEqual(parse_event('COUNTER_DEC 0020b530 2', 9086),
+                         {'frame': 9086, 'address': '0x0020b530', 'old': 2})
+        for bad in ('COUNTER_DEC nope 2', 'COUNTER_DEC 0020b530 256', 'COUNTER_DEC 0020b530 -1'):
+            with self.assertRaises(ValueError):
+                parse_event(bad, 1)
+        from tools import recompile as rc
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('d0 15 30'), 0),
+                         (3, 's.decrement_byte_at((s.r[21] + 0x30u));'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('f0 15 30'), 0),
+                         (3, 's.test_byte(s.read8((s.r[21] + 0x30u)));'))
+        self.assertEqual(rc.lift_instruction(bytes.fromhex('09 80 39 1b 33 15 30'), 0),
+                         (7, 's.write8((s.r[21] + 0x30u), s.read8((s.r[25] + 0x331bu)));'))
 
     def test_action_pulses_are_paired_and_do_not_enable_locks(self):
         for action in range(4):
@@ -64,6 +87,31 @@ class QuartetDamageTraceTests(unittest.TestCase):
                          [41, 111, 91, 91])
         self.assertEqual(audit['final_state_sha256'], digest(state))
         self.assertEqual((audit['magic_lock_frames'], audit['health_lock_frames'], audit['late_start_frames']), (0, 0, 0))
+
+    def test_counter_trace_matches_the_independent_instruction_events(self):
+        root = BASE / 'forward-jump-35180'
+        counters = (root / 'player-counters.bin').read_bytes()
+        damage = (root / 'player-damage-bytes.bin').read_bytes()
+        summary = json.loads((REPORT / 'quartet-35180-counter-trace.json').read_text())
+        events = json.loads((REPORT / 'quartet-35180-counter-events.json').read_text())
+        self.assertEqual(COUNTER_OFFSETS, (0xb430, 0xb530, 0xb630, 0xb730))
+        self.assertEqual(len(counters), 35180 * 4)
+        self.assertEqual(digest(counters), summary['counter_trace_sha256'])
+        self.assertEqual(digest(damage), summary['trace_sha256'])
+        self.assertEqual(summarize(counters, 3201), summary['counters'])
+        self.assertEqual(events['checkpoint_sha256'], summary['checkpoint_sha256'])
+        self.assertEqual(events['input_sha256'], summary['input_sha256'])
+        self.assertEqual(events['other_stderr'], [])
+        self.assertEqual([(e['frame'], e['address'], e['old']) for e in events['events']],
+                         [(9086, '0x0020b530', 2), (13935, '0x0020b730', 2),
+                          (18370, '0x0020b430', 2), (20794, '0x0020b630', 2)])
+        for event in events['events']:
+            pad = COUNTER_OFFSETS.index(int(event['address'], 16) - 0x200000)
+            frame = event['frame']
+            self.assertEqual((counters[(frame - 2) * 4 + pad], counters[(frame - 1) * 4 + pad]), (2, 1))
+            self.assertEqual((damage[(frame - 2) * 4 + pad], damage[(frame - 1) * 4 + pad]), (0, 24))
+            for other in set(range(4)) - {pad}:
+                self.assertEqual(counters[(frame - 2) * 4 + other], counters[(frame - 1) * 4 + other])
 
     def test_saved_paired_trials(self):
         result = json.loads((REPORT / 'quartet-action-controls-29480.json').read_text())
