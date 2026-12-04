@@ -888,3 +888,7 @@ Stern/Dora/Goah joined at the Scene 5 opening via the preserved arcade Start and
 The quartet entered Scene 5 after Goah joined the Stern/Dora/Trix title using the arcade controls. All four named HUDs remain present in the [storage encounter at frame 562301](evidence/scene5-quartet-storage.png). Pulsed jumping and forward movement got the three left-side heroes through the barrel obstruction to Goah, but the storage encounter remains unresolved. The checkpoint index links the complete input sequence from the opening. Health and magic practice locks were active. This is neither a Stage 5 clear nor proof of an entire four-player run.
 
 The stored trio opening-to-arena and quartet opening-to-storage input streams were replayed from their saved opening states; both reproduced their destination native checkpoint byte-for-byte. This validates the saved routes, not the quartet clear.
+
+### Quartet Stage 5 clear
+
+A replay branched earlier in the storage hall: forward movement with pulsed Jump cleared the barrels before the object slots became crowded. The quartet reached the arena at frame 445301, the [ship exit with all four named HUDs at 473442](evidence/scene5-quartet-exit.png), and Fin at frame 477540; [Fin was rendered one frame after reloading that save](evidence/scene5-quartet-fin.png). Health and magic practice locks were active. Goah joined the Stern/Dora/Trix Scene 5 title via native arcade controls. The clear and its exact route are preserved; it does **not** verify an entire four-player game run. **Stage 5: 14/15 verified; solo Goah remains.**
