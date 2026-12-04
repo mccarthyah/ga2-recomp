@@ -878,3 +878,7 @@ Dora was the only named hero on the [live ship HUD at frame 377951](evidence/sce
 ### Stage 5: solo Trix verified
 
 From the arena at frame 506956, Trix reached the [live ship exit at 525157](evidence/scene5-trix-exit.png) and [Fin at 528277](evidence/scene5-trix-fin.png). Trix was the only named hero on the ship HUD. Health and magic practice locks were active, and the solo hero used port 1 after the Stage 5 transition. **Stage 5: 12/15 verified.**
+
+### Stage 5: all four trios verified
+
+Stern/Dora/Goah joined at the Scene 5 opening via the preserved arcade Start and confirmation inputs; the starting title was from the prior Stern/Dora route. From the arena at frame 357640, the trio reached the [live ship exit at 380001](evidence/scene5-stern-dora-goah-exit.png) and [Fin at 383641](evidence/scene5-stern-dora-goah-fin.png). All three named HUDs appear on the ship. Health and magic practice locks were active. **Stage 5: 13/15, including all 4/4 trios.** This join-based Stage 5 replay is not an entire-game run of the trio.

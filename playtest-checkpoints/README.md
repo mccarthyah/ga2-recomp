@@ -217,3 +217,5 @@ Scene 5 work in progress for Dora/Goah/Trix: [storage hall](trios/234/scene5-sto
 **Stage 5 opening joins (not clears):** [Stern/Dora/Goah](trios/123/scene5-opening.state), from the Stern/Dora title, and [quartet](quartet/scene5-opening.state), from the Stern/Dora/Trix title. Each has an exact `scene5-opening-join-inputs.txt` replay from its original title checkpoint. Goah joined via the arcade controls before the first encounter was cleared. The quartet save does not verify a full-game quartet run.
 
 **Stage 5: twelve rosters verified.** [Solo Trix](solo/trix) has the arena-to-Fin replay and matched arena, ship and Fin checkpoints. Trix uses port 1 after the Stage 5 transition.
+
+**Stage 5: thirteen rosters verified, all four trios.** [Stern/Dora/Goah](trios/123) includes exact opening-join and arena-to-Fin inputs and native opening, arena, ship and Fin checkpoints.
