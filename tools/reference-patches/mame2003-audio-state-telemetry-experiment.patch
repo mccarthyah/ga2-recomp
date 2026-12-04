@@ -1,0 +1,37 @@
+diff --git a/src/sound/rf5c68.c b/src/sound/rf5c68.c
+index e0384578..97e2efe9 100644
+--- a/src/sound/rf5c68.c
++++ b/src/sound/rf5c68.c
+@@ -36,0 +37,11 @@ struct rf5c68pcm *chip;
++static void ga2_debug_rf(void)
++{
++    unsigned i, hash=2166136261u;
++    for (i=0; i<0x10000; i++) hash=(hash^chip->data[i])*16777619u;
++    fprintf(stderr, "RF cb=%u wb=%u enable=%u hash=%08x\n", chip->cbank, chip->wbank, chip->enable, hash);
++    for (i=0; i<NUM_CHANNELS; i++) {
++        struct pcm_channel *c=&chip->chan[i];
++        fprintf(stderr, "RF%u en=%u env=%u pan=%u start=%u addr=%u step=%u loop=%u\n", i,c->enable,c->env,c->pan,c->start,c->addr,c->step,c->loopst);
++    }
++}
++
+@@ -156,0 +168,2 @@ int RF5C68_sh_start( const struct MachineSound *msound )
++	state_save_register_func_presave(ga2_debug_rf);
++	state_save_register_func_postload(ga2_debug_rf);
+diff --git a/src/sound/streams.c b/src/sound/streams.c
+index 56f9a221..b669d050 100644
+--- a/src/sound/streams.c
++++ b/src/sound/streams.c
+@@ -83,0 +84,10 @@ void apply_RC_filter(int channel,INT16 *buf,int len,int sample_rate)
++static void ga2_debug_streams(void)
++{
++    int ch;
++    for (ch = 0; ch < MIXER_MAX_CHANNELS; ++ch) if (stream_buffer[ch]) {
++        int pos = stream_buffer_pos[ch];
++        fprintf(stderr, "STREAM %d pos=%d rate=%d first=%d last=%d\n", ch, pos, stream_sample_rate[ch],
++                pos ? stream_buffer[ch][0] : 0, pos ? stream_buffer[ch][pos - 1] : 0);
++    }
++}
++
+@@ -86,0 +97,2 @@ void streams_register_state(void)
++	state_save_register_func_presave(ga2_debug_streams);
++	state_save_register_func_postload(ga2_debug_streams);

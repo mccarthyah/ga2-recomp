@@ -38,7 +38,7 @@ GA2_OBJECT_CALLBACKS = (
     0x11cb74,  # Observed during the outdoor arena battle.
     0x09003e, 0x090047,  # Post-boss ship callbacks.
     0x06525e,  # Observed in Stage 5 pair replays.
-    0x06ace2, 0x06ad7b, 0x06ae2b,  # Observed in the post-ship cinematic.
+    0x06ace2, 0x06ad7b, 0x06ae2b, 0x06ae3b,  # Post-ship cinematic and observed post-Fin callback.
     0x08fb2b, 0x08fbc4, 0x08fdfa, 0x08fc79, 0x08fdcc,  # Late ship boss callback chain.
     0x08e790, 0x08e824, 0x08e95a, 0x08eb64, 0x08ec7f, 0x08ec4e, 0x08eca3,
     0x101ca1, 0x064483, 0x105054, 0x105063, 0x064718, 0x0647ef, 0x06148e, 0x064d1e, 0x06f780,
@@ -74,6 +74,34 @@ GA2_OBJECT_CALLBACKS = (
 
 class Unsupported(ValueError):
     pass
+
+
+def post_fin_script_targets(rom):
+    """Decode the bounded post-Fin timed spawn lists used by JSR [R10]."""
+    # 0x061ea2 installs the schedule at 0x0624b6; 0x061f3b reads
+    # callbacks from each counted list before the call at 0x061f3e.
+    if (rom[0x061ea2:0x061eac] != bytes.fromhex('40 80 f2 14 06 00 00 39 3c 2d')
+            or rom[0x061f3b:0x061f40] != bytes.fromhex('2d 6a 93 e8 6a')):
+        raise ValueError('Unexpected post-Fin script dispatcher layout')
+    targets = []
+    previous_time = -1
+    for address in range(0x0624b6, 0x06258e, 6):
+        when = int.from_bytes(rom[address:address + 2], 'little')
+        table = int.from_bytes(rom[address + 2:address + 6], 'little')
+        if when <= previous_time or not 0x06258e <= table <= 0x06266e:
+            raise ValueError('Unexpected post-Fin schedule')
+        previous_time = when
+        count = int.from_bytes(rom[table:table + 2], 'little')
+        if not 1 <= count <= 2 or table + 2 + count * 4 > 0x062674:
+            raise ValueError('Unexpected post-Fin spawn list')
+        for entry in range(table + 2, table + 2 + count * 4, 4):
+            target = int.from_bytes(rom[entry:entry + 4], 'little')
+            if not 0x061fcd <= target < 0x0624b6:
+                raise ValueError('Unexpected post-Fin spawn callback')
+            targets.append(target)
+    if previous_time != 0x142c:
+        raise ValueError('Unexpected post-Fin schedule terminator')
+    return tuple(dict.fromkeys(targets))
 
 
 def rom_offset(address):
@@ -1962,7 +1990,8 @@ def main():
         # MOV.A disp32[PC], 2[R20] installs an object callback. Collect
         # sibling installs in the verified Scene 2 actor code ranges.
         object_installs = []
-        for start, end in ((0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
+        for start, end in ((0x061fcd, 0x0624b6),  # post-Fin timed spawn handlers
+                           (0x0672f3, 0x067dd7), (0x06e4ca, 0x06e800),
                            (0x07801f, 0x078174), (0x079124, 0x07923d), (0x07bf50, 0x07dcf6), (0x07eaf0, 0x081690), (0x067fee, 0x0689bd), (0x099fe4, 0x09a260), (0x069241, 0x0696a4), (0x06988c, 0x069a5e), (0x0743b2, 0x0744f8), (0x06be51, 0x06c0f9), (0x06d57d, 0x06d80b), (0x09b4d5, 0x09b68f), (0x06b936, 0x06be51), (0x06f26c, 0x06f5a8), (0x07638b, 0x076394), (0x06e105, 0x06e323), (0x083ffd, 0x084006), (0x08563e, 0x085a13), (0x068a5c, 0x068c1d), (0x068dd0, 0x068fae), (0x086e4e, 0x086ed3), (0x08b978, 0x08b981), (0x064f98, 0x0651dd), (0x06c999, 0x06ccb7), (0x09af67, 0x09b30a)):
             for match in re.finditer(rb'\x40\x80\xf2....\x14\x02', rom[start:end], re.S):
                 pc = start + match.start()
@@ -1988,6 +2017,8 @@ def main():
             0x139444: tuple(words(0x139544, 0x139568)),
             0x138068: (0x1380b0, 0x1380d7, 0x1380fe, 0x138125, 0x138460, 0x138266, 0x138350, 0x138335, 0x1384b6, 0x13831a),
             0x132945: tuple(dict.fromkeys(GA2_OBJECT_CALLBACKS + tuple(object_installs))),
+            # Timed post-Fin schedule selects a counted callback list.
+            0x061f3e: post_fin_script_targets(rom),
             # Ship transition records: four halfwords followed by a callback; stop before 0xffff.
             0x070677: tuple(dict.fromkeys(words(p + 8, p + 12)[0]
                                          for p in range(0x070710, 0x070884, 12))),
@@ -2021,7 +2052,8 @@ def main():
             0x06c376: (0x084149,),
             # Keep separately observed targets outside the ROM table.
             0x064cc5: tuple(dict.fromkeys(actor_states + (0x09bf90, 0x06e4ca, 0x079146, 0x06e91c, 0x0675b6, 0x07c090, 0x06c819, 0x0676d0, 0x06dbf3, 0x06c63c, 0x06f6d6, 0x06f6e2, 0x06f6ee, 0x0726cf, 0x072490, 0x0724a5, 0x0724aa, 0x06cdf8, 0x09a4df, 0x06f6a8, 0x086f15, 0x0725ad, 0x07646e, 0x762a5, 0x72605, 0x6e933, 0x71392, 0x9a4a5, 0x06988c, 0x6c404, 0x6dafb, 0x6db67, 0x72646, 0x9a155, 0x6c0e4, 0x6af90, 0x7641b, 0x762c0, 0x725c4, 0x091ffb, 0x9a410, 0x9a4d5, 0x135219, 0x07923d, 0x07922c, 0x0762aa, 0x0762b5, 0x094d6c))),
-            0x101056: (0x102a54, 0x102ab0, 0x104b7c, 0x103f89, 0x102905, 0x102947, 0x104042, 0x1040c5, 0x104e55, 0x10277d, 0x1027cc, 0x1040f9, 0x1041a6, 0x063176,
+            # 0x102858 observed after the post-Fin object callback.
+            0x101056: (0x102858, 0x102a54, 0x102ab0, 0x104b7c, 0x103f89, 0x102905, 0x102947, 0x104042, 0x1040c5, 0x104e55, 0x10277d, 0x1027cc, 0x1040f9, 0x1041a6, 0x063176,
             # Further stage states stored into [R25+0x2d0c] by `44 80 f2 <disp32> 39 0c 2d` in 0x103a00-0x103f80.
             # 0x104aea observed at runtime (stored by 0x103d21); the rest are static-only.
             0x104aea, 0x104339, 0x1044a7, 0x104528, 0x104650, 0x1047e3, 0x1048e2, 0x10496a, 0x1049c0,
