@@ -1,0 +1,5 @@
+# No-lock quartet tent-area trials
+
+Three **alternative** boot-replayed frame 21720 checkpoints branch from `../early-boss/checkpoints/18220-after-boss.state`: all follow segment 09 to 18720, then one of the three segment-10 files. The complete boot logs, state files and frame-interleaved four-byte candidate damage/counter traces are included. None demonstrates a complete game clear or, by itself, proves survival.
+
+`policy-matrix/` has 40 independent 3000-frame inputs from 18720. `entrance-magic/` has 24 phased-magic alternatives from 18720, also 3000 frames. `tent-magic/` has 48 independent 2000-frame alternatives from the jump-attack 21720 checkpoint. `regroup/` contains 12 more split-pad alternatives from jump-attack 21720. Each folder contains endpoint summary data; the matrices are not one continuous route. `followups/` contains twelve separate continuations, labeled by their starting alternative (`next` = jumpattack, `jump` = jump-only, `sync` = synced). See the [investigation](../../../playtest-reports/quartet-tent-search.md) for generation details, observed limitations and exact replay commands.

@@ -6,6 +6,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from audit_quartet_replay import lock_flags, missing_player_slots
+from quartet_pulse_sweep import pulse_pads
 QUARTET = ROOT / 'playtest-checkpoints/quartet'
 
 
@@ -127,6 +128,40 @@ class QuartetReplayTests(unittest.TestCase):
         self.assertTrue(all(byte > 0 for byte in damage[3200 * 4:]))
         self.assertTrue(all(byte == 2 for byte in counters[3200 * 4:]))
         self.assertEqual(list(damage[-4:]), [6, 10, 4, 12])
+
+    def test_tent_route_timelines_and_traces(self):
+        folder = QUARTET / 'tent-search'
+        prefix = (QUARTET / 'early-boss/boot-to-after-boss-18220.txt').read_bytes()
+        prefix += (folder / 'segments/09-after-boss-to-18720.txt').read_bytes()
+        cases = [
+            ('jump', '8bd85fcd83b5cba4e1e3763f77ef1cf7ff0defdc67892578252c5c5dddab198b', 'c31508f00ab5c4f6a1ce5676ef376a1b41d1095a46e21a1b7769eb298c701925'),
+            ('jumpattack', 'fd64ac944f12ec18aea341d0fa14230a1bd21d824bb57ddfe8d802ea81d0311e', '3b70aba063766fa63939cdd60fe1fa85604307374c67eaf2810a85548571d761'),
+            ('synced', '5e2d46b145cb6b9a9b2b23bdf56eb37788f6909b408abb2bc1e28cf8d7379e81', 'c40ebfc4a91e9c755a3819eac17855c9813d103818a9d275d00ddead4efc8211'),
+        ]
+        for name, state_hash, trace_hash in cases:
+            boot = (folder / f'boot-to-21720-{name}.txt').read_bytes()
+            segment = (folder / f'segments/10-18720-to-21720-{name}.txt').read_bytes()
+            self.assertEqual(boot, prefix + segment)
+            self.assertEqual(len(boot.splitlines()), 21720)
+            state = (folder / f'checkpoints/21720-{name}.state').read_bytes()
+            self.assertEqual(int.from_bytes(state[17:21], 'little'), 21720)
+            self.assertEqual(hashlib.sha256(state).hexdigest(), state_hash)
+            damage = (folder / f'traces/{name}/player-damage-bytes.bin').read_bytes()
+            counters = (folder / f'traces/{name}/player-counters.bin').read_bytes()
+            self.assertEqual(len(damage), 21720 * 4)
+            self.assertEqual(len(counters), len(damage))
+            self.assertEqual(hashlib.sha256(damage).hexdigest(), trace_hash)
+            self.assertTrue(all(byte > 0 for byte in damage[3200 * 4:]))
+            self.assertTrue(all(byte == 2 for byte in counters[3200 * 4:]))
+
+    def test_pulse_generator_reproduces_recorded_tent_case(self):
+        rows = (QUARTET / 'tent-search/entrance-magic/d32-p40-w4-s0.txt').read_text().splitlines()
+        self.assertEqual(len(rows), 3000)
+        for frame, row in enumerate(rows):
+            self.assertEqual(tuple(map(int, row.split(','))),
+                             pulse_pads(frame, 32, 40, 4, 0, True, draw=frame == 2999))
+        with self.assertRaises(ValueError):
+            pulse_pads(0, 32, 4, 5, 0, False)
 
     def test_no_lock_smoke_is_derived_from_boot_inputs(self):
         smoke = (QUARTET / 'no-lock-smoke/boot-to-demo-inputs.txt').read_bytes()
