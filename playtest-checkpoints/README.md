@@ -207,3 +207,5 @@ Scene 5 work in progress for Dora/Goah/Trix: [storage hall](trios/234/scene5-sto
 **Stage 5: four rosters verified.** See [Stern/Dora/Trix](trios/124), [Stern/Dora](pairs/12), and [solo Stern](solo/stern) in addition to Dora/Goah/Trix. Each new roster has a `scene5-arena.state`, exact `scene5-finish-inputs.txt` from that checkpoint, and corresponding exit and Fin saves.
 
 **Stage 5: seven rosters verified.** New arena-to-Fin replays and arena, exit, and Fin checkpoints: [Stern/Trix](pairs/14), [Dora/Goah](pairs/23), and [Stern/Goah/Trix](trios/134).
+
+**Stage 5: nine rosters verified.** New arena-to-Fin replays and arena, exit, and Fin checkpoints: [Stern/Goah](pairs/13) and [Dora/Trix](pairs/24).

@@ -855,3 +855,12 @@ Three additional native replays reached Fin with these named HUDs visible at the
 | Stern/Goah/Trix | 443876 | [455357](evidence/scene5-stern-goah-trix-exit.png) | [457517](evidence/scene5-stern-goah-trix-fin.png) |
 
 Stern/Goah/Trix escaped the burning storage hall by switching to forward movement without attacks before returning to aimed combat. The known post-Fin callback stop remains. **Stage 5: 7/15 verified.**
+
+### Stage 5: nine verified clears
+
+Stern/Goah and Dora/Trix both reached Fin natively with health and magic practice locks and no new Stage 5 Start rejoins. Dora/Trix switched from stationary magic to forward movement after the ship fight, which advanced the exit.
+
+| Roster | Arena checkpoint frame | Live exit | Fin |
+| --- | ---: | --- | --- |
+| Stern/Goah | 466246 | [478087](evidence/scene5-stern-goah-exit.png) | [480247](evidence/scene5-stern-goah-fin.png) |
+| Dora/Trix | 341768 | [357888](evidence/scene5-dora-trix-exit.png) | [361089](evidence/scene5-dora-trix-fin.png) |
