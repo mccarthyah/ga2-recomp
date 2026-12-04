@@ -177,6 +177,49 @@ class ReferenceInputTests(unittest.TestCase):
             self.assertEqual([19 + i for i, value in enumerate(sample) if value & 0x20], list(range(first, first + 7)))
         self.assertEqual(summary['checks']['clean_vs_telemetry_rgb_mismatched_frames'], [])
 
+    def test_audio_trace_index_validation_and_comparison(self):
+        from mame_audio_state_probe import audio_summary, compare_blocks, read_audio
+        with tempfile.TemporaryDirectory() as temporary:
+            pcm, index = Path(temporary) / 'audio.pcm', Path(temporary) / 'audio.index'
+            pcm.write_bytes(bytes(range(12)))
+            index.write_text('10 2\n11 0\n12 1\n', encoding='ascii')
+            blocks = read_audio(pcm, index, 10, 12)
+            self.assertEqual([len(block) for block in blocks], [8, 0, 4])
+            self.assertEqual(compare_blocks(blocks, [blocks[0], b'', b'xxxx'], 10), [12])
+            self.assertEqual(audio_summary(blocks)['stereo_samples'], 3)
+            for text in ('10 2\n12 0\n12 1\n', '10 2\n11 -1\n12 1\n',
+                         '10 2\n11 0\n12 2\n', '10 2\n11 0\n12 0\n'):
+                index.write_text(text, encoding='ascii')
+                with self.assertRaises(ValueError):
+                    read_audio(pcm, index, 10, 12)
+        with self.assertRaises(ValueError):
+            compare_blocks([b''], [], 10)
+
+    def test_audio_state_evidence_and_checkpoints(self):
+        import hashlib
+        import json
+        root = Path(__file__).resolve().parents[1]
+        report = root / 'playtest-reports'
+        before = json.loads((report / 'mame-waterfall-audio-before.json').read_text())
+        self.assertEqual(before['checks']['save_vs_resume_mismatched_frames'], list(range(18001, 18066)))
+        self.assertEqual(before['checks']['save_vs_no_save_mismatched_frames'], [])
+        self.assertEqual(before['checks']['clean_vs_patched_mismatched_frames'], [])
+        patch = root / 'tools/reference-patches/mame2003-rf5c68-enable-state-experiment.patch'
+        patch_hash = hashlib.sha256(patch.read_bytes()).hexdigest()
+        states = root / 'playtest-checkpoints/reference/mame2003-plus/audio-state-experiment'
+        for frame, name in ((6000, 'mame-audio-6000-after.json'),
+                            (18000, 'mame-waterfall-audio-after.json'),
+                            (48000, 'mame-audio-48000-after.json')):
+            summary = json.loads((report / name).read_text())
+            self.assertEqual(summary['pcm_patch_sha256'], patch_hash)
+            self.assertEqual(summary['frames'], {'save': frame, 'first': frame + 1, 'last': frame + 500})
+            self.assertTrue(all(not mismatch for mismatch in summary['checks'].values()))
+            self.assertEqual(len({entry['pcm_sha256'] for entry in summary['captures'].values()}), 1)
+            self.assertTrue(all(entry['stereo_samples'] == 400000 for entry in summary['captures'].values()))
+            self.assertEqual(len(set(summary['endpoint_ppm_sha256'].values())), 1)
+            self.assertEqual(hashlib.sha256((states / f'video-sound-pcm-{frame}.state').read_bytes()).hexdigest(),
+                             summary['state_sha256'])
+
     def test_checked_in_jump_and_control_differ_only_in_jump_window(self):
         root = Path(__file__).resolve().parents[1] / 'playtest-checkpoints/reference/mame2003-plus'
         jump = root / 'scene1-jump-inputs.txt'

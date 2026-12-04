@@ -10,6 +10,11 @@
 
 static const char *directory;
 static unsigned pads[4], pixel_format, frame, capture_every, capture_from;
+/* Optional raw audio capture for finite reference diagnostics. */
+static FILE *audio_out, *audio_index;
+static unsigned audio_first, audio_last;
+static size_t audio_frame_samples;
+static bool audio_error;
 static struct { char *key, *value; } variables[512];
 static unsigned variable_count;
 
@@ -108,8 +113,20 @@ static void video(const void *data, unsigned width, unsigned height, size_t pitc
     if (fclose(out)) { perror("capture close"); exit(1); }
 }
 
-static void audio(int16_t left, int16_t right) { (void)left; (void)right; }
-static size_t audio_batch(const int16_t *data, size_t frames) { (void)data; return frames; }
+static void write_audio(const int16_t *data, size_t samples) {
+    if (!audio_out || frame < audio_first || frame > audio_last || !samples) return;
+    if (!data || samples > SIZE_MAX - audio_frame_samples ||
+        fwrite(data, sizeof(int16_t) * 2, samples, audio_out) != samples) {
+        audio_error = true;
+        return;
+    }
+    audio_frame_samples += samples;
+}
+static void audio(int16_t left, int16_t right) {
+    const int16_t stereo[2] = {left, right};
+    write_audio(stereo, 1);
+}
+static size_t audio_batch(const int16_t *data, size_t frames) { write_audio(data, frames); return frames; }
 static void input_poll(void) {}
 
 /* Classic RetroPad mapping in this core: B/A/Y -> arcade buttons 1/2/3. */
@@ -175,6 +192,22 @@ int main(int argc, char **argv) {
         ram_out = fopen(ram_path, "wb");
         if (!ram_out) { perror("RAM trace"); return 1; }
     }
+    const char *audio_path = getenv("GA2_MAME_AUDIO_DUMP"), *audio_index_path = getenv("GA2_MAME_AUDIO_INDEX");
+    const char *audio_first_arg = getenv("GA2_MAME_AUDIO_FIRST"), *audio_last_arg = getenv("GA2_MAME_AUDIO_LAST");
+    audio_first = audio_first_arg ? strtoul(audio_first_arg, NULL, 10) : 0;
+    audio_last = audio_last_arg ? strtoul(audio_last_arg, NULL, 10) : 0;
+    if (audio_path || audio_index_path || audio_first_arg || audio_last_arg) {
+        const uint16_t endian = 1;
+        if (!audio_path || !audio_index_path || !audio_first_arg || !audio_last_arg ||
+            !strcmp(audio_path, audio_index_path) || (ram_path && (!strcmp(audio_path, ram_path) || !strcmp(audio_index_path, ram_path))) ||
+            !audio_first || audio_first > audio_last || audio_last > count || audio_first <= load_frame ||
+            *(const uint8_t *)&endian != 1) {
+            fprintf(stderr, "audio trace needs a little-endian host, distinct output paths and valid frame range\n"); return 1;
+        }
+        audio_out = fopen(audio_path, "wb");
+        audio_index = fopen(audio_index_path, "w");
+        if (!audio_out || !audio_index) { perror("audio trace"); return 1; }
+    }
     if ((load_frame && !load_path) || (load_path && (!load_frame || load_frame >= count)) ||
         (save_frame && (!save_path || save_frame <= load_frame || save_frame > count))) {
         fprintf(stderr, "invalid MAME state frame/path\n"); return 1;
@@ -204,7 +237,12 @@ int main(int argc, char **argv) {
             if (pads[i] & ~0x3f7u) { fprintf(stderr, "unsupported flags at frame %u\n", frame); return 1; }
         }
         if (frame <= load_frame) continue; /* Consume the original full timeline without running it. */
+        audio_frame_samples = 0;
         retro_run();
+        if (audio_out && frame >= audio_first && frame <= audio_last &&
+            (audio_error || fprintf(audio_index, "%u %zu\n", frame, audio_frame_samples) < 0)) {
+            fprintf(stderr, "cannot write reference audio trace\n"); return 1;
+        }
         if (ram_out && frame >= ram_first && frame <= ram_last) {
             const void *ram = retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
             if (!ram || fwrite(ram, 1, 0x10000, ram_out) != 0x10000) {
@@ -223,6 +261,10 @@ int main(int argc, char **argv) {
         if (frame % 1000 == 0) fprintf(stderr, "frame %u\n", frame);
     }
     if (ram_out && fclose(ram_out)) { perror("RAM trace close"); return 1; }
+    if (audio_out && fclose(audio_out)) { perror("audio trace close"); return 1; }
+    audio_out = NULL;
+    if (audio_index && fclose(audio_index)) { perror("audio index close"); return 1; }
+    audio_index = NULL;
     fclose(inputs);
     retro_unload_game();
     retro_deinit();

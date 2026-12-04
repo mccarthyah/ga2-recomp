@@ -38,8 +38,10 @@ Example: [uninterrupted](evidence/mame-waterfall-state-experiment/combined-origi
 and [resumed](evidence/mame-waterfall-state-experiment/combined-resumed-18200.png).
 See [full provenance](mame-waterfall-state-experiment.json). The saved state
 bytes, 10 sampled RGB images and successful continuation cover only this
-finite route. The headless host discards audio; **sound output was not checked**.
-Serialized equality does not establish that the core registers all relevant
+finite route. Audio was not checked in that experiment. A later [audio investigation](mame-audio-state-investigation.md)
+found that this two-patch state diverges for 65 audio frames after reload;
+a third patch fixes that mismatch in three finite tests. Serialized equality
+does not establish that the core registers all relevant
 state, nor does it establish hardware accuracy or Stage 4 equivalence.
 
 The [two experimental frame-18000 states](../playtest-checkpoints/reference/mame2003-plus/waterfall-state-experiment/)

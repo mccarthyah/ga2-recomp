@@ -120,7 +120,8 @@ def run(source, rom, seed, inputs, output, every, start, load_state=None, load_f
     env = dict(os.environ, SHOT_FROM=str(start))
     # Clear inherited host controls: only explicit arguments may alter a reference run.
     for key in ('LOAD_FRAME', 'LOAD_STATE', 'SAVE_FRAME', 'SAVE_STATE',
-                'GA2_MAME_RAM_DUMP', 'GA2_MAME_RAM_FIRST', 'GA2_MAME_RAM_LAST'):
+                'GA2_MAME_RAM_DUMP', 'GA2_MAME_RAM_FIRST', 'GA2_MAME_RAM_LAST',
+                'GA2_MAME_AUDIO_DUMP', 'GA2_MAME_AUDIO_INDEX', 'GA2_MAME_AUDIO_FIRST', 'GA2_MAME_AUDIO_LAST'):
         env.pop(key, None)
     if load_state:
         print('WARNING: experimental MAME state reload failed RGB equivalence; do not use as matched reference evidence.', file=sys.stderr)

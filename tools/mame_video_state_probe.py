@@ -47,7 +47,8 @@ def host_run(host, rom, seed, root, name, inputs, frames, start, every, *, save=
     shutil.copyfile(seed, dest / 'mame2003-plus/nvram/ga2j.nv')
     env = dict(os.environ)
     for key in ('SHOT_FROM', 'SAVE_FRAME', 'SAVE_STATE', 'LOAD_FRAME', 'LOAD_STATE',
-                'GA2_MAME_RAM_DUMP', 'GA2_MAME_RAM_FIRST', 'GA2_MAME_RAM_LAST'):
+                'GA2_MAME_RAM_DUMP', 'GA2_MAME_RAM_FIRST', 'GA2_MAME_RAM_LAST',
+                'GA2_MAME_AUDIO_DUMP', 'GA2_MAME_AUDIO_INDEX', 'GA2_MAME_AUDIO_FIRST', 'GA2_MAME_AUDIO_LAST'):
         env.pop(key, None)
     env['SHOT_FROM'] = str(start)
     if save:
