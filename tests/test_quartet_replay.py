@@ -79,6 +79,36 @@ class QuartetReplayTests(unittest.TestCase):
             self.assertEqual(state[:17], b'GA2-WORLD-STATE-2', filename)
             self.assertEqual(int.from_bytes(state[17:21], 'little'), frame, filename)
 
+    def test_early_boss_route_and_candidate_traces(self):
+        folder = QUARTET / 'early-boss'
+        boot = (folder / 'boot-to-boss-13220.txt').read_bytes()
+        reconstructed = (QUARTET / 'no-lock-progress/01-boot-to-3200.txt').read_bytes()
+        reconstructed += b''.join(p.read_bytes() for p in sorted((folder / 'segments').glob('*.txt')))
+        self.assertEqual(boot, reconstructed)
+        self.assertEqual(len(boot.splitlines()), 13220)
+        self.assertEqual(hashlib.sha256(boot).hexdigest(),
+                         'd8423770d14fb83cedf985ba2172708eabe1a8f1655a3ef5697b5e13ba7bec1f')
+        for frame, line in enumerate(boot.splitlines(), 1):
+            words = [int(word) for word in line.split(b',')]
+            self.assertEqual(len(words), 4)
+            self.assertEqual(words[0] & 6144, 0, f'lock at {frame}')
+            if frame >= 3201:
+                self.assertFalse(any(word & 256 for word in words), f'Start at {frame}')
+        state = (folder / 'checkpoints/13220-boss.state').read_bytes()
+        self.assertEqual(int.from_bytes(state[17:21], 'little'), 13220)
+        self.assertEqual(hashlib.sha256(state).hexdigest(),
+                         'a6f1b99725ce868e58d22c489bb295003583bb77ec234449b94f01e5990abf9b')
+        trace = folder / 'traces/trace-13220-pulse'
+        damage = (trace / 'player-damage-bytes.bin').read_bytes()
+        counters = (trace / 'player-counters.bin').read_bytes()
+        self.assertEqual(len(damage), 13220 * 4)
+        self.assertEqual(len(counters), len(damage))
+        self.assertEqual(hashlib.sha256(damage).hexdigest(),
+                         'ca3a89d83b0dd06461f9e8edce6dd3e40464d10876fd4c701706263a48b707fa')
+        self.assertTrue(all(byte > 0 for byte in damage[3200 * 4:]))
+        self.assertTrue(all(byte == 2 for byte in counters[3200 * 4:]))
+        self.assertEqual(list(damage[-4:]), [6, 10, 4, 12])
+
     def test_no_lock_smoke_is_derived_from_boot_inputs(self):
         smoke = (QUARTET / 'no-lock-smoke/boot-to-demo-inputs.txt').read_bytes()
         self.assertEqual(hashlib.sha256(smoke).hexdigest(),
