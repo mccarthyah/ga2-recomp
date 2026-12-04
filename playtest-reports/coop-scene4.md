@@ -843,3 +843,15 @@ Health and magic practice locks were active. The incoming Stage 4 co-op routes u
 | Stern | 379077 | [389518](evidence/scene5-stern-exit.png) | [391878](evidence/scene5-stern-fin.png) |
 
 The recompiler now admits the observed `R8 = -3` attack-table entry at `0x105357`, guarded by the ROM branch opcode. To reproduce the finishing leg, load the roster's `scene5-arena.state` and feed `scene5-finish-inputs.txt` to the native executable in `--play-stream` mode using the same EEPROM. The known post-Fin callback stop remains. **Stage 5: 4/15 verified.**
+
+### Stage 5: seven verified clears
+
+Three additional native replays reached Fin with these named HUDs visible at the live ship exit. Health and magic practice locks were active; no new Start rejoins were used in the Stage 5 replays.
+
+| Roster | Arena checkpoint frame | Live exit | Fin |
+| --- | ---: | --- | --- |
+| Stern/Trix | 382507 | [393628](evidence/scene5-stern-trix-exit.png) | [395548](evidence/scene5-stern-trix-fin.png) |
+| Dora/Goah | 354616 | [365617](evidence/scene5-dora-goah-exit.png) | [367657](evidence/scene5-dora-goah-fin.png) |
+| Stern/Goah/Trix | 443876 | [455357](evidence/scene5-stern-goah-trix-exit.png) | [457517](evidence/scene5-stern-goah-trix-fin.png) |
+
+Stern/Goah/Trix escaped the burning storage hall by switching to forward movement without attacks before returning to aimed combat. The known post-Fin callback stop remains. **Stage 5: 7/15 verified.**

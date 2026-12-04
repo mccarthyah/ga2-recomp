@@ -37,6 +37,7 @@ GA2_OBJECT_CALLBACKS = (
     0x090408, 0x09045d, 0x0904bb, 0x09065c, 0x0905c5, 0x090607,  # Observed in the outdoor arena after the interior fight.
     0x11cb74,  # Observed during the outdoor arena battle.
     0x09003e, 0x090047,  # Post-boss ship callbacks.
+    0x06525e,  # Observed in Stage 5 pair replays.
     0x06ace2, 0x06ad7b, 0x06ae2b,  # Observed in the post-ship cinematic.
     0x08fb2b, 0x08fbc4, 0x08fdfa, 0x08fc79, 0x08fdcc,  # Late ship boss callback chain.
     0x08e790, 0x08e824, 0x08e95a, 0x08eb64, 0x08ec7f, 0x08ec4e, 0x08eca3,
