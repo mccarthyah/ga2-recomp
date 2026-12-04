@@ -882,3 +882,7 @@ From the arena at frame 506956, Trix reached the [live ship exit at 525157](evid
 ### Stage 5: all four trios verified
 
 Stern/Dora/Goah joined at the Scene 5 opening via the preserved arcade Start and confirmation inputs; the starting title was from the prior Stern/Dora route. From the arena at frame 357640, the trio reached the [live ship exit at 380001](evidence/scene5-stern-dora-goah-exit.png) and [Fin at 383641](evidence/scene5-stern-dora-goah-fin.png). All three named HUDs appear on the ship. Health and magic practice locks were active. **Stage 5: 13/15, including all 4/4 trios.** This join-based Stage 5 replay is not an entire-game run of the trio.
+
+### Quartet Stage 5 progress (not a clear)
+
+The quartet entered Scene 5 after Goah joined the Stern/Dora/Trix title using the arcade controls. All four named HUDs remain present in the [storage encounter at frame 562301](evidence/scene5-quartet-storage.png). Pulsed jumping and forward movement got the three left-side heroes through the barrel obstruction to Goah, but the storage encounter remains unresolved. The checkpoint index links the complete input sequence from the opening. Health and magic practice locks were active. This is neither a Stage 5 clear nor proof of an entire four-player run.

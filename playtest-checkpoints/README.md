@@ -221,3 +221,5 @@ Scene 5 work in progress for Dora/Goah/Trix: [storage hall](trios/234/scene5-sto
 **Stage 5: thirteen rosters verified, all four trios.** [Stern/Dora/Goah](trios/123) includes exact opening-join and arena-to-Fin inputs and native opening, arena, ship and Fin checkpoints.
 
 For Stern/Dora/Goah the complete Stage 5 route is now replayable from the prior pair title: `scene5-opening-join-inputs.txt` → `scene5-opening-to-arena-inputs.txt` → `scene5-finish-inputs.txt`, starting from [the Stern/Dora Scene 5 title](pairs/12/scene5-title.state).
+
+Quartet Stage 5 **incomplete**: [storage encounter](quartet/scene5-storage.state) at frame 562301 and [exact opening-to-storage inputs](quartet/scene5-opening-to-storage-inputs.txt), continuing from `scene5-opening.state`. All four HUDs remain present; the green-armored storage boss has not yet been verified defeated. This opening began from the trio title with Goah's native arcade join, so it does not establish an entire four-player run.
