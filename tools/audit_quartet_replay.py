@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Replay a quartet input log from boot and audit player shadow-slot presence.
+"""Replay a quartet input log from boot and audit player-associated slots.
 
-Shadow slots are only a presence signal, not proof of a living hero, a landing,
-or a complete game. The final checkpoint is checked against a known state.
+The presence of slots 1, 3, 5 and 7 is only a presence signal: this does not
+check their handlers or prove a living hero, a landing, or a complete game.
+The final checkpoint is checked against a known state.
 """
 import argparse
 from collections import Counter
@@ -17,6 +18,15 @@ from play_ga2 import Guest, ROOT, default_exe
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def missing_player_slots(state_line):
+    """Return absent player-associated slots, not a life or shadow-handler test."""
+    head, delimiter, tail = state_line.partition('|')
+    if not head.startswith('S ') or not delimiter:
+        raise ValueError('invalid guest state line')
+    slots = {int(item.split(':', 1)[0]) for item in tail.split()}
+    return tuple(slot for slot in (1, 3, 5, 7) if slot not in slots)
 
 
 def main():
@@ -52,8 +62,7 @@ def main():
                 native.step(tuple(words))
                 if frame < args.audit_from:
                     continue
-                slots = {int(item.split(':', 1)[0]) for item in native.state_line.partition('|')[2].split()}
-                missing = tuple(slot for slot in (1, 3, 5, 7) if slot not in slots)
+                missing = missing_player_slots(native.state_line)
                 missing_counts[missing] += 1
                 if missing and str(missing) not in first_missing:
                     first_missing[str(missing)] = frame
@@ -64,7 +73,8 @@ def main():
     result = {
         'frames': len(lines), 'input_sha256': digest(args.inputs),
         'final_state_sha256': digest(args.expected), 'audit_from': args.audit_from,
-        'shadow_slot_counts': {str(k): v for k, v in sorted(missing_counts.items())},
+        'missing_player_slot_counts': {str(k): v for k, v in sorted(missing_counts.items())},
+        'missing_slot_key_note': '() means no player-associated slots are missing',
         'first_missing': first_missing, 'late_start_frames': late_start_frames,
         'lock_off_frames': lock_off_frames,
         'qualification': 'slot presence does not prove all heroes alive or a full-game clear',

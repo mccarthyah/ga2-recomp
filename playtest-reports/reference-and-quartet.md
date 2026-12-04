@@ -5,9 +5,9 @@
 A MAME-derived reference now runs the supplied ROM chips and accepts a jump
 input. **The Stern Stage 4 jump has not yet been compared at matched game
 state.** No new discrepancy or gameplay bug is established. We also extended
-and independently replayed a four-player native run from boot to a settlement
-checkpoint. It has **not** reached Fin, and uses health and magic practice
-locks throughout.
+and extended a four-player native run from boot to the post-boss ship hallway.
+It has **not** reached Fin, and uses health and magic practice locks
+throughout. A later continuation fell and reached Game Over.
 
 ## MAME 2003-Plus reference
 
@@ -101,12 +101,13 @@ The entire tracked input log was independently replayed from native boot and
 reproduced the final `.state` byte-for-byte; a replay of its first 98,500
 frames also reproduced the recovery checkpoint. The final state SHA-256 is
 `afbb8dc18fe30c7bbf924d569eebc809d1e231a2c75b8a605b39861598676e36`.
-An additional frame-by-frame pass observed all four shadow slots (1, 3, 5, 7)
-present for all 144,160 frames from 3201 through 147360. Shadow-slot presence
-alone is **not** proof that every hero was alive, landed safely, or remained
-actively playable at every moment; the HUD screenshots and lack of later Start
-inputs provide context, not a full-game verdict. The audit suppresses rendering
-and verifies that the resulting final state matches the recorded checkpoint.
+An additional frame-by-frame pass observed all four player-associated slots
+(1, 3, 5, 7) populated for all 144,160 frames from 3201 through 147360.
+The audit does not verify their handlers. Slot presence alone is **not** proof
+that every hero was alive, landed safely, or remained actively playable at every
+moment; the HUD screenshots and lack of later Start inputs provide context,
+not a full-game verdict. The audit suppresses rendering and verifies that the
+resulting final state matches the recorded checkpoint.
 
 Reproduce the exact replay or audit from the repository root after `make prep`
 and `make -j2 test`:
@@ -119,7 +120,76 @@ cmp build/quartet-replay.state playtest-checkpoints/quartet/continuous-settlemen
 python3 tools/audit_quartet_replay.py --exe build/ga2_boot
 ```
 
-Further attempts moved into the rock obstruction but did not establish a safe
-four-hero crossing; the earlier settlement save is the recovery point. The
-continuous quartet run from boot to Fin is still unverified, as is a no-lock
-full-game run.
+## Continuous quartet: settlement to ship
+
+The same run crossed the settlement rocks and forest gap, then reached the
+courtyard, tavern, and Stage 4 ship. Inputs, recovery saves, and visible
+milestones are retained in the repository:
+
+| Frame | Checkpoint | Evidence / verification |
+| ---: | --- | --- |
+| 163355 | [Forest far bank](../playtest-checkpoints/quartet/continuous-forest-far-bank.state) | [Four heroes on the bank](evidence/quartet-continuous-forest-far-bank.png), captured on the next frame; each pad changed 219/220 comparison frames |
+| 181355 | [Courtyard](../playtest-checkpoints/quartet/continuous-courtyard.state) | [All four HUDs](evidence/quartet-continuous-courtyard.png); pad comparison 219, 206, 219, 216 / 220 |
+| 238355 | [Stage 4 ship](../playtest-checkpoints/quartet/continuous-ship.state) | [Ship deck](evidence/quartet-continuous-ship.png); pad comparison 219, 213, 218, 218 / 220 |
+| 259355 | [Ship interior](../playtest-checkpoints/quartet/continuous-ship-interior.state) | [Interior](evidence/quartet-continuous-ship-interior.png); pad comparison 219, 213, 219, 219 / 220 |
+| 281075 | [Post-boss approach](../playtest-checkpoints/quartet/continuous-postboss-approach.state) | [Next-frame capture](evidence/quartet-continuous-postboss-approach.png); pad comparison 216, 219, 219, 219 / 220 |
+
+Pad comparisons replay the save separately with and without a tested pad's
+input and count frames with different actor telemetry; they demonstrate
+input-dependent behavior at that checkpoint, not uninterrupted survival.
+The [boss encounter](evidence/quartet-continuous-ship-boss.png) was followed
+by repeated pulsed Magic with the practice lock; the boss bar disappeared and
+the party advanced into the next hallway. A later aim-live continuation
+produced multiple falling-depth readings, then [Game Over](evidence/quartet-postboss-game-over.png)
+at frame 282876. Three further shared-jump hallway trials also showed falling;
+none has established a safe passage. Keep the earlier post-boss save. The
+[failed 1,800-frame continuation](../playtest-checkpoints/quartet/postboss-failed-continuation-inputs.txt)
+is separately preserved from that save, ending at frame 282875 (one frame before
+the Game Over capture); it is not part of the successful route. This is not a
+Stage 4 clear.
+
+The rock crossing from frame 147360 used common masks/durations
+`80:32 8:0 2:64 3:0 10:64 7:66 95:64 80:0`, followed by
+`2:64 2:0 10:64 7:66 95:64 80:0`. At the forest gap, the successful
+320-frame segment begins at frame 163035. Relative frames 1–8, 11–12, and
+186–320 are neutral; otherwise hold Right. Jump all four on relative frames
+23–29, then jump P1/P2/P3/P4 respectively starting at 105/100/110/100 for
+seven frames each. These are experiment-specific timings, not a general
+success classifier; the tracked input stream is authoritative.
+
+The [settlement-to-far-bank inputs](../playtest-checkpoints/quartet/settlement-to-forest-far-bank-inputs.txt)
+are a prefix of [settlement-to-ship](../playtest-checkpoints/quartet/settlement-to-ship-inputs.txt).
+The [ship-to-post-boss inputs](../playtest-checkpoints/quartet/ship-to-postboss-inputs.txt)
+continue from the ship. Join those latter two to the previously tracked
+boot-to-settlement log, in that order, for the exact 281075-frame route:
+
+```sh
+cat playtest-checkpoints/quartet/boot-to-settlement-inputs.txt \
+    playtest-checkpoints/quartet/settlement-to-ship-inputs.txt \
+    playtest-checkpoints/quartet/ship-to-postboss-inputs.txt > build/quartet-boot-to-postboss.txt
+python3 tools/audit_quartet_replay.py --exe build/ga2_boot \
+    --inputs build/quartet-boot-to-postboss.txt \
+    --expected playtest-checkpoints/quartet/continuous-postboss-approach.state
+python3 tools/check_coop_controls.py ga2-settings.bin.txt \
+    playtest-checkpoints/quartet/continuous-postboss-approach.state \
+    --exe build/ga2_boot --pads 1,2,3,4 --frames 220
+```
+
+The complete 281075-frame stream was independently replayed from boot and
+matched the post-boss state byte-for-byte (input SHA-256
+`4c1d70076534fa78fd6297a7aceeceb4245bb2c012303c407c81dc418b69ab43`,
+state SHA-256 `1d680bb5d36b238ff60e26dfaebe3d5415d6b40cf5575fba5b9ccab6065c564f`).
+It had no Start inputs from frame 3201 onward and both locks on throughout;
+all four player-associated slots were populated for all 277875 audited frames
+from 3201 through 281075. The boot-to-far-bank, boot-to-courtyard and
+boot-to-ship streams, and the ship-to-interior leg, were also independently
+replayed to their matching states. The audit reports **missing** slots, so the
+key `()` means none of slots 1, 3, 5, 7 were missing, not that the slot list
+was empty. The default native stream
+includes populated slots 1–47, so the all-objects option (needed for 48–254)
+is not required to observe these slots. The audit checks slot population, not
+their handlers, and slot presence cannot establish continued life. It has
+been renamed in the JSON output to avoid this ambiguity.
+
+The continuous quartet run from boot to Fin is still unverified, as is a
+no-lock full-game run. The matched MAME Stage 4 comparison also remains open.
