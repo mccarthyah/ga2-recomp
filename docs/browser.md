@@ -74,11 +74,13 @@ separate, authorized build process rather than committing or uploading it.
 - Real-time speed depends on the browser and device. Replay speed settings are
   targets, not guaranteed frame rates.
 - Some game paths can stop at an untranslated instruction or callback; the
-  post-Fin `0x06ae3b` callback is known to stop. Stops are reported, not hidden.
+  post-Fin replay now stops at indirect jump `0x061f3e` after the `0x06ae3b`
+  callback was lifted. Stops are reported, not hidden.
 - The checked native-to-WASM state format assumes the compatible v2 checkpoint
   serialization and the pinned World Rev B program. The automated replay hash
   comparison detects mismatches instead of silently claiming verification.
-- The standalone full-game quartet replay remains unverified.
+- A practice-locked quartet boot-to-Fin replay exists; no-lock and continuously
+  deathless quartet clears remain unverified.
 
 ## Prototype validation
 

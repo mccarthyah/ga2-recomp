@@ -1,6 +1,8 @@
 # Native playtest checkpoints
 
-Start here when resuming a playtest after the ignored `build/` directory is lost. Each `.state` file is an uncompressed `GA2-WORLD-STATE-2` save, organized by roster. These saves were made with the World ROM, the repository's `ga2-settings.bin.txt`, and health/magic practice locks. Recovery points do not count as clears; the indexed Scene 5 title save is explicitly marked. Most older Stage 4 saves were lost with the previous build directory; verified results and screenshots are in the [Stage 4 report](../playtest-reports/coop-scene4.md).
+**No-lock quartet opening:** [forest ledge, frame 20000](quartet/no-lock-progress/forest-ledge-20000.state), [split ledge, frame 20320](quartet/no-lock-progress/split-ledge-20320.state), and [waterfall split, frame 27320](quartet/no-lock-progress/waterfall-split-27320.state). Exact boot-to-checkpoint inputs and qualification are in the [follow-up report](../playtest-reports/quartet-no-lock-and-ablation.md). The four modes of the fixed-input lock ablation are indexed in [lock-ablation](quartet/lock-ablation/). These are not clears or verified deathless runs.
+
+Start here when resuming a playtest after the ignored `build/` directory is lost. Each `.state` file is an uncompressed `GA2-WORLD-STATE-2` save, organized by roster. The saves use the World ROM and the repository's `ga2-settings.bin.txt`. Unless explicitly marked no-lock or as an ablation, they use health/magic practice locks. Recovery points do not count as clears; the indexed Scene 5 title save is explicitly marked. Most older Stage 4 saves were lost with the previous build directory; verified results and screenshots are in the [Stage 4 report](../playtest-reports/coop-scene4.md).
 
 | Roster | Save point | Absolute frame |
 | --- | --- | ---: |

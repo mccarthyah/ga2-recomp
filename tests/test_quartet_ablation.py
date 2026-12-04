@@ -1,0 +1,81 @@
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from check_coop_controls import control_words
+from probe_coop_progress import aim
+from quartet_lock_ablation import LOCK_MODES, rewrite_words
+
+
+class QuartetAblationTests(unittest.TestCase):
+    def test_rewrite_keeps_physical_inputs_and_applies_each_lock(self):
+        for locks in LOCK_MODES.values():
+            self.assertEqual(rewrite_words('7233,1,2,4', locks, False), (1024 | locks | 65, 1, 2, 4))
+            self.assertEqual(rewrite_words('7233,1,2,4', locks, True), (locks | 65, 1, 2, 4))
+        with self.assertRaises(ValueError):
+            rewrite_words('0,0,0,0', 1, False)
+        with self.assertRaises(ValueError):
+            rewrite_words('0,0,0', 0, False)
+
+    def test_control_masks_and_validation(self):
+        for locks in LOCK_MODES.values():
+            self.assertEqual(control_words(0, 220, locks), (1024 | locks, 0, 0, 0))
+            self.assertEqual(control_words(0, 220, locks, 2), (1024 | locks, 129, 0, 0))
+            self.assertEqual(control_words(110, 220, locks, 1), (1024 | locks | 16, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            control_words(0, 220, 17)
+        with self.assertRaises(ValueError):
+            control_words(0, 220, 0, 5)
+
+    def test_no_magic_does_not_cast_with_live_target(self):
+        state = SimpleNamespace(objs={1: (0, 100, 0, 200, 0), 8: (0x72880, 110, 0, 200, 0)})
+        self.assertEqual(aim(state, 0, 0) & 7, 4)
+        self.assertEqual(aim(state, 0, 0, use_magic=False) & 7, 3)
+        for frame in range(660):
+            self.assertFalse(aim(state, 0, frame, use_magic=False) & 4)
+
+    def test_durable_no_lock_route(self):
+        directory = ROOT / 'playtest-checkpoints/quartet/no-lock-progress'
+        data = b''.join(path.read_bytes() for path in sorted(directory.glob('0[1-5]-*.txt')))
+        rows = data.splitlines()
+        self.assertEqual(len(rows), 27320)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), '3204353dcc4624853c6b5a19e4cbac3d5ec1be1d0d0496e16ba46384e193a8d9')
+        for frame, row in enumerate(rows, 1):
+            words = [int(w) for w in row.split(b',')]
+            self.assertEqual(len(words), 4)
+            self.assertEqual(words[0] & 6144, 0, frame)
+            if frame >= 3201:
+                self.assertFalse(any(w & 256 for w in words), frame)
+        for filename, frame, sha in (
+            ('forest-ledge-20000.state', 20000, '8a243e745483a30ae25ad6f944b808a2b259836857b97f2f506671b4fb081337'),
+            ('split-ledge-20320.state', 20320, 'de5d6aa843867afb827b810d7cc8d9fd21b859aef08af38c0438b7a43fe14f90'),
+            ('waterfall-split-27320.state', 27320, '0a452e09e315322b5dfaf166d006c875d2c587e93641b7b5a6663c7ae6c5e6bd'),
+        ):
+            state = (directory / filename).read_bytes()
+            self.assertEqual(hashlib.sha256(state).hexdigest(), sha)
+            self.assertEqual(state[:17], b'GA2-WORLD-STATE-2')
+            self.assertEqual(int.from_bytes(state[17:21], 'little'), frame)
+
+    def test_ablation_artifact_hashes_and_matching_inputs(self):
+        report = json.loads((ROOT / 'playtest-reports/quartet-lock-ablation.json').read_text())
+        directory = ROOT / 'playtest-checkpoints/quartet/lock-ablation'
+        originals = (ROOT / 'playtest-checkpoints/quartet/boot-to-settlement-inputs.txt').read_text().splitlines()[:16000]
+        for result in report['results']:
+            mode, locks = result['mode'], result['lock_mask']
+            data = (directory / mode / 'inputs.txt').read_bytes()
+            state = (directory / mode / 'end.state').read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), result['input_sha256'])
+            self.assertEqual(hashlib.sha256(state).hexdigest(), result['state_sha256'])
+            for frame, (actual, original) in enumerate(zip(data.decode().splitlines(), originals), 1):
+                draw = frame % 4000 == 0
+                self.assertEqual(tuple(map(int, actual.split(','))), rewrite_words(original, locks, draw))
+            self.assertEqual(len(data.splitlines()), 16000)
+
+
+if __name__ == '__main__':
+    unittest.main()

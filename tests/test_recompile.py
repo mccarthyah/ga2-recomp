@@ -93,6 +93,13 @@ class RecompileTests(unittest.TestCase):
         self.assertIn((0x829b8, '(s.r[10] & 0xffffffu) == 0x829b8u'), edges)
         self.assertIn((0x8163a, '(s.r[10] & 0xffffffu) == 0x8163au'), edges)
 
+    def test_post_fin_object_callback(self):
+        pc = 0x132945
+        rom = bytearray(pc + 3)
+        rom[pc:] = bytes.fromhex('e8 94 02')  # JSR [R20+2]
+        _, _, *edges = rc.lift_instruction(rom, pc, indirect_calls={pc: rc.GA2_OBJECT_CALLBACKS})
+        self.assertIn((0x06ae3b, '(s.read32(s.r[20] + 0x2u) & 0xffffffu) == 0x6ae3bu'), edges)
+
     def test_stage4_post_pit_object_callback(self):
         pc = 0x132945
         rom = bytearray(pc + 3)

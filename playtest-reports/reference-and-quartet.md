@@ -231,8 +231,11 @@ at frame 363000 has all four named HUDs in the [next-frame image](evidence/quart
 Independent pad comparisons at that checkpoint produced 213, 219, 189 and 206
 changed samples out of 220. The [Fin checkpoint](../playtest-checkpoints/quartet/continuous-fin.state)
 at frame 369500 renders [Fin on the next frame](evidence/quartet-continuous-fin.png).
-The known untranslated callback `0x132945 → 0x06ae3b` stops a longer replay
-at frame 369613, after Fin; the post-ending loop is not verified.
+A longer replay originally stopped at `0x132945 → 0x06ae3b` at frame 369613.
+That callback and the subsequently observed stage target `0x102858` are now
+lifted; a neutral replay from Fin reaches a new untranslated indirect jump
+at `0x061f3e`, frame 369747. The post-ending loop remains unverified. See
+[the follow-up report](quartet-no-lock-and-ablation.md#post-fin-follow-up).
 
 This is one native input stream from boot to Fin, **without checkpoint joins
 or later Start inputs**, but it uses health and magic practice locks and the
