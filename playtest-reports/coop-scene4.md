@@ -892,3 +892,7 @@ The stored trio opening-to-arena and quartet opening-to-storage input streams we
 ### Quartet Stage 5 clear
 
 A replay branched earlier in the storage hall: forward movement with pulsed Jump cleared the barrels before the object slots became crowded. The quartet reached the arena at frame 445301, the [ship exit with all four named HUDs at 473442](evidence/scene5-quartet-exit.png), and Fin at frame 477540; [Fin was rendered one frame after reloading that save](evidence/scene5-quartet-fin.png). Health and magic practice locks were active. Goah joined the Stern/Dora/Trix Scene 5 title via native arcade controls. The clear and its exact route are preserved; it does **not** verify an entire four-player game run. **Stage 5: 14/15 verified; solo Goah remains.**
+
+Solo Goah recovery: an alternate targeted fight from the Stage 4 ship-interior save reached the [deck guard at frame 281756](evidence/scene4-goah-deck-guard.png) with the Goah HUD and practice locks. The checkpoint index has the exact 34500-frame replay; the remaining guard wave and Stage 5 title are not verified on this recovery route. A later probe that joined Trix is explicitly rejected as solo evidence.
+
+The successful quartet opening-to-arena and arena-to-Fin inputs were independently replayed and reproduced both native checkpoints byte-for-byte.
