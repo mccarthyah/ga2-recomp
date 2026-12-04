@@ -831,3 +831,15 @@ The Scene 5 callback, script-table, and operand changes let Dora/Goah/Trix progr
 Dora, Goah, and Trix retain their named HUDs at the [ship exit](evidence/scene5-dora-goah-trix-exit.png) on frame 341286, after the ship boss's final defeat. The same replay reaches the [Fin screen](evidence/scene5-dora-goah-trix-fin.png) on frame 343386. The scripted cinematic includes Stern, so roster verification uses the live exit, not the cinematic cast. Health and magic practice locks were active; the earlier Stage 4 route used Start rejoins. **Stage 5: 1/15 verified.** The longer replay stops after Fin at `0x132945 → 0x06ae3b` on frame 343413; the post-ending loop is not verified.
 
 From `scene5-final-approach.state`, use player count 3 on pads `2,3,4`, and repeat `--segment 4:4 --segment 12:0` for 3101 frames (193 cycles plus `13:4`). The exit is 1001 frames from the same checkpoint. See the checkpoint index for the exact logs.
+
+### Three more verified native Stage 5 clears
+
+Health and magic practice locks were active. The incoming Stage 4 co-op routes used Start rejoins; no new Start rejoins were used in these Stage 5 replays. Live ship HUDs establish the roster, not the scripted ending cast.
+
+| Roster | Arena checkpoint frame | Live exit | Fin |
+| --- | ---: | --- | --- |
+| Stern/Dora/Trix | 455191 | [465512](evidence/scene5-stern-dora-trix-exit.png) | [467872](evidence/scene5-stern-dora-trix-fin.png) |
+| Stern/Dora | 326530 | [337651](evidence/scene5-stern-dora-exit.png) | [339571](evidence/scene5-stern-dora-fin.png) |
+| Stern | 379077 | [389518](evidence/scene5-stern-exit.png) | [391878](evidence/scene5-stern-fin.png) |
+
+The recompiler now admits the observed `R8 = -3` attack-table entry at `0x105357`, guarded by the ROM branch opcode. To reproduce the finishing leg, load the roster's `scene5-arena.state` and feed `scene5-finish-inputs.txt` to the native executable in `--play-stream` mode using the same EEPROM. The known post-Fin callback stop remains. **Stage 5: 4/15 verified.**

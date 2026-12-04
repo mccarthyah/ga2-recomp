@@ -235,6 +235,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
                 entries = (base - 9, base - 6, base - 3, *entries)
             if base == expected and all(rom[rom_offset(entry)] == 0x7a for entry in entries):
                 if pc == 0x105357 and rom[base:base + 3] == b'\xcd\xcd\xcd':
+                    if rom[base - 3] == 0x7a:
+                        entries = (base - 3, *entries)
                     entries = (base, *entries)
                 edges = tuple((entry, f's.r[{index}] == {hx((entry - base) & 0xffffffff)}') for entry in entries)
                 guard = ' || '.join(condition for _, condition in edges)
