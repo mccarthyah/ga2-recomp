@@ -1,0 +1,304 @@
+#include "machine.h"
+#include "tile_preview.h"
+#include <sstream>
+#include <cassert>
+#include <vector>
+
+int main() {
+    const std::vector<std::uint8_t> rom(0x200000);
+    Machine machine(rom);
+    {
+        Machine logic(rom);
+        logic.write32(0x200500, 0x12345678);
+        logic.psw = 0x107;
+        logic.and_word_at(0x200500, 0x00ff00ff);
+        assert(logic.read32(0x200500) == 0x00340078);
+        assert(logic.psw == 0x100);
+        logic.r[1] = 0x80000000;
+        logic.r[10] = 0x200500;
+        logic.or_word_postincrement(1, 10);
+        assert(logic.read32(0x200500) == 0x80340078);
+        assert(logic.r[10] == 0x200504);
+        assert(logic.psw == 0x102);
+    }
+
+    machine.r[20] = 0x20ff00;
+    machine.pc = 0x60405;
+    machine.write32(0x20ff02, 0x604fe);
+    assert(machine.handler_writes.empty());
+    machine.trace_handler_writes = true;
+    machine.write32(0x20ff02, 0x604fe);
+    machine.pc = 0x60455;
+    machine.write32(0x20ff06, 0x6053f);
+    assert(machine.handler_writes.size() == 1);
+    assert(machine.handler_writes.at(0x20ff02).pc == 0x60405);
+    assert(machine.handler_writes.at(0x20ff02).value == 0x604fe);
+    machine.write32(0x20ff02, 0x6053f);
+    assert(machine.handler_writes.at(0x20ff02).pc == 0x60455);
+    assert(machine.read32(0x20ff02) == 0x6053f);
+    machine.trace_handler_writes = false;
+    machine.handler_writes.clear();
+    machine.r[20] = machine.pc = 0;
+
+    machine.r[20] = 0x200500;
+    machine.r[31] = 0x200600;
+    machine.r[0] = 8;
+    machine.write8(0x20056c, 12);
+    machine.practice_lock_health = true;
+    for (auto caller : {0x105333u, 0x1087d1u, 0x10b8afu, 0x10e6f3u}) {
+        machine.write32(machine.r[31], caller);
+        machine.apply_practice_player_damage();
+        assert(machine.read8(0x20056c) == 12);
+    }
+    machine.write32(machine.r[31], 0x728e6);
+    machine.apply_practice_player_damage();
+    assert(machine.read8(0x20056c) == 8);
+    machine.practice_lock_health = false;
+    machine.write32(machine.r[31], 0x105333);
+    machine.r[0] = 4;
+    machine.apply_practice_player_damage();
+    assert(machine.read8(0x20056c) == 4);
+    machine.r.fill(0);
+
+    machine.write8(0xa00101, 0x42); // disconnected high byte lane
+    assert(machine.read8(0xa00101) == 0xff);
+    bool intercepted = false;
+    try { machine.read8(0xa00100); }
+    catch (const ProtectionUnavailable&) { intercepted = true; }
+    assert(intercepted);
+    machine.v25_started = true;
+    machine.write16(0xa00100, 0xaa42);
+    assert(machine.v25_shared[0x80] == 0x42);
+    assert(machine.read16(0xa00100) == 0xff42);
+
+    // SET1 reports the old bit, even though it writes the new value.
+    machine.psw = 6;
+    machine.set_bit_at(0x200000, 31);
+    assert(machine.read32(0x200000) == 0x80000000u && machine.psw == 7);
+    machine.set_bit_at(0x200000, 31);
+    assert(machine.psw == 14);
+    machine.test_word(machine.read32(0x200000));
+    assert(machine.psw == 2);
+    machine.test_word(0);
+    assert(machine.psw == 1);
+
+    machine.set_bit_at(0x200000, 31, false);
+    assert(machine.read32(0x200000) == 0 && machine.psw == 8);
+
+    // Entry banks the stack, clears IE and pushes a frame RETIS can restore.
+    Machine irq(rom);
+    irq.pr[0] = 0x210000;
+    irq.pr[5] = 0x200123;
+    irq.r[31] = 0x20fefc;
+    irq.pc = 0x13350b;
+    irq.psw = 3;
+    assert(!irq.enter_maskable_interrupt(0x40));
+    irq.write32(0x200100, 0x1005a8);
+    irq.psw |= 0x40000;
+    assert(irq.enter_maskable_interrupt(0x40));
+    assert(irq.pc == 0x1005a8 && irq.r[31] == 0x20fff8 && irq.psw == 0x90000003);
+    assert(irq.read32(0x20fff8) == 0x13350b && irq.read32(0x20fffc) == 0x40003);
+    irq.return_from_exception(0);
+    assert(irq.pc == 0x13350b && irq.r[31] == 0x20fefc && irq.psw == 0x40003);
+
+    irq.push_multiple(5);
+    irq.r[0] = 123;
+    irq.r[2] = 456;
+    irq.pop_multiple(5);
+    assert(irq.r[0] == 0 && irq.r[2] == 0 && irq.r[31] == 0x20fefc);
+
+    irq.irq_control[6] = 1; // mask vblank start, not the timer
+    irq.next_vblank = 1;
+    irq.irq_deadline[1] = 8;
+    irq.irq_control[4] = 4;
+    irq.write32(0x200110, 0x100750);
+    irq.executed = 1;
+    assert(irq.poll_board_interrupt() && irq.pc == 0x100750);
+    assert(irq.irq_control[7] == 0x11);
+    irq.write8(0xd00007, 0xef);
+    assert(irq.irq_control[7] == 1);
+
+    // Long practice routes cross the old 32-bit instruction budget.
+    irq.executed = (1ull << 32) + 1;
+    irq.budget = irq.executed + 2;
+    irq.next_vblank = irq.next_frame = 8ull * irq.executed + 1;
+    irq.irq_deadline[0] = 8ull * irq.executed;
+    irq.irq_control[6] = 0xff;
+    irq.irq_control[7] = 0;
+    assert(!irq.poll_board_interrupt());
+    assert(irq.irq_control[7] == 8 && irq.irq_deadline[0] == 0 && irq.budget > irq.executed);
+
+    machine.r[0] = 0x12340001;
+    machine.psw = 4;
+    machine.rotate_half(0, -1);
+    assert(machine.r[0] == 0x12348000 && machine.psw == 10);
+    machine.r[0] = 0;
+    machine.r[1] = 1;
+    machine.divide_unsigned_extended(0, 10);
+    assert(machine.r[0] == 429496729 && machine.r[1] == 6 && machine.psw == 8);
+
+    machine.r[0] = 0x12340080;
+    machine.psw = 8;
+    machine.rotate_byte_through_carry(0, 1);
+    assert(machine.r[0] == 0x12340001 && machine.psw == 8);
+    machine.rotate_byte_through_carry(0, -1);
+    assert(machine.r[0] == 0x12340080 && machine.psw == 10);
+
+    machine.r[9] = static_cast<std::uint32_t>(-19);
+    machine.psw = 12;
+    machine.divide_word(9, 6);
+    assert(machine.r[9] == 0xfffffffdu && machine.psw == 10);
+    machine.r[9] = 0x80000000u;
+    machine.divide_word(9, -1);
+    assert(machine.r[9] == 0x80000000u && machine.psw == 14);
+
+    machine.write16(0x200022, 1);
+    machine.psw = 9;
+    machine.write32(0x200040, 0x44332211);
+    machine.psw = 8;
+    machine.search_bytes(0x200040, 4, 0x33);
+    assert(machine.r[27] == 2 && machine.r[28] == 0x200042 && machine.psw == 8);
+    machine.search_bytes(0x200040, 4, 0xff);
+    assert(machine.r[27] == 4 && machine.r[28] == 0x200044 && machine.psw == 9);
+    machine.skip_matching_halves(0x200020, 3, 0);
+    assert(machine.r[27] == 1 && machine.r[28] == 0x200022 && machine.psw == 8);
+    machine.skip_matching_halves(0x200020, 1, 0);
+    assert(machine.r[27] == 1 && machine.r[28] == 0x200022 && machine.psw == 9);
+
+    Machine text(rom);
+    text.write16(0x31ff5c, 0x10); // map page 1, graphics bank 0
+    text.write16(0x301000, 0x0201); // color 1, tile 1
+    text.write8(0x300020, 0xa0); // first source pixel pen A, second transparent
+    text.palette_ram[0x1a] = 31;
+    assert(text_layer::palette_index(text, 0, 0) == 0x1a);
+    assert(text_layer::palette_index(text, 1, 0) == 0x4000);
+    std::ostringstream ppm;
+    assert(text_layer::write_ppm(text, ppm) == 1);
+    const std::string header = "P6\n416 224\n255\n";
+    assert(ppm.str().size() == header.size() + 416 * 224 * 3);
+    assert(ppm.str().starts_with(header + std::string("\xff\0\0", 3)));
+
+    std::vector<std::uint8_t> tiles(256);
+    text.write16(0x31ff40, 2);
+    text.write16(0x31ff50, 0x200);
+    text.write16(0x300800, 1);
+    tiles[128 + 2] = 0xb0; // hardware X offset 2 selects byte 2
+    text.mixer_regs[0x22] = 2;
+    assert(tile_preview::pixel(text, tiles, 2, 0) == 0xb);
+    text.write16(0x31ff02, 1); // disable NBG0
+    assert(tile_preview::pixel(text, tiles, 2, 0) == 0);
+    text.mixer_regs[0x20] = 1;
+    assert(tile_preview::pixel(text, tiles, 0, 0) == 0x1a);
+
+    // NBG3 is a green overlay in Scene 2; maximum blend weight reveals NBG0.
+    const tile_preview::PixelLayers blend{{1, 82, 4}, {2, 37, 1}, 0};
+    text.palette_ram[1] = 0x03e0;
+    text.palette_ram[2] = 0x7c00;
+    text.mixer_regs[0x38] = 0x80; // NBG3 blends with NBG0
+    assert(tile_preview::pixel_color(text, blend) == 0x03e0);
+    text.mixer_regs[0x4f] = 0x0b;
+    assert(tile_preview::pixel_color(text, blend) == ((15 << 5) | (15 << 10)));
+    text.mixer_regs[0x4f] = 0x0f;
+    assert(tile_preview::pixel_color(text, blend) == 0x7c00);
+    text.mixer_regs[0x38] = 0;
+    assert(tile_preview::pixel_color(text, blend) == 0x03e0);
+    text.mixer_regs[0x4f] = 0;
+
+    // A one-word ROM sprite exercises canonical byte order, transparency and the mixer.
+    text.write16(0x400000, 0x010a);
+    text.write16(0x400002, 0x0102);
+    text.write16(0x400004, 1);
+    text.write16(0x400006, 8);
+    text.write16(0x400008, 5);
+    text.write16(0x40000a, 10);
+    text.write16(0x40000e, 0x20);
+    text.write16(0x400010, 0xc000);
+    const std::array<std::uint8_t, 4> sprite_rom{0x12, 0, 0, 0};
+    const auto sprite_frame = sprite_preview::render(text, sprite_rom);
+    assert(sprite_frame[5 * 416 + 10] == 0x21 && sprite_frame[5 * 416 + 11] == 0x22);
+    assert(sprite_frame[5 * 416 + 12] == 0xffff);
+    text.mixer_regs[0] = 4;
+    assert(tile_preview::pixel(text, tiles, 10, 5, sprite_frame[5 * 416 + 10]) == 0x21);
+
+    // The two apertures alias the same RGB555 word. Test both directions
+    // through byte writes, including bit 15 and all three channel LSBs.
+    machine.write16(0x600000, 0x8421);
+    assert(machine.read16(0x648000) == 0xf000);
+    machine.write16(0x608000, 0x7fff);
+    assert(machine.read16(0x620000) == 0x7fff);
+    machine.write8(0x61004e, 0x80);
+    machine.write16(0x600004, 0x1234);
+    assert(machine.read16(0x604004) == 0x1234);
+
+    machine.r[4] = 0x80000000;
+    machine.psw = 8;
+    machine.rotate_word(4, 1, true);
+    assert(machine.r[4] == 1 && (machine.psw & 15) == 8);
+    machine.rotate_word(4, -1, false);
+    assert(machine.r[4] == 0x80000000 && (machine.psw & 15) == 10);
+    machine.r[4] = 0xffffffff;
+    machine.multiply_unsigned_word(4, 2);
+    assert(machine.r[4] == 0xfffffffe && (machine.psw & 15) == 14);
+    machine.r[4] = 0x12345678;
+    machine.r[5] = 0x200020;
+    machine.store_reversed_word(4, 5);
+    assert(machine.read32(0x200020) == 0x78563412 && machine.r[5] == 0x200024);
+
+    machine.write8(0xc00066, 0x93);
+    assert(machine.read8(0xc00060) == 0xff && machine.read8(0xc00062) == 0xff);
+    assert(machine.read8(0xc00064) == 0x0f);
+    machine.write8(0xce8066, 0x0f); // BSR: set output bit 7 through the mirror
+    assert(machine.read8(0xc00064) == 0x8f && machine.read8(0xc00066) == 0x93);
+    machine.write8(0xc00066, 0x93);
+    assert(machine.read8(0xc00064) == 0x0f && machine.read8(0xc00065) == 0xff);
+    machine.r[4] = 0x80000001;
+    machine.shift_word(4, 1);
+    assert(machine.r[4] == 2 && (machine.psw & 15) == 8);
+    machine.test_bit(2, 0);
+    assert((machine.psw & 15) == 1);
+
+    // Sprite control is on the low byte lane; sprite-list RAM is mirrored.
+    machine.write16(0x5abc04, 0x1234);
+    assert(machine.sprite_control[2] == 0x34 && machine.sprite_control[3] == 0);
+    machine.write32(0x400000, 0x12345678);
+    assert(machine.read32(0x420000) == 0x12345678);
+    machine.r[19] = 0x200010;
+    machine.r[18] = 0x500002;
+    machine.write8(0x200010, 0x81);
+    machine.copy_byte_to_half_postincrement(19, 18);
+    assert(machine.sprite_control[1] == 0x81);
+    assert(machine.r[19] == 0x200011 && machine.r[18] == 0x500004);
+    machine.psw = 12;
+    machine.not_half_at(0x400000, 0x8000);
+    assert(machine.read16(0x400000) == 0x7fff && (machine.psw & 15) == 8);
+
+    machine.write8(0x200030, 0x7f);
+    machine.increment_byte_at(0x200030);
+    assert(machine.read8(0x200030) == 0x80 && (machine.psw & 15) == 6);
+    machine.write8(0x200030, 0xff);
+    machine.increment_byte_at(0x200030);
+    assert(machine.read8(0x200030) == 0 && (machine.psw & 15) == 9);
+    machine.r[4] = 0x12340080;
+    machine.negate_byte(4, machine.r[4]);
+    assert(machine.r[4] == 0x12340080 && (machine.psw & 15) == 14);
+    machine.r[4] = 0x12340081;
+    machine.shift_byte(4, -1);
+    assert(machine.r[4] == 0x12340040 && (machine.psw & 15) == 8);
+
+    machine.write32(0x200000, 0x04030201);
+    machine.move_byte_string(0x200000, 3, 0x200001, 3, true);
+    assert(machine.read32(0x200000) == 0x03020101);
+    assert(machine.r[28] == 0x1fffff && machine.r[27] == 0x200000);
+    machine.move_half_string(0x200000, 2, 0x310000, 3, false);
+    assert(machine.read32(0x330000) == 0x03020101);
+    assert(machine.r[28] == 0x200004 && machine.r[27] == 0x310004);
+    // Random register reads are repeatable after reset; writes do not advance it.
+    machine.rng_state = 0x2545f491u;
+    const auto random_first = machine.read8(0xd80000);
+    const auto random_second = machine.read8(0xdfffff);
+    machine.rng_state = 0x2545f491u;
+    machine.write32(0xd80000, 0xffffffffu);
+    assert(machine.read8(0xd80000) == random_first);
+    assert(machine.read8(0xdfffff) == random_second);
+
+}
