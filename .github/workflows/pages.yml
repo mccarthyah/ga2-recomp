@@ -31,7 +31,7 @@ jobs:
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: '5.0.7'
-          actions-cache-folder: emsdk-cache
+          no-cache: true
       - name: Build browser and native reference
         run: |
           python3 tools/prep_ga2.py ga2.zip --output build/roms

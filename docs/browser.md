@@ -54,7 +54,7 @@ current `tools/recompile.py` output and prepare `build/program.bin` as usual,
 then run `node tools/check_web.cjs` (or add `--all` for every catalog entry).
 The test compares local ZIP assembly, native and WebAssembly boot state, a
 native and WebAssembly RGB frame, and replay final checkpoint hashes. Set
-`GA2_NATIVE` to the native executable if it is not `build/s5`.
+`GA2_NATIVE` to the native executable if it is not `build/ga2_boot`.
 
 ## GitHub Pages
 
@@ -89,6 +89,6 @@ viewport was also checked for layout and boot, with only same-origin GET
 requests observed. The browser ROM assembly matched the native prepared images
 byte-for-byte. All 15 short finishing legs were checked against their native
 final-state hashes in WebAssembly; the longer Dora/Goah/Trix storage-to-Fin
-route was also checked. The generated reference build matched native boot and
+and quartet opening-to-Fin routes were also checked. The generated reference build matched native boot and
 multi-pad state and an RGB frame. These tests do not imply all possible inputs,
 browsers, devices, or the longer optional routes have been verified.

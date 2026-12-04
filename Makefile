@@ -14,7 +14,7 @@ build:
 
 # Revalidate even if ROM points to a different archive with an older timestamp.
 build/reset.cpp build/program.bin &: tools/recompile.py tools/ga2_rom.py tools/ga2_manifest.json $(ROM) FORCE | build
-	$(PYTHON) tools/recompile.py "$(ROM)" build/reset.cpp.tmp --image build/program.bin.tmp
+	$(PYTHON) tools/recompile.py "$(ROM)" build/reset.cpp.tmp --partitioned --image build/program.bin.tmp
 	cmp -s build/reset.cpp.tmp build/reset.cpp || mv build/reset.cpp.tmp build/reset.cpp
 	mv build/program.bin.tmp build/program.bin
 	rm -f build/reset.cpp.tmp

@@ -50,7 +50,7 @@ function assert(x, message) {
   checked(m._ga2_boot());
   checked(m._ga2_step(6144, 0, 0, 0));
   checked(m._ga2_save());
-  const native = process.env.GA2_NATIVE || path.join(root, "build/s5");
+  const native = process.env.GA2_NATIVE || path.join(root, "build/ga2_boot");
   execFileSync(
     native,
     ["--play-stream", "--eeprom", path.join(root, "ga2-settings.bin.txt")],

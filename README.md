@@ -2,7 +2,7 @@
 
 **Browser prototype:** see [browser play, replay, and GitHub Pages instructions](docs/browser.md). It uses a locally supplied ROM, supports live controls and recorded Stage 5 replay legs, and remains experimental. The historical progress notes below include earlier limitations; see the [playtest report](playtest-reports/coop-scene4.md#stage-5-completion-matrix) for the latest Stage 5 matrix.
 
-This targets the Sega System 32 arcade `ga2` set in `ga2.zip`. It is **not** a port of the Sega Genesis game *Golden Axe II*. The experimental native build can reach Player Select and start Scene 1 with live P1 controls. Stern’s movement is covered by a replay; later gameplay is not verified.
+This targets the Sega System 32 arcade `ga2` set in `ga2.zip`. It is **not** a port of the Sega Genesis game *Golden Axe II*. The experimental native and browser builds support live play; the Stage 5 roster matrix has been verified with practice locks. A continuous four-player run from boot remains unverified.
 
 ## Build and run
 
