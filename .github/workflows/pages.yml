@@ -1,0 +1,66 @@
+name: Browser build and Pages
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'web/**'
+      - 'src/**'
+      - 'tools/**'
+      - 'playtest-checkpoints/**'
+      - 'ga2-settings.bin.txt'
+      - 'ga2.zip'
+      - 'tests/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'Makefile'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '5.0.7'
+          actions-cache-folder: emsdk-cache
+      - name: Build browser and native reference
+        run: |
+          python3 tools/prep_ga2.py ga2.zip --output build/roms
+          python3 tools/build_web.py
+          cp build/web-program.bin build/program.bin
+          c++ -O0 -std=c++20 -Isrc -Ibuild -c build/web-lift.cpp -o build/web-native-lift.o
+          c++ -O2 -std=c++20 -Isrc -Ibuild src/main.cpp build/web-native-lift.o -o build/web-native
+      - name: Test browser runtime and replay
+        env:
+          GA2_NATIVE: ${{ github.workspace }}/build/web-native
+        run: |
+          python3 -m unittest discover -s tests
+          node tools/test_web_rom.cjs
+          node tools/check_web.cjs
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

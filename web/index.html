@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#111518" />
+    <title>GA2 · Play & replay</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <span class="mark">G<span>II</span></span>
+          <div>
+            <strong>GA2</strong><small>THE REVENGE OF DEATH ADDER</small>
+          </div>
+        </div>
+        <span class="pill"><span></span> EXPERIMENTAL RUNTIME</span>
+      </header>
+      <main>
+        <section class="intro">
+          <div>
+            <div class="eyebrow">
+              THE SYSTEM 32 PROJECT <span> / </span> PLAYER
+            </div>
+            <h1>The arcade,<br /><em>recompiled.</em></h1>
+            <p>
+              Play locally in your browser or revisit the native test runs. The
+              ROM stays on your device.
+            </p>
+          </div>
+          <div class="intro-meta">
+            <span>WORLD REV B</span><span>15 ROSTERS</span
+            ><span>NO AUDIO YET</span>
+          </div>
+        </section>
+        <section class="workspace">
+          <div class="screen-column">
+            <div class="screen-top">
+              <span><i></i> GAME DISPLAY</span><span id="frame">FRAME —</span>
+            </div>
+            <div class="screen">
+              <canvas
+                id="screen"
+                width="320"
+                height="224"
+                aria-label="Game screen"
+                tabindex="0"
+              ></canvas>
+              <div id="placeholder" class="placeholder">
+                <div class="placeholder-mark">✳</div>
+                <strong>Ready when you are.</strong
+                ><span>Load your ROM to start playing.</span>
+              </div>
+            </div>
+            <div class="screen-bottom">
+              <div>
+                <span class="dot"></span><span id="mode">AWAITING ROM</span>
+              </div>
+              <span>WEBASSEMBLY · LOCAL</span>
+            </div>
+            <div class="touch" aria-label="Touch controls">
+              <div class="touch-group">
+                <button data-mask="128" aria-label="Left">←</button
+                ><button data-mask="32" aria-label="Up">↑</button
+                ><button data-mask="16" aria-label="Down">↓</button
+                ><button data-mask="64" aria-label="Right">→</button>
+              </div>
+              <div class="touch-group">
+                <button data-mask="1">Attack</button
+                ><button data-mask="2">Jump</button
+                ><button data-mask="4">Magic</button
+                ><button data-mask="256">Start</button
+                ><button data-mask="512">Coin</button>
+              </div>
+            </div>
+            <div class="help">
+              <div>
+                <span class="eyebrow">CONTROLS</span>
+                <h2>Make your move.</h2>
+                <p>
+                  Click the game screen before using your keyboard. Standard
+                  gamepads are supported, one per player.
+                </p>
+              </div>
+              <div class="keys">
+                <div>
+                  <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>
+                  <span>Move</span>
+                </div>
+                <div>
+                  <kbd>Z</kbd> Attack <kbd>X</kbd> Jump <kbd>C</kbd> Magic
+                </div>
+                <div><kbd>Enter</kbd> Start <kbd>5</kbd> Coin</div>
+              </div>
+            </div>
+          </div>
+          <aside>
+            <div class="panel-head">
+              <span class="eyebrow">YOUR SESSION</span
+              ><span class="index">01 / 03</span>
+            </div>
+            <h2>Load your ROM</h2>
+            <p>
+              Choose your own verified <strong>ga2.zip</strong> (World, Rev B).
+              It is checked and processed locally, never uploaded.
+            </p>
+            <label class="file-button" for="rom"
+              ><span>↥</span>
+              <span id="filename">Choose ROM archive</span></label
+            ><input id="rom" type="file" accept=".zip,application/zip" hidden />
+            <p class="micro">
+              Requires a compatible browser with WebAssembly and deflate-raw
+              decompression.
+            </p>
+            <div class="divider"></div>
+            <div class="panel-head">
+              <span class="eyebrow">PLAY OR REPLAY</span
+              ><span class="index">02 / 03</span>
+            </div>
+            <h2>Choose your route</h2>
+            <p>
+              Replays begin at recorded Stage 5 checkpoints, not necessarily at
+              boot.
+            </p>
+            <label class="select-label" for="replay">RECORDED ROSTER</label
+            ><select id="replay" disabled></select
+            ><button id="watch" class="primary" disabled>
+              ▶ &nbsp; Watch replay <span>→</span></button
+            ><button id="boot" class="secondary" disabled>
+              Boot &amp; play from start <span>↗</span>
+            </button>
+            <div class="divider"></div>
+            <div class="panel-head">
+              <span class="eyebrow">IN-GAME</span
+              ><span class="index">03 / 03</span>
+            </div>
+            <div class="row">
+              <button id="pause" class="small" disabled>Pause</button
+              ><button id="take" class="small" disabled>Take control</button>
+            </div>
+            <div class="options">
+              <label
+                >Keyboard player
+                <select id="player">
+                  <option value="0">P1</option>
+                  <option value="1">P2</option>
+                  <option value="2">P3</option>
+                  <option value="3">P4</option>
+                </select></label
+              ><label
+                >Replay speed
+                <select id="speed">
+                  <option value="1">1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                  <option value="8">8×</option>
+                  <option value="16">16×</option>
+                </select></label
+              ><label><input type="checkbox" id="health" /> Health lock</label
+              ><label><input type="checkbox" id="magic" /> Magic lock</label>
+            </div>
+            <p class="micro">
+              Locks apply to live play only. Recorded replays use their original
+              inputs and locks.
+            </p>
+            <div id="status" class="status" role="status" aria-live="polite">
+              <span class="status-icon">i</span
+              ><span id="status-text">Select a ROM archive to begin.</span>
+            </div>
+            <div id="progress" class="progress" hidden>
+              <div>
+                <span>REPLAY PROGRESS</span><span id="progress-text">0%</span>
+              </div>
+              <div class="track"><span id="bar"></span></div>
+            </div>
+          </aside>
+        </section>
+        <section class="notice">
+          <span>✳</span>
+          <div>
+            <strong>About these runs</strong>
+            <p>
+              Recorded inputs use practice locks and may include arcade joins or
+              Continues. The quartet Stage 5 replay is not a verified full-game
+              run. Browser compatibility and performance vary; a known callback
+              stops the runtime after Fin. No ROMs are provided here.
+            </p>
+          </div>
+          <a
+            href="https://github.com/mccarthyah/ga2-recomp/blob/main/playtest-reports/coop-scene4.md"
+            >View the test report ↗</a
+          >
+        </section>
+      </main>
+      <footer>
+        <span>GA2 RECOMP <i>/</i> BROWSER PROTOTYPE</span
+        ><span>MADE FOR THE CURIOUS &nbsp; • &nbsp; SYSTEM 32</span>
+      </footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

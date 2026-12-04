@@ -27,7 +27,7 @@ build/v25_startup.h: tools/lift_v25_startup.py tools/ga2_v25.py tools/ga2_rom.py
 build/reset.o: build/reset.cpp src/machine.h
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LIFT_CXXFLAGS) -std=c++20 -Isrc -Ibuild -c $< -o $@
 
-build/ga2_boot: src/main.cpp src/machine.h src/text_layer.h src/tile_preview.h src/sprite_preview.h build/reset.o build/v25_startup.h
+build/ga2_boot: src/main.cpp src/checkpoint.h src/machine.h src/text_layer.h src/tile_preview.h src/sprite_preview.h build/reset.o build/v25_startup.h
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc -Ibuild src/main.cpp build/reset.o $(LDFLAGS) -o $@
 
 run: all
