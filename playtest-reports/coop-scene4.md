@@ -864,3 +864,9 @@ Stern/Goah and Dora/Trix both reached Fin natively with health and magic practic
 | --- | ---: | --- | --- |
 | Stern/Goah | 466246 | [478087](evidence/scene5-stern-goah-exit.png) | [480247](evidence/scene5-stern-goah-fin.png) |
 | Dora/Trix | 341768 | [357888](evidence/scene5-dora-trix-exit.png) | [361089](evidence/scene5-dora-trix-fin.png) |
+
+### Stage 5: all six pairs verified
+
+Goah/Trix reached the outdoor arena at frame 450544. The [live ship frame 466664](evidence/scene5-goah-trix-exit.png) shows the Goah and Trix HUDs. Aimed attacks on the remaining airborne boss, rather than walking right, advanced the ending to [Fin at frame 473589](evidence/scene5-goah-trix-fin.png); the native Fin save is at 473590. Health and magic practice locks were active; no new Start rejoin was used during Stage 5. **Stage 5: 10/15 rosters, 6/6 pairs verified.**
+
+Dora and Trix solo Stage 5 titles remap each hero to the first input port. Right and combat on port 1 advance the named solo hero, rather than steering an empty port 2 or 4. Neither solo clear is counted yet.
