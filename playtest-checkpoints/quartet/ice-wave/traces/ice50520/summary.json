@@ -1,0 +1,320 @@
+{
+  "frames": 50520,
+  "audit_from": 3201,
+  "frame_numbering": "one-based, post-frame; four consecutive bytes per frame, pads 1 through 4",
+  "work_ram_addresses": [
+    "0x20010c",
+    "0x20024c",
+    "0x20038c",
+    "0x2004cc"
+  ],
+  "input_sha256": "94681ab7ed75413baf45f93c7341baec1d437bd2080e5671875a89f320b820c8",
+  "checkpoint_sha256": "daa8c6870f143051e0832953b37d60d0e68483bed84fff887d5725b865fb93cf",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "trace_sha256": "622cfa8c4f7b6a83b702002e512d2515b6cc04d0fdab48cbd18e51ad9a34b85e",
+  "players": {
+    "1": {
+      "at_audit_start": 24,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          7140,
+          22
+        ],
+        [
+          7536,
+          20
+        ],
+        [
+          7662,
+          18
+        ],
+        [
+          10382,
+          16
+        ],
+        [
+          11042,
+          14
+        ],
+        [
+          11582,
+          12
+        ],
+        [
+          11642,
+          10
+        ],
+        [
+          12722,
+          8
+        ],
+        [
+          12782,
+          6
+        ],
+        [
+          21319,
+          4
+        ],
+        [
+          21349,
+          2
+        ]
+      ]
+    },
+    "2": {
+      "at_audit_start": 24,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          3308,
+          22
+        ],
+        [
+          3500,
+          20
+        ],
+        [
+          4028,
+          18
+        ],
+        [
+          4484,
+          16
+        ],
+        [
+          4556,
+          14
+        ],
+        [
+          11401,
+          12
+        ],
+        [
+          12776,
+          10
+        ],
+        [
+          21396,
+          8
+        ],
+        [
+          21948,
+          6
+        ],
+        [
+          24685,
+          4
+        ],
+        [
+          26461,
+          2
+        ]
+      ]
+    },
+    "3": {
+      "at_audit_start": 24,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          3970,
+          22
+        ],
+        [
+          4042,
+          20
+        ],
+        [
+          4660,
+          18
+        ],
+        [
+          4712,
+          16
+        ],
+        [
+          6754,
+          14
+        ],
+        [
+          7330,
+          12
+        ],
+        [
+          7546,
+          10
+        ],
+        [
+          10332,
+          8
+        ],
+        [
+          10573,
+          6
+        ],
+        [
+          12284,
+          4
+        ],
+        [
+          21768,
+          2
+        ]
+      ]
+    },
+    "4": {
+      "at_audit_start": 24,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          3248,
+          22
+        ],
+        [
+          6937,
+          16
+        ],
+        [
+          11699,
+          14
+        ],
+        [
+          12224,
+          12
+        ],
+        [
+          21768,
+          10
+        ],
+        [
+          23916,
+          8
+        ],
+        [
+          24275,
+          6
+        ],
+        [
+          24563,
+          4
+        ],
+        [
+          25484,
+          2
+        ]
+      ]
+    }
+  },
+  "qualification": "Raw candidate damage bytes and counters, not validated life counts or proof of survival, respawn, landing or hardware equivalence.",
+  "counter_addresses": [
+    "0x20b430",
+    "0x20b530",
+    "0x20b630",
+    "0x20b730"
+  ],
+  "counter_trace_sha256": "bd046361627423ea00fc3474dc9adb6b69fe7f6155782dd9de46cea953fa2a37",
+  "counters": {
+    "1": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ],
+        [
+          1323,
+          0
+        ],
+        [
+          1502,
+          2
+        ]
+      ]
+    },
+    "2": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          1702,
+          2
+        ]
+      ]
+    },
+    "3": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          1862,
+          2
+        ]
+      ]
+    },
+    "4": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2022,
+          2
+        ]
+      ]
+    }
+  }
+}
