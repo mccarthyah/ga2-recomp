@@ -59,6 +59,22 @@ class CaveRouteTests(unittest.TestCase):
         self.assertEqual(data[(36515 - 1) * 4 + 2], 0)
         self.assertEqual(list(data[-4:]), [2, 2, 0, 2])
 
+    def test_alternative_crossing_trace(self):
+        boot = (CAVE / 'boot-to-36520-alt.txt').read_bytes()
+        self.assertEqual(boot, (CAVE / 'boot-to-35520.txt').read_bytes() +
+                         (CAVE / 'followups/35520-crossing-attempt.txt').read_bytes() +
+                         (CAVE / 'followups/35920-alt.txt').read_bytes())
+        self.assertEqual(hashlib.sha256(boot).hexdigest(),
+                         'b2e12b035b7d04bc56afaaa20b5228e44ad9bd7e9ca8bb2253e621cb5a111d46')
+        damage = (CAVE / 'traces/cave36520-alt/player-damage-bytes.bin').read_bytes()
+        counters = (CAVE / 'traces/cave36520-alt/player-counters.bin').read_bytes()
+        self.assertEqual(hashlib.sha256(damage).hexdigest(),
+                         'fa2afb275f15b75921c4f11580b66fdb1e0464e78a00376ebfb21ebec23489dd')
+        self.assertEqual(len(damage), 36520 * 4)
+        self.assertTrue(all(x > 0 for x in damage[3200 * 4:]))
+        self.assertTrue(all(x == 2 for x in counters[3200 * 4:]))
+        self.assertEqual(list(damage[-4:]), [2, 2, 2, 2])
+
     def test_native_bar_observations_and_missing_bar_guard(self):
         expected = {30320: 131, 30520: 122, 30720: 122, 30920: 113,
                     31120: 65, 31320: 39, 31520: 30, 31720: 21, 31920: 8, 32120: 0}
@@ -73,7 +89,7 @@ class CaveRouteTests(unittest.TestCase):
 
     def test_archived_inputs_match_summaries(self):
         folders = list((CAVE / 'matrices').iterdir())
-        self.assertEqual(len(folders), 14)
+        self.assertEqual(len(folders), 17)
         count = 0
         for folder in folders:
             summary = json.loads((folder / 'summary.json').read_text())
@@ -84,7 +100,7 @@ class CaveRouteTests(unittest.TestCase):
                     self.assertEqual(len(data.splitlines()), summary['frames_per_case'])
                     self.assertEqual(hashlib.sha256(data).hexdigest(), row['input_sha256'])
                     count += 1
-        self.assertEqual(count, 960)
+        self.assertEqual(count, 1176)
 
 
 if __name__ == '__main__':
