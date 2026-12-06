@@ -20,12 +20,46 @@ inline unsigned mix(const Machine& m, unsigned reg, unsigned pixel) {
             + (pixel & 15)) & 0x3fff;
 }
 
+// The four tile planes select a union of clipping windows. Windows 2 and 3
+// can take their horizontal bounds from the per-scanline table; their vertical
+// bounds still come from the window registers. Coordinates here are screen
+// coordinates, before any layer-specific flip or scroll.
+inline bool tile_visible(const Machine& m, unsigned layer, unsigned x, unsigned y, unsigned screen_width = 0) {
+    if (!screen_width) screen_width = visible_width(m);
+    const unsigned modes = word(m, 0x1ff02);
+    if (!(modes & (1u << (11 + layer)))) return true;
+    const unsigned control = word(m, 0x1ff00), row = word(m, 0x1ff04);
+    if (control & 0x200) {
+        x = screen_width - 1 - x;
+        y = text_layer::height - 1 - y;
+    }
+    const unsigned mask = (word(m, 0x1ff06) >> (4 * layer)) & 15;
+    bool inside = false;
+    for (unsigned window = 0; window < 4 && !inside; ++window) {
+        if (!(mask & (1u << window))) continue;
+        const unsigned base = 0x1ff60 + 8 * window;
+        if (y < (word(m, base + 2) & 255) || y > (word(m, base + 6) & 255)) continue;
+        unsigned left = word(m, base), right = word(m, base + 4);
+        if (window >= 2 && (row & (1u << (window + 2)))) {
+            const unsigned table = (row >> 10) * 0x800 + (window - 2) * 0x200 + y * 2;
+            left = word(m, table);
+            right = word(m, table + 0x400);
+            if (left == 0xffff || right == 0xffff) continue;
+        }
+        left &= 0x1ff;
+        right &= 0x1ff;
+        inside = x >= left && x <= right;
+    }
+    return (modes & (1u << (6 + layer))) ? !inside : inside;
+}
+
 inline unsigned tile_pixel(const Machine& m, std::span<const std::uint8_t> tiles,
-                           unsigned layer, unsigned x, unsigned y) {
+                           unsigned layer, unsigned x, unsigned y, unsigned screen_width = 0) {
+    if (!screen_width) screen_width = visible_width(m);
     const auto control = word(m, 0x1ff00);
     const bool global_flip = control & 0x200;
     const bool local_flip = control & (1u << layer);
-    if (global_flip != local_flip) x = visible_width(m) - 1 - x;
+    if (global_flip != local_flip) x = screen_width - 1 - x;
     if (global_flip != (local_flip && !(control & 0x100))) y = text_layer::height - 1 - y;
     if (layer < 2) {
         const auto step_x = std::max(0x80u, word(m, 0x1ff50 + 4 * layer) & 0xfff);
@@ -79,7 +113,9 @@ struct PixelLayers {
     bool sprite_shadow = false;
 };
 
-inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> tiles, unsigned x, unsigned y, unsigned sprite = 0xffff) {
+inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> tiles, unsigned x, unsigned y,
+                                unsigned sprite = 0xffff, unsigned screen_width = 0) {
+    if (!screen_width) screen_width = visible_width(m);
     const auto backdrop = word(m, 0x1ff5e);
     const auto line = (word(m, 0x1ff00) & 0x200) ? text_layer::height - 1 - y : y;
     auto color = mix(m, 0x2c, (backdrop & 0x1e00) + ((backdrop & 0x8000) ? ((backdrop + line) & 511) : 0));
@@ -102,7 +138,8 @@ inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> 
         const auto priority = m.mixer_regs[0x20 + 2 * layer] & 15;
         const auto rank = priority * 8 + 6 - layer;
         if (!priority || rank <= layers.back.rank) continue;
-        const auto index = layer ? tile_pixel(m, tiles, layer - 1, x, y) : text_layer::palette_index(m, x, y);
+        if (layer && !tile_visible(m, layer - 1, x, y, screen_width)) continue;
+        const auto index = layer ? tile_pixel(m, tiles, layer - 1, x, y, screen_width) : text_layer::palette_index(m, x, y, screen_width);
         if (index < 0x4000) insert({index, rank, layer});
     }
     if (sprite != 0xffff) {
@@ -206,7 +243,7 @@ inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std
     std::array<char, text_layer::width * 3> row;
     for (unsigned y = 0; y < text_layer::height; ++y) {
         for (unsigned x = 0; x < width; ++x) {
-            const auto color = pixel_color(m, pixel_layers(m, tiles, x, y, sprite_scanout(m, sprite_frame, x, y, width)));
+            const auto color = pixel_color(m, pixel_layers(m, tiles, x, y, sprite_scanout(m, sprite_frame, x, y, width), width));
             for (unsigned channel = 0; channel < 3; ++channel) {
                 const auto component = (color >> (5 * channel)) & 31;
                 row[3 * x + channel] = static_cast<char>((component << 3) | (component >> 2));

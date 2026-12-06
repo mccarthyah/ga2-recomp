@@ -172,6 +172,11 @@ int main() {
     text.palette_ram[0x1a] = 31;
     assert(text_layer::palette_index(text, 0, 0) == 0x1a);
     assert(text_layer::palette_index(text, 1, 0) == 0x4000);
+    text.write16(0x31ff00, 0x200);
+    assert(text_layer::palette_index(text, 319, 223, 320) == 0x1a);
+    assert(text_layer::palette_index(text, 415, 223) == 0x1a);
+    assert(text_layer::palette_index(text, 318, 223, 320) == 0x4000);
+    text.write16(0x31ff00, 0);
     std::ostringstream ppm;
     assert(text_layer::write_ppm(text, ppm) == 1);
     const std::string header = "P6\n416 224\n255\n";
@@ -189,6 +194,77 @@ int main() {
     assert(tile_preview::pixel(text, tiles, 2, 0) == 0);
     text.mixer_regs[0x20] = 1;
     assert(tile_preview::pixel(text, tiles, 0, 0) == 0x1a);
+
+    // Tile clipping uses unions of inclusive windows, with clip-in/out modes.
+    Machine clip(rom);
+    clip.write16(0x31ff60, 10); clip.write16(0x31ff62, 20);
+    clip.write16(0x31ff64, 30); clip.write16(0x31ff66, 40);
+    clip.write16(0x31ff68, 25); clip.write16(0x31ff6a, 25);
+    clip.write16(0x31ff6c, 50); clip.write16(0x31ff6e, 45);
+    clip.write16(0x31ff06, 0x3333); // windows 0 and 1 on each tile layer
+    assert(tile_preview::tile_visible(clip, 0, 1, 1)); // disabled clipping
+    for (unsigned layer = 0; layer < 4; ++layer) {
+        clip.write16(0x31ff02, 1u << (11 + layer));
+        assert(tile_preview::tile_visible(clip, layer, 10, 20));
+        assert(tile_preview::tile_visible(clip, layer, 30, 40));
+        assert(tile_preview::tile_visible(clip, layer, 50, 45));
+        assert(!tile_preview::tile_visible(clip, layer, 9, 20));
+        assert(!tile_preview::tile_visible(clip, layer, 51, 45));
+        assert(!tile_preview::tile_visible(clip, layer, 20, 19));
+        clip.write16(0x31ff02, (1u << (11 + layer)) | (1u << (6 + layer)));
+        assert(!tile_preview::tile_visible(clip, layer, 25, 25));
+        assert(tile_preview::tile_visible(clip, layer, 9, 20));
+    }
+    clip.write16(0x31ff02, 0x800); // NBG0 clip inside
+    clip.write16(0x31ff06, 0);
+    assert(!tile_preview::tile_visible(clip, 0, 10, 20));
+    clip.write16(0x31ff02, 0x840);
+    assert(tile_preview::tile_visible(clip, 0, 10, 20));
+    clip.write16(0x31ff02, 0x800);
+    clip.write16(0x31ff06, 1);
+    clip.write16(0x31ff00, 0x200); // global flip, 320 pixels
+    assert(tile_preview::tile_visible(clip, 0, 309, 203));
+    assert(!tile_preview::tile_visible(clip, 0, 308, 204));
+    clip.write16(0x31ff00, 0x8200); // same flip, 416 pixels
+    assert(tile_preview::tile_visible(clip, 0, 405, 203));
+    assert(!tile_preview::tile_visible(clip, 0, 404, 204));
+    clip.write16(0x31ff00, 0);
+    // Per-line windows 2/3 override only horizontal bounds, with FFFF blank.
+    clip.write16(0x31ff70, 1); clip.write16(0x31ff72, 20);
+    clip.write16(0x31ff74, 2); clip.write16(0x31ff76, 40);
+    clip.write16(0x31ff78, 1); clip.write16(0x31ff7a, 20);
+    clip.write16(0x31ff7c, 2); clip.write16(0x31ff7e, 40);
+    clip.write16(0x31ff04, 0x4030); // table at 0x8000, both line windows
+    clip.write16(0x308000 + 2 * 25, 100); clip.write16(0x308400 + 2 * 25, 110);
+    clip.write16(0x308200 + 2 * 25, 200); clip.write16(0x308600 + 2 * 25, 210);
+    clip.write16(0x31ff06, 0x000c);
+    assert(tile_preview::tile_visible(clip, 0, 100, 25));
+    assert(tile_preview::tile_visible(clip, 0, 110, 25));
+    assert(tile_preview::tile_visible(clip, 0, 200, 25));
+    assert(!tile_preview::tile_visible(clip, 0, 199, 25));
+    assert(!tile_preview::tile_visible(clip, 0, 100, 19));
+    clip.write16(0x308000 + 2 * 25, 0xffff);
+    assert(!tile_preview::tile_visible(clip, 0, 100, 25));
+    assert(tile_preview::tile_visible(clip, 0, 200, 25));
+    clip.write16(0x308600 + 2 * 25, 0xffff);
+    assert(!tile_preview::tile_visible(clip, 0, 200, 25));
+    clip.write16(0x308600 + 2 * 25, 199); // reversed range
+    assert(!tile_preview::tile_visible(clip, 0, 200, 25));
+    clip.write16(0x308600 + 2 * 25, 210);
+    clip.write16(0x31ff00, 0x200);
+    assert(tile_preview::tile_visible(clip, 0, 119, 198));
+    assert(!tile_preview::tile_visible(clip, 0, 120, 198));
+    Machine clipped_layer(rom);
+    clipped_layer.write16(0x31ff40, 2);
+    clipped_layer.write16(0x31ff50, 0x200);
+    clipped_layer.write16(0x300800, 1);
+    clipped_layer.mixer_regs[0x22] = 2;
+    clipped_layer.write16(0x31ff02, 0x800);
+    clipped_layer.write16(0x31ff06, 1);
+    clipped_layer.write16(0x31ff64, 1);
+    assert(tile_preview::pixel_layers(clipped_layer, tiles, 2, 0).front.layer == 7);
+    clipped_layer.write16(0x31ff64, 2);
+    assert(tile_preview::pixel_layers(clipped_layer, tiles, 2, 0).front.layer == 1);
 
     // Control bits independently suppress NBG2 and NBG3.
     Machine bitmap_mode(rom);
