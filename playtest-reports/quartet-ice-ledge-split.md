@@ -1,5 +1,7 @@
 # Split-pad icy ledge investigation
 
+**Follow-up:** [Staggered crossing](quartet-ice-crossing.md) shows that the >400 shadow-Y screen can flag transient values during a native jump that visually reaches the far platform. Do not treat that screen by itself as a fall or landing oracle.
+
 ## Important correction to the earlier endpoint filter
 
 The previous [frame-52020 ledge report](quartet-ice-ledge.md) correctly qualified the candidate bytes as unvalidated, but the new position probe makes the limitation concrete. In a neutral probe from that state, player-associated shadow Y readings at frame 52021 were **1354, 1359, 84, 1374**, even though candidate damage/counter bytes at 52020 were all 2. At 51721, immediately before the differing approach, the corresponding readings were **91, 92, 90, 93**. These are native object-stream values, not validated life/fall/landing oracles; the high readings are concerning position outliers, not a proven death. Slot presence and the bytes alone cannot establish that the quartet remained safely on the platforms. Exact neutral probes are retained in `quartet-ice-ledge-split-*-observation.txt`.
