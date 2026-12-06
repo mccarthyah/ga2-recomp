@@ -54,11 +54,18 @@ def control_at(case, offset):
     raise ValueError('unknown case')
 
 
-def timelines(case, frames, reference_start_shift=0):
-    if frames < 3 or not -1000 <= reference_start_shift <= 0:
-        raise ValueError('need at least three frames and a start shift from -1000 to 0')
+def timelines(case, frames, reference_start_shift=0, native_select_delay=0):
+    if frames < 3 or not -1000 <= reference_start_shift <= 0 or not 0 <= native_select_delay <= 240:
+        raise ValueError('need at least three frames, a start shift from -1000 to 0, and a selection delay from 0 to 240')
     base = make_inputs(CONTROL.read_text(encoding='ascii').splitlines())
-    native = list(base['native-control'][:NATIVE_BASE]) + [(0, 0, 0, 0)] * (frames - 1)
+    original = base['native-control']
+    if any(original[f - 1] != (256, 0, 0, 0) for f in range(100, 110)):
+        raise ValueError('unexpected native selection input')
+    # Wait at character selection before the original confirmation. This shifts
+    # later native inputs and the sampled baseline without directly editing RAM.
+    native_base = NATIVE_BASE + native_select_delay
+    native = (list(original[:99]) + [(0, 0, 0, 0)] * native_select_delay
+              + list(original[99:NATIVE_BASE]) + [(0, 0, 0, 0)] * (frames - 1))
     mame = list(base['mame-control'][:MAME_BASE]) + ['0,0,0,0'] * (frames - 1)
     if reference_start_shift:
         for first, word in ((1801, 512), (1901, 256)):
@@ -73,12 +80,12 @@ def timelines(case, frames, reference_start_shift=0):
                 mame[frame - 1] = f'{word},0,0,0'
     for offset in range(2, frames):
         word = control_at(case, offset)
-        native[NATIVE_BASE + offset - 1] = (word, 0, 0, 0)
+        native[native_base + offset - 1] = (word, 0, 0, 0)
         mame[MAME_BASE + offset - 2] = f'{word},0,0,0'
     return native, mame
 
 
-def analyze(native, mame, frames):
+def analyze(native, mame, frames, native_base=NATIVE_BASE):
     if len(native) != frames * RAM_SIZE or len(mame) != frames * RAM_SIZE:
         raise ValueError('incomplete RAM trace')
     first = None
@@ -90,7 +97,7 @@ def analyze(native, mame, frames):
         if differences:
             mismatch_frames.append(offset)
             if first is None:
-                first = {'offset': offset, 'native_frame': NATIVE_BASE + offset,
+                first = {'offset': offset, 'native_frame': native_base + offset,
                          'mame_frame': MAME_BASE + offset,
                          'p1_differences': [{'address': f'0x{0x200000+i:06x}', 'native': a[i], 'mame': b[i]} for i in differences],
                          'work_ram_differing_bytes': sum(x != y for x, y in zip(a, b))}
@@ -124,12 +131,14 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--frames', type=int, default=401)
     p.add_argument('--reference-start-shift', type=int, default=0, help='shift reference Coin and Start earlier (negative frames)')
+    p.add_argument('--native-select-delay', type=int, default=0,
+                   help='wait this many additional frames before native character selection (0–240)')
     p.add_argument('--cases', nargs='+', choices=CASES, default=DEFAULT_CASES)
     args = p.parse_args()
     try:
         clean, exp = args.source.resolve(), args.experimental_source.resolve()
-        if clean == exp or args.frames < 3 or args.frames > 6001:
-            raise ValueError('use separate cores and 3–6001 sampled frames')
+        if clean == exp or args.frames < 3 or args.frames > 6001 or not 0 <= args.native_select_delay <= 240:
+            raise ValueError('use separate cores, 3–6001 sampled frames and a 0–240 frame selection delay')
         validate_reference_archive(args.rom, driver_entries(clean))
         validate_experiment(exp)
         if args.rom.name != 'ga2j.zip' or len(args.seed.read_bytes()) != 128 or checked_inputs(CONTROL) != 4060:
@@ -141,11 +150,11 @@ def main():
         result = {'source_commit': PIN, 'patch_sha256': sha256(PATCH), 'core_sha256': core_sha,
                   'host_sha256': sha256(ROOT / 'tools/mame_reference_host.c'), 'native_exe_sha256': sha256(args.exe),
                   'rom_sha256': sha256(args.rom), 'seed_sha256': sha256(args.seed),
-                  'native_base': NATIVE_BASE, 'mame_base': MAME_BASE, 'sample_frames': args.frames,
-                  'reference_coin_start_shift': args.reference_start_shift,
+                  'native_base': NATIVE_BASE + args.native_select_delay, 'mame_base': MAME_BASE, 'sample_frames': args.frames,
+                  'reference_coin_start_shift': args.reference_start_shift, 'native_select_delay': args.native_select_delay,
                   'qualification': 'Selected object slots only; different boot and coin timelines, experimental one-frame phase shift, old reference core. No full-state/hardware equivalence.', 'cases': {}}
         for case in args.cases:
-            native, mame = timelines(case, args.frames, args.reference_start_shift)
+            native, mame = timelines(case, args.frames, args.reference_start_shift, args.native_select_delay)
             dest = root / case
             (dest / 'mame2003-plus/nvram').mkdir(parents=True)
             shutil.copyfile(args.seed, dest / 'mame2003-plus/nvram/ga2j.nv')
@@ -154,7 +163,8 @@ def main():
             mi.write_text('\n'.join(mame) + '\n', encoding='ascii')
             checked_inputs(mi)
             env = {k: v for k, v in os.environ.items() if not k.startswith('GA2_')}
-            env.update(GA2_RAM_DUMP=f'{NATIVE_BASE-1}:{NATIVE_BASE+args.frames-2}', GA2_RAM_DUMP_PATH=str(dest / 'native-ram.bin'))
+            native_base = NATIVE_BASE + args.native_select_delay
+            env.update(GA2_RAM_DUMP=f'{native_base-1}:{native_base+args.frames-2}', GA2_RAM_DUMP_PATH=str(dest / 'native-ram.bin'))
             guest = Guest(args.seed.resolve(), args.exe.resolve(), environment=env)
             try:
                 for row in native:
@@ -166,7 +176,7 @@ def main():
             with (dest / 'host.log').open('w', encoding='utf-8') as log:
                 subprocess.run([str(host), str(args.rom.resolve()), str(dest), str(mi), str(len(mame)), '10000'], cwd=ROOT, env=env, stdout=log, stderr=log, check=True)
             nr, mr = (dest / 'native-ram.bin').read_bytes(), (dest / 'mame-ram.bin').read_bytes()
-            analysis = analyze(nr, mr, args.frames)
+            analysis = analyze(nr, mr, args.frames, native_base)
             for name, data in (('native', nr), ('mame', mr)):
                 samples = b''.join(data[i * RAM_SIZE + P1.start:i * RAM_SIZE + P1.stop] for i in range(args.frames))
                 (dest / f'{name}.p1').write_bytes(samples)

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Investigate one opening HUD phase with a two-byte diagnostic intervention.
+"""Compare opening HUD phase with a diagnostic edit or natural input alignment.
 
 This is not a hardware validation, a cross-emulator save-state conversion, or a
-runtime timing fix. It uses a specific archived native checkpoint and reference
-RAM sample, and fresh-boot clean MAME input. No source checkpoints are changed.
+runtime timing fix. The default uses an archived checkpoint and two-byte edit;
+--natural starts from native boot and waits longer before character selection.
+Both use fresh-boot clean MAME input. No source checkpoints are changed.
 """
 import argparse
 import hashlib
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import zipfile
 
+from mame_opening_differential import timelines
 from mame_reference import ROOT, PIN, checked_inputs, driver_entries, sha256, validate_reference_archive
 from mame_video_state_probe import compile_host, host_run
 from play_ga2 import Guest, default_exe
@@ -65,16 +67,17 @@ def compare_frames(native, reference):
     return {'mismatched_pixels': len(mismatches), 'outside_hud': outside_hud, 'bounds': bounds, 'channel_error': error}
 
 
-def capture_native(exe, seed, state, rows, dest):
+def capture_native(exe, seed, state, rows, dest, base_frame=1519):
     dest.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith('GA2_')}
-    env.update(GA2_LOAD_STATE=str(state), GA2_RAM_DUMP='1519:1918', GA2_RAM_DUMP_PATH=str(dest / 'ram.bin'))
+    env.update(GA2_LOAD_STATE=str(state), GA2_RAM_DUMP=f'{base_frame}:{base_frame + 399}',
+               GA2_RAM_DUMP_PATH=str(dest / 'ram.bin'))
     guest = Guest(seed, exe, environment=env)
     try:
         for i, row in enumerate(rows):
-            frame = 1520 + i
+            frame = base_frame + 1 + i
             pads = list(map(int, row.split(',')))
-            capture = frame % 10 == 9
+            capture = (frame - base_frame) % 10 == 0
             pads[0] = pads[0] & ~1024 if capture else pads[0] | 1024
             result = guest.step(pads)
             if capture:
@@ -99,6 +102,23 @@ def capture_native(exe, seed, state, rows, dest):
     return results
 
 
+def capture_natural_checkpoint(exe, seed, output, delay=29):
+    """Boot normally; delay selection rather than modifying guest RAM."""
+    native, _ = timelines('jump', 401, -576, delay)
+    base = 1519 + delay
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GA2_')}
+    env.update(GA2_SAVE_STATE=str(output), GA2_SAVE_AFTER=str(base))
+    guest = Guest(seed, exe, environment=env)
+    try:
+        for row in native[:base]:
+            guest.step((row[0] | 1024, 0, 0, 0))
+    finally:
+        guest.close()
+    if not output.is_file():
+        raise ValueError('native boot did not produce the expected checkpoint')
+    return base
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source', required=True, type=Path, help='clean pinned and built MAME checkout')
@@ -108,22 +128,37 @@ def main():
     p.add_argument('--output', required=True, type=Path, help='new output directory')
     p.add_argument('--bytes', choices=('both', 'countdown', 'index'), default='both',
                    help='which recorded HUD animation bytes to substitute (diagnostic only)')
+    p.add_argument('--natural', action='store_true',
+                   help='boot without RAM edits and wait 29 more frames at character selection')
     args = p.parse_args()
     try:
         source, rom, seed, exe = (x.resolve() for x in (args.source, args.rom, args.seed, args.exe))
         validate_reference_archive(rom, driver_entries(source))
         if rom.name != 'ga2j.zip' or len(seed.read_bytes()) != 128:
             raise ValueError('requires ga2j.zip and a 128-byte seed')
+        if args.natural and args.bytes != 'both':
+            raise ValueError('--bytes is for the checkpoint-edit experiment, not --natural')
         offsets = {'both': HUD_OFFSETS, 'countdown': (HUD_OFFSETS[0],), 'index': (HUD_OFFSETS[1],)}[args.bytes]
-        modified = modified_checkpoint(STATE.read_bytes(), (CASE / 'mame.baseline.ram').read_bytes(), offsets)
+        if args.natural:
+            if sha256(STATE) != STATE_HASH or sha256(CASE / 'mame.baseline.ram') != REFERENCE_HASH:
+                raise ValueError('unexpected checkpoint or reference RAM hash')
+            modified = None
+        else:
+            modified = modified_checkpoint(STATE.read_bytes(), (CASE / 'mame.baseline.ram').read_bytes(), offsets)
         native_rows = (CASE / 'native-input.txt').read_text(encoding='ascii').splitlines()[1519:]
         ref_rows = (CASE / 'mame-input.txt').read_text(encoding='ascii').splitlines()
         if len(native_rows) != 400 or len(ref_rows) != 4419 or ref_rows[-1] != '0,0,0,0':
             raise ValueError('unexpected archived input length or final reference input')
         args.output.mkdir(parents=True, exist_ok=False)
         out = args.output.resolve()
-        state = out / 'intervention.state'
-        state.write_bytes(modified)
+        state = out / ('natural.state' if args.natural else 'intervention.state')
+        if args.natural:
+            comparison_base = capture_natural_checkpoint(exe, seed, state)
+            comparison_label = 'natural'
+        else:
+            state.write_bytes(modified)
+            comparison_base = 1519
+            comparison_label = 'intervention'
         inputs = out / 'mame-input-extended.txt'
         inputs.write_text('\n'.join(ref_rows + ['0,0,0,0']) + '\n', encoding='ascii')
         checked_inputs(inputs)
@@ -131,25 +166,33 @@ def main():
         core_hash = compile_host(source, host)
         refdir = host_run(host, rom, seed, out, 'mame', inputs, 4420, 4030, 10)
         originals = capture_native(exe, seed, STATE.resolve(), native_rows, out / 'native-original')
-        interventions = capture_native(exe, seed, state, native_rows, out / 'native-intervention')
+        comparison = capture_native(exe, seed, state, native_rows, out / f'native-{comparison_label}', comparison_base)
         results = []
-        for frame in range(1529, 1920, 10):
-            ref = (refdir / f'frame-{frame + 2501:06}.ppm').read_bytes()
-            pair = {'native_frame': frame, 'mame_frame': frame + 2501}
-            for label in ('original', 'intervention'):
+        for offset in range(10, 401, 10):
+            ref_frame = 4019 + offset + 1  # locally observed video phase
+            ref = (refdir / f'frame-{ref_frame:06}.ppm').read_bytes()
+            pair = {'native_frame': 1519 + offset, 'mame_frame': ref_frame}
+            if args.natural:
+                pair['natural_native_frame'] = comparison_base + offset
+            for label, frame in (('original', 1519 + offset), (comparison_label, comparison_base + offset)):
                 data = (out / f'native-{label}' / f'frame-{frame:06}.ppm').read_bytes()
                 pair[label] = compare_frames(data, ref)
             results.append(pair)
-        summary = {'qualification': 'Finite opening replay; state intervention is diagnostic only, no full-state or hardware equivalence.',
+        summary = {'qualification': 'Finite opening replay; no full-state or hardware equivalence. Checkpoint edits, when used, are diagnostic only.',
                    'reference_commit': PIN, 'core_sha256': core_hash, 'rom_sha256': sha256(rom), 'seed_sha256': sha256(seed),
                    'native_exe_sha256': sha256(exe), 'checkpoint_sha256': sha256(STATE),
                    'reference_baseline_ram_sha256': sha256(CASE / 'mame.baseline.ram'),
                    'native_input_sha256': sha256(CASE / 'native-input.txt'), 'reference_input_sha256': sha256(inputs),
-                   'intervention_checkpoint_sha256': sha256(state), 'intervention_addresses': [f'0x{0x200000 + i:06x}' for i in offsets],
-                   'object_mismatch_offsets': {'original': originals, 'intervention': interventions}, 'frames': results}
+                   'object_mismatch_offsets': {'original': originals, comparison_label: comparison}, 'frames': results}
+        if args.natural:
+            summary.update(natural_checkpoint_sha256=sha256(state), native_select_delay=29,
+                           natural_native_base=comparison_base, state_was_edited=False)
+        else:
+            summary.update(intervention_checkpoint_sha256=sha256(state),
+                           intervention_addresses=[f'0x{0x200000 + i:06x}' for i in offsets])
         (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
         print(f"{len(results)} frame pairs; original mismatched pixels: {sum(x['original']['mismatched_pixels'] for x in results)}; "
-              f"intervened: {sum(x['intervention']['mismatched_pixels'] for x in results)}")
+              f"{comparison_label}: {sum(x[comparison_label]['mismatched_pixels'] for x in results)}")
         return 0
     except (ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
         print(f'mame_hud_phase_probe: {exc}', file=sys.stderr)

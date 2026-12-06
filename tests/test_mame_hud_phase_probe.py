@@ -41,6 +41,44 @@ class HudPhaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare_frames(native[:-1], native)
 
+    def test_natural_alignment_without_checkpoint_edits(self):
+        folder = ROOT / 'playtest-checkpoints/reference/mame2003-plus/opening-differential/natural-alignment'
+        manifest = json.loads((folder / 'manifest.json').read_text())
+        summary = json.loads((folder / 'video-summary.json').read_text())
+        for name, digest in manifest['artifact_sha256'].items():
+            self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(), digest)
+        for name, digest in manifest['patch_sha256'].items():
+            self.assertEqual(hashlib.sha256((ROOT / 'tools/reference-patches' / name).read_bytes()).hexdigest(), digest)
+        self.assertFalse(summary['state_was_edited'])
+        self.assertEqual((summary['native_select_delay'], summary['natural_native_base']), (29, 1548))
+        self.assertEqual(summary['natural_checkpoint_sha256'], manifest['artifact_sha256']['native-baseline-1548.state'])
+        previous_manifest = json.loads((ROOT / 'playtest-checkpoints/reference/mame2003-plus/hud-phase/manifest.json').read_text())
+        self.assertEqual(manifest['controls']['reference_traced_ram_sha256'], previous_manifest['trace_controls']['work_tracer_all_ram_sha256'])
+        reference_zip = ROOT / 'playtest-checkpoints/reference/mame2003-plus/hud-phase/frames.zip'
+        with zipfile.ZipFile(folder / 'native-video.zip') as native, zipfile.ZipFile(reference_zip) as reference:
+            self.assertEqual(len(native.namelist()), 40)
+            self.assertEqual(len(summary['frames']), 40)
+            for row in summary['frames']:
+                self.assertEqual(row['natural_native_frame'], row['native_frame'] + 29)
+                a = native.read(f"frame-{row['natural_native_frame']:06}.ppm")
+                b = reference.read(f"mame/frame-{row['mame_frame']:06}.ppm")
+                self.assertEqual(compare_frames(a, b), row['natural'])
+                self.assertEqual(row['natural']['mismatched_pixels'], 0)
+        for name in ('p1', 'slot8', 'slot9'):
+            self.assertEqual(summary['object_mismatch_offsets']['natural'][name], [])
+        native_trace = gzip.decompress((folder / 'native-boot-trace.txt.gz').read_bytes()).decode('ascii')
+        delayed_trace = gzip.decompress((folder / 'native-delayed-boot-trace.txt.gz').read_bytes()).decode('ascii')
+        mame_trace = gzip.decompress((folder / 'mame-boot-trace.txt.gz').read_bytes()).decode('ascii')
+        self.assertIn('HUDA pc=101f5f ac=319 addr=204a98 before=00 after=01', native_trace)
+        self.assertIn('HUDA pc=101f5f ac=1320 addr=204a98 before=0000 data=0001 mask=ff00', mame_trace)
+        def count_updates(trace, start, end):
+            import re
+            matches = re.findall(r'^HUDA pc=133ead ac=(\d+) addr=204a98 ', trace, re.MULTILINE)
+            return sum(start <= int(ac) <= end for ac in matches)
+        self.assertEqual(count_updates(native_trace, 319, 1839), 957)
+        self.assertEqual(count_updates(delayed_trace, 319, 1868), 986)
+        self.assertEqual(count_updates(mame_trace, 1320, 4010), 2126)
+
     def test_archived_frames_traces_and_samples(self):
         folder = ROOT / 'playtest-checkpoints/reference/mame2003-plus/hud-phase'
         summary = json.loads((folder / 'summary.json').read_text())

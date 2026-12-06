@@ -1,5 +1,7 @@
 # Opening HUD mismatch: animation state, not an established renderer defect
 
+**Follow-up:** [Natural input alignment](mame-natural-hud-alignment.md) removes the HUD mismatch without editing checkpoint state; it is a comparison fix, not a proven runtime timing fix.
+
 ## Result
 
 The remaining Insert Coins mismatch from the [opening shadow investigation](mame-opening-shadow-command.md) is explained locally by two guest work-RAM bytes that **already differed at the aligned baseline**. No production timing or renderer change is justified by this experiment. The two machines were separately booted, their Coin/Start timelines differ, and their other CPU, RAM and device states are not fully equal. This work does not locate the first boot-time cause of the HUD phase difference, prove the native CPU timing is correct, or validate against hardware.

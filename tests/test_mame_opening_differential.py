@@ -26,6 +26,17 @@ class OpeningDifferentialTests(unittest.TestCase):
             timelines('jump', 2)
         with self.assertRaises(ValueError):
             timelines('jump', 100, -1001)
+        ordinary, reference = timelines('jump', 100, -576)
+        delayed, same_reference = timelines('jump', 100, -576, 29)
+        self.assertEqual(same_reference, reference)
+        self.assertEqual(delayed[:99], ordinary[:99])
+        self.assertEqual(delayed[99:128], [(0, 0, 0, 0)] * 29)
+        self.assertEqual(delayed[128:], ordinary[99:])
+        self.assertEqual([i + 1 for i, row in enumerate(delayed) if row[0] & 256], list(range(129, 139)))
+        self.assertEqual([i + 1 for i, row in enumerate(delayed) if row[0] & 2], list(range(1550, 1557)))
+        for delay in (-1, 241):
+            with self.assertRaises(ValueError):
+                timelines('jump', 100, -576, delay)
 
     def test_first_mismatch_and_scope(self):
         baseline = bytes(RAM_SIZE * 4)
@@ -38,6 +49,7 @@ class OpeningDifferentialTests(unittest.TestCase):
         self.assertEqual(result['first_slot_mismatch_offsets'], {'8': 1, '9': None})
         self.assertEqual(result['p1_mismatch_offsets'], [2])
         self.assertEqual(result['first_p1_difference']['native_frame'], 1521)
+        self.assertEqual(analyze(baseline, other, 4, 1548)['first_p1_difference']['native_frame'], 1550)
         self.assertEqual(result['first_p1_difference']['mame_frame'], 4021)
         self.assertEqual(result['first_p1_difference']['p1_differences'],
                          [{'address': '0x2000a0', 'native': 0, 'mame': 9}])
@@ -90,6 +102,35 @@ class OpeningDifferentialTests(unittest.TestCase):
                 else:
                     self.assertEqual(result['baseline_work_ram_differing_bytes'], 128)
                     self.assertEqual((slots['8'], slots['0']), (88, 108))
+
+    def test_naturally_aligned_comparison_evidence(self):
+        base = ROOT / 'playtest-checkpoints/reference/mame2003-plus/opening-differential'
+        folder = base / 'natural-alignment'
+        meta = json.loads((folder / 'summary.json').read_text())
+        self.assertEqual((meta['native_base'], meta['mame_base'], meta['native_select_delay'],
+                          meta['reference_coin_start_shift'], meta['sample_frames']), (1548, 4019, 29, -576, 401))
+        for case in ('neutral', 'right', 'up', 'jump', 'attack'):
+            entry = meta['cases'][case]
+            local, reference = folder / case, base / 'aligned-controls' / case
+            self.assertEqual(entry['baseline_work_ram_differing_bytes'], 86)
+            self.assertEqual(entry['first_object_region_slot_mismatches'], {})
+            self.assertEqual(entry['p1_mismatch_offsets'], [])
+            native, mame = timelines(case, 401, -576, 29)
+            expected_input = ''.join(f'{row[0] | 1024},0,0,0\n' for row in native).encode('ascii')
+            self.assertEqual((local / 'native-input.txt').read_bytes(), expected_input)
+            self.assertEqual(hashlib.sha256(expected_input).hexdigest(), entry['native_input_sha256'])
+            self.assertEqual(hashlib.sha256((reference / 'mame-input.txt').read_bytes()).hexdigest(), entry['mame_input_sha256'])
+            baseline = (local / 'native.baseline.ram').read_bytes()
+            other = (reference / 'mame.baseline.ram').read_bytes()
+            self.assertEqual(hashlib.sha256(baseline).hexdigest(), entry['sample_sha256']['native.baseline.ram'])
+            self.assertEqual(sum(a != b for a, b in zip(baseline, other)), 86)
+            self.assertEqual(baseline[0x4a98], other[0x4a98])
+            self.assertEqual(baseline[0x4a9c], other[0x4a9c])
+            for part in ('p1', 'slot8', 'slot9', 'objects.gz'):
+                digest = hashlib.sha256((reference / f'mame.{part}').read_bytes()).hexdigest()
+                self.assertEqual(entry['sample_sha256'][f'native.{part}'], digest)
+                self.assertEqual(entry['sample_sha256'][f'mame.{part}'], digest)
+            self.assertEqual(len(mame), 4419)
 
     def test_diagnostic_intervention_and_clean_reference_evidence(self):
         root = ROOT / 'playtest-checkpoints/reference/mame2003-plus/opening-differential'
