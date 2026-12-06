@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <span>
 
-// Partial compositor: backdrop, text, four tile planes and live sprites.
+// Partial compositor: backdrop, text, four tile planes, bitmap and live sprites.
 namespace tile_preview {
 inline unsigned word(const Machine& m, unsigned offset) {
     return unsigned(m.video_ram[offset]) | (unsigned(m.video_ram[offset + 1]) << 8);
@@ -20,10 +20,10 @@ inline unsigned mix(const Machine& m, unsigned reg, unsigned pixel) {
             + (pixel & 15)) & 0x3fff;
 }
 
-// The four tile planes select a union of clipping windows. Windows 2 and 3
-// can take their horizontal bounds from the per-scanline table; their vertical
-// bounds still come from the window registers. Coordinates here are screen
-// coordinates, before any layer-specific flip or scroll.
+// The four tile planes select a union of clipping windows; the bitmap uses
+// window 4. Windows 2 and 3 can take their horizontal bounds from the per-line
+// table while vertical bounds still come from the window registers. Coordinates
+// here are screen coordinates, before any layer-specific flip or scroll.
 inline bool tile_visible(const Machine& m, unsigned layer, unsigned x, unsigned y, unsigned screen_width = 0) {
     if (!screen_width) screen_width = visible_width(m);
     const unsigned modes = word(m, 0x1ff02);
@@ -33,14 +33,14 @@ inline bool tile_visible(const Machine& m, unsigned layer, unsigned x, unsigned 
         x = screen_width - 1 - x;
         y = text_layer::height - 1 - y;
     }
-    const unsigned mask = (word(m, 0x1ff06) >> (4 * layer)) & 15;
+    const unsigned mask = layer == 4 ? 16 : (word(m, 0x1ff06) >> (4 * layer)) & 15;
     bool inside = false;
-    for (unsigned window = 0; window < 4 && !inside; ++window) {
+    for (unsigned window = 0; window < 5 && !inside; ++window) {
         if (!(mask & (1u << window))) continue;
         const unsigned base = 0x1ff60 + 8 * window;
         if (y < (word(m, base + 2) & 255) || y > (word(m, base + 6) & 255)) continue;
         unsigned left = word(m, base), right = word(m, base + 4);
-        if (window >= 2 && (row & (1u << (window + 2)))) {
+        if (window >= 2 && window <= 3 && (row & (1u << (window + 2)))) {
             const unsigned table = (row >> 10) * 0x800 + (window - 2) * 0x200 + y * 2;
             left = word(m, table);
             right = word(m, table + 0x400);
@@ -102,6 +102,19 @@ inline unsigned tile_pixel(const Machine& m, std::span<const std::uint8_t> tiles
     return pen ? mix(m, 0x22 + 2 * layer, (((entry >> 4) & 0x1ff) << 4) | pen) : 0x4000;
 }
 
+// Bitmap pixels are little-endian packed nibbles or bytes in the lower 128 KiB
+// of video RAM. The reference wraps at 512x512 in 4bpp, 512x256 in 8bpp.
+inline unsigned bitmap_pixel(const Machine& m, unsigned x, unsigned y) {
+    const bool bpp8 = word(m, 0x1ff00) & 0x800;
+    x = (x + word(m, 0x1ff88)) & 511;
+    y = (y + word(m, 0x1ff8a)) & (bpp8 ? 255 : 511);
+    const unsigned pen = bpp8 ? m.video_ram[y * 512 + x]
+                              : (word(m, y * 256 + (x / 4) * 2) >> (4 * (x & 3))) & 15;
+    if (!pen) return 0x4000;
+    const unsigned base = (word(m, 0x1ff8c) << 4) & (bpp8 ? 0x1ff00 : 0x1fff0);
+    return mix(m, 0x2a, base | pen);
+}
+
 struct Sample { unsigned index, rank, layer; };
 struct PixelLayers {
     Sample front, back;
@@ -130,16 +143,18 @@ inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> 
     };
     const auto disables = word(m, 0x1ff02), layer_disables = word(m, 0x1ff8e);
     const auto control = word(m, 0x1ff00);
-    for (unsigned layer = 0; layer < 5; ++layer) {
-        const auto disable_bit = layer ? layer - 1 : 4;
+    for (unsigned layer = 0; layer < 6; ++layer) {
+        const auto disable_bit = layer == 0 ? 4 : layer == 5 ? 5 : layer - 1;
         // The reference also suppresses NBG2/3 for these control bits.
         if ((disables & (1u << disable_bit)) || (layer_disables & (1u << layer)) ||
-            (layer >= 3 && (control & (1u << (layer + 9))))) continue;
+            (layer >= 3 && layer <= 4 && (control & (1u << (layer + 9))))) continue;
         const auto priority = m.mixer_regs[0x20 + 2 * layer] & 15;
         const auto rank = priority * 8 + 6 - layer;
         if (!priority || rank <= layers.back.rank) continue;
         if (layer && !tile_visible(m, layer - 1, x, y, screen_width)) continue;
-        const auto index = layer ? tile_pixel(m, tiles, layer - 1, x, y, screen_width) : text_layer::palette_index(m, x, y, screen_width);
+        const auto index = layer == 0 ? text_layer::palette_index(m, x, y, screen_width)
+                         : layer == 5 ? bitmap_pixel(m, x, y)
+                                      : tile_pixel(m, tiles, layer - 1, x, y, screen_width);
         if (index < 0x4000) insert({index, rank, layer});
     }
     if (sprite != 0xffff) {
@@ -198,7 +213,7 @@ inline int color_component(const Machine& m, const Sample& sample, unsigned chan
 inline unsigned pixel_color(const Machine& m, const PixelLayers& layers) {
     bool blend = false;
     bool scans_back = false;
-    if ((m.mixer_regs[0x4f] & 8) && layers.front.layer < 5) {
+    if ((m.mixer_regs[0x4f] & 8) && layers.front.layer < 6) {
         const unsigned reg = 0x30 + 2 * layers.front.layer;
         const unsigned config = m.mixer_regs[reg] | (unsigned(m.mixer_regs[reg + 1]) << 8);
         // The reference scans for a second pixel whenever any blend target is

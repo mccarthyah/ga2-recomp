@@ -266,6 +266,44 @@ int main() {
     clipped_layer.write16(0x31ff64, 2);
     assert(tile_preview::pixel_layers(clipped_layer, tiles, 2, 0).front.layer == 1);
 
+    // Bitmap nibble/byte packing, wrap, transparency, priority and window 4.
+    Machine bitmap(rom);
+    bitmap.write16(0x300000, 0x4321);
+    bitmap.write16(0x31ff8c, 0x123);
+    bitmap.mixer_regs[0x2a] = 2;
+    assert(tile_preview::bitmap_pixel(bitmap, 0, 0) == 0x1231);
+    assert(tile_preview::bitmap_pixel(bitmap, 1, 0) == 0x1232);
+    assert(tile_preview::bitmap_pixel(bitmap, 2, 0) == 0x1233);
+    assert(tile_preview::bitmap_pixel(bitmap, 3, 0) == 0x1234);
+    assert(tile_preview::bitmap_pixel(bitmap, 4, 0) == 0x4000);
+    assert(tile_preview::pixel_layers(bitmap, {}, 0, 0).front.layer == 5);
+    bitmap.write16(0x31ff02, 0x20);
+    assert(tile_preview::pixel_layers(bitmap, {}, 0, 0).front.layer == 7);
+    bitmap.write16(0x31ff02, 0x8000);
+    bitmap.write16(0x31ff80, 1); bitmap.write16(0x31ff82, 0);
+    bitmap.write16(0x31ff84, 2); bitmap.write16(0x31ff86, 0);
+    assert(tile_preview::pixel_layers(bitmap, {}, 0, 0).front.layer == 7);
+    assert(tile_preview::pixel_layers(bitmap, {}, 1, 0).front.layer == 5);
+    bitmap.write16(0x31ff02, 0x8400);
+    assert(tile_preview::pixel_layers(bitmap, {}, 0, 0).front.layer == 5);
+    assert(tile_preview::pixel_layers(bitmap, {}, 1, 0).front.layer == 7);
+    bitmap.write16(0x31ff02, 0);
+    bitmap.write16(0x31ff00, 0x800); // 8bpp, 256 source rows
+    bitmap.write16(0x300000, 0xa321);
+    assert(tile_preview::bitmap_pixel(bitmap, 0, 0) == 0x1221);
+    assert(tile_preview::bitmap_pixel(bitmap, 1, 0) == 0x12a3);
+    bitmap.write16(0x31ff88, 0x1ff);
+    bitmap.write16(0x31ff8a, 0xff);
+    assert(tile_preview::bitmap_pixel(bitmap, 1, 1) == 0x1221);
+    bitmap.write16(0x31ff00, 0xa00); // bitmap scanout itself is not flipped
+    assert(tile_preview::bitmap_pixel(bitmap, 1, 1) == 0x1221);
+    bitmap.palette_ram[1] = 0x001f;
+    bitmap.palette_ram[2] = 0x03e0;
+    bitmap.mixer_regs[0x3b] = 0x20; // bitmap blends with backdrop
+    bitmap.mixer_regs[0x4f] = 0x0b;
+    const tile_preview::PixelLayers bitmap_blend{{1, 41, 5}, {2, 8, 7}, 0};
+    assert(tile_preview::pixel_color(bitmap, bitmap_blend) == (15 | (15 << 5)));
+
     // Control bits independently suppress NBG2 and NBG3.
     Machine bitmap_mode(rom);
     bitmap_mode.write16(0x300800, 1);

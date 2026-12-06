@@ -318,10 +318,12 @@ make prep
 ./build/ga2_boot --eeprom path/to/ga2-settings.bin.txt --dump-tiles build/ga2-tiles.ppm
 ```
 
-This diagnostic composites the guest backdrop, text, NBG0–3 and the live sprite
-list. It includes partial layer blending and sprite shadow drawing and mixing,
-but does not model sprite buffering, tile clipping, bitmap, color offsets, or
-display blanking. It is not a pixel-verified MAME frame.
+This diagnostic composites the guest backdrop, text, NBG0–3, bitmap and the live
+sprite list. It implements tile and bitmap clipping, RGB offsets, and partial
+layer blending and sprite shadow drawing. It does not model sprite buffering or
+display blanking; grayscale offsets are approximate. Individual configurations
+have been compared against an older MAME core, but this is not a generally
+pixel-verified or hardware-accurate renderer.
 
 ### Exercise coin input locally
 
