@@ -204,6 +204,71 @@ int main() {
     assert(tile_preview::pixel_color(text, blend) == 0x03e0);
     text.mixer_regs[0x4f] = 0;
 
+    // Signed RGB offsets are selected independently per layer. Mode 1 is the
+    // reference's unfinished grayscale case, which applies no RGB offset.
+    Machine offsets(rom);
+    offsets.mixer_regs[0x40] = 0x38; // bank 0: -8, +5, +31
+    offsets.mixer_regs[0x42] = 5;
+    offsets.mixer_regs[0x44] = 31;
+    offsets.mixer_regs[0x46] = 5;    // bank 1: +5, -1, -32
+    offsets.mixer_regs[0x48] = 63;
+    offsets.mixer_regs[0x4a] = 32;
+    offsets.palette_ram[1] = 10 | (20 << 5) | (8 << 10);
+    const tile_preview::PixelLayers offset_text{{1, 30, 0}, {0, 8, 7}, 0};
+    assert(tile_preview::pixel_color(offsets, offset_text) == (15 | (19 << 5)));
+    offsets.mixer_regs[0x31] = 0x40; // text chooses bank 0
+    assert(tile_preview::pixel_color(offsets, offset_text) == (2 | (25 << 5) | (31 << 10)));
+    offsets.mixer_regs[0x3e] = 1; // mode 1: no offset
+    assert(tile_preview::pixel_color(offsets, offset_text) == offsets.palette_ram[1]);
+    offsets.mixer_regs[0x3e] = 0;
+    offsets.mixer_regs[0x3f] = 0x80; // mode 2: flag selects bank 0 or no offset
+    assert(tile_preview::pixel_color(offsets, offset_text) == (2 | (25 << 5) | (31 << 10)));
+    offsets.mixer_regs[0x31] = 0;
+    assert(tile_preview::pixel_color(offsets, offset_text) == offsets.palette_ram[1]);
+    offsets.mixer_regs[0x3e] = 1; // mode 3, flag clear selects bank 1
+    assert(tile_preview::pixel_color(offsets, offset_text) == (15 | (19 << 5)));
+    offsets.mixer_regs[0x3e] = 0;
+    offsets.mixer_regs[0x3f] = 0;
+    const tile_preview::PixelLayers offset_sprite{{1, 30, 6}, {0, 8, 7}, 0};
+    assert(tile_preview::pixel_color(offsets, offset_sprite) == (15 | (19 << 5)));
+    offsets.mixer_regs[0x4d] = 0x80; // sprite selects bank 0
+    assert(tile_preview::pixel_color(offsets, offset_sprite) == (2 | (25 << 5) | (31 << 10)));
+    const tile_preview::PixelLayers offset_backdrop{{1, 8, 7}, {0, 0, 7}, 0};
+    assert(tile_preview::pixel_color(offsets, offset_backdrop) == (15 | (19 << 5)));
+    offsets.mixer_regs[0x3f] = 0x40; // backdrop selects bank 0
+    assert(tile_preview::pixel_color(offsets, offset_backdrop) == (2 | (25 << 5) | (31 << 10)));
+    // Each ordinary layer uses its own enable bit and flag register.
+    offsets.mixer_regs.fill(0);
+    for (unsigned layer = 0; layer < 6; ++layer) {
+        offsets.mixer_regs[0x31 + 2 * layer] = 0x40;
+        assert(tile_preview::color_offset_bank(offsets, layer) == 0);
+        offsets.mixer_regs[0x3e] = 1 << layer;
+        assert(tile_preview::color_offset_bank(offsets, layer) == 2);
+        offsets.mixer_regs[0x3e] = 0;
+        offsets.mixer_regs[0x31 + 2 * layer] = 0;
+    }
+    offsets.mixer_regs[0x40] = 0x38;
+    offsets.mixer_regs[0x42] = 5;
+    offsets.mixer_regs[0x44] = 31;
+    offsets.mixer_regs[0x46] = 5;
+    offsets.mixer_regs[0x48] = 63;
+    offsets.mixer_regs[0x4a] = 32;
+
+    // Offsets are applied before blending, shadow and clamping. In particular,
+    // 35 and -6 must blend to 14 rather than clamping to 31 and 0 first.
+    offsets.mixer_regs[0x3f] = 0;
+    offsets.mixer_regs[0x30] = 0x80; // text blends with NBG0
+    offsets.mixer_regs[0x31] = 0;    // first layer uses bank 1
+    offsets.mixer_regs[0x33] = 0x40; // second layer uses bank 0
+    offsets.mixer_regs[0x4f] = 0x0b; // equal blend weights
+    offsets.palette_ram[1] = 30;
+    offsets.palette_ram[2] = 2;
+    tile_preview::PixelLayers offset_blend{{1, 30, 0}, {2, 20, 1}, 0};
+    assert(tile_preview::pixel_color(offsets, offset_blend) == (14 | (2 << 5)));
+    offset_blend.sprite_rank = 40;
+    offset_blend.sprite_shadow = true;
+    assert(tile_preview::pixel_color(offsets, offset_blend) == (7 | (1 << 5)));
+
     // A one-word ROM sprite exercises canonical byte order, transparency and the mixer.
     text.write16(0x400000, 0x010a);
     text.write16(0x400002, 0x0102);

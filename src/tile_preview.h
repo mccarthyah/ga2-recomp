@@ -129,10 +129,34 @@ inline unsigned pixel(const Machine& m, std::span<const std::uint8_t> tiles,
     return pixel_layers(m, tiles, x, y, sprite).front.index;
 }
 
+// Select one of two signed RGB offset banks, or no offsets. Grayscale modes
+// are approximated like the pinned reference, which also leaves them unfinished.
+inline unsigned color_offset_bank(const Machine& m, unsigned layer) {
+    const unsigned control = m.mixer_regs[0x3e] | (unsigned(m.mixer_regs[0x3f]) << 8);
+    const unsigned bit = layer == 7 ? 8 : layer;
+    const bool enabled = (control >> bit) & 1;
+    const bool flag = layer == 7 ? (control & 0x4000) : layer == 6 ? (m.mixer_regs[0x4d] & 0x80)
+                                                                  : (m.mixer_regs[0x31 + 2 * layer] & 0x40);
+    const unsigned mode = ((control >> 14) & 2) | unsigned(enabled);
+    if (mode == 1) return 2;
+    if (mode == 2) return flag ? 0 : 2;
+    return flag ? 0 : 1;
+}
+
+inline int color_component(const Machine& m, const Sample& sample, unsigned channel) {
+    const unsigned color = m.palette_ram[sample.index];
+    const unsigned bank = color_offset_bank(m, sample.layer);
+    int offset = 0;
+    if (bank < 2) {
+        const unsigned value = m.mixer_regs[0x40 + 6 * bank + 2 * channel] & 63;
+        offset = int(value ^ 32) - 32;
+    }
+    return int((color >> (5 * channel)) & 31) + offset;
+}
+
 // System 32 blending uses the next visible layer, not just any layer in the mask.
 inline unsigned pixel_color(const Machine& m, const PixelLayers& layers) {
-    const auto first = m.palette_ram[layers.front.index];
-    unsigned result = first;
+    bool blend = false;
     bool scans_back = false;
     if ((m.mixer_regs[0x4f] & 8) && layers.front.layer < 5) {
         const unsigned reg = 0x30 + 2 * layers.front.layer;
@@ -140,27 +164,25 @@ inline unsigned pixel_color(const Machine& m, const PixelLayers& layers) {
         // The reference scans for a second pixel whenever any blend target is
         // enabled, even when that particular second layer is not blended.
         scans_back = (config & 0x3fc0) != 0;
-        bool blend = config & (1u << (6 + layers.back.layer));
+        blend = config & (1u << (6 + layers.back.layer));
         if (blend && layers.back.layer == 6) {
             const unsigned mode = (config >> 4) & 3, value = config & 15, priority = layers.sprite_priority;
             if ((mode == 0 && priority != value) || (mode == 1 && priority > value)
                 || (mode == 2 && priority < value)) blend = false;
         }
-        if (blend) {
-            const auto second = m.palette_ram[layers.back.index];
-            const unsigned weight = (m.mixer_regs[0x4f] & 7) + 1;
-            result = 0;
-            for (unsigned shift = 0; shift < 15; shift += 5) {
-                const unsigned a = (first >> shift) & 31, b = (second >> shift) & 31;
-                result |= ((a * (8 - weight) + b * weight) >> 3) << shift;
-            }
-        }
     }
-    // A marker above the first visible layer, or encountered while scanning
-    // the second layer for blending, halves each RGB component independently.
-    if (layers.sprite_shadow && (layers.sprite_rank >= layers.front.rank ||
-                                 (scans_back && layers.sprite_rank >= layers.back.rank)))
-        result = (result >> 1) & 0x3def;
+    // Offsets apply separately to both layers before blending; shadowing and
+    // clamping follow blending. Intermediate channels can be negative or >31.
+    const bool shadow = layers.sprite_shadow && (layers.sprite_rank >= layers.front.rank ||
+                                                   (scans_back && layers.sprite_rank >= layers.back.rank));
+    const int weight = (m.mixer_regs[0x4f] & 7) + 1;
+    unsigned result = 0;
+    for (unsigned channel = 0; channel < 3; ++channel) {
+        int value = color_component(m, layers.front, channel);
+        if (blend) value = (value * (8 - weight) + color_component(m, layers.back, channel) * weight) >> 3;
+        if (shadow) value >>= 1;
+        result |= unsigned(std::clamp(value, 0, 31)) << (5 * channel);
+    }
     return result;
 }
 

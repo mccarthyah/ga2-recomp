@@ -1,0 +1,1122 @@
+{
+  "source_commit": "a4df20aee7e101304ee094c75a6fdf0c19782f65",
+  "core_sha256": "49fa37eede75d3ddd2570b33300808fd702147b715731f530621b584c6860117",
+  "rom_sha256": "23952e0d87951eae9d025ebb817155c22411e7a5de922ca51ae86576f4cdd101",
+  "seed_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "native_exe_sha256": "157c8ddefe453b62ed61ec3e1800f2f35cd2ed83ae763a5beed84fb3485fad5f",
+  "native_checkpoint_sha256": "468c7d0894377fa9fdf42de96070387696fec8a3e96a329d8e3412de9a39037e",
+  "cases": {
+    "advance-fight": {
+      "native_input_sha256": "f40c0c0b6a2461be72b4f48598b082821eae9e92e539a8acd66f11ed87e6ead6",
+      "reference_input_sha256": "da37d050fbce335947646413f81536a331368699b4843455b829281b0cee544e",
+      "frames": [
+        {
+          "offset": 30,
+          "native_frame": 1578,
+          "mame_frame": 4050,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 80,
+          "native_frame": 1628,
+          "mame_frame": 4100,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 130,
+          "native_frame": 1678,
+          "mame_frame": 4150,
+          "mismatched_pixels": 16794,
+          "outside_hud": 16794,
+          "bounds": [
+            0,
+            0,
+            319,
+            223
+          ],
+          "channel_error": 146585
+        },
+        {
+          "offset": 180,
+          "native_frame": 1728,
+          "mame_frame": 4200,
+          "mismatched_pixels": 16136,
+          "outside_hud": 16117,
+          "bounds": [
+            0,
+            0,
+            319,
+            223
+          ],
+          "channel_error": 138059
+        },
+        {
+          "offset": 230,
+          "native_frame": 1778,
+          "mame_frame": 4250,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 280,
+          "native_frame": 1828,
+          "mame_frame": 4300,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 330,
+          "native_frame": 1878,
+          "mame_frame": 4350,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 380,
+          "native_frame": 1928,
+          "mame_frame": 4400,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 430,
+          "native_frame": 1978,
+          "mame_frame": 4450,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 480,
+          "native_frame": 2028,
+          "mame_frame": 4500,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 530,
+          "native_frame": 2078,
+          "mame_frame": 4550,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 580,
+          "native_frame": 2128,
+          "mame_frame": 4600,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 630,
+          "native_frame": 2178,
+          "mame_frame": 4650,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 680,
+          "native_frame": 2228,
+          "mame_frame": 4700,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 730,
+          "native_frame": 2278,
+          "mame_frame": 4750,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 780,
+          "native_frame": 2328,
+          "mame_frame": 4800,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 830,
+          "native_frame": 2378,
+          "mame_frame": 4850,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 880,
+          "native_frame": 2428,
+          "mame_frame": 4900,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 930,
+          "native_frame": 2478,
+          "mame_frame": 4950,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 980,
+          "native_frame": 2528,
+          "mame_frame": 5000,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1030,
+          "native_frame": 2578,
+          "mame_frame": 5050,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1080,
+          "native_frame": 2628,
+          "mame_frame": 5100,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1130,
+          "native_frame": 2678,
+          "mame_frame": 5150,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1180,
+          "native_frame": 2728,
+          "mame_frame": 5200,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1230,
+          "native_frame": 2778,
+          "mame_frame": 5250,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1280,
+          "native_frame": 2828,
+          "mame_frame": 5300,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1330,
+          "native_frame": 2878,
+          "mame_frame": 5350,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1380,
+          "native_frame": 2928,
+          "mame_frame": 5400,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1430,
+          "native_frame": 2978,
+          "mame_frame": 5450,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1480,
+          "native_frame": 3028,
+          "mame_frame": 5500,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1530,
+          "native_frame": 3078,
+          "mame_frame": 5550,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1580,
+          "native_frame": 3128,
+          "mame_frame": 5600,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1630,
+          "native_frame": 3178,
+          "mame_frame": 5650,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1680,
+          "native_frame": 3228,
+          "mame_frame": 5700,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1730,
+          "native_frame": 3278,
+          "mame_frame": 5750,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1780,
+          "native_frame": 3328,
+          "mame_frame": 5800,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1830,
+          "native_frame": 3378,
+          "mame_frame": 5850,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1880,
+          "native_frame": 3428,
+          "mame_frame": 5900,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1930,
+          "native_frame": 3478,
+          "mame_frame": 5950,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1980,
+          "native_frame": 3528,
+          "mame_frame": 6000,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2030,
+          "native_frame": 3578,
+          "mame_frame": 6050,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2080,
+          "native_frame": 3628,
+          "mame_frame": 6100,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2130,
+          "native_frame": 3678,
+          "mame_frame": 6150,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2180,
+          "native_frame": 3728,
+          "mame_frame": 6200,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2230,
+          "native_frame": 3778,
+          "mame_frame": 6250,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2280,
+          "native_frame": 3828,
+          "mame_frame": 6300,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2330,
+          "native_frame": 3878,
+          "mame_frame": 6350,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2380,
+          "native_frame": 3928,
+          "mame_frame": 6400,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2430,
+          "native_frame": 3978,
+          "mame_frame": 6450,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2480,
+          "native_frame": 4028,
+          "mame_frame": 6500,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2530,
+          "native_frame": 4078,
+          "mame_frame": 6550,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2580,
+          "native_frame": 4128,
+          "mame_frame": 6600,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2630,
+          "native_frame": 4178,
+          "mame_frame": 6650,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2680,
+          "native_frame": 4228,
+          "mame_frame": 6700,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2730,
+          "native_frame": 4278,
+          "mame_frame": 6750,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2780,
+          "native_frame": 4328,
+          "mame_frame": 6800,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2830,
+          "native_frame": 4378,
+          "mame_frame": 6850,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2880,
+          "native_frame": 4428,
+          "mame_frame": 6900,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2930,
+          "native_frame": 4478,
+          "mame_frame": 6950,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2980,
+          "native_frame": 4528,
+          "mame_frame": 7000,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        }
+      ]
+    },
+    "advance-jump": {
+      "native_input_sha256": "e5f36cdc91f81733458ad042a61d197817c56910b14730e84beb29e21b17a342",
+      "reference_input_sha256": "96bc122f121159a16002a755edb3cc4a1cfc03699066fbfa41eaa56c1ddba2cf",
+      "frames": [
+        {
+          "offset": 30,
+          "native_frame": 1578,
+          "mame_frame": 4050,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 80,
+          "native_frame": 1628,
+          "mame_frame": 4100,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 130,
+          "native_frame": 1678,
+          "mame_frame": 4150,
+          "mismatched_pixels": 31020,
+          "outside_hud": 31012,
+          "bounds": [
+            0,
+            0,
+            319,
+            223
+          ],
+          "channel_error": 296061
+        },
+        {
+          "offset": 180,
+          "native_frame": 1728,
+          "mame_frame": 4200,
+          "mismatched_pixels": 30037,
+          "outside_hud": 30011,
+          "bounds": [
+            0,
+            0,
+            319,
+            223
+          ],
+          "channel_error": 286839
+        },
+        {
+          "offset": 230,
+          "native_frame": 1778,
+          "mame_frame": 4250,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 280,
+          "native_frame": 1828,
+          "mame_frame": 4300,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 330,
+          "native_frame": 1878,
+          "mame_frame": 4350,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 380,
+          "native_frame": 1928,
+          "mame_frame": 4400,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 430,
+          "native_frame": 1978,
+          "mame_frame": 4450,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 480,
+          "native_frame": 2028,
+          "mame_frame": 4500,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 530,
+          "native_frame": 2078,
+          "mame_frame": 4550,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 580,
+          "native_frame": 2128,
+          "mame_frame": 4600,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 630,
+          "native_frame": 2178,
+          "mame_frame": 4650,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 680,
+          "native_frame": 2228,
+          "mame_frame": 4700,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 730,
+          "native_frame": 2278,
+          "mame_frame": 4750,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 780,
+          "native_frame": 2328,
+          "mame_frame": 4800,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 830,
+          "native_frame": 2378,
+          "mame_frame": 4850,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 880,
+          "native_frame": 2428,
+          "mame_frame": 4900,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 930,
+          "native_frame": 2478,
+          "mame_frame": 4950,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 980,
+          "native_frame": 2528,
+          "mame_frame": 5000,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1030,
+          "native_frame": 2578,
+          "mame_frame": 5050,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1080,
+          "native_frame": 2628,
+          "mame_frame": 5100,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1130,
+          "native_frame": 2678,
+          "mame_frame": 5150,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1180,
+          "native_frame": 2728,
+          "mame_frame": 5200,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1230,
+          "native_frame": 2778,
+          "mame_frame": 5250,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1280,
+          "native_frame": 2828,
+          "mame_frame": 5300,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1330,
+          "native_frame": 2878,
+          "mame_frame": 5350,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1380,
+          "native_frame": 2928,
+          "mame_frame": 5400,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1430,
+          "native_frame": 2978,
+          "mame_frame": 5450,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1480,
+          "native_frame": 3028,
+          "mame_frame": 5500,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1530,
+          "native_frame": 3078,
+          "mame_frame": 5550,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1580,
+          "native_frame": 3128,
+          "mame_frame": 5600,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1630,
+          "native_frame": 3178,
+          "mame_frame": 5650,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1680,
+          "native_frame": 3228,
+          "mame_frame": 5700,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1730,
+          "native_frame": 3278,
+          "mame_frame": 5750,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1780,
+          "native_frame": 3328,
+          "mame_frame": 5800,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1830,
+          "native_frame": 3378,
+          "mame_frame": 5850,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1880,
+          "native_frame": 3428,
+          "mame_frame": 5900,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1930,
+          "native_frame": 3478,
+          "mame_frame": 5950,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 1980,
+          "native_frame": 3528,
+          "mame_frame": 6000,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2030,
+          "native_frame": 3578,
+          "mame_frame": 6050,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2080,
+          "native_frame": 3628,
+          "mame_frame": 6100,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2130,
+          "native_frame": 3678,
+          "mame_frame": 6150,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2180,
+          "native_frame": 3728,
+          "mame_frame": 6200,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2230,
+          "native_frame": 3778,
+          "mame_frame": 6250,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2280,
+          "native_frame": 3828,
+          "mame_frame": 6300,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2330,
+          "native_frame": 3878,
+          "mame_frame": 6350,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2380,
+          "native_frame": 3928,
+          "mame_frame": 6400,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2430,
+          "native_frame": 3978,
+          "mame_frame": 6450,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2480,
+          "native_frame": 4028,
+          "mame_frame": 6500,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2530,
+          "native_frame": 4078,
+          "mame_frame": 6550,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2580,
+          "native_frame": 4128,
+          "mame_frame": 6600,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2630,
+          "native_frame": 4178,
+          "mame_frame": 6650,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2680,
+          "native_frame": 4228,
+          "mame_frame": 6700,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2730,
+          "native_frame": 4278,
+          "mame_frame": 6750,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2780,
+          "native_frame": 4328,
+          "mame_frame": 6800,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2830,
+          "native_frame": 4378,
+          "mame_frame": 6850,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2880,
+          "native_frame": 4428,
+          "mame_frame": 6900,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2930,
+          "native_frame": 4478,
+          "mame_frame": 6950,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        },
+        {
+          "offset": 2980,
+          "native_frame": 4528,
+          "mame_frame": 7000,
+          "mismatched_pixels": 0,
+          "outside_hud": 0,
+          "bounds": null,
+          "channel_error": 0
+        }
+      ]
+    }
+  }
+}
