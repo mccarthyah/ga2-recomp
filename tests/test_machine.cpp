@@ -471,6 +471,35 @@ int main() {
     cmd_frame = sprite_preview::render(shadow_cmd, command_rom);
     assert(cmd_frame[5 * 416 + 10] == 0x8041 && cmd_frame[5 * 416 + 11] == 0x8042);
 
+    // An existing surface can survive transparent pixels and receive shadows.
+    // The supplied control snapshot, not later live writes, controls drawing.
+    Machine surface_cmd(rom);
+    surface_cmd.mixer_regs[0x4c] = 0x0e;
+    surface_cmd.write16(0x400000, 0x090a);
+    surface_cmd.write16(0x400002, 0x0102);
+    surface_cmd.write16(0x400004, 1);
+    surface_cmd.write16(0x400006, 8);
+    surface_cmd.write16(0x400008, 5);
+    surface_cmd.write16(0x40000a, 10);
+    surface_cmd.write16(0x40000c, 1);
+    surface_cmd.write16(0x40000e, 0x40);
+    surface_cmd.write16(0x400010, 0xc000);
+    std::vector<std::uint16_t> surface(416 * 224, 0x8123);
+    auto snapshot = surface_cmd.sprite_control;
+    snapshot[5] = 1;
+    sprite_preview::render_into(surface_cmd, command_rom, surface, snapshot);
+    assert(surface[5 * 416 + 10] == 0x0123 && surface[5 * 416 + 11] == 0x0123);
+    assert(surface[5 * 416 + 12] == 0x8123 && surface[0] == 0x8123);
+    surface_cmd.sprite_control[5] = 1;
+    snapshot[5] = 0;
+    sprite_preview::render_into(surface_cmd, command_rom, surface, snapshot);
+    assert(surface[5 * 416 + 10] == 0x8041 && surface[5 * 416 + 11] == 0x8042);
+    assert(surface[5 * 416 + 12] == 0x8123);
+    bool rejected_surface = false;
+    try { sprite_preview::render_into(surface_cmd, command_rom, std::span<std::uint16_t>(surface).first(1), snapshot); }
+    catch (const std::runtime_error&) { rejected_surface = true; }
+    assert(rejected_surface);
+
     // Indirect shadows honor the control-dependent palette transparency mask.
     // Unlike direct mode, a zero pixel at a non-opaque word edge can select
     // palette entry zero; an interior zero remains transparent.
