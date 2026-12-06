@@ -1,5 +1,7 @@
 # Quartet dark-cave continuation
 
+**Update:** The [wave continuation](quartet-dark-cave-wave.md) extends an alternate no-lock route to a boot-reproduced frame 61380, with the same survival and reference limitations.
+
 ## Result and limits
 
 The [staggered ledge route](quartet-ice-crossing.md) has been continued from frame 54740 to an independently boot-replayed **57540** native checkpoint. At 57290 the displayed scroll is 487; at 57540 it is 16, with a different camera view in the [screenshots](evidence/quartet-dark-cave/). This is consistent with advancing to the next screen, not proof of a particular stage transition or a clear. The 57540 screenshot has crowded/occluded characters and enemies.

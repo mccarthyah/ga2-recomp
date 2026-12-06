@@ -1,0 +1,643 @@
+{
+  "checkpoint_frame": 60680,
+  "frames_per_case": 250,
+  "checkpoint_sha256": "dbd235e298ca2be6138c5547ac4b191db2f20d21521bbfcc97685dfff48d46e2",
+  "source_summary_sha256": "63af8a200c422bd86ae51e0e00615b60cc81d75996af80c4626e9f062929a78b",
+  "source_zip_sha256": "037c0c1e25ae9cf10693d0cf54fb8dc3fe992f42e5eeb0b794cc92e2011777ab",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "selection": "endpoint counters all 2 and positive candidate damage bytes",
+  "results": [
+    {
+      "name": "common128-p364-p40-s0-a2",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "88793318130b5ef959adc0747a63327f5c7a2bb14fc6e98963e1cbcb9a2f2628",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "4c1c449f8205e88e9fd99c4665586657a0ed57158bb26691565a4b8d8ba5144b",
+      "state_sha256": "818eec276a32616e33c18810b6a05f87e453370875a72be61d63751fde895fbc",
+      "input_sha256": "ad3dda09b4e8dfd48e26dcdae41585fb01ee773ac3c24b4aca18830ad31bd4e4",
+      "image_sha256": "790a8c2e3490c2e80b4d1ede038abd2f8ab223e06b7a1a73de90d37b7b0df582",
+      "scroll": 192,
+      "final_actors": [
+        65,
+        186,
+        141,
+        24,
+        65,
+        188,
+        228,
+        55,
+        100,
+        56,
+        24,
+        55,
+        103,
+        143,
+        150,
+        188,
+        144,
+        24,
+        150,
+        191,
+        231,
+        57,
+        101,
+        56,
+        24,
+        57,
+        103,
+        143
+      ]
+    },
+    {
+      "name": "common128-p380-p24-s5-a2",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "d4b7b2a03af570291170362f7e93c824dedd0489e52b859aaf7daa90dfca33fb",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "6d2467ae4078305a3fad2cced8b2e997a6b8465009404233998760228569fc27",
+      "state_sha256": "e557dd2919036b60a65b5cb2bed87eede75175cf177eed624f26eb21132d43fe",
+      "input_sha256": "61eab1b48c94bbb329ac4aa1cf338228e857a548b8b97c4269ab31de165b4ad0",
+      "image_sha256": "f8f90c23a458be865af5b643b50eb92dd4a1b3eda2f063e75f89fcf285b0377b",
+      "scroll": 192,
+      "final_actors": [
+        101,
+        197,
+        141,
+        24,
+        101,
+        191,
+        231,
+        54,
+        77,
+        56,
+        24,
+        54,
+        97,
+        137,
+        202,
+        178,
+        174,
+        44,
+        202,
+        211,
+        251,
+        73,
+        49,
+        56,
+        24,
+        73,
+        90,
+        130
+      ]
+    },
+    {
+      "name": "common128-p380-p40-s0-a2",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "0ee7a1478aa54ae51a74af156c8b137232c16b0702248caec2e4e64cd723ef97",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "fae705a672f07ff311e8a5fa0cddf334effc1c2709395448030050fcc74174a3",
+      "state_sha256": "02512a73721884756dc53dc4fedbc1eceed9604938a9803267504505261ec726",
+      "input_sha256": "cb19e4088626ba05c8dbea7afbb194453bec81e4158f17e294a8cb58d7a95737",
+      "image_sha256": "11f745d7e974e953d725d437c18818081aac546f2ff583c32ed7f775e591e1f5",
+      "scroll": 192,
+      "final_actors": [
+        65,
+        186,
+        141,
+        24,
+        65,
+        188,
+        228,
+        55,
+        100,
+        56,
+        24,
+        55,
+        103,
+        143,
+        235,
+        237,
+        169,
+        27,
+        235,
+        222,
+        262,
+        57,
+        101,
+        56,
+        24,
+        57,
+        103,
+        143
+      ]
+    },
+    {
+      "name": "common128-p396-p24-s5-a2",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "043f1b0458d31a2564b83724d6a73a3827837a2c2a958d7eff7efdb9708426f9",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "97a4211a7b0aba1afa4e14fc0dc70e0072510aaf81bff02b6537bf61b2631948",
+      "state_sha256": "24c9b4cda9a0cf6ec9b3a7bc3eeae824cd4a72b9fa7b30171b76f7aa1bbbe3be",
+      "input_sha256": "d97548b4e0c4d27dcc30685b501379e9b9d9c645c29943bbea28efb435cf0f95",
+      "image_sha256": "1063ead02f1eef5388e24116b48450437df359d5bedae943fad96314810917f5",
+      "scroll": 192,
+      "final_actors": [
+        101,
+        197,
+        141,
+        24,
+        101,
+        191,
+        231,
+        54,
+        77,
+        56,
+        24,
+        54,
+        97,
+        137,
+        225,
+        122,
+        114,
+        44,
+        225,
+        152,
+        192,
+        73,
+        49,
+        56,
+        24,
+        73,
+        90,
+        130
+      ]
+    },
+    {
+      "name": "common128-p396-p24-s5-a3",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "de6cdb4de44783e5afdd17b5eaa503f85a154e62782dff4946458b5ff9f7657c",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "63029e8e805c736f06c3172a2872f45905c085a5cef39acade21adefd92e4a02",
+      "state_sha256": "e13a68fc9f886abb7e406f2dc6c25244d7f38bc4ec52ee0d324b4a2b8b82bebb",
+      "input_sha256": "eb0f2741a35f644fcd39c28c8f81e9475a62c2f4fc5d9fc80ebdeaa632b673b9",
+      "image_sha256": "b11a9052a61a8724076f71a46bd703d0ea3f353a2b6628885383f5ba9a3a7785",
+      "scroll": 192,
+      "final_actors": [
+        186,
+        202,
+        141,
+        1,
+        186,
+        192,
+        232,
+        41,
+        115,
+        56,
+        1,
+        41,
+        106,
+        146,
+        288,
+        171,
+        116,
+        1,
+        288,
+        165,
+        205,
+        42,
+        121,
+        56,
+        1,
+        42,
+        108,
+        148
+      ]
+    },
+    {
+      "name": "common128-p396-p40-s0-a2",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "55e0b3431d89f99219c40a9e626d9ac0f9742cdd666ac3fa532374a2716b6c98",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "d7cf57af3a6c40a43cdede724750a995e766fe7df708a1c71a807df74aa78b16",
+      "state_sha256": "e599ca09050b45bdc2b4644453016978b5fabef6654a4d14531d0981ddb60906",
+      "input_sha256": "59a853d0357916bfe8ef9c3553ab184d769620872c9d4b8542852a72d456e13b",
+      "image_sha256": "b353e5867b54075d92b16d2df755a2ce14af5657ecf8d1e4f067cd05c8dc3ff3",
+      "scroll": 192,
+      "final_actors": [
+        65,
+        186,
+        141,
+        24,
+        65,
+        188,
+        228,
+        55,
+        100,
+        56,
+        24,
+        55,
+        103,
+        143,
+        101,
+        190,
+        119,
+        27,
+        101,
+        172,
+        212,
+        57,
+        101,
+        56,
+        24,
+        57,
+        103,
+        143
+      ]
+    },
+    {
+      "name": "common128-p3128-p24-s5-a2",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "8f97f85f2259556c27c84d06537017d774358551a7a4ecbe8818d8abc80980a7",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "f5321cbcebc63299a951e38d7e2e9ff360c9b62be8b4ea0e6504092f45963284",
+      "state_sha256": "10c135fc11279d0dc1f336e5779767c8e54fec62b5f4d058dce3b9e5ecd374ce",
+      "input_sha256": "c731d46d2207a5f147b421cb0f5e271ef73ef3feb2402105171310c9b63d7120",
+      "image_sha256": "c4958a5f6b9e28b2edc04a4f6e1db93e3232feec76fb323dffe5763f0ef41c95",
+      "scroll": 192,
+      "final_actors": [
+        101,
+        197,
+        141,
+        24,
+        101,
+        191,
+        231,
+        54,
+        77,
+        56,
+        24,
+        54,
+        97,
+        137,
+        48,
+        147,
+        144,
+        24,
+        48,
+        180,
+        220,
+        73,
+        49,
+        56,
+        24,
+        73,
+        90,
+        130
+      ]
+    },
+    {
+      "name": "common128-p3128-p40-s0-a2",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "8f97f85f2259556c27c84d06537017d774358551a7a4ecbe8818d8abc80980a7",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "fccb54ff3c41e4417bfc2a794e470481d224dc1d568d2b257593aa127a8bef83",
+      "state_sha256": "9661bc037d4bdd71c9c489f0e7c443578f8598d75cbeaa37d1294844d2070fc3",
+      "input_sha256": "37de4fb45f882127b4343e6ce0c37351ea96730d14aff7d361480304fcd06bff",
+      "image_sha256": "3978c4bda48041bb5073e0a50577a23b0e9d6830928d0f9ecb49374cab29d979",
+      "scroll": 192,
+      "final_actors": [
+        65,
+        186,
+        141,
+        24,
+        65,
+        188,
+        228,
+        55,
+        100,
+        56,
+        24,
+        55,
+        103,
+        143,
+        48,
+        189,
+        144,
+        24,
+        48,
+        191,
+        231,
+        57,
+        101,
+        56,
+        24,
+        57,
+        103,
+        143
+      ]
+    },
+    {
+      "name": "common128-p3128-p40-s5-a3",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "8a2fbda64c9ed19ad0d33e6280631dca47fc0d79c19740e817d2f8790e75f634",
+      "counter_sha256": "62923de3afb82e5f258f64af6e47a62706a63680e3fd398e2806e1a4d576809c",
+      "actor_sha256": "5a0515c1ebc322293e50ebdaf26706c9c10dd09c098f3f145de667b24cf07640",
+      "state_sha256": "4444a1c4590a6e065e6c099e07a1dd896923713dd5a7ae2839a79bf5941c1068",
+      "input_sha256": "410d2fa63aefefa2df04cd6d2cf65e1bfec48273127375400c8426158cbee32c",
+      "image_sha256": "100baa60b105d37acdfbc0353820aaa266c0d4da369d371dca90dd77b596a4c0",
+      "scroll": 192,
+      "final_actors": [
+        43,
+        196,
+        141,
+        10,
+        43,
+        190,
+        230,
+        41,
+        115,
+        56,
+        1,
+        41,
+        106,
+        146,
+        40,
+        204,
+        144,
+        1,
+        40,
+        195,
+        235,
+        42,
+        121,
+        56,
+        1,
+        42,
+        108,
+        148
+      ]
+    }
+  ],
+  "qualification": "Candidate bytes, action 22, positions and shadow outliers are unvalidated native screens, not life, fall, landing or hardware oracles."
+}

@@ -1,0 +1,55 @@
+{
+  "frames": 57740,
+  "audit_from": 3201,
+  "shadow_limit": 400,
+  "frame_numbering": "one-based, post-frame, four unsigned 16-bit little-endian Y values per frame in pad order",
+  "missing_sentinel": 65535,
+  "input_sha256": "9cae73d7f7c8d8cca01bb719ecc4b74eb92dc77b96c287e6a70fb4207a9097f7",
+  "checkpoint_sha256": "9cc6ea44c2c778bb02e859c534fbce2814fe98e0f87f6ef48b7f59b8bffb594c",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "trace_sha256": "322636f3bf79c65f4910d839a3f3c3213965ffb20883bf6251fe242b1f247c36",
+  "players": {
+    "1": {
+      "max_present_y": 1211,
+      "outlier_intervals": [
+        [
+          52940,
+          52955
+        ]
+      ],
+      "missing_intervals": []
+    },
+    "2": {
+      "max_present_y": 1207,
+      "outlier_intervals": [
+        [
+          53145,
+          53160
+        ]
+      ],
+      "missing_intervals": []
+    },
+    "3": {
+      "max_present_y": 1217,
+      "outlier_intervals": [
+        [
+          52812,
+          52827
+        ]
+      ],
+      "missing_intervals": []
+    },
+    "4": {
+      "max_present_y": 1220,
+      "outlier_intervals": [
+        [
+          52554,
+          52569
+        ]
+      ],
+      "missing_intervals": []
+    }
+  },
+  "qualification": "Native shadow-coordinate outliers are provisional observations, not validated fall, landing, survival, or hardware oracles."
+}

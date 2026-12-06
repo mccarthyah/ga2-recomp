@@ -1,0 +1,83 @@
+{
+  "checkpoint_frame": 60480,
+  "frames_per_case": 300,
+  "checkpoint_sha256": "34dd44717581991be1e117169c565a7270d12fa5e76e01fedf6ff3f92e4c1396",
+  "source_summary_sha256": "3df55bddf6ed983b044cd823b7da091f496ba620cf9984ff2efa9c551c18c3a9",
+  "source_zip_sha256": "380d0d29d6890f939a7a140e9a351eec17fd4e21d744bd39173d187d49943bc1",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "selection": "endpoint counters all 2 and positive candidate damage bytes",
+  "results": [
+    {
+      "name": "common64-p3128-p24-s5-a3",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "3c41def70ece33251f433542bab01240981abdfe65d15ca203388b03d8f48f63",
+      "counter_sha256": "2c7b5d95f98d5a1ff0e688d65dcb853cd9d8dc16e6720efc040e425794149c82",
+      "actor_sha256": "51b02e87ce6e8e0c3ad2c12152cf1601ee28fe3b727770376fa5fa830f7a04c1",
+      "state_sha256": "381e20951036d7a7b617826b6b2bc4315ca2315644972f4526afadb1aa85f8b6",
+      "input_sha256": "a0e71087e0552cbf388d7be94cc42773251cc692c8d561ec02af227e55310b7b",
+      "image_sha256": "9456fddceaa4cf806944e746fe67f30e5b78c42401d8f3027ba1716b70bb95c9",
+      "scroll": 192,
+      "final_actors": [
+        281,
+        223,
+        168,
+        10,
+        281,
+        217,
+        257,
+        279,
+        222,
+        163,
+        1,
+        279,
+        213,
+        253,
+        40,
+        208,
+        142,
+        1,
+        40,
+        194,
+        234,
+        272,
+        249,
+        191,
+        10,
+        272,
+        241,
+        281
+      ]
+    }
+  ],
+  "qualification": "Candidate bytes, action 22, positions and shadow outliers are unvalidated native screens, not life, fall, landing or hardware oracles."
+}
