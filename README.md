@@ -319,8 +319,9 @@ make prep
 ```
 
 This diagnostic composites the guest backdrop, text, NBG0–3 and the live sprite
-list. It does not model sprite buffering, tile clipping, bitmap, color offsets,
-shadows, blending, or display blanking; it is not a pixel-verified MAME frame.
+list. It includes partial layer blending and sprite-pixel shadow mixing, but does
+not model sprite buffering, shadow sprite commands, tile clipping, bitmap, color
+offsets, or display blanking. It is not a pixel-verified MAME frame.
 
 ### Exercise coin input locally
 

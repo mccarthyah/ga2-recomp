@@ -69,7 +69,15 @@ inline unsigned tile_pixel(const Machine& m, std::span<const std::uint8_t> tiles
 }
 
 struct Sample { unsigned index, rank, layer; };
-struct PixelLayers { Sample front, back; unsigned sprite_priority; };
+struct PixelLayers {
+    Sample front, back;
+    unsigned sprite_priority;
+    // A shadow sprite affects layers below its priority without being a
+    // visible palette pixel itself. Bit-15 shadowing can also accompany a
+    // visible sprite. This is separate from the palette index returned by pixel().
+    unsigned sprite_rank = 0;
+    bool sprite_shadow = false;
+};
 
 inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> tiles, unsigned x, unsigned y, unsigned sprite = 0xffff) {
     const auto backdrop = word(m, 0x1ff5e);
@@ -101,9 +109,14 @@ inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> 
         const unsigned reg = group * 2;
         layers.sprite_priority = m.mixer_regs[reg] & 15;
         const auto rank = layers.sprite_priority * 8u + 7;
-        if (rank > layers.back.rank) {
+        const unsigned pen_mask = ((1u << shift) - 1) & 0x3fff;
+        const unsigned pen = sprite & pen_mask;
+        const bool visible = (sprite & 0x7fff) != 0x7fff;
+        const bool shadow_pen = visible && (pen & 0x7ffe) == (0x7ffe & pen_mask);
+        layers.sprite_rank = rank;
+        layers.sprite_shadow = shadow_pen || ((mode & 4) && !(sprite & 0x8000));
+        if (visible && !shadow_pen && rank > layers.back.rank) {
             const unsigned base = (m.mixer_regs[(mode & 3) == 3 ? 0x4c : reg] & 0xf0) << 6;
-            const unsigned pen = sprite & (((1u << shift) - 1) & 0x3fff);
             color = (base + ((pen >> (m.mixer_regs[reg + 1] & 3)) & 0xfff0) + (pen & 15)) & 0x3fff;
             insert({color, rank, 6});
         }
@@ -119,22 +132,35 @@ inline unsigned pixel(const Machine& m, std::span<const std::uint8_t> tiles,
 // System 32 blending uses the next visible layer, not just any layer in the mask.
 inline unsigned pixel_color(const Machine& m, const PixelLayers& layers) {
     const auto first = m.palette_ram[layers.front.index];
-    if (!(m.mixer_regs[0x4f] & 8) || layers.front.layer >= 5) return first;
-    const unsigned reg = 0x30 + 2 * layers.front.layer;
-    const unsigned config = m.mixer_regs[reg] | (unsigned(m.mixer_regs[reg + 1]) << 8);
-    if (!(config & (1u << (6 + layers.back.layer)))) return first;
-    if (layers.back.layer == 6) {
-        const unsigned mode = (config >> 4) & 3, value = config & 15, priority = layers.sprite_priority;
-        if ((mode == 0 && priority != value) || (mode == 1 && priority > value)
-            || (mode == 2 && priority < value)) return first;
+    unsigned result = first;
+    bool scans_back = false;
+    if ((m.mixer_regs[0x4f] & 8) && layers.front.layer < 5) {
+        const unsigned reg = 0x30 + 2 * layers.front.layer;
+        const unsigned config = m.mixer_regs[reg] | (unsigned(m.mixer_regs[reg + 1]) << 8);
+        // The reference scans for a second pixel whenever any blend target is
+        // enabled, even when that particular second layer is not blended.
+        scans_back = (config & 0x3fc0) != 0;
+        bool blend = config & (1u << (6 + layers.back.layer));
+        if (blend && layers.back.layer == 6) {
+            const unsigned mode = (config >> 4) & 3, value = config & 15, priority = layers.sprite_priority;
+            if ((mode == 0 && priority != value) || (mode == 1 && priority > value)
+                || (mode == 2 && priority < value)) blend = false;
+        }
+        if (blend) {
+            const auto second = m.palette_ram[layers.back.index];
+            const unsigned weight = (m.mixer_regs[0x4f] & 7) + 1;
+            result = 0;
+            for (unsigned shift = 0; shift < 15; shift += 5) {
+                const unsigned a = (first >> shift) & 31, b = (second >> shift) & 31;
+                result |= ((a * (8 - weight) + b * weight) >> 3) << shift;
+            }
+        }
     }
-    const auto second = m.palette_ram[layers.back.index];
-    const unsigned weight = (m.mixer_regs[0x4f] & 7) + 1;
-    unsigned result = 0;
-    for (unsigned shift = 0; shift < 15; shift += 5) {
-        const unsigned a = (first >> shift) & 31, b = (second >> shift) & 31;
-        result |= ((a * (8 - weight) + b * weight) >> 3) << shift;
-    }
+    // A marker above the first visible layer, or encountered while scanning
+    // the second layer for blending, halves each RGB component independently.
+    if (layers.sprite_shadow && (layers.sprite_rank >= layers.front.rank ||
+                                 (scans_back && layers.sprite_rank >= layers.back.rank)))
+        result = (result >> 1) & 0x3def;
     return result;
 }
 

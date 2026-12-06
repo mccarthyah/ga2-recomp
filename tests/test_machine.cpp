@@ -220,6 +220,53 @@ int main() {
     text.mixer_regs[0] = 4;
     assert(tile_preview::pixel(text, tiles, 10, 5, sprite_frame[5 * 416 + 10]) == 0x21);
 
+    // A sprite shadow pen selects the next visible layer, not a black palette
+    // entry. Shadowing halves each RGB555 channel independently.
+    Machine shadow(rom);
+    shadow.mixer_regs[0x4c] = 0x0e; // group mode 14: 11-bit sprite pen
+    shadow.mixer_regs[4] = 2;       // group 2 outranks the backdrop
+    shadow.palette_ram[0] = 0x7fff;
+    auto shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0x97fe);
+    assert(shadow_layers.front.layer == 7 && shadow_layers.sprite_shadow);
+    assert(tile_preview::pixel_color(shadow, shadow_layers) == 0x3def);
+    shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0x97ff);
+    assert(shadow_layers.front.layer == 7 && shadow_layers.sprite_shadow);
+    assert(tile_preview::pixel_color(shadow, shadow_layers) == 0x3def);
+    shadow.mixer_regs[14] = 2; // transparent sprite pixel with its shadow bit cleared
+    shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0x7fff);
+    assert(shadow_layers.front.layer == 7 && shadow_layers.sprite_shadow);
+    assert(tile_preview::pixel_color(shadow, shadow_layers) == 0x3def);
+    shadow.mixer_regs[4] = 0;       // marker is behind the backdrop
+    shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0x97fe);
+    assert(tile_preview::pixel_color(shadow, shadow_layers) == 0x7fff);
+    shadow.mixer_regs[4] = 2;
+    shadow.palette_ram[0x7fd] = 0x001f;
+    shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0x97fd);
+    assert(shadow_layers.front.layer == 6 && !shadow_layers.sprite_shadow);
+    assert(tile_preview::pixel_color(shadow, shadow_layers) == 0x001f);
+    shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0x17fd);
+    assert(shadow_layers.front.layer == 6 && shadow_layers.sprite_shadow);
+    assert(tile_preview::pixel_color(shadow, shadow_layers) == 0x000f);
+    shadow.mixer_regs[0x4c] = 8; // mode 8 does not use bit 15 as a shadow flag
+    shadow.mixer_regs[0] = 2;
+    shadow.palette_ram[0x1234] = 0x001f;
+    shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0x1234);
+    assert(!shadow_layers.sprite_shadow && tile_preview::pixel_color(shadow, shadow_layers) == 0x001f);
+    shadow_layers = tile_preview::pixel_layers(shadow, {}, 0, 0, 0xffff);
+    assert(!shadow_layers.sprite_shadow && tile_preview::pixel_color(shadow, shadow_layers) == 0x7fff);
+
+    // A shadow behind the top tile is only encountered if blending scans
+    // below that tile, even when the chosen back layer is not blended.
+    shadow.palette_ram[1] = 0x001f;
+    const tile_preview::PixelLayers behind{{1, 30, 0}, {0, 8, 7}, 0, 23, true};
+    shadow.mixer_regs[0x4f] = 0;
+    assert(tile_preview::pixel_color(shadow, behind) == 0x001f);
+    shadow.mixer_regs[0x4f] = 8;
+    shadow.mixer_regs[0x30] = 0x80;
+    assert(tile_preview::pixel_color(shadow, behind) == 0x000f);
+    shadow.mixer_regs[0x30] = 0;
+    assert(tile_preview::pixel_color(shadow, behind) == 0x001f);
+
     // The two apertures alias the same RGB555 word. Test both directions
     // through byte writes, including bit 15 and all three channel LSBs.
     machine.write16(0x600000, 0x8421);
