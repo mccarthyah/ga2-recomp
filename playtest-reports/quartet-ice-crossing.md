@@ -1,5 +1,7 @@
 # Staggered quartet crossing of the icy ledge
 
+**Follow-up:** [Dark-cave continuation](quartet-dark-cave.md) independently boot-replays the previously exploratory 55340 state and extends a separate branch through frame 57540. The earlier qualifications still apply.
+
 ## Correction: shadow outliers can be transient
 
 The earlier [split-pad report](quartet-ice-ledge-split.md) used shadow Y > 400 as an exploratory screen, not a validated fall oracle. That screen is too strict to classify an entire jump as a failure. From the independently boot-replayed **alternate** 52520 checkpoint (not the selected 52520 state), Trix's direction 64 jump beginning 25 frames into the segment produces shadow Y 1220 at 52554 and outliers until 52569. Her body is in native action 24 at the sampled outlier frames, but her shadow returns to normal, she appears on the far platform in the [52700 image](evidence/quartet-ice-crossing/52700.png), and she remains there during a 200-frame neutral probe. Compare the exact per-frame body and shadow data in `traces/52521-53440-actors.csv` and the saved native shadow trace. This demonstrates why *any* outlier is not sufficient to reject a trajectory; it does not establish an all-purpose landing or life oracle. Some other timing cases keep falling (for example P4 direction 64, delay 10), so a transient outlier alone is not proof of success either.
