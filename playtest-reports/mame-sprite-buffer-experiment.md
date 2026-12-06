@@ -13,6 +13,8 @@ Both runs start from the same naturally booted v2 checkpoint and use identical i
 
 The prototype is intentionally not a candidate implementation yet: it redraws onto a fresh back buffer rather than preserving pixels for no-erase or shadow commands, uses the live rather than latched scanout flip, reconstructs missing checkpoint buffer history, and does not serialize buffers or its update counter. Its timing is derived from the native instruction-count clock estimate, not real V60 cycles. The sprite renderer now also exposes a tested drawing primitive that accepts an existing surface and an explicit control snapshot; this is groundwork only, and the production compositor still draws the live list. A proper buffered implementation needs controlled tests against reference for erase, swap, automatic/manual rendering, latching and checkpoint resume, and a compatibility plan for v1/v2 checkpoint and archived hash-based replay tools.
 
+A separate bus fix implements the two constant sprite-controller word readbacks in the pinned reference: `0x500002` returns `0xfffd` (normal-status approximation), and `0x50000e` returns `0xfffc`. Previously these reads threw an unmodeled-bus exception. Byte lanes and independence from writes are covered by native unit tests. This follows reference source, not a hardware measurement; other readbacks depend on buffer selection or latched registers and remain unmodeled. The sampled replay does not establish that the game naturally uses either constant read.
+
 The [archive](../playtest-checkpoints/reference/mame2003-plus/sprite-buffer-experiment/) contains per-sample results, hashes and the original PPMs for both differing offsets and a control. These are experimental evidence, not new production behavior.
 
 ## Reproduce

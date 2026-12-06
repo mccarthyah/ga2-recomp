@@ -652,6 +652,18 @@ int main() {
     machine.test_bit(2, 0);
     assert((machine.psw & 15) == 1);
 
+    // The reference status and unknown-register reads are constant; control
+    // and buffer status readbacks require the still-unmodeled sprite latch.
+    assert(machine.read16(0x500002) == 0xfffd);
+    assert(machine.read16(0x50000e) == 0xfffc);
+    machine.write16(0x500002, 0x1234);
+    machine.write16(0x50000e, 0xffff);
+    assert(machine.read16(0x500002) == 0xfffd);
+    assert(machine.read16(0x50000e) == 0xfffc);
+    bool unmodeled_sprite_status = false;
+    try { (void)machine.read16(0x500000); } catch (const std::runtime_error&) { unmodeled_sprite_status = true; }
+    assert(unmodeled_sprite_status);
+
     // Sprite control is on the low byte lane; sprite-list RAM is mirrored.
     machine.write16(0x5abc04, 0x1234);
     assert(machine.sprite_control[2] == 0x34 && machine.sprite_control[3] == 0);
