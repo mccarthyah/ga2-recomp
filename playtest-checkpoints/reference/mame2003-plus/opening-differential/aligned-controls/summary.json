@@ -1,0 +1,156 @@
+{
+  "source_commit": "a4df20aee7e101304ee094c75a6fdf0c19782f65",
+  "patch_sha256": "9bb960c7983c84e0546ca19a64d8bdb5c02d7ec78f82f8ab1619375e412fb058",
+  "core_sha256": "b41996583b99e17e399aa88cc76a281d8ebbe5131d2b67143be5a4bbb4e76d14",
+  "host_sha256": "e5e6fbfb4567cabceaaac3fd7c5cf2b7c818ac820bca4a0dc728894d4edcf0f8",
+  "native_exe_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "rom_sha256": "85f72a13c4ce5a0882059ee98d8f3d76568ef6410083edd143bbe71206ac0299",
+  "seed_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "native_base": 1519,
+  "mame_base": 4019,
+  "sample_frames": 401,
+  "reference_coin_start_shift": -576,
+  "qualification": "Selected object slots only; different boot and coin timelines, experimental one-frame phase shift, old reference core. No full-state/hardware equivalence.",
+  "cases": {
+    "neutral": {
+      "native_input_sha256": "e76606fd631b2995faf5c1ca1a17ef809a9c6da3b386c4087ecbb2e111fbf5fe",
+      "mame_input_sha256": "61d87228944eed404db3c5c0a37d3d686d2be89c999b43221ce6f47e851d48fd",
+      "sample_sha256": {
+        "native.p1": "9f104ff26d6b889a725f77f79b1f7c853577a8a404a767778b19ce7bd321af34",
+        "native.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "native.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "native.baseline.ram": "7f29d5ee7f1f022f416102e496a58ca380c337ce675b2a7b666f2da0c1c07e6b",
+        "native.objects.gz": "d6be68d11c1b548657a05a8181bc91a2b701512b7187d696ac593209e1dcea79",
+        "mame.p1": "9f104ff26d6b889a725f77f79b1f7c853577a8a404a767778b19ce7bd321af34",
+        "mame.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "mame.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "mame.baseline.ram": "1b5a46d01d63740e3bfeb209f5c3109f4338eabdf2c61c495ac512474ffd2df9",
+        "mame.objects.gz": "baeec6976d2afc45c2b65ab9e439bc4aef3a3c8c7451eb2ccceedeb4afaf830c"
+      },
+      "baseline_p1_equal": true,
+      "baseline_work_ram_differing_bytes": 58,
+      "p1_mismatch_count": 0,
+      "p1_mismatch_offsets": [],
+      "first_p1_difference": null,
+      "first_slot_mismatch_offsets": {
+        "8": null,
+        "9": null
+      },
+      "first_object_region_slot_mismatches": {
+        "118": 0
+      }
+    },
+    "right": {
+      "native_input_sha256": "99e1639d19784cd8da28955279fc157523ca4666e8d63b70594ff4e80f52e663",
+      "mame_input_sha256": "8940d0f9949905d34053d6098a2cfff69dfee2eda1ad59e3d5c4e0cba740c681",
+      "sample_sha256": {
+        "native.p1": "a66411f37898982fc54cbac9b79dd842836ed4d0b4057b38638d2df711d31670",
+        "native.slot8": "c02fbf6f286e82211c20db0f11c44ab40d8623c9edd41569be2eaee2d05e1708",
+        "native.slot9": "78aec669c9ed00ffc4cbef458cddf9e765530a964f91645b08cb4069c5077510",
+        "native.baseline.ram": "7f29d5ee7f1f022f416102e496a58ca380c337ce675b2a7b666f2da0c1c07e6b",
+        "native.objects.gz": "a2fca37488e1157e70ab2e70607c9cc594328a182333aa981acb007972f0a8c2",
+        "mame.p1": "a66411f37898982fc54cbac9b79dd842836ed4d0b4057b38638d2df711d31670",
+        "mame.slot8": "c02fbf6f286e82211c20db0f11c44ab40d8623c9edd41569be2eaee2d05e1708",
+        "mame.slot9": "78aec669c9ed00ffc4cbef458cddf9e765530a964f91645b08cb4069c5077510",
+        "mame.baseline.ram": "1b5a46d01d63740e3bfeb209f5c3109f4338eabdf2c61c495ac512474ffd2df9",
+        "mame.objects.gz": "05320e265df11447515964ba4a49bac3cdeac2d0902b5b9ea119d25455b88e9b"
+      },
+      "baseline_p1_equal": true,
+      "baseline_work_ram_differing_bytes": 58,
+      "p1_mismatch_count": 0,
+      "p1_mismatch_offsets": [],
+      "first_p1_difference": null,
+      "first_slot_mismatch_offsets": {
+        "8": null,
+        "9": null
+      },
+      "first_object_region_slot_mismatches": {
+        "118": 0
+      }
+    },
+    "up": {
+      "native_input_sha256": "4b70739048ede13aaa7c3fef9a15ecb6d806ad6802d6455337d9f877e77941fc",
+      "mame_input_sha256": "dcae0c2b2aea71d4fb2a481b6f43959e7dab867fc1be668052be084c5e5f3f0b",
+      "sample_sha256": {
+        "native.p1": "fc8226d6948364805f84a8550adcc89fd298589121e30237d83da49d43b29799",
+        "native.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "native.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "native.baseline.ram": "7f29d5ee7f1f022f416102e496a58ca380c337ce675b2a7b666f2da0c1c07e6b",
+        "native.objects.gz": "3202649e4f2184b793bca06ef2c14ef6a8e53f5685d43182099628ce8cad327e",
+        "mame.p1": "fc8226d6948364805f84a8550adcc89fd298589121e30237d83da49d43b29799",
+        "mame.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "mame.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "mame.baseline.ram": "1b5a46d01d63740e3bfeb209f5c3109f4338eabdf2c61c495ac512474ffd2df9",
+        "mame.objects.gz": "44bc9dfe6598e7cb0639529459ec60ff914d0a5fef1cf26db6b6f6afd05b5763"
+      },
+      "baseline_p1_equal": true,
+      "baseline_work_ram_differing_bytes": 58,
+      "p1_mismatch_count": 0,
+      "p1_mismatch_offsets": [],
+      "first_p1_difference": null,
+      "first_slot_mismatch_offsets": {
+        "8": null,
+        "9": null
+      },
+      "first_object_region_slot_mismatches": {
+        "118": 0
+      }
+    },
+    "jump": {
+      "native_input_sha256": "90e5a15847ad2cd3abfbf7dbabbcfa3e88f930cbf74dbbec120b01291c35c097",
+      "mame_input_sha256": "f9b5a8610c02999a563cec5f500c6e28b3398d3d872463530f705b1078d766cf",
+      "sample_sha256": {
+        "native.p1": "f77dac7f7cd25b7d1841b246b5356e6d3c22ac635a1a56ac803a95bef2ba8246",
+        "native.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "native.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "native.baseline.ram": "7f29d5ee7f1f022f416102e496a58ca380c337ce675b2a7b666f2da0c1c07e6b",
+        "native.objects.gz": "78c9b51e9785bad007335b78fc5e407a623fab3aa589271446317d17b1135d62",
+        "mame.p1": "f77dac7f7cd25b7d1841b246b5356e6d3c22ac635a1a56ac803a95bef2ba8246",
+        "mame.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "mame.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "mame.baseline.ram": "1b5a46d01d63740e3bfeb209f5c3109f4338eabdf2c61c495ac512474ffd2df9",
+        "mame.objects.gz": "3361dbc1322ab69cd557b0c33b41cf1d75575f7e9397dc074fc91515b5734be0"
+      },
+      "baseline_p1_equal": true,
+      "baseline_work_ram_differing_bytes": 58,
+      "p1_mismatch_count": 0,
+      "p1_mismatch_offsets": [],
+      "first_p1_difference": null,
+      "first_slot_mismatch_offsets": {
+        "8": null,
+        "9": null
+      },
+      "first_object_region_slot_mismatches": {
+        "118": 0
+      }
+    },
+    "attack": {
+      "native_input_sha256": "8442fc04c7f7de06d59216d0ed169ce3dd5d54eb9de9ecd9b9aa02f0360ca06b",
+      "mame_input_sha256": "2be9e67eb757cb8149d5c686910430441a6ad9d337e7ad8bb5d1be62fdd8756f",
+      "sample_sha256": {
+        "native.p1": "fd44cf8f0269ec914c72ba16dfb77c3b9396897a76dcd43db29ce2797a752b55",
+        "native.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "native.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "native.baseline.ram": "7f29d5ee7f1f022f416102e496a58ca380c337ce675b2a7b666f2da0c1c07e6b",
+        "native.objects.gz": "86325d0bbef39e996b9a5f930697c1638a056d1f5ea61bf95db966d92839a9fd",
+        "mame.p1": "fd44cf8f0269ec914c72ba16dfb77c3b9396897a76dcd43db29ce2797a752b55",
+        "mame.slot8": "93ab4c8211cb6a991e2c396ae0502d6cd5a3e57ed14234b7adbf227b9f1e799c",
+        "mame.slot9": "128128e2af9366bd5c1d7fb7960939b2a835d58c75ba9cd9bd6ec74c5229a746",
+        "mame.baseline.ram": "1b5a46d01d63740e3bfeb209f5c3109f4338eabdf2c61c495ac512474ffd2df9",
+        "mame.objects.gz": "be8f25d286cc4c5bcb762863aa05d2218697bdffea8b499e86d6cc65ecb2b27e"
+      },
+      "baseline_p1_equal": true,
+      "baseline_work_ram_differing_bytes": 58,
+      "p1_mismatch_count": 0,
+      "p1_mismatch_offsets": [],
+      "first_p1_difference": null,
+      "first_slot_mismatch_offsets": {
+        "8": null,
+        "9": null
+      },
+      "first_object_region_slot_mismatches": {
+        "118": 0
+      }
+    }
+  }
+}

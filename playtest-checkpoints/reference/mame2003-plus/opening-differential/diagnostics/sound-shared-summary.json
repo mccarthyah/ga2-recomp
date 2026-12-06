@@ -1,0 +1,19 @@
+{
+  "scope": "Native V60 and MAME V60 reads/writes plus MAME Z80 writes to 0x701f10-0x701f17 only; post-frame work RAM traces matched uninstrumented 401-frame aligned right runs. No Z80 read tracing; no proof of all memory or hardware equivalence.",
+  "sample_sha256": {
+    "native-sound-shared-trace.txt": "4fe6ff10b6a38cf24b5b701b668ca8eb19ca33ba008e952892a0ec984eb752df",
+    "mame-sound-shared-trace.txt": "fdedda562868aaf71a211d4c5c14d6535f1bffe38787c81eb06f8f5640c839ee"
+  },
+  "patch_sha256": {
+    "native-sound-shared-trace-experiment.patch": "c5a77898e5c39c8e0476d71b18401476ad74b9d508d1b134dfa1fe10a948e9d6",
+    "mame2003-ga2-sound-shared-trace-experiment.patch": "f2ee9c34128db50835a9d33597d2daecfe3e250a6fb49270499d32960389cdbd"
+  },
+  "input_case": "aligned-controls/right",
+  "native_ac_copy": 316,
+  "native_copy_bytes": "05000000",
+  "mame_ac_copy": 1317,
+  "mame_copy_bytes": "16000000",
+  "reference_z80_writes_to_watched_region": 0,
+  "native_instrumented_ram_matches_control": true,
+  "reference_instrumented_ram_matches_control": true
+}

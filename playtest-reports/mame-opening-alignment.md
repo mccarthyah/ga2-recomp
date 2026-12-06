@@ -1,5 +1,7 @@
 # MAME/native opening jump alignment experiment
 
+**Update:** A [longer differential experiment](mame-opening-differential.md) identifies a timer-dependent enemy branch and an improved opening alignment; it still does not establish full-state equivalence or a Stage 4 match.
+
 ## What this resolves—and what it does not
 
 The previously observed mismatch between equal **boot frame numbers** does not

@@ -1,0 +1,7 @@
+--- a/src/machine.h
++++ b/src/machine.h
+@@ -112 +112 @@
+-        if ((address >> 20) == 7) return sound_shared[address & 0x1fff];
++        if ((address >> 20) == 7) { const auto v = sound_shared[address & 0x1fff]; if ((address & 0x1fff) >= 0x1f10 && (address & 0x1fff) < 0x1f18) std::fprintf(stderr,"SOUND R pc=%06x ac=%u addr=%06x val=%02x\n",pc,unsigned(work_ram[0xac20]) | (unsigned(work_ram[0xac21])<<8),address,unsigned(v)); return v; }
+@@ -155,0 +156 @@
++            if ((address & 0x1fff) >= 0x1f10 && (address & 0x1fff) < 0x1f18) std::fprintf(stderr,"SOUND W pc=%06x ac=%u addr=%06x val=%02x\n",pc,unsigned(work_ram[0xac20]) | (unsigned(work_ram[0xac21])<<8),address,unsigned(value));
