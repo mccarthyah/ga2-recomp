@@ -93,9 +93,12 @@ inline PixelLayers pixel_layers(const Machine& m, std::span<const std::uint8_t> 
         }
     };
     const auto disables = word(m, 0x1ff02), layer_disables = word(m, 0x1ff8e);
+    const auto control = word(m, 0x1ff00);
     for (unsigned layer = 0; layer < 5; ++layer) {
         const auto disable_bit = layer ? layer - 1 : 4;
-        if ((disables & (1u << disable_bit)) || (layer_disables & (1u << layer))) continue;
+        // The reference also suppresses NBG2/3 for these control bits.
+        if ((disables & (1u << disable_bit)) || (layer_disables & (1u << layer)) ||
+            (layer >= 3 && (control & (1u << (layer + 9))))) continue;
         const auto priority = m.mixer_regs[0x20 + 2 * layer] & 15;
         const auto rank = priority * 8 + 6 - layer;
         if (!priority || rank <= layers.back.rank) continue;
@@ -186,6 +189,16 @@ inline unsigned pixel_color(const Machine& m, const PixelLayers& layers) {
     return result;
 }
 
+// The sprite controller flips the scanout, not the sprite drawing commands.
+// Until sprite control latching is modeled, this uses the live control register.
+inline unsigned sprite_scanout(const Machine& m, std::span<const std::uint16_t> frame,
+                               unsigned x, unsigned y, unsigned width) {
+    if (frame.empty()) return 0xffff;
+    if (m.sprite_control[2] & 1) x = width - 1 - x;
+    if (m.sprite_control[2] & 2) y = text_layer::height - 1 - y;
+    return frame[y * text_layer::width + x];
+}
+
 inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std::ostream& out,
                       std::span<const std::uint8_t> sprites = {}, unsigned width = text_layer::width) {
     const auto sprite_frame = sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
@@ -193,7 +206,7 @@ inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std
     std::array<char, text_layer::width * 3> row;
     for (unsigned y = 0; y < text_layer::height; ++y) {
         for (unsigned x = 0; x < width; ++x) {
-            const auto color = pixel_color(m, pixel_layers(m, tiles, x, y, sprite_frame.empty() ? 0xffff : sprite_frame[y * text_layer::width + x]));
+            const auto color = pixel_color(m, pixel_layers(m, tiles, x, y, sprite_scanout(m, sprite_frame, x, y, width)));
             for (unsigned channel = 0; channel < 3; ++channel) {
                 const auto component = (color >> (5 * channel)) & 31;
                 row[3 * x + channel] = static_cast<char>((component << 3) | (component >> 2));

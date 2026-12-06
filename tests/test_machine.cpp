@@ -190,6 +190,38 @@ int main() {
     text.mixer_regs[0x20] = 1;
     assert(tile_preview::pixel(text, tiles, 0, 0) == 0x1a);
 
+    // Control bits independently suppress NBG2 and NBG3.
+    Machine bitmap_mode(rom);
+    bitmap_mode.write16(0x300800, 1);
+    bitmap_mode.write16(0x31ff48, 2);
+    bitmap_mode.write16(0x31ff4c, 2);
+    bitmap_mode.mixer_regs[0x26] = 2;
+    bitmap_mode.mixer_regs[0x28] = 3;
+    assert(tile_preview::pixel_layers(bitmap_mode, tiles, 2, 0).front.layer == 4);
+    bitmap_mode.write16(0x31ff00, 0x2000);
+    assert(tile_preview::pixel_layers(bitmap_mode, tiles, 2, 0).front.layer == 3);
+    bitmap_mode.write16(0x31ff00, 0x3000);
+    assert(tile_preview::pixel_layers(bitmap_mode, tiles, 2, 0).front.layer == 7);
+    bitmap_mode.write16(0x31ff00, 0x1000);
+    assert(tile_preview::pixel_layers(bitmap_mode, tiles, 2, 0).front.layer == 4);
+
+    // Sprite flips affect scanout; 320-wide mode still has a 416-pixel stride.
+    std::vector<std::uint16_t> scanout(416 * 224, 0xffff);
+    scanout[0] = 0x111;
+    scanout[319] = 0x222;
+    scanout[223 * 416] = 0x333;
+    scanout[223 * 416 + 319] = 0x444;
+    scanout[415] = 0x555;
+    assert(tile_preview::sprite_scanout(bitmap_mode, scanout, 0, 0, 320) == 0x111);
+    bitmap_mode.sprite_control[2] = 1;
+    assert(tile_preview::sprite_scanout(bitmap_mode, scanout, 0, 0, 320) == 0x222);
+    assert(tile_preview::sprite_scanout(bitmap_mode, scanout, 0, 0, 416) == 0x555);
+    bitmap_mode.sprite_control[2] = 2;
+    assert(tile_preview::sprite_scanout(bitmap_mode, scanout, 0, 0, 320) == 0x333);
+    bitmap_mode.sprite_control[2] = 3;
+    assert(tile_preview::sprite_scanout(bitmap_mode, scanout, 0, 0, 320) == 0x444);
+    assert(tile_preview::sprite_scanout(bitmap_mode, {}, 0, 0, 320) == 0xffff);
+
     // NBG3 is a green overlay in Scene 2; maximum blend weight reveals NBG0.
     const tile_preview::PixelLayers blend{{1, 82, 4}, {2, 37, 1}, 0};
     text.palette_ram[1] = 0x03e0;
@@ -284,6 +316,14 @@ int main() {
     assert(sprite_frame[5 * 416 + 12] == 0xffff);
     text.mixer_regs[0] = 4;
     assert(tile_preview::pixel(text, tiles, 10, 5, sprite_frame[5 * 416 + 10]) == 0x21);
+    text.palette_ram[0x21] = 0x001f;
+    text.sprite_control[2] = 1;
+    std::ostringstream flipped_ppm;
+    tile_preview::write_ppm(text, tiles, flipped_ppm, sprite_rom, 320);
+    const auto flipped = flipped_ppm.str();
+    const auto flipped_pixel = std::string("P6\n320 224\n255\n").size() + 3 * (5 * 320 + 309);
+    assert(flipped.substr(flipped_pixel, 3) == std::string("\xff\0\0", 3));
+    text.sprite_control[2] = 0;
 
     // Shadow drawing modifies the existing sprite buffer, rather than writing
     // the shadow command's palette index. Its bit also works over blank pixels.
