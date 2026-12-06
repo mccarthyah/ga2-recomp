@@ -319,9 +319,9 @@ make prep
 ```
 
 This diagnostic composites the guest backdrop, text, NBG0–3, bitmap and the live
-sprite list. It implements tile and bitmap clipping, RGB offsets, and partial
-layer blending and sprite shadow drawing. It does not model sprite buffering or
-display blanking; grayscale offsets are approximate. Individual configurations
+sprite list. It implements display blanking, tile and bitmap clipping, RGB
+offsets, and partial layer blending and sprite shadow drawing. It does not model
+sprite buffering; grayscale offsets are approximate. Individual configurations
 have been compared against an older MAME core, but this is not a generally
 pixel-verified or hardware-accurate renderer.
 

@@ -253,9 +253,15 @@ inline unsigned sprite_scanout(const Machine& m, std::span<const std::uint16_t> 
 
 inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std::ostream& out,
                       std::span<const std::uint8_t> sprites = {}, unsigned width = text_layer::width) {
-    const auto sprite_frame = sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
+    if (width > text_layer::width || !width) throw std::runtime_error("invalid video width");
     out << "P6\n" << width << ' ' << text_layer::height << "\n255\n";
-    std::array<char, text_layer::width * 3> row;
+    std::array<char, text_layer::width * 3> row{};
+    // I/O CNT bit 1 blanks the complete display, including backdrop and sprites.
+    if (!(m.io_latches[14] & 2)) {
+        for (unsigned y = 0; y < text_layer::height; ++y) out.write(row.data(), width * 3);
+        return;
+    }
+    const auto sprite_frame = sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
     for (unsigned y = 0; y < text_layer::height; ++y) {
         for (unsigned x = 0; x < width; ++x) {
             const auto color = pixel_color(m, pixel_layers(m, tiles, x, y, sprite_scanout(m, sprite_frame, x, y, width), width));

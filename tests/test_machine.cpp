@@ -432,11 +432,19 @@ int main() {
     assert(tile_preview::pixel(text, tiles, 10, 5, sprite_frame[5 * 416 + 10]) == 0x21);
     text.palette_ram[0x21] = 0x001f;
     text.sprite_control[2] = 1;
+    text.io_latches[14] = 2;
     std::ostringstream flipped_ppm;
     tile_preview::write_ppm(text, tiles, flipped_ppm, sprite_rom, 320);
     const auto flipped = flipped_ppm.str();
     const auto flipped_pixel = std::string("P6\n320 224\n255\n").size() + 3 * (5 * 320 + 309);
     assert(flipped.substr(flipped_pixel, 3) == std::string("\xff\0\0", 3));
+    text.io_latches[14] = 0; // CNT display blank overrides every layer
+    std::ostringstream blank_ppm;
+    tile_preview::write_ppm(text, tiles, blank_ppm, sprite_rom, 320);
+    const auto blank = blank_ppm.str();
+    const std::string blank_header = "P6\n320 224\n255\n";
+    assert(blank == blank_header + std::string(320 * 224 * 3, '\0'));
+    text.io_latches[14] = 2;
     text.sprite_control[2] = 0;
 
     // Shadow drawing modifies the existing sprite buffer, rather than writing
