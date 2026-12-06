@@ -1,0 +1,16 @@
+diff --git a/src/drivers/segas32.c b/src/drivers/segas32.c
+index 5c72e6aa..fec6a933 100644
+--- a/src/drivers/segas32.c
++++ b/src/drivers/segas32.c
+@@ -853,0 +854,8 @@ MEMORY_END
++/* Disposable read-only logging around the existing RAM write. */
++static WRITE16_HANDLER( hud_workram_trace_w )
++{
++    if (system32_workram && (offset == 0x4a98/2 || offset == 0x4a9c/2 || offset == 0x4a66/2 || offset == 0x4a68/2) && system32_workram[0xac20/2] >= 3990)
++        fprintf(stderr, "HUDA pc=%06x ac=%u addr=%06x before=%04x data=%04x mask=%04x\n", activecpu_get_pc(), system32_workram[0xac20/2], 0x200000 + (unsigned)offset*2, system32_workram[offset], data, mem_mask);
++    COMBINE_DATA(&system32_workram[offset]);
++}
++
+@@ -856 +864 @@ static MEMORY_WRITE16_START( system32_writemem )
+-	{ 0x200000, 0x20ffff, MWA16_RAM, &system32_workram },
++	{ 0x200000, 0x20ffff, hud_workram_trace_w, &system32_workram },

@@ -1,0 +1,6 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..43c5537b 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -711,0 +712 @@ WRITE16_HANDLER( system32_spriteram_w )
++	if (offset == 0x804c/2) fprintf(stderr, "HUDW pc=%06x ac=%u data=%04x mask=%04x\n", activecpu_get_pc(), system32_workram[0xac20/2], data, mem_mask);
