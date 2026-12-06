@@ -4,7 +4,7 @@
 
 A native/MAME opening jump comparison identified a concrete video compositor defect. At native frame 1535 the live sprite renderer produces pixels such as `0x97fe`, with mixer mode `0x0e` and an 11-bit sprite pen. The old native mixer treated pen `0x7fe` as an ordinary palette index, rendering a black silhouette. In pinned MAME 2003-Plus, a sprite pen matching `(pen & 0x7ffe) == (0x7ffe & sprpixmask)` is instead a shadow marker: the mixer continues scanning layers and halves the selected color's RGB components, after any blending. For example, at native (68, 152) the underlying RGB555 is `0x1948`, so the corrected result is `0x0ca4` rather than the black sprite color.
 
-The native preview now handles those marker pens and the mixer mode's bit-15 shadow flag, including shadows encountered while looking for a blend layer. The C++ tests cover markers, layer priority, ordinary pens, bit-15 shadows, transparent sprite values, and blend scanning. This is a targeted approximation of the pinned reference, not a claim of hardware accuracy or complete System 32 rendering. Sprite buffering, sprite shadow **drawing commands**, tile clipping, bitmap layers, color offsets and display blanking remain unimplemented.
+The native preview handles those marker pens and the mixer mode's bit-15 shadow flag, including shadows encountered while looking for a blend layer. The C++ tests cover markers, layer priority, ordinary pens, bit-15 shadows, transparent sprite values, and blend scanning. A [subsequent investigation](mame-opening-shadow-command.md) also added sprite shadow drawing commands. This is a targeted approximation of the pinned reference, not a claim of hardware accuracy or complete System 32 rendering. Sprite buffering, tile clipping, bitmap layers, color offsets and display blanking remain unimplemented.
 
 ## Evidence
 
@@ -12,18 +12,19 @@ The screenshots below use the [opening differential](mame-opening-differential.m
 
 - [Native before, frame 1535](evidence/mame-opening-shadow/native-before-1535.png)
 - [Native after, frame 1535](evidence/mame-opening-shadow/native-after-1535.png)
-- [Clean pinned MAME, frame 4035](evidence/mame-opening-shadow/mame-clean-4035.png)
+- [Clean pinned MAME, frame 4036](evidence/mame-opening-shadow-command/mame-clean-4036.png)
+- [Earlier clean MAME frame 4035](evidence/mame-opening-shadow/mame-clean-4035.png) (not the best visual phase match)
 
-The modified native replay started from the same frame-1519 checkpoint and used the same 16 input frames as the old native replay. Their frame-1535 checkpoints were byte-identical (SHA-256 `2a48fa184413c30f562fc5b2045b9348acf9e95c710c1eeb6f8023de8f26288b`), indicating the rendering change did not alter that recorded machine state. The clean and telemetry-patched MAME frame-4035 PPMs were byte-identical in this capture.
+The modified native replay started from the same frame-1519 checkpoint and used the same 16 input frames as the old native replay. Their frame-1535 checkpoints were byte-identical (SHA-256 `2a48fa184413c30f562fc5b2045b9348acf9e95c710c1eeb6f8023de8f26288b`), indicating the rendering change did not alter that recorded machine state. The clean and telemetry-patched MAME frame-4035 PPMs were byte-identical in that capture.
 
-On the 445 pixels changed by the native patch (bounding box x=34–98, y=146–169), comparison with the clean MAME image after shifting each 8-bit channel right by three gives:
+**Correction to the initial comparison:** frame 4035 was used because the RAM samples were paired with a 2500-frame offset. A subsequent neighboring-frame search found that the player region of native frame 1535 instead matches MAME frame 4036 exactly after RGB555 normalization. This is a local video phase observation, not a global timing correction. On the 445 pixels changed by the native patch (x=34–98, y=146–169), comparison with clean MAME frame 4036 gives:
 
 | Native rendering | Exact RGB555 matches | Sum of absolute channel errors |
 | --- | ---: | ---: |
-| Before | 0 / 445 | 9749 |
-| After | 323 / 445 | 1963 |
+| Before | 0 / 445 | 8098 |
+| After | 445 / 445 | 0 |
 
-This conversion accounts for the native preview expanding RGB555 by bit replication while MAME emits the five-bit value shifted left by three. Remaining differences include other sprite/layer discrepancies, timeline/state differences, and incomplete rendering. The selected pixels are defined by the patch itself, so this is not an unbiased full-frame accuracy measure.
+The original comparison against frame 4035 yielded 323 / 445 matches after the fix; its remaining errors included a frame-phase mismatch, not necessarily rendering defects. RGB555 normalization shifts each 8-bit channel right by three: the native preview expands by bit replication while MAME shifts five-bit values left by three. The selected pixels are defined by the patch itself, so this is not an unbiased full-frame accuracy measure; the [follow-up](mame-opening-shadow-command.md) analyzes the remaining HUD mismatch and an independent command-rendering defect.
 
 ## Reproduction
 

@@ -1,0 +1,11 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..307a0e17 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -1871,0 +1872 @@ static void sprite_swap_buffers(void)
++		if (x == 211 && y == 14 && pix != 0) fprintf(stderr, "DRAW %04x %04x %04x %04x %04x %04x %04x %04x pix=%x cur=%x color=%x\n", data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],pix,curaddr,color); \
+@@ -1900,0 +1902 @@ static void sprite_swap_buffers(void)
++		if (x == 211 && y == 14 && pix != 0) fprintf(stderr, "DRAW %04x %04x %04x %04x %04x %04x %04x %04x pix=%x cur=%x color=%x\n", data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],pix,curaddr,color); \
+@@ -2564,0 +2567,2 @@ static void mix_all_layers(int which, int xoffs, struct mame_bitmap *bitmap, con
++			if (x == 211 && y == 14) fprintf(stderr, "MIX spr=%04x layer=%d palette=%04x rgb=%d,%d,%d shadow=%d\n", sprpix, first->index, firstpix, r, g, b, shadow);
++

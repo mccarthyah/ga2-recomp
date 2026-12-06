@@ -5,7 +5,7 @@
 #include <vector>
 
 namespace sprite_preview {
-// Draw the live System 32 command list. This diagnostic does not emulate buffer swaps or shadows.
+// Draw the live System 32 command list. This diagnostic does not emulate buffer swaps.
 inline std::vector<std::uint16_t> render(const Machine& m, std::span<const std::uint8_t> rom) {
     constexpr int width = text_layer::width, height = text_layer::height;
     std::vector<std::uint16_t> frame(width * height, 0xffff);
@@ -37,6 +37,15 @@ inline std::vector<std::uint16_t> render(const Machine& m, std::span<const std::
             continue;
         }
         const bool indirect = flags & 0x2000, local = flags & 0x1000, ram = flags & 0x400, bpp8 = flags & 0x200;
+        const bool shadow = (flags & 0x0800) && (m.sprite_control[5] & 1);
+        // Indirect palette transparency depends on the sprite control mode;
+        // in 8bpp mode the low nibble comes from the pixel, not the table.
+        constexpr unsigned transparency_masks[4][4] = {
+            {0x7fff, 0x3fff, 0x1fff, 0x0fff}, {0x3fff, 0x1fff, 0x0fff, 0x07ff},
+            {0x3fff, 0x1fff, 0x0fff, 0x07ff}, {0x1fff, 0x0fff, 0x07ff, 0x03ff}
+        };
+        unsigned transmask = transparency_masks[m.sprite_control[4] & 3][m.sprite_control[5] & 3];
+        if (bpp8) transmask &= 0xfff0;
         if (indirect && local) entry += 2;
         const unsigned stride = (d[1] >> (bpp8 ? 0 : 1)) & 63, sh = d[1] >> 8;
         const int dw = d[3] & 1023, dh = d[2] & 1023;
@@ -65,13 +74,19 @@ inline std::vector<std::uint16_t> render(const Machine& m, std::span<const std::
                 auto color = d[7] & (bpp8 ? 0xff00 : 0xfff0);
                 if (indirect) color = word(palette + 2 * (bpp8 ? pen >> 4 : pen)) & (bpp8 ? 0xfff0 : 0xffff);
                 if (indirect && bpp8) color |= pen & 15;
+                if (indirect && (m.sprite_control[5] & 1)) color |= 0x8000;
                 if (!indirect) color |= pen;
                 if ((m.mixer_regs[0x4c] & 12) && !indirect) color |= 0x8000;
+                const bool word_edge = sx % per_word == 0 || sx % per_word == per_word - 1;
+                const bool pixel_allowed = word_edge && !(flags & 256) ? pen != pen_mask : pen != 0;
+                const bool opaque = indirect ? (color & transmask) != transmask : pen != 0;
                 for (; dx < dw && ((dx * xs) >> 16) == sx; ++dx) {
                     const int x = x0 + ((flags & 64) ? dw - 1 - dx : dx);
-                    if (pen && !(end && (sx % per_word == 0 || sx % per_word == per_word - 1)) &&
-                        (color & 0x7fff) != 0x7fff && screen.contains(x,y) && in.contains(x,y) && !out.contains(x,y))
-                        frame[y * width + x] = color;
+                    if (pixel_allowed && opaque && screen.contains(x,y) && in.contains(x,y) && !out.contains(x,y)) {
+                        auto& target = frame[y * width + x];
+                        if (shadow) target &= 0x7fff;
+                        else target = color;
+                    }
                 }
                 if (end && sx % per_word == per_word - 1) break;
             }

@@ -220,6 +220,98 @@ int main() {
     text.mixer_regs[0] = 4;
     assert(tile_preview::pixel(text, tiles, 10, 5, sprite_frame[5 * 416 + 10]) == 0x21);
 
+    // Shadow drawing modifies the existing sprite buffer, rather than writing
+    // the shadow command's palette index. Its bit also works over blank pixels.
+    Machine shadow_cmd(rom);
+    shadow_cmd.mixer_regs[0x4c] = 0x0e;
+    shadow_cmd.sprite_control[5] = 1;
+    for (unsigned i = 0; i < 2; ++i) {
+        const unsigned base = 0x400000 + 16 * i;
+        shadow_cmd.write16(base, i ? 0x090a : 0x010a);
+        shadow_cmd.write16(base + 2, 0x0102);
+        shadow_cmd.write16(base + 4, 1);
+        shadow_cmd.write16(base + 6, 8);
+        shadow_cmd.write16(base + 8, 5);
+        shadow_cmd.write16(base + 10, 10);
+        shadow_cmd.write16(base + 12, i);
+        shadow_cmd.write16(base + 14, i ? 0x40 : 0x20);
+    }
+    shadow_cmd.write16(0x400020, 0xc000);
+    std::array<std::uint8_t, 8> command_rom{0x10, 0, 0, 0, 0x12, 0, 0, 0};
+    auto cmd_frame = sprite_preview::render(shadow_cmd, command_rom);
+    assert(cmd_frame[5 * 416 + 10] == 0x0021 && cmd_frame[5 * 416 + 11] == 0x7fff);
+    shadow_cmd.sprite_control[5] = 0;
+    cmd_frame = sprite_preview::render(shadow_cmd, command_rom);
+    assert(cmd_frame[5 * 416 + 10] == 0x8041 && cmd_frame[5 * 416 + 11] == 0x8042);
+
+    // Indirect shadows honor the control-dependent palette transparency mask.
+    // Unlike direct mode, a zero pixel at a non-opaque word edge can select
+    // palette entry zero; an interior zero remains transparent.
+    shadow_cmd.sprite_control[5] = 1;
+    shadow_cmd.write16(0x400010, 0x280a);
+    shadow_cmd.write16(0x400400, 0x0011);
+    shadow_cmd.write16(0x400402, 0x3fff);
+    shadow_cmd.write16(0x400404, 0x0002);
+    command_rom[4] = 0x01;
+    command_rom[5] = 0x20;
+    cmd_frame = sprite_preview::render(shadow_cmd, command_rom);
+    assert(cmd_frame[5 * 416 + 10] == 0x0021);
+    assert(cmd_frame[5 * 416 + 11] == 0xffff);
+    assert(cmd_frame[5 * 416 + 12] == 0x7fff);
+    assert(cmd_frame[5 * 416 + 13] == 0xffff);
+    // Normal indirect drawing preserves the mode's bit-15 flag.
+    shadow_cmd.write16(0x400010, 0x200a);
+    cmd_frame = sprite_preview::render(shadow_cmd, command_rom);
+    assert(cmd_frame[5 * 416 + 10] == 0x8011 && cmd_frame[5 * 416 + 11] == 0xffff);
+    assert(cmd_frame[5 * 416 + 12] == 0x8002);
+    shadow_cmd.sprite_control[5] = 0;
+    shadow_cmd.sprite_control[4] = 1;
+    cmd_frame = sprite_preview::render(shadow_cmd, command_rom);
+    assert(cmd_frame[5 * 416 + 10] == 0x0011 && cmd_frame[5 * 416 + 11] == 0xffff);
+
+    // 8bpp indirect transparency ignores the low pixel nibble.
+    shadow_cmd.sprite_control[5] = 1;
+    shadow_cmd.sprite_control[4] = 0;
+    shadow_cmd.write16(0x400010, 0x2a0a);
+    shadow_cmd.write16(0x400012, 0x0101);
+    shadow_cmd.write16(0x400016, 4);
+    command_rom[4] = 0; command_rom[5] = 0x10; command_rom[6] = 0x21; command_rom[7] = 0;
+    cmd_frame = sprite_preview::render(shadow_cmd, command_rom);
+    assert(cmd_frame[5 * 416 + 10] == 0x0021 && cmd_frame[5 * 416 + 11] == 0xffff);
+    // The table's low nibble is ignored, so entry 2 must be nontransparent.
+    assert(cmd_frame[5 * 416 + 12] == 0x7fff && cmd_frame[5 * 416 + 13] == 0x7fff);
+
+    // Exercise every control-mode transparency mask in both pixel formats.
+    Machine indirect_mask(rom);
+    indirect_mask.write16(0x400000, 0x210a);
+    indirect_mask.write16(0x400002, 0x0102);
+    indirect_mask.write16(0x400004, 1);
+    indirect_mask.write16(0x400006, 8);
+    indirect_mask.write16(0x400008, 5);
+    indirect_mask.write16(0x40000a, 10);
+    indirect_mask.write16(0x40000e, 0x40);
+    indirect_mask.write16(0x400010, 0xc000);
+    constexpr unsigned masks[4][4] = {
+        {0x7fff, 0x3fff, 0x1fff, 0x0fff}, {0x3fff, 0x1fff, 0x0fff, 0x07ff},
+        {0x3fff, 0x1fff, 0x0fff, 0x07ff}, {0x1fff, 0x0fff, 0x07ff, 0x03ff}
+    };
+    for (unsigned bpp8 = 0; bpp8 < 2; ++bpp8) {
+        indirect_mask.write16(0x400000, bpp8 ? 0x230a : 0x210a);
+        indirect_mask.write16(0x400002, bpp8 ? 0x0101 : 0x0102);
+        indirect_mask.write16(0x400006, bpp8 ? 4 : 8);
+        const std::array<std::uint8_t, 4> pixels{static_cast<std::uint8_t>(bpp8 ? 0x11 : 0x10), 0, 0, 0};
+        for (unsigned a = 0; a < 4; ++a) for (unsigned b = 0; b < 4; ++b) {
+            indirect_mask.sprite_control[4] = a;
+            indirect_mask.sprite_control[5] = b;
+            const unsigned mask = masks[a][b] & (bpp8 ? 0xfff0 : 0xffff);
+            indirect_mask.write16(0x400402, mask);
+            assert(sprite_preview::render(indirect_mask, pixels)[5 * 416 + 10] == 0xffff);
+            indirect_mask.write16(0x400402, mask & ~0x10);
+            const unsigned expected = (mask & ~0x10) | (bpp8 ? 1 : 0) | ((b & 1) ? 0x8000 : 0);
+            assert(sprite_preview::render(indirect_mask, pixels)[5 * 416 + 10] == expected);
+        }
+    }
+
     // A sprite shadow pen selects the next visible layer, not a black palette
     // entry. Shadowing halves each RGB555 channel independently.
     Machine shadow(rom);
