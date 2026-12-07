@@ -251,26 +251,55 @@ inline unsigned sprite_scanout(const Machine& m, std::span<const std::uint16_t> 
     return frame[y * text_layer::width + x];
 }
 
+// Both native PPM and browser RGBA output use this composition path, so
+// display blanking, sprite scanout, clipping and mixing cannot drift apart.
+template<class RowConsumer>
+inline void render_rows(const Machine& m, std::span<const std::uint8_t> tiles,
+                        std::span<const std::uint8_t> sprites, unsigned width, RowConsumer consume) {
+    if (width > text_layer::width || !width) throw std::runtime_error("invalid video width");
+    std::array<std::uint16_t, text_layer::width> row{};
+    // I/O CNT bit 1 blanks the complete display, including backdrop and sprites.
+    if (!(m.io_latches[14] & 2)) {
+        for (unsigned y = 0; y < text_layer::height; ++y) consume(y, std::span<const std::uint16_t>(row.data(), width));
+        return;
+    }
+    const auto sprite_frame = sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
+    for (unsigned y = 0; y < text_layer::height; ++y) {
+        for (unsigned x = 0; x < width; ++x)
+            row[x] = static_cast<std::uint16_t>(pixel_color(m, pixel_layers(m, tiles, x, y,
+                                                        sprite_scanout(m, sprite_frame, x, y, width), width)));
+        consume(y, std::span<const std::uint16_t>(row.data(), width));
+    }
+}
+
+inline unsigned component8(unsigned color, unsigned channel) {
+    const auto value = (color >> (5 * channel)) & 31;
+    return (value << 3) | (value >> 2);
+}
+
 inline void write_ppm(const Machine& m, std::span<const std::uint8_t> tiles, std::ostream& out,
                       std::span<const std::uint8_t> sprites = {}, unsigned width = text_layer::width) {
     if (width > text_layer::width || !width) throw std::runtime_error("invalid video width");
     out << "P6\n" << width << ' ' << text_layer::height << "\n255\n";
     std::array<char, text_layer::width * 3> row{};
-    // I/O CNT bit 1 blanks the complete display, including backdrop and sprites.
-    if (!(m.io_latches[14] & 2)) {
-        for (unsigned y = 0; y < text_layer::height; ++y) out.write(row.data(), width * 3);
-        return;
-    }
-    const auto sprite_frame = sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
-    for (unsigned y = 0; y < text_layer::height; ++y) {
-        for (unsigned x = 0; x < width; ++x) {
-            const auto color = pixel_color(m, pixel_layers(m, tiles, x, y, sprite_scanout(m, sprite_frame, x, y, width), width));
-            for (unsigned channel = 0; channel < 3; ++channel) {
-                const auto component = (color >> (5 * channel)) & 31;
-                row[3 * x + channel] = static_cast<char>((component << 3) | (component >> 2));
-            }
-        }
+    render_rows(m, tiles, sprites, width, [&](unsigned, std::span<const std::uint16_t> colors) {
+        for (unsigned x = 0; x < width; ++x)
+            for (unsigned channel = 0; channel < 3; ++channel)
+                row[3 * x + channel] = static_cast<char>(component8(colors[x], channel));
         out.write(row.data(), width * 3);
-    }
+    });
+}
+
+inline void write_rgba(const Machine& m, std::span<const std::uint8_t> tiles,
+                       std::span<const std::uint8_t> sprites, unsigned width, std::span<std::uint8_t> out) {
+    if (width > text_layer::width || !width || out.size() != width * text_layer::height * 4)
+        throw std::runtime_error("invalid RGBA video buffer size");
+    render_rows(m, tiles, sprites, width, [&](unsigned y, std::span<const std::uint16_t> colors) {
+        for (unsigned x = 0; x < width; ++x) {
+            const auto i = (y * width + x) * 4;
+            for (unsigned channel = 0; channel < 3; ++channel) out[i + channel] = component8(colors[x], channel);
+            out[i + 3] = 255;
+        }
+    });
 }
 } // namespace tile_preview

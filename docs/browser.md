@@ -53,8 +53,12 @@ For a browser/core regression test, build the native executable with the same
 current `tools/recompile.py` output and prepare `build/program.bin` as usual,
 then run `node tools/check_web.cjs` (or add `--all` for every catalog entry).
 The test compares local ZIP assembly, native and WebAssembly boot state, a
-native and WebAssembly RGB frame, and replay final checkpoint hashes. Set
-`GA2_NATIVE` to the native executable if it is not `build/ga2_boot`.
+native and WebAssembly RGB frame, and replay final checkpoint hashes. It also
+checks WebAssembly frames for artificial display-blank and sprite-flip setups
+against archived native output; those setups were compared separately to an
+older MAME reference. `make test` and CTest additionally exercise the browser
+adapter as native C++ at both screen widths. Set `GA2_NATIVE` to the native
+executable if it is not `build/ga2_boot`.
 
 ## GitHub Pages
 

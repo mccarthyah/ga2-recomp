@@ -1,6 +1,6 @@
 # Display blanking
 
-The composed PPM output now goes fully black when bit 1 of the System 32 I/O CNT latch (`0xc0001c`) is clear. The check covers the entire composition, including backdrop and sprites; it does not alter guest execution. The isolated text-plane diagnostic remains an isolated plane, not a screen output.
+The composed PPM output now goes fully black when bit 1 of the System 32 I/O CNT latch (`0xc0001c`) is clear. The check covers the entire composition, including backdrop and sprites; it does not alter guest execution. The isolated text-plane diagnostic remains an isolated plane, not a screen output. A later browser-adapter fix makes WebAssembly use the same compositor; previously browser output ignored blanking. The browser parity tests use an artificial checkpoint intervention, not an observed natural blanking event.
 
 This was verified with an **artificial** intervention at naturally aligned native frame 1558 / MAME frame 4030. Both reference and native normally have display enabled (`CNT=0x86`). The native probe clears the bit in an in-memory checkpoint copy; a disposable reference patch blanks the display only for that video update and restores it. The no-intervention reference frame is byte-identical to the clean archived frame.
 
