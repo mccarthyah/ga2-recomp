@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compare a disposable buffered-sprite prototype with an existing clean combat probe.
 
-Diagnostic only: local video observations are paired one native frame later than
-in the old live-list comparison. This is not a global guest timing correction.
+Diagnostic only: compare both the original video pairing and a pairing one
+native frame later. This is not a global guest timing correction.
 """
 import argparse
 import json
@@ -37,7 +37,7 @@ def main():
         try:
             for i, row in enumerate(rows[BASE:]):
                 offset = i + 1
-                capture = offset >= 31 and (offset - 31) % 50 == 0
+                capture = offset >= 30 and (offset - 30) % 50 in (0, 1)
                 pads = list(row)
                 pads[0] = pads[0] & ~1024 if capture else pads[0] | 1024
                 result = guest.step(pads)
@@ -52,13 +52,16 @@ def main():
         for offset in range(30, FRAMES, 50):
             ref = (clean / case / 'mame' / f'frame-{4020 + offset:06}.ppm').read_bytes()
             old = (clean / case / 'native' / f'frame-{BASE + offset:06}.ppm').read_bytes()
+            same = (out / f'frame-{BASE + offset:06}.ppm').read_bytes()
             new = (out / f'frame-{BASE + offset + 1:06}.ppm').read_bytes()
             samples.append({'offset': offset, 'old_frame': BASE + offset, 'prototype_frame': BASE + offset + 1,
                             'reference_frame': 4020 + offset, 'old': compare_frames(old, ref),
+                            'prototype_same_phase': compare_frames(same, ref),
                             'prototype': compare_frames(new, ref)})
         summary['cases'][case] = samples
         print(case, 'old', sum(x['old']['mismatched_pixels'] for x in samples),
-              'prototype', sum(x['prototype']['mismatched_pixels'] for x in samples), flush=True)
+              'prototype same phase', sum(x['prototype_same_phase']['mismatched_pixels'] for x in samples),
+              'prototype next phase', sum(x['prototype']['mismatched_pixels'] for x in samples), flush=True)
     (args.output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
 
 

@@ -20,10 +20,14 @@ class SpriteBufferEvidenceTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(patch.read_bytes()).hexdigest(), manifest['patch_sha256'])
         summary = json.loads((folder / 'summary.json').read_text())
         with zipfile.ZipFile(folder / 'frames.zip') as frames:
-            for case, expected in [('advance-fight', 32930), ('advance-jump', 61057)]:
+            for case, expected, same, regressions in [('advance-fight', 32930, 123907, 43),
+                                                      ('advance-jump', 61057, 180009, 48)]:
                 samples = summary['cases'][case]
                 self.assertEqual(len(samples), 60)
                 self.assertEqual(sum(s['old']['mismatched_pixels'] for s in samples), expected)
+                self.assertEqual(sum(s['prototype_same_phase']['mismatched_pixels'] for s in samples), same)
+                self.assertEqual(sum(not s['old']['mismatched_pixels'] and bool(s['prototype_same_phase']['mismatched_pixels'])
+                                     for s in samples), regressions)
                 self.assertEqual(sum(s['prototype']['mismatched_pixels'] for s in samples), 0)
                 for sample in samples:
                     self.assertEqual(sample['prototype_frame'], sample['old_frame'] + 1)
@@ -32,6 +36,7 @@ class SpriteBufferEvidenceTests(unittest.TestCase):
                     root = f'{case}/{sample["offset"]}'
                     reference = frames.read(root + '/reference.ppm')
                     self.assertEqual(compare_frames(frames.read(root + '/live.ppm'), reference), sample['old'])
+                    self.assertEqual(compare_frames(frames.read(root + '/same-phase.ppm'), reference), sample['prototype_same_phase'])
                     self.assertEqual(compare_frames(frames.read(root + '/prototype.ppm'), reference), sample['prototype'])
 
 
