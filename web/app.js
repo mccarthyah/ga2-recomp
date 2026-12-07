@@ -22,8 +22,8 @@
     loaded = false,
     active = false,
     paused = false,
-    keyboard = 0,
-    touch = 0;
+    keyboard = 0;
+  const touches = new Map();
   const keys = {
     ArrowLeft: 128,
     ArrowRight: 64,
@@ -164,28 +164,38 @@
     ) {
       e.preventDefault();
       keyboard |= b;
+      updateInputs();
     }
   });
   window.addEventListener("keyup", (e) => {
     const b = keys[e.code];
     if (b) {
       keyboard &= ~b;
+      updateInputs();
       if (document.activeElement === canvas) e.preventDefault();
     }
   });
-  window.addEventListener("blur", () => {
-    keyboard = touch = 0;
+  function releaseInputs() {
+    keyboard = 0;
+    touches.clear();
+    updateInputs(true);
+  }
+  window.addEventListener("blur", releaseInputs);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) releaseInputs();
   });
   document.querySelectorAll("[data-mask]").forEach((button) => {
     const bit = Number(button.dataset.mask);
     button.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       button.setPointerCapture(e.pointerId);
-      touch |= bit;
+      touches.set(e.pointerId, bit);
+      updateInputs();
     });
     for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
-      button.addEventListener(name, () => {
-        touch &= ~bit;
+      button.addEventListener(name, (e) => {
+        touches.delete(e.pointerId);
+        updateInputs();
       });
   });
   function gamepadMask(pad, index) {
@@ -205,7 +215,7 @@
     );
   }
   let previous = "";
-  setInterval(() => {
+  function updateInputs(cancelPending = false) {
     if (!loaded) return;
     const pads = [0, 0, 0, 0];
     if (!document.hidden) {
@@ -218,15 +228,18 @@
         .slice(0, 4)
         .forEach((pad, i) => (pads[i] |= gamepadMask(pad, i)));
       const p = Number(player.value);
-      let mask = keyboard | touch;
+      let mask = keyboard;
+      for (const bit of touches.values()) mask |= bit;
       if (p > 1) mask &= ~512;
       pads[p] |= mask;
     }
     const locks = (health.checked ? 4096 : 0) | (magic.checked ? 2048 : 0);
     const key = pads.join(",") + ":" + locks;
-    if (key !== previous) {
+    if (key !== previous || cancelPending) {
       previous = key;
-      post("inputs", { pads, locks });
+      post("inputs", { pads, locks, cancelPending });
     }
-  }, 16);
+  }
+  // Gamepads do not emit per-button events; keyboard and touch post immediately.
+  setInterval(updateInputs, 16);
 })();

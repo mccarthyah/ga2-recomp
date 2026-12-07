@@ -35,8 +35,11 @@ Use **Boot & play from start** to play from boot, or choose a recorded roster
 and **Watch replay**. Arrow keys move, Z attacks, X jumps, C casts magic, Enter
 is Start and 5 inserts a coin. Click the screen to focus. The keyboard player
 can be set to P1–P4; up to four standard-mapped gamepads can also be used locally.
-Touch buttons control the selected keyboard player. Health/magic practice locks
-are off by default for live play and may be enabled explicitly. Recorded replays
+Touch buttons control the selected keyboard player. A keyboard or touch press
+released between rendered frames is delivered for at least one live game step;
+presses while paused or watching a replay are not queued. Pending taps are
+discarded on pause or focus loss. Health/magic practice locks are off by default
+for live play and may be enabled explicitly. Recorded replays
 use the exact original per-frame masks, including any locks, regardless of the
 live toggles. **Take control** branches into live play from the current frame.
 
@@ -57,8 +60,10 @@ native and WebAssembly RGB frame, and replay final checkpoint hashes. It also
 checks WebAssembly frames for artificial display-blank and sprite-flip setups
 against archived native output; those setups were compared separately to an
 older MAME reference. `make test` and CTest additionally exercise the browser
-adapter as native C++ at both screen widths. Set `GA2_NATIVE` to the native
-executable if it is not `build/ga2_boot`.
+adapter as native C++ at both screen widths. Run `node tools/test_web_controls.cjs`
+for deterministic keyboard, touch and worker input-queue tests (no ROM or
+WebAssembly needed). Set `GA2_NATIVE` to the native executable if it is not
+`build/ga2_boot`.
 
 ## GitHub Pages
 

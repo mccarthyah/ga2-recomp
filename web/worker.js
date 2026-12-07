@@ -9,6 +9,7 @@ let replay = null,
   position = 0,
   speed = 1,
   livePads = [0, 0, 0, 0],
+  pendingPresses = [0, 0, 0, 0],
   locks = 0;
 const send = (type, data = {}) => postMessage({ type, ...data });
 const status = (message) => send("status", { message });
@@ -23,6 +24,7 @@ function checked(result) {
 }
 function stop() {
   running = false;
+  pendingPresses.fill(0);
   clearTimeout(timer);
   generation++;
 }
@@ -84,8 +86,9 @@ function pump(token) {
     for (let i = 0; i < count; i++) {
       const pads = replay
         ? replay.inputs[position++]
-        : [livePads[0] | locks, livePads[1], livePads[2], livePads[3]];
+        : livePads.map((pad, index) => pad | pendingPresses[index] | (index === 0 ? locks : 0));
       checked(moduleGA2._ga2_step(...pads));
+      if (!replay) pendingPresses.fill(0);
     }
     render();
     if (replay)
@@ -207,6 +210,11 @@ onmessage = async (event) => {
       });
       start();
     } else if (msg.type === "inputs") {
+      // Preserve a press/release that reaches the worker between emulated
+      // frames. Replays remain exact; pauses and focus loss discard the queue.
+      if (msg.cancelPending) pendingPresses.fill(0);
+      else if (running && !replay)
+        for (let i = 0; i < 4; ++i) pendingPresses[i] |= msg.pads[i] & ~livePads[i];
       livePads = msg.pads;
       locks = msg.locks;
     } else if (msg.type === "speed") {

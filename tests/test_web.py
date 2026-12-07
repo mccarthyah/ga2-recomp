@@ -3,6 +3,8 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -53,6 +55,11 @@ class BrowserCatalogTests(unittest.TestCase):
             rgba[0::4], rgba[1::4], rgba[2::4] = rgb[0::3], rgb[1::3], rgb[2::3]
             rgba[3::4] = b'\xff' * (320 * 224)
             self.assertEqual(hashlib.sha256(rgba).hexdigest(), case['rgba_sha256'], case['name'])
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for browser control tests')
+    def test_live_control_event_delivery(self):
+        subprocess.run(['node', 'tools/test_web_controls.cjs'], cwd=ROOT, check=True,
+                       capture_output=True, text=True)
 
     def test_rom_manifest_has_expected_regions(self):
         manifest = json.loads((ROOT / 'tools/ga2_manifest.json').read_text())
