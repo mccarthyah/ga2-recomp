@@ -158,6 +158,7 @@
       const percent = Math.round((data.position * 100) / data.total);
       progressText.textContent = `${percent}%`;
       bar.style.width = `${percent}%`;
+      if (data.position === data.total) pause.disabled = true;
     } else if (data.type === "complete") {
       paused = true;
       pause.disabled = true;

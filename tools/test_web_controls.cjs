@@ -71,6 +71,9 @@ async function testFrontend() {
   assert.equal(element("#pause").disabled, true, "session controls are disabled while a new game starts");
   assert.equal(element("#take").disabled, true);
   worker.onmessage({data: {type: "mode", mode: "replay", note: "playing"}});
+  worker.onmessage({data: {type: "progress", position: 4, total: 4}});
+  assert.equal(element("#pause").disabled, true, "pause is disabled while the final checkpoint is being verified");
+  assert.equal(element("#take").disabled, false);
   worker.onmessage({data: {type: "complete", message: "verified"}});
   assert.equal(element("#pause").disabled, true, "completed replay cannot be resumed");
   assert.equal(element("#take").disabled, false, "completed replay can still be taken over");
@@ -264,6 +267,43 @@ async function testWorker() {
   assert.match(messages.at(-1).message, /current ROM failed/);
 }
 
+async function testReplayFinishPause() {
+  let frame = 0, resolveDigest;
+  const messages = [];
+  const fake = {
+    FS: {mkdir() {}, analyzePath: () => ({exists: true}), writeFile() {}, readFile: () => new Uint8Array([1])},
+    _ga2_init: () => 1, _ga2_load: () => { frame = 20; return 1; },
+    _ga2_step: () => { frame++; return 1; }, _ga2_save: () => 1,
+    _ga2_render: () => 1, _ga2_width: () => 320, _ga2_frame_number: () => frame,
+    HEAPU8: new Uint8Array(1 + 320 * 224 * 4), UTF8ToString: () => "error",
+  };
+  const context = {
+    importScripts() {}, postMessage: m => messages.push(m),
+    setTimeout() { return 1; },
+    clearTimeout() {}, performance: {now: () => 0},
+    fetch: async path => ({ok: true, json: async () => ({}),
+      arrayBuffer: async () => path === "inputs" ? new TextEncoder().encode("0\n").buffer : new ArrayBuffer(1)}),
+    prepareRom: async () => ({v60: [], tiles: [], sprites: []}), createGA2: async () => fake,
+    crypto: {subtle: {digest: () => new Promise(resolve => { resolveDigest = resolve; })}},
+    self: {location: {href: "https://example.test/worker.js"}}, URL, TextDecoder, Uint8Array, console,
+  };
+  vm.runInNewContext(fs.readFileSync("web/worker.js", "utf8"), context);
+  const send = async message => context.onmessage({data: message});
+  await send({type: "load-rom", buffer: new ArrayBuffer(0)});
+  await send({type: "load-replay", row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
+  assert.equal(typeof resolveDigest, "function");
+  await send({type: "pause"}); // already sent from the UI just before final progress arrives
+  resolveDigest(new Uint8Array(32).buffer);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(messages.filter(m => m.type === "complete").length, 1, "a late pause must not cancel final replay verification");
+  await send({type: "load-replay", row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
+  await send({type: "take-control"});
+  resolveDigest(new Uint8Array(32).buffer);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(messages.filter(m => m.type === "complete").length, 1, "takeover must still cancel an obsolete verification result");
+  assert.equal(frame, 22, "takeover starts live play at the final replay frame");
+}
+
 async function testConcurrentWasmCreation() {
   let resolveOld, calls = 0, newSteps = 0, oldSteps = 0, frame = 0;
   const timers = new Map();
@@ -307,6 +347,7 @@ async function testConcurrentWasmCreation() {
 (async () => {
   await testFrontend();
   await testWorker();
+  await testReplayFinishPause();
   await testConcurrentWasmCreation();
   console.log("Browser control and asynchronous session tests passed.");
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

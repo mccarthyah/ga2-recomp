@@ -207,7 +207,9 @@ onmessage = async (event) => {
       sessionValid = true;
       start();
     } else if (msg.type === "pause") {
-      stop();
+      // A pause sent just before the final progress message can arrive while
+      // the stopped replay is being verified. Do not cancel that verification.
+      if (!(sessionValid && replay && position === replay.inputs.length && !running)) stop();
       send("paused");
     } else if (msg.type === "resume") {
       if (replay && position === replay.inputs.length)
