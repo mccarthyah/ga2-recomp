@@ -293,9 +293,10 @@ async function testReplayFinishPause() {
   await send({type: "load-replay", row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
   assert.equal(typeof resolveDigest, "function");
   await send({type: "pause"}); // already sent from the UI just before final progress arrives
+  await send({type: "resume"}); // a second queued click must not cancel it either
   resolveDigest(new Uint8Array(32).buffer);
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(messages.filter(m => m.type === "complete").length, 1, "a late pause must not cancel final replay verification");
+  assert.equal(messages.filter(m => m.type === "complete").length, 1, "late pause/resume clicks must not cancel final replay verification");
   await send({type: "load-replay", row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
   await send({type: "take-control"});
   resolveDigest(new Uint8Array(32).buffer);

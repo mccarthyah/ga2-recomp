@@ -212,8 +212,12 @@ onmessage = async (event) => {
       if (!(sessionValid && replay && position === replay.inputs.length && !running)) stop();
       send("paused");
     } else if (msg.type === "resume") {
-      if (replay && position === replay.inputs.length)
-        throw Error("Replay is complete. Reload it or take control.");
+      // A queued second click can also arrive after the final frame. Leave the
+      // replay stopped and its pending verification intact.
+      if (sessionValid && replay && position === replay.inputs.length) {
+        send("paused");
+        return;
+      }
       start();
       send("resumed");
     } else if (msg.type === "take-control") {
