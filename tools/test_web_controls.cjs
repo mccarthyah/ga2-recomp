@@ -42,6 +42,7 @@ async function testFrontend() {
   class FakeWorker {
     constructor() { worker = this; }
     postMessage(message) { messages.push(message); }
+    terminate() { this.terminated = true; }
   }
   const navigator = {getGamepads: () => []};
   let poll;
@@ -62,9 +63,38 @@ async function testFrontend() {
   attack.emit("pointerup", {pointerId: 99});
   assert.deepEqual(messages.slice(-2).map(x => x.pads[0]), [1, 0], "touch taps must work when the Gamepad API is blocked");
   poll(); // periodic polling must also survive a blocked API
-  navigator.getGamepads = () => [{connected: true, mapping: "standard", buttons: [{pressed: true}], axes: [0, 0]}];
+  const pad = (index, button) => ({index, connected: true, mapping: "standard",
+    buttons: Array.from({length: 10}, (_, i) => ({pressed: i === button})), axes: [0, 0]});
+  navigator.getGamepads = () => [pad(0, 0)];
   poll();
   assert.equal(messages.at(-1).pads[0], 2, "gamepad access can recover on a later poll");
+  navigator.getGamepads = () => [pad(0, 2), pad(1, 0)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [1, 2, 0, 0]);
+  navigator.getGamepads = () => [null, pad(1, 0)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [0, 2, 0, 0], "disconnecting P1 must not move P2 to P1");
+  navigator.getGamepads = () => [null, pad(1, 0), pad(2, 3)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [4, 2, 0, 0], "a new gamepad takes the lowest vacant slot");
+  navigator.getGamepads = () => { throw Error("temporarily blocked"); };
+  poll();
+  navigator.getGamepads = () => [null, pad(1, 0), pad(2, 3)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [4, 2, 0, 0], "temporary API failure must not shuffle players");
+  navigator.getGamepads = () => [null, pad(1, 0), pad(2, 3), pad(3, 2), pad(4, 0), pad(5, 3)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [4, 2, 1, 2], "only four controllers can be assigned");
+  navigator.getGamepads = () => [null, pad(1, 0), null, pad(3, 2), pad(4, 0), pad(5, 3)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [4, 2, 1, 2], "waiting fifth controller fills the vacancy without shifting others");
+  // Distinguishable buttons confirm the waiting controller got the vacancy.
+  navigator.getGamepads = () => [null, pad(1, 0), null, pad(3, 2), pad(4, 0), pad(5, 2)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [1, 2, 1, 2]);
+  navigator.getGamepads = () => [null, pad(1, 8), null, pad(3, 8), pad(4, 8), pad(5, 8)];
+  poll();
+  assert.deepEqual(Array.from(messages.at(-1).pads), [512, 512, 0, 0], "coin follows the assigned player, not the device index");
   navigator.getGamepads = () => [];
   poll();
   element("#boot").onclick();
@@ -80,7 +110,32 @@ async function testFrontend() {
   worker.onmessage({data: {type: "error", message: "replay failed"}});
   assert.equal(element("#pause").disabled, true, "failed sessions cannot be resumed");
   assert.equal(element("#take").disabled, true, "failed sessions cannot be taken over");
-  worker.onmessage({data: {type: "mode", mode: "live", note: "playing"}});
+
+  worker.onmessage({data: {type: "mode", mode: "replay", note: "playing"}});
+  const oldSession = messages.findLast(m => m.type === "boot").sessionId;
+  element("#take").onclick();
+  const newSession = messages.findLast(m => m.type === "take-control").sessionId;
+  assert.equal(element("#take").disabled, true, "takeover controls stay disabled until the new session starts");
+  worker.onmessage({data: {type: "mode", sessionId: oldSession, mode: "replay", note: "stale mode"}});
+  assert.equal(element("#pause").disabled, true, "old mode must not enable controls while takeover starts");
+  worker.onmessage({data: {type: "mode", sessionId: newSession, mode: "live", note: "live takeover"}});
+  for (const data of [
+    {type: "complete", message: "stale verification"},
+    {type: "error", message: "stale failure"},
+    {type: "status", message: "stale status"},
+    {type: "mode", mode: "replay", note: "stale mode"},
+    {type: "progress", position: 4, total: 4},
+    {type: "frame"}, // missing pixels would throw if the stale frame were drawn
+  ]) worker.onmessage({data: {...data, sessionId: oldSession}});
+  assert.equal(element("#pause").disabled, false, "stale replay messages must not disable pause after takeover");
+  assert.equal(element("#take").disabled, true);
+  assert.equal(element("#status-text").textContent, "live takeover");
+  assert.notEqual(newSession, oldSession, "takeover starts a distinct message session");
+  element("#boot").onclick();
+  const bootSession = messages.findLast(m => m.type === "boot").sessionId;
+  worker.onmessage({data: {type: "error", sessionId: newSession, message: "old failure"}});
+  assert.notEqual(element("#status-text").textContent, "old failure", "stale errors must not overwrite a newer boot");
+  worker.onmessage({data: {type: "mode", sessionId: bootSession, mode: "live", note: "playing"}});
   element("#screen").focus();
   element("#player").value = "1";
   window.emit("keydown", {code: "KeyC"});
@@ -145,6 +200,23 @@ async function testFrontend() {
   await pending;
   assert.equal(messages.filter(x => x.type === "load-rom").length, loadsBefore, "an invalid newer selection still cancels older reads");
   assert.match(element("#status-text").textContent, /exceeds 100 MB/);
+
+  // An uncaught worker error leaves no functioning runtime to receive requests.
+  let resolveCrashedRead;
+  rom.files = [{name: "crashed.zip", size: 1, arrayBuffer: () => new Promise(resolve => { resolveCrashedRead = resolve; })}];
+  const crashingRead = rom.emit("change")[0];
+  worker.onerror({message: "worker initialization failed"});
+  assert.equal(rom.disabled, true, "worker failure disables further ROM loads until reload");
+  assert.equal(worker.terminated, true);
+  assert.equal(element("#boot").disabled, true);
+  assert.match(element("#status-text").textContent, /reload/i);
+  const beforeRead = messages.filter(m => m.type === "load-rom").length;
+  worker.onmessage({data: {type: "ready", message: "late ready"}});
+  assert.equal(element("#boot").disabled, true, "queued worker messages cannot revive a failed worker");
+  resolveCrashedRead(new ArrayBuffer(1));
+  await crashingRead;
+  assert.equal(messages.filter(m => m.type === "load-rom").length, beforeRead, "a file read pending at worker failure cannot start a load");
+  assert.match(element("#status-text").textContent, /reload/i);
 }
 
 async function testWorker() {
@@ -178,8 +250,12 @@ async function testWorker() {
   vm.runInNewContext(fs.readFileSync("web/worker.js", "utf8"), context);
   const send = async (message) => context.onmessage({data: message});
   const tick = () => { const [id, fn] = timers.entries().next().value; timers.delete(id); fn(); };
-  await send({type: "load-rom", buffer: new ArrayBuffer(0)});
-  await send({type: "boot"});
+  await send({type: "load-rom", buffer: new ArrayBuffer(0), romSelection: 7});
+  assert.equal(messages.at(-1).romSelection, 7, "ROM ready stays tagged with its selection");
+  const bootMessageStart = messages.length;
+  await send({type: "boot", sessionId: 101});
+  assert.ok(messages.slice(bootMessageStart).some(m => m.type === "frame"));
+  assert.ok(messages.slice(bootMessageStart).every(m => m.sessionId === 101), "all boot status, mode, and frame messages carry their session ID");
   assert.deepEqual(steps.at(-1), [0, 0, 0, 0]);
   await send({type: "inputs", pads: [1, 64, 2, 4], locks: 0});
   await send({type: "inputs", pads: [0, 0, 0, 0], locks: 0});
@@ -290,15 +366,19 @@ async function testReplayFinishPause() {
   vm.runInNewContext(fs.readFileSync("web/worker.js", "utf8"), context);
   const send = async message => context.onmessage({data: message});
   await send({type: "load-rom", buffer: new ArrayBuffer(0)});
-  await send({type: "load-replay", row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
+  await send({type: "load-replay", sessionId: 201, row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
   assert.equal(typeof resolveDigest, "function");
+  assert.ok(messages.filter(m => ["mode", "frame", "progress"].includes(m.type)).every(m => m.sessionId === 201), "replay output is tagged with its session");
   await send({type: "pause"}); // already sent from the UI just before final progress arrives
   await send({type: "resume"}); // a second queued click must not cancel it either
   resolveDigest(new Uint8Array(32).buffer);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(messages.filter(m => m.type === "complete").length, 1, "late pause/resume clicks must not cancel final replay verification");
-  await send({type: "load-replay", row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
-  await send({type: "take-control"});
+  assert.equal(messages.find(m => m.type === "complete").sessionId, 201);
+  await send({type: "load-replay", sessionId: 202, row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 21, endSha256: "00".repeat(32)}});
+  await send({type: "take-control", sessionId: 203});
+  assert.equal(messages.findLast(m => m.type === "mode").sessionId, 203);
+  assert.equal(messages.findLast(m => m.type === "frame").sessionId, 203);
   resolveDigest(new Uint8Array(32).buffer);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(messages.filter(m => m.type === "complete").length, 1, "takeover must still cancel an obsolete verification result");

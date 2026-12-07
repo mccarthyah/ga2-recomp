@@ -35,7 +35,10 @@ Use **Boot & play from start** to play from boot, or choose a recorded roster
 and **Watch replay**. Arrow keys move, Z attacks, X jumps, C casts magic, Enter
 is Start and 5 inserts a coin. Click the screen to focus. The keyboard player
 can be set to P1–P4; up to four standard-mapped gamepads can also be used locally.
-If the browser blocks gamepad access (for example, due to an embedding policy),
+Connected gamepads keep their player slots when another disconnects; a new or
+waiting controller takes the lowest vacant slot. To reassign them, disconnect
+and reconnect controllers in the desired order. If the browser blocks gamepad
+access (for example, due to an embedding policy),
 keyboard and touch still work. Touch buttons control the selected keyboard
 player. A keyboard or touch press released between rendered frames is delivered
 for at least one live game step;
@@ -68,8 +71,11 @@ older MAME reference. `make test` and CTest additionally exercise the browser
 adapter as native C++ at both screen widths. Run `node tools/test_web_controls.cjs`
 for deterministic control and session-race tests (no ROM or WebAssembly
 needed). Selecting a new archive cancels the previous session; a late result
-from an older selection cannot replace the new one. Set `GA2_NATIVE` to the
-native executable if it is not `build/ga2_boot`.
+from an older selection cannot replace the new one. Likewise, messages already
+in transit from a replay or game cannot change the controls or display after a
+new session is requested. If the browser worker fails unexpectedly, reload the
+page to start a fresh worker. Set `GA2_NATIVE` to the native executable if it
+is not `build/ga2_boot`.
 
 ## GitHub Pages
 

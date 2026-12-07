@@ -5,14 +5,17 @@ let moduleGA2,
   sessionValid = false,
   running = false,
   timer = 0,
-  generation = 0;
+  generation = 0,
+  sessionId = 0;
 let replay = null,
   position = 0,
   speed = 1,
   livePads = [0, 0, 0, 0],
   pendingPresses = [0, 0, 0, 0],
   locks = 0;
-const send = (type, data = {}) => postMessage({ type, ...data });
+const send = (type, data = {}) => postMessage({
+  type, ...data, ...(data.romSelection === undefined ? { sessionId } : {}),
+});
 const status = (message) => send("status", { message });
 const fetchBytes = async (path) => {
   const r = await fetch(path);
@@ -36,6 +39,7 @@ function render() {
   postMessage(
     {
       type: "frame",
+      sessionId,
       width,
       pixels: pixels.buffer,
       frame: moduleGA2._ga2_frame_number(),
@@ -125,6 +129,8 @@ function start() {
 }
 onmessage = async (event) => {
   const msg = event.data;
+  if (["boot", "load-replay", "take-control"].includes(msg.type) && msg.sessionId !== undefined)
+    sessionId = msg.sessionId;
   let asyncGeneration;
   try {
     if (msg.type === "load-rom") {
