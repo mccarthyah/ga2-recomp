@@ -40,4 +40,8 @@ the observed indirect dispatches, and the resulting state hashes in
 preparation fixture. `node tools/check_web.cjs` additionally runs both input
 streams in the actual built WebAssembly runtime and compares its end states
 to those native hashes. These native/WASM comparisons do not compare the
-continuations against MAME or physical hardware.
+continuations against MAME or physical hardware. As a separate regression
+control, the existing naturally aligned Scene 1 fight and jump comparisons
+were rerun after the lift: the 60 sampled pairs per route retained the previous
+32,930 and 61,057 RGB555 pixel mismatches, respectively. Those are different
+routes, not reference validation of the two new combat continuations.
