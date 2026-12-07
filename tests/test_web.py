@@ -57,7 +57,7 @@ class BrowserCatalogTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(rgba).hexdigest(), case['rgba_sha256'], case['name'])
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required for browser control tests')
-    def test_live_control_event_delivery(self):
+    def test_browser_controls_and_session_races(self):
         subprocess.run(['node', 'tools/test_web_controls.cjs'], cwd=ROOT, check=True,
                        capture_output=True, text=True)
 

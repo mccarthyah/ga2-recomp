@@ -19,6 +19,7 @@
     health = $("#health"),
     magic = $("#magic");
   let rows = [],
+    romSelection = 0,
     loaded = false,
     active = false,
     paused = false,
@@ -59,11 +60,13 @@
     .catch((e) => status(e.message, true));
   rom.addEventListener("change", async () => {
     if (!rom.files.length) return;
-    const file = rom.files[0];
-    if (file.size > 100 * 1024 * 1024) {
-      status("ROM archive exceeds 100 MB.", true);
-      return;
-    }
+    const file = rom.files[0], selection = ++romSelection;
+    // Cancel the current worker operation immediately, not after file reading.
+    post("pause");
+    keyboard = 0;
+    touches.clear();
+    post("inputs", {pads: [0, 0, 0, 0], locks: 0, cancelPending: true});
+    previous = "";
     $("#filename").textContent = file.name;
     loaded = active = paused = false;
     watch.disabled =
@@ -74,11 +77,17 @@
         true;
     progress.hidden = true;
     $("#placeholder").hidden = false;
+    if (file.size > 100 * 1024 * 1024) {
+      status("ROM archive exceeds 100 MB.", true);
+      return;
+    }
+    status("Reading ROM archive locally…");
     try {
       const buffer = await file.arrayBuffer();
-      worker.postMessage({ type: "load-rom", buffer }, [buffer]);
+      if (selection !== romSelection) return;
+      worker.postMessage({ type: "load-rom", buffer, romSelection: selection }, [buffer]);
     } catch (e) {
-      status(`Cannot read archive: ${e.message}`, true);
+      if (selection === romSelection) status(`Cannot read archive: ${e.message}`, true);
     }
   });
   watch.onclick = () => {
@@ -114,6 +123,10 @@
   };
   speed.onchange = () => post("speed", { value: Number(speed.value) });
   worker.onmessage = ({ data }) => {
+    if (data.romSelection !== undefined && data.romSelection !== romSelection) return;
+    // Ignore frames and errors from the previous session while a ROM is loading.
+    if (!loaded && data.romSelection === undefined &&
+        ["mode", "frame", "progress", "complete", "error"].includes(data.type)) return;
     if (data.type === "ready") {
       loaded = true;
       watch.disabled = boot.disabled = select.disabled = false;

@@ -122,22 +122,27 @@ function start() {
 }
 onmessage = async (event) => {
   const msg = event.data;
+  let asyncGeneration;
   try {
     if (msg.type === "load-rom") {
       stop();
       ready = false;
       replay = null;
-      const token = generation;
-      status("Checking the ROM archive locally…");
+      const token = (asyncGeneration = generation);
+      send("status", {message: "Checking the ROM archive locally…", romSelection: msg.romSelection});
       const manifest = await (await fetch("manifest.json")).json();
       const regions = await prepareRom(msg.buffer, manifest);
       if (token !== generation) return;
-      status("Starting the WebAssembly runtime…");
-      if (!moduleGA2)
-        moduleGA2 = await createGA2({
+      send("status", {message: "Starting the WebAssembly runtime…", romSelection: msg.romSelection});
+      if (!moduleGA2) {
+        const instance = await createGA2({
           noInitialRun: true,
           locateFile: (f) => new URL(f, self.location.href).href,
         });
+        // Do not publish a module created by a superseded ROM load.
+        if (token !== generation) return;
+        moduleGA2 = instance;
+      }
       if (token !== generation) return;
       const fs = moduleGA2.FS;
       try {
@@ -155,11 +160,12 @@ onmessage = async (event) => {
       ready = true;
       send("ready", {
         message: "ROM verified locally. Choose a replay or boot the game.",
+        romSelection: msg.romSelection,
       });
     } else if (msg.type === "load-replay") {
       stop();
+      const token = (asyncGeneration = generation);
       if (!ready) throw Error("Load the ROM first.");
-      const token = generation;
       status("Loading recorded checkpoint and inputs…");
       const [state, inputs] = await Promise.all([
         fetchBytes(msg.row.state),
@@ -221,7 +227,11 @@ onmessage = async (event) => {
       speed = [1, 2, 4, 8, 16].includes(msg.value) ? msg.value : 1;
     }
   } catch (e) {
+    // A superseded asynchronous load must not stop or overwrite the status of
+    // a newer boot, replay, or ROM selection when its request fails late.
+    if (asyncGeneration !== undefined && asyncGeneration !== generation) return;
     stop();
-    send("error", { message: e.message || String(e) });
+    send("error", { message: e.message || String(e),
+                    ...(msg.type === "load-rom" ? {romSelection: msg.romSelection} : {}) });
   }
 };

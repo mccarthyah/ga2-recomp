@@ -61,9 +61,10 @@ checks WebAssembly frames for artificial display-blank and sprite-flip setups
 against archived native output; those setups were compared separately to an
 older MAME reference. `make test` and CTest additionally exercise the browser
 adapter as native C++ at both screen widths. Run `node tools/test_web_controls.cjs`
-for deterministic keyboard, touch and worker input-queue tests (no ROM or
-WebAssembly needed). Set `GA2_NATIVE` to the native executable if it is not
-`build/ga2_boot`.
+for deterministic control and session-race tests (no ROM or WebAssembly
+needed). Selecting a new archive cancels the previous session; a late result
+from an older selection cannot replace the new one. Set `GA2_NATIVE` to the
+native executable if it is not `build/ga2_boot`.
 
 ## GitHub Pages
 
