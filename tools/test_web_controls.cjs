@@ -48,10 +48,11 @@ async function testFrontend() {
   let poll;
   const context = {
     Worker: FakeWorker, document, window, navigator,
-    fetch: async () => ({ok: true, json: async () => []}),
+    fetch: async () => ({ok: true, json: async () => [{id: "test", label: "Test replay"}]}),
     setInterval: fn => { poll = fn; }, console, ImageData: class {},
   };
   vm.runInNewContext(fs.readFileSync("web/app.js", "utf8"), context);
+  await new Promise(resolve => setImmediate(resolve));
   worker.onmessage({data: {type: "ready", message: "ready"}});
   worker.onmessage({data: {type: "mode", mode: "live", note: "playing"}});
   element("#screen").focus();
@@ -136,6 +137,14 @@ async function testFrontend() {
   worker.onmessage({data: {type: "error", sessionId: newSession, message: "old failure"}});
   assert.notEqual(element("#status-text").textContent, "old failure", "stale errors must not overwrite a newer boot");
   worker.onmessage({data: {type: "mode", sessionId: bootSession, mode: "live", note: "playing"}});
+  element("#replay").value = "test";
+  element("#watch").onclick();
+  const replaySession = messages.findLast(m => m.type === "load-replay").sessionId;
+  assert.notEqual(replaySession, bootSession, "loading a replay starts a distinct message session");
+  worker.onmessage({data: {type: "frame", sessionId: bootSession}});
+  worker.onmessage({data: {type: "mode", sessionId: bootSession, mode: "live", note: "old game"}});
+  assert.equal(element("#pause").disabled, true, "old game messages cannot reactivate controls during replay loading");
+  worker.onmessage({data: {type: "mode", sessionId: replaySession, mode: "replay", note: "playing"}});
   element("#screen").focus();
   element("#player").value = "1";
   window.emit("keydown", {code: "KeyC"});

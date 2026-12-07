@@ -37,7 +37,7 @@ is Start and 5 inserts a coin. Click the screen to focus. The keyboard player
 can be set to P1–P4; up to four standard-mapped gamepads can also be used locally.
 Connected gamepads keep their player slots when another disconnects; a new or
 waiting controller takes the lowest vacant slot. To reassign them, disconnect
-and reconnect controllers in the desired order. If the browser blocks gamepad
+all gamepads, then reconnect them in the desired order. If the browser blocks gamepad
 access (for example, due to an embedding policy),
 keyboard and touch still work. Touch buttons control the selected keyboard
 player. A keyboard or touch press released between rendered frames is delivered
