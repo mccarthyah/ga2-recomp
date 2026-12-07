@@ -43,8 +43,11 @@ arcade-equivalent playthrough.
 
 A separate four-pad sweep of 13 quartet checkpoints with seeds 23 and 71
 completed 26 of 26 runs of 4,000 frames with practice locks. Each pad received
-independently varied input. The sweep did not verify that all four actors
-remained active or progressed, and it is not a four-player clear. To reproduce
+independently varied input. A second sweep from the same starts with both
+practice locks disabled during the continuation also completed 26 of 26;
+most starts were produced with practice locks. Neither sweep checked that all
+four actors remained active or progressed, and neither is a four-player clear.
+To reproduce
 or extend these kinds of probes, build and prepare the native game, then pass
 one or more checkpoints and repeated seeds to `tools/stress_checkpoint_inputs.py`.
 For example:
