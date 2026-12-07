@@ -93,6 +93,8 @@
   watch.onclick = () => {
     const row = rows.find((r) => r.id === select.value);
     if (!loaded || !row) return;
+    active = false;
+    pause.disabled = take.disabled = true;
     paused = false;
     pause.textContent = "Pause";
     progress.hidden = false;
@@ -101,6 +103,9 @@
     canvas.focus();
   };
   boot.onclick = () => {
+    if (!loaded) return;
+    active = false;
+    pause.disabled = take.disabled = true;
     paused = false;
     pause.textContent = "Pause";
     progress.hidden = true;
@@ -155,10 +160,13 @@
       bar.style.width = `${percent}%`;
     } else if (data.type === "complete") {
       paused = true;
+      pause.disabled = true;
       pause.textContent = "Resume";
       status(data.message);
     } else if (data.type === "error") {
+      active = false;
       paused = true;
+      pause.disabled = take.disabled = true;
       pause.textContent = "Resume";
       status(data.message, true);
     }
@@ -232,11 +240,15 @@
     if (!loaded) return;
     const pads = [0, 0, 0, 0];
     if (!document.hidden) {
-      const controllers = navigator.getGamepads
-        ? Array.from(navigator.getGamepads()).filter(
+      let controllers = [];
+      // Some embedded or non-secure browser contexts expose getGamepads but
+      // reject calls. Keyboard and touch must still work in those contexts.
+      try {
+        if (navigator.getGamepads)
+          controllers = Array.from(navigator.getGamepads()).filter(
             (p) => p?.connected && p.mapping === "standard",
-          )
-        : [];
+          );
+      } catch { /* Gamepad access is optional. */ }
       controllers
         .slice(0, 4)
         .forEach((pad, i) => (pads[i] |= gamepadMask(pad, i)));

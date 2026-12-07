@@ -43,18 +43,42 @@ async function testFrontend() {
     constructor() { worker = this; }
     postMessage(message) { messages.push(message); }
   }
+  const navigator = {getGamepads: () => []};
+  let poll;
   const context = {
-    Worker: FakeWorker, document, window, navigator: {getGamepads: () => []},
+    Worker: FakeWorker, document, window, navigator,
     fetch: async () => ({ok: true, json: async () => []}),
-    setInterval() {}, console, ImageData: class {},
+    setInterval: fn => { poll = fn; }, console, ImageData: class {},
   };
   vm.runInNewContext(fs.readFileSync("web/app.js", "utf8"), context);
   worker.onmessage({data: {type: "ready", message: "ready"}});
   worker.onmessage({data: {type: "mode", mode: "live", note: "playing"}});
   element("#screen").focus();
+  navigator.getGamepads = () => { throw Error("Gamepad API blocked by permissions policy"); };
   window.emit("keydown", {code: "KeyZ"});
   window.emit("keyup", {code: "KeyZ"});
-  assert.deepEqual(messages.slice(-2).map(x => x.pads[0]), [1, 0], "short keyboard tap must send both edges immediately");
+  assert.deepEqual(messages.slice(-2).map(x => x.pads[0]), [1, 0], "keyboard taps must work when the Gamepad API is blocked");
+  attack.emit("pointerdown", {pointerId: 99});
+  attack.emit("pointerup", {pointerId: 99});
+  assert.deepEqual(messages.slice(-2).map(x => x.pads[0]), [1, 0], "touch taps must work when the Gamepad API is blocked");
+  poll(); // periodic polling must also survive a blocked API
+  navigator.getGamepads = () => [{connected: true, mapping: "standard", buttons: [{pressed: true}], axes: [0, 0]}];
+  poll();
+  assert.equal(messages.at(-1).pads[0], 2, "gamepad access can recover on a later poll");
+  navigator.getGamepads = () => [];
+  poll();
+  element("#boot").onclick();
+  assert.equal(element("#pause").disabled, true, "session controls are disabled while a new game starts");
+  assert.equal(element("#take").disabled, true);
+  worker.onmessage({data: {type: "mode", mode: "replay", note: "playing"}});
+  worker.onmessage({data: {type: "complete", message: "verified"}});
+  assert.equal(element("#pause").disabled, true, "completed replay cannot be resumed");
+  assert.equal(element("#take").disabled, false, "completed replay can still be taken over");
+  worker.onmessage({data: {type: "error", message: "replay failed"}});
+  assert.equal(element("#pause").disabled, true, "failed sessions cannot be resumed");
+  assert.equal(element("#take").disabled, true, "failed sessions cannot be taken over");
+  worker.onmessage({data: {type: "mode", mode: "live", note: "playing"}});
+  element("#screen").focus();
   element("#player").value = "1";
   window.emit("keydown", {code: "KeyC"});
   window.emit("keyup", {code: "KeyC"});
@@ -122,12 +146,12 @@ async function testFrontend() {
 
 async function testWorker() {
   const steps = [], messages = [], timers = new Map();
-  let timerId = 0, frame = 0, rejectFetch, rejectRom;
+  let timerId = 0, frame = 0, rejectFetch, rejectRom, failBoot = false, failStep = false;
   const fake = {
     FS: {mkdir() {}, analyzePath: () => ({exists: true}), writeFile() {}},
-    _ga2_init: () => {frame = 0; return 1;}, _ga2_boot: () => 1,
+    _ga2_init: () => {frame = 0; return 1;}, _ga2_boot: () => { if (failBoot) throw Error("boot failed"); return 1; },
     _ga2_load: () => {frame = 20; return 1;},
-    _ga2_step: (...pads) => {steps.push(pads); frame++; return 1;},
+    _ga2_step: (...pads) => { if (failStep) throw Error("step failed"); steps.push(pads); frame++; return 1; },
     _ga2_render: () => 1, _ga2_width: () => 320, _ga2_frame_number: () => frame,
     HEAPU8: new Uint8Array(1 + 320 * 224 * 4), UTF8ToString: () => "error",
   };
@@ -180,6 +204,29 @@ async function testWorker() {
   await send({type: "take-control"});
   assert.deepEqual(steps.at(-1), [0, 0, 0, 0], "replay taps do not leak into takeover");
   assert.equal(messages.some(m => m.type === "error"), false);
+
+  // The checkpoint loads but invalid input count makes replay construction fail.
+  // Resuming or taking control must not execute a partially replaced session.
+  await send({type: "load-replay", row: {state: "state", inputs: "inputs", startFrame: 20, endFrame: 25}});
+  assert.equal(messages.at(-1).type, "error");
+  const afterBadReplay = steps.length;
+  await send({type: "resume"});
+  await send({type: "take-control"});
+  assert.equal(steps.length, afterBadReplay, "failed replay loading must invalidate the previous session");
+  failBoot = true;
+  await send({type: "boot"});
+  failBoot = false;
+  await send({type: "resume"});
+  assert.equal(steps.length, afterBadReplay, "failed boot cannot be resumed");
+  await send({type: "boot"});
+  failStep = true;
+  tick();
+  failStep = false;
+  const afterBadStep = steps.length;
+  await send({type: "resume"});
+  assert.equal(steps.length, afterBadStep, "failed emulation step cannot be resumed");
+  await send({type: "boot"});
+  messages.length = 0;
 
   const replayRequest = send({type: "load-replay", row: {state: "deferred-state", inputs: "inputs", startFrame: 20, endFrame: 24}});
   assert.equal(typeof rejectFetch, "function");

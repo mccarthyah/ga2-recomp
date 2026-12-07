@@ -35,8 +35,10 @@ Use **Boot & play from start** to play from boot, or choose a recorded roster
 and **Watch replay**. Arrow keys move, Z attacks, X jumps, C casts magic, Enter
 is Start and 5 inserts a coin. Click the screen to focus. The keyboard player
 can be set to P1–P4; up to four standard-mapped gamepads can also be used locally.
-Touch buttons control the selected keyboard player. A keyboard or touch press
-released between rendered frames is delivered for at least one live game step;
+If the browser blocks gamepad access (for example, due to an embedding policy),
+keyboard and touch still work. Touch buttons control the selected keyboard
+player. A keyboard or touch press released between rendered frames is delivered
+for at least one live game step;
 presses while paused or watching a replay are not queued. Pending taps are
 discarded on pause or focus loss. Health/magic practice locks are off by default
 for live play and may be enabled explicitly. Recorded replays
@@ -50,7 +52,10 @@ a native Continue from Dora; health lock is off for Dora's intentional defeat
 and on for Goah's subsequent gameplay. The Stern/Dora/Goah and quartet long
 replays begin after native Stage 5 opening joins. The quartet route is not a
 verified continuous four-player full-game run. Completion is marked verified
-only when the browser's final native checkpoint has the expected SHA-256.
+only when the browser's final native checkpoint has the expected SHA-256. Once a
+replay completes, use **Take control** or load another session; it cannot be
+resumed past its recorded inputs. If a session fails to load or execute, start
+a new game or reload a replay rather than resuming the incomplete state.
 
 For a browser/core regression test, build the native executable with the same
 current `tools/recompile.py` output and prepare `build/program.bin` as usual,

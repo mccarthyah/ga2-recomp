@@ -2,6 +2,7 @@
 importScripts("rom.js", "ga2.js");
 let moduleGA2,
   ready = false,
+  sessionValid = false,
   running = false,
   timer = 0,
   generation = 0;
@@ -110,11 +111,13 @@ function pump(token) {
     timer = setTimeout(() => pump(token), delay);
   } catch (e) {
     stop();
+    sessionValid = false;
     send("error", { message: e.message });
   }
 }
 function start() {
   if (!ready) throw Error("Load the ROM first.");
+  if (!sessionValid) throw Error("Start a new game or reload a replay first.");
   if (!running) {
     running = true;
     pump(++generation);
@@ -126,6 +129,7 @@ onmessage = async (event) => {
   try {
     if (msg.type === "load-rom") {
       stop();
+      sessionValid = false;
       ready = false;
       replay = null;
       const token = (asyncGeneration = generation);
@@ -164,6 +168,7 @@ onmessage = async (event) => {
       });
     } else if (msg.type === "load-replay") {
       stop();
+      sessionValid = false;
       const token = (asyncGeneration = generation);
       if (!ready) throw Error("Load the ROM first.");
       status("Loading recorded checkpoint and inputs…");
@@ -184,9 +189,11 @@ onmessage = async (event) => {
       position = 0;
       send("mode", { mode: "replay", note: msg.row.note });
       render();
+      sessionValid = true;
       start();
     } else if (msg.type === "boot") {
       stop();
+      sessionValid = false;
       if (!ready) throw Error("Load the ROM first.");
       status("Booting the game…");
       checked(moduleGA2._ga2_init());
@@ -197,6 +204,7 @@ onmessage = async (event) => {
         note: "Live play from boot. Audio is not implemented.",
       });
       render();
+      sessionValid = true;
       start();
     } else if (msg.type === "pause") {
       stop();
@@ -209,6 +217,7 @@ onmessage = async (event) => {
     } else if (msg.type === "take-control") {
       stop();
       if (!ready) throw Error("Load the ROM first.");
+      if (!sessionValid) throw Error("Start a new game or reload a replay first.");
       replay = null;
       send("mode", {
         mode: "live",
