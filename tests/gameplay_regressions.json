@@ -1,0 +1,23 @@
+{
+  "inputs": "playtest-checkpoints/regressions/combat-seed17-inputs.txt",
+  "inputs_sha256": "0a07abe5c4f876f1ffb57e8e7841161e0cdbd96d8c36313b1bfd24bd0ea64ed5",
+  "frames": 4000,
+  "cases": [
+    {
+      "name": "Dora courtyard combat",
+      "checkpoint": "playtest-checkpoints/solo/dora/courtyard-boss.state",
+      "checkpoint_sha256": "fbba97f2b283fded369c55abb4efeaee59bb7c644b45d66c8e7eeff82b265471",
+      "start_frame": 210631,
+      "end_sha256": "7a03598b694f70d2aa364c6785659687fe979f72dd541dafb582b5dd7b9387b2",
+      "dispatches": ["GA2 dispatch 0x65054 0x64ead"]
+    },
+    {
+      "name": "Goah upper deck combat",
+      "checkpoint": "playtest-checkpoints/solo/goah/stage4-upper-deck.state",
+      "checkpoint_sha256": "6f124284c36fabecd57b14182a03feaea67c8d8d9ae1982f9e982adbd501381e",
+      "start_frame": 237256,
+      "end_sha256": "ab468887547a1148296be3083d33681e43bce681678d65a406258900194e93e4",
+      "dispatches": ["GA2 dispatch 0x10b891 0x1187b0", "GA2 dispatch 0x1117da 0x1187c4", "GA2 dispatch 0x11884c 0x1190c6", "GA2 dispatch 0x132945 0x1187c4"]
+    }
+  ]
+}

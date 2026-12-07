@@ -74,6 +74,27 @@ function assert(x, message) {
     assert(sha256(pixels) === expected, `${name}: WASM frame differs from archived native reference`);
   }
   console.log("WebAssembly display blanking and sprite flips match archived native frames.");
+  // Replays that formerly stopped in live combat: exercise the same newly
+  // lifted paths in the actual WebAssembly runtime, not just the native build.
+  const combat = JSON.parse(read("tests/gameplay_regressions.json"));
+  const combatInputs = read(combat.inputs);
+  assert(sha256(combatInputs) === combat.inputs_sha256, "Combat input hash mismatch");
+  const combatLines = combatInputs.toString("ascii").trim().split(/\r?\n/);
+  assert(combatLines.length === combat.frames && combatLines.every(line => /^\d+$/.test(line)), "Invalid combat inputs");
+  for (const c of combat.cases) {
+    const state = read(c.checkpoint);
+    assert(sha256(state) === c.checkpoint_sha256, `${c.name}: starting checkpoint hash mismatch`);
+    checked(m._ga2_init());
+    m.FS.writeFile("/input/checkpoint.state", state);
+    checked(m._ga2_load());
+    assert(m._ga2_frame_number() === c.start_frame, `${c.name}: bad starting frame`);
+    for (const line of combatLines) checked(m._ga2_step(Number(line), 0, 0, 0));
+    checked(m._ga2_save());
+    assert(m._ga2_frame_number() === c.start_frame + combat.frames &&
+           sha256(m.FS.readFile("/output.state")) === c.end_sha256,
+           `${c.name}: WebAssembly checkpoint differs from native replay`);
+    console.log(`${c.name}: ${combat.frames} WebAssembly frames match the native checkpoint.`);
+  }
   checked(m._ga2_init());
   checked(m._ga2_boot());
   checked(m._ga2_step(6144, 0, 0, 0));

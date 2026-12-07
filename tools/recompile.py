@@ -36,6 +36,7 @@ GA2_OBJECT_CALLBACKS = (
     0x08dbba, 0x08dc6f, 0x09030a,  # Related late-scene callback installers.
     0x090408, 0x09045d, 0x0904bb, 0x09065c, 0x0905c5, 0x090607,  # Observed in the outdoor arena after the interior fight.
     0x11cb74,  # Observed during the outdoor arena battle.
+    0x1187c4,  # Goah combat continuation stored at 0x1117d6.
     0x09003e, 0x090047,  # Post-boss ship callbacks.
     0x06525e,  # Observed in Stage 5 pair replays.
     0x06ace2, 0x06ad7b, 0x06ae2b, 0x06ae3b,  # Post-ship cinematic and observed post-Fin callback.
@@ -218,6 +219,8 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         0x81f69: (0x833ca, 3, 88, 6),
         0x9288a: (0x92e8b, 3, 31, 10),
         0x111e86: (0x112365, 3, 34, 10),
+        # Goah combat state table: 44 contiguous three-byte branch stubs.
+        0x11884c: (0x119075, 0, 0, 44),
     }
     if pc in audited_jumps:
         base, index, before, after = audited_jumps[pc]
@@ -1490,8 +1493,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         return None, "", *((dest, f"(s.r[0] & 0xffffffu) == {hx(dest)}")
                            for dest in (0x1052a2, 0x10873f, 0x10b81e, 0x10e662))
     if opcode == 0xd6 and pc == 0x1117da and rom[rom_offset(cursor)] == 0x6c:
+        # The 0x1187b0 entry sets R12 to its own continuation, just like
+        # the two previously reached character routines.
         return None, "", *((dest, f"(s.r[12] & 0xffffffu) == {hx(dest)}")
-                           for dest in (0x1151b0, 0x1117dc))
+                           for dest in (0x1151b0, 0x1117dc, 0x1187c4))
     # Four-roster tail dispatches and local state calls read bounded ROM
     # pointer tables. Reuse the same rows for the alternate character paths.
     pointer_jumps = {
@@ -1508,6 +1513,11 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
     if opcode == 0xd6 and pc in cave_combat_tails and rom[rom_offset(cursor)] == 0x6a:
         dest = cave_combat_tails[pc]
         return None, "", (dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
+    # Two callers set R16 to their respective retry loop at 0x064ea6 and
+    # 0x064f2a before reaching this courtyard object dispatcher.
+    if opcode == 0xd6 and pc == 0x065054 and take() == 0x70:
+        return None, '', *((dest, f'(s.r[16] & 0xffffffu) == {hx(dest)}')
+                           for dest in (0x064ead, 0x064f31))
     if opcode == 0xd6 and pc in (0x134c18, 0x064748, 0x07659d, 0x105315, 0x1087b3, 0x10b891, 0x10e6d5, 0x10120d):
         if pc in (0x134c18, 0x10120d) and take() == 0x6a:
             return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
@@ -1516,8 +1526,10 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
             raise Unsupported("gameplay jump operand")
         if take() == 0x6a:
             if pc in (0x105315, 0x1087b3, 0x10b891, 0x10e6d5):
+                # The shared ROM pointer table at 0x10759c also selects
+                # 0x1187b0 (observed during Goah's upper-deck combat).
                 return None, "", *((dest, f"(s.r[10] & 0xffffffu) == {hx(dest)}")
-                                   for dest in (0x11519c, 0x11178c))
+                                   for dest in (0x11519c, 0x11178c, 0x1187b0))
             dest = {0x064748: 0x101e19, 0x07659d: 0x07660e, 0x105315: 0x11519c, 0x1087b3: 0x11519c, 0x10b891: 0x11519c, 0x10e6d5: 0x11519c}[pc]
             return dest, (f'if ((s.r[10] & 0xffffffu) != {hx(dest)}) '
                           '{ return "untranslated gameplay jump target"; }')

@@ -83,6 +83,42 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('78 c7 00'), 0),
                          (3, '', (0xc7, 's.psw & 2')))
 
+    def test_courtyard_object_retry_indirect_jump(self):
+        rom = bytearray(0x65056)
+        rom[0x65054:0x65056] = bytes.fromhex('d6 70')  # JMP [R16]
+        target, effects, *edges = rc.lift_instruction(rom, 0x65054)
+        self.assertIsNone(target)
+        self.assertEqual(effects, '')
+        self.assertEqual(edges, [(0x64ead, '(s.r[16] & 0xffffffu) == 0x64eadu'),
+                                 (0x64f31, '(s.r[16] & 0xffffffu) == 0x64f31u')])
+
+    def test_character_combat_tail_allows_observed_third_target(self):
+        for pc in (0x105315, 0x1087b3, 0x10b891, 0x10e6d5):
+            rom = bytearray(pc + 2)
+            rom[pc:] = bytes.fromhex('d6 6a')  # JMP [R10]
+            _, _, *edges = rc.lift_instruction(rom, pc)
+            self.assertIn((0x1187b0, '(s.r[10] & 0xffffffu) == 0x1187b0u'), edges)
+            self.assertNotIn((0x107c36, '(s.r[10] & 0xffffffu) == 0x107c36u'), edges)
+
+    def test_goah_combat_continuation_is_dispatched_and_installed(self):
+        rom = bytearray(0x1117dc)
+        rom[0x1117da:] = bytes.fromhex('d6 6c')  # JMP [R12]
+        _, _, *edges = rc.lift_instruction(rom, 0x1117da)
+        self.assertIn((0x1187c4, '(s.r[12] & 0xffffffu) == 0x1187c4u'), edges)
+        self.assertIn(0x1187c4, rc.GA2_OBJECT_CALLBACKS)
+
+    def test_goah_combat_state_table_is_bounded_and_validated(self):
+        pc, base = 0x11884c, 0x119075
+        rom = bytearray(base + 44 * 3)
+        rom[pc:pc + 7] = bytes.fromhex('d7 c0 f2 29 08 00 00')
+        for i in range(44):
+            rom[base + i * 3] = 0x7a
+        _, _, *edges = rc.lift_instruction(rom, pc)
+        self.assertEqual(edges, [(base + i * 3, f's.r[0] == 0x{i * 3:x}u') for i in range(44)])
+        rom[base + 5 * 3] = 0
+        with self.assertRaises(rc.Unsupported):
+            rc.lift_instruction(rom, pc)
+
     def test_stage4_enemy_activation_tail(self):
         pc = 0x134c18
         rom = bytearray(pc + 2)
