@@ -77,11 +77,11 @@ function assert(x, message) {
   // Replays that formerly stopped in live combat: exercise the same newly
   // lifted paths in the actual WebAssembly runtime, not just the native build.
   const combat = JSON.parse(read("tests/gameplay_regressions.json"));
-  const combatInputs = read(combat.inputs);
-  assert(sha256(combatInputs) === combat.inputs_sha256, "Combat input hash mismatch");
-  const combatLines = combatInputs.toString("ascii").trim().split(/\r?\n/);
-  assert(combatLines.length === combat.frames && combatLines.every(line => /^\d+$/.test(line)), "Invalid combat inputs");
   for (const c of combat.cases) {
+    const combatInputs = read(c.inputs || combat.inputs);
+    assert(sha256(combatInputs) === (c.inputs_sha256 || combat.inputs_sha256), `${c.name}: combat input hash mismatch`);
+    const combatLines = combatInputs.toString("ascii").trim().split(/\r?\n/);
+    assert(combatLines.length === combat.frames && combatLines.every(line => /^\d+$/.test(line)), `${c.name}: invalid combat inputs`);
     const state = read(c.checkpoint);
     assert(sha256(state) === c.checkpoint_sha256, `${c.name}: starting checkpoint hash mismatch`);
     checked(m._ga2_init());

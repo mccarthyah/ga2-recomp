@@ -17,22 +17,27 @@ def sha256(data):
 
 
 def verify_inputs(manifest):
-    data = (ROOT / manifest['inputs']).read_bytes()
-    if sha256(data) != manifest['inputs_sha256']:
-        raise ValueError('Gameplay regression input hash mismatch')
-    lines = data.splitlines()
-    if len(lines) != manifest['frames'] or not data.endswith(b'\n'):
-        raise ValueError('Gameplay regression input count mismatch')
-    for line in lines:
-        if not line.isdigit() or int(line) > 32767 or not int(line) & 1024:
-            raise ValueError('Expected valid P1 inputs with rendering suppressed')
+    streams = {}
     for case in manifest['cases']:
+        name = case['name']
+        if name in streams:
+            raise ValueError(f'Duplicate regression name: {name}')
+        data = (ROOT / case.get('inputs', manifest['inputs'])).read_bytes()
+        if sha256(data) != case.get('inputs_sha256', manifest['inputs_sha256']):
+            raise ValueError(f'{name}: input hash mismatch')
+        lines = data.splitlines()
+        if len(lines) != manifest['frames'] or not data.endswith(b'\n'):
+            raise ValueError(f'{name}: input count mismatch')
+        for line in lines:
+            if not line.isdigit() or int(line) > 32767 or not int(line) & 1024:
+                raise ValueError(f'{name}: expected valid P1 inputs with rendering suppressed')
         state = (ROOT / case['checkpoint']).read_bytes()
         if sha256(state) != case['checkpoint_sha256']:
-            raise ValueError(f"{case['name']}: checkpoint hash mismatch")
+            raise ValueError(f'{name}: checkpoint hash mismatch')
         if state[:17] != b'GA2-WORLD-STATE-2' or int.from_bytes(state[17:21], 'little') != case['start_frame']:
-            raise ValueError(f"{case['name']}: checkpoint frame mismatch")
-    return data
+            raise ValueError(f'{name}: checkpoint frame mismatch')
+        streams[name] = data
+    return streams
 
 
 def main():
@@ -51,7 +56,7 @@ def main():
                        GA2_SAVE_STATE=str(end), GA2_SAVE_AFTER=str(case['start_frame'] + manifest['frames']),
                        GA2_TRACE_DISPATCH='1')
             result = subprocess.run([str(args.exe.resolve()), '--play-stream', '--eeprom', str(ROOT / 'ga2-settings.bin.txt')],
-                                    cwd=ROOT, env=env, input=inputs, capture_output=True, timeout=180)
+                                    cwd=ROOT, env=env, input=inputs[case['name']], capture_output=True, timeout=180)
             if result.returncode != 0 or result.stdout != b'\n' * manifest['frames']:
                 raise RuntimeError(f"{case['name']}: stopped after {len(result.stdout)} frames (exit {result.returncode}):\n"
                                    + result.stderr.decode(errors='replace')[-6000:])

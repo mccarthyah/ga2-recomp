@@ -221,6 +221,7 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         0x111e86: (0x112365, 3, 34, 10),
         # Goah combat state table: 44 contiguous three-byte branch stubs.
         0x11884c: (0x119075, 0, 0, 44),
+        0x118e72: (0x1190db, 3, 34, 10),
     }
     if pc in audited_jumps:
         base, index, before, after = audited_jumps[pc]
@@ -1503,9 +1504,16 @@ def lift_instruction(rom, pc, return_targets=None, indirect_calls=None):
         0x71350: (0x7191a, 4),
         0x111bf2: (0x112394, 4), 0x1155c6: (0x112394, 4),
         0x111e5e: (0x1123a4, 4), 0x11585e: (0x1123a4, 4),
+        0x118bda: (0x112394, 4), 0x118e4d: (0x1123a4, 4),
+        0x119034: (0x112384, 4),
     }
     if opcode == 0xd6 and pc in pointer_jumps and take() == 0x60:
         base, count = pointer_jumps[pc]
+        # These Goah entry points load R0 from the same four-roster tables
+        # immediately before the tail jump. Reject a different ROM layout.
+        if pc in (0x118bda, 0x118e4d, 0x119034) and (
+                rom[rom_offset(pc - 8):rom_offset(pc)] != b'\x2d\x60\xc0\xf3' + base.to_bytes(4, 'little')):
+            raise Unsupported('unexpected Goah character tail table load')
         targets = (int.from_bytes(rom[a:a + 4], 'little') for a in range(base, base + count * 4, 4))
         return None, "", *((dest, f"(s.r[0] & 0xffffffu) == {hx(dest)}") for dest in targets)
     # Cave combat handlers load R10 with their respective follow-up states.

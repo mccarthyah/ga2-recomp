@@ -119,6 +119,38 @@ class RecompileTests(unittest.TestCase):
         with self.assertRaises(rc.Unsupported):
             rc.lift_instruction(rom, pc)
 
+    def test_goah_combat_character_tail_tables(self):
+        rom = bytearray(0x119036)
+        tables = {
+            0x112384: (0x1052a2, 0x10873f, 0x10b81e, 0x10e662),
+            0x112394: (0x10526c, 0x108704, 0x10b7e8, 0x10e62c),
+            0x1123a4: (0x105260, 0x1086f8, 0x10b7dc, 0x10e620),
+        }
+        for base, targets in tables.items():
+            for i, target in enumerate(targets):
+                rom[base + 4 * i:base + 4 * i + 4] = target.to_bytes(4, 'little')
+        for pc, base in ((0x118bda, 0x112394), (0x118e4d, 0x1123a4), (0x119034, 0x112384)):
+            rom[pc - 8:pc] = bytes.fromhex('2d 60 c0 f3') + base.to_bytes(4, 'little')
+            rom[pc:pc + 2] = bytes.fromhex('d6 60')
+            _, _, *edges = rc.lift_instruction(rom, pc)
+            self.assertEqual(edges, [(target, f'(s.r[0] & 0xffffffu) == {target:#x}u') for target in tables[base]])
+            rom[pc - 1] ^= 1
+            with self.assertRaises(rc.Unsupported):
+                rc.lift_instruction(rom, pc)
+            rom[pc - 1] ^= 1
+
+    def test_goah_combat_signed_state_jump_table(self):
+        pc, start, base = 0x118e72, 0x119075, 0x1190db
+        rom = bytearray(start + 44 * 3)
+        rom[pc:pc + 7] = bytes.fromhex('d7 c3 f2 69 02 00 00')
+        for i in range(44):
+            rom[start + i * 3] = 0x7a
+        _, _, *edges = rc.lift_instruction(rom, pc)
+        self.assertEqual(edges, [(start + i * 3, f's.r[3] == 0x{(start + i * 3 - base) & 0xffffffff:x}u') for i in range(44)])
+        rom[start] = 0
+        with self.assertRaises(rc.Unsupported):
+            rc.lift_instruction(rom, pc)
+
     def test_stage4_enemy_activation_tail(self):
         pc = 0x134c18
         rom = bytearray(pc + 2)
