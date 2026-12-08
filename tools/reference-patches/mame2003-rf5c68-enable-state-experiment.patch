@@ -1,0 +1,7 @@
+diff --git a/src/sound/rf5c68.c b/src/sound/rf5c68.c
+index e0384578..9beada18 100644
+--- a/src/sound/rf5c68.c
++++ b/src/sound/rf5c68.c
+@@ -170 +170 @@ int RF5C68_sh_start( const struct MachineSound *msound )
+-	state_save_register_UINT8("rf5c68", 0, "enable", &chip->enable, 1);
++	state_save_register_UINT8("rf5c68", 0, "chip_enable", &chip->enable, 1);

@@ -1,0 +1,39 @@
+{
+  "checkpoint_frame": 31980,
+  "frames": 1200,
+  "locks": 0,
+  "checkpoint_sha256": "23b34c7db4ecde64b82e4ceedb1f2f4f6f4886c14038d07f3ce0ee260ec2d6bf",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "qualification": "sampled endpoint images, not continuous life evidence",
+  "results": [
+    {
+      "name": "quiet",
+      "segment": "1200:64,64,0,64",
+      "input_sha256": "5a7a251c3b9ca03917f2f5341a782b4a148b01635d6edec4884d0e12a23616d2",
+      "image_sha256": "63174a0c1aa55adb3c8a755efca5dcf1b603c6c9983901e5536a68bd5491fc5d",
+      "endpoint_state_sha256": "e002184b1d8e59d3ea83386d43e0a8b8454d8e4d0197c28ad79336b1a499ac56"
+    },
+    {
+      "name": "goah",
+      "segment": "1200:64,64,1,64",
+      "input_sha256": "93302f3b7c82ed84f9ac2bf81d08db3367ad507bd6acef4bd8fb17c9a136ebeb",
+      "image_sha256": "63174a0c1aa55adb3c8a755efca5dcf1b603c6c9983901e5536a68bd5491fc5d",
+      "endpoint_state_sha256": "6a83960c3f775372eeca2b603b4e77fe1d0c91c70101ea985fe154608cb0a18d"
+    },
+    {
+      "name": "upper",
+      "segment": "1200:96,96,0,96",
+      "input_sha256": "432c1e2557355834af9d8ff53774a53fdfa57fd6838d7441e36ff5e6dc8bee53",
+      "image_sha256": "8f77488555f52aaf05743487aedcce4583ca46da26e82d3f678d357664bc6cb9",
+      "endpoint_state_sha256": "dca283bf7ea24c281e02d81d3dbce2a9cd8ca8e53499730c96a25f18d3014a71"
+    },
+    {
+      "name": "lower",
+      "segment": "1200:80,80,0,80",
+      "input_sha256": "6f14089309e0db5191911e1583352c8e9578d69ec67922c468e5350e2dece64b",
+      "image_sha256": "d667730d9c0f55dfef35bb5e81ce4c3fe7f212c25b299bd17ea70ee97db71983",
+      "endpoint_state_sha256": "f3db19290701bffee6be7868beebd744be5983e708bce84cabdec69b989ddae2"
+    }
+  ]
+}

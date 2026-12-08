@@ -1,0 +1,538 @@
+[
+  {
+    "name": "r16-a1-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "16",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "1729781723959d0ee83a3f3e4347fdbf26abf78a8fb8c2a38f7ab91cc9c665bd",
+    "state_sha256": "1835b94130e77e33707beaf8aac598ec210cf6a1e81ac49def3c4541030fdc98"
+  },
+  {
+    "name": "r16-a1-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "16",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "d373101b2a5f5b9ed2e6a498d2989aa309df0cfc30474326ea7028e404eddddf",
+    "state_sha256": "9dbbd6d2a25c2be0c35333224e58a713118adb6b6216cffa74693ebad5fc95ba"
+  },
+  {
+    "name": "r16-a3-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "16",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      24,
+      24,
+      20,
+      22
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "a1e48da050ba3c22934b67a811cf592601494cbdf91d9d70f9e1e48351e2d3f7",
+    "state_sha256": "9a0edc2ab6f215641ec15822df67453e50e240ba8bb96a184d73e1fdf4aff6b9"
+  },
+  {
+    "name": "r16-a3-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "16",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      24,
+      24,
+      20,
+      22
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "4e6a6bbc6ba30c14d8a0a67a0d6acb77a2c2fffdc4052d8522761004c946bc8f",
+    "state_sha256": "3aee87c0a3a677a10175e9befb93356e9f3fc794713f59f06651510d5afc4d25"
+  },
+  {
+    "name": "r32-a1-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "32",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      2,
+      18,
+      18,
+      2
+    ],
+    "counter": [
+      2,
+      1,
+      1,
+      2
+    ],
+    "input_sha256": "0aea6439ec549dbcdc105e5c458a2806ed5530dfe8d99bec5accc9a7be2a46f8",
+    "state_sha256": "5402cda6c3854fa60b121d01bfa5a60b0a50e265cfc33a39eca7e9682cc29558"
+  },
+  {
+    "name": "r32-a1-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "32",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      2,
+      2,
+      18,
+      2
+    ],
+    "counter": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "input_sha256": "0f234ec2d256f2ef9474c4d7a88f3c2060a67db88cf11a8f325a728d1ace3dc3",
+    "state_sha256": "85fed6ebe90d7c8aef8d8cbb8125cb54854e10bfe9ea8b2aa14dce3437610c1f"
+  },
+  {
+    "name": "r32-a3-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "32",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      2,
+      2,
+      20,
+      24
+    ],
+    "counter": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "input_sha256": "48e92574f4111826665cefec1fc8174b9e3eb49f27c4c6430f28519a2078abed",
+    "state_sha256": "9b33150eb1e258162ad86c86a58f0d35415399c60dabee7fc2a9206be47b2178"
+  },
+  {
+    "name": "r32-a3-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "32",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      24,
+      24,
+      18,
+      22
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "4c0ff5cdaa293208acec73dacbfc247d118ad05aede0816fe0af5dad89fbe5b2",
+    "state_sha256": "97911ceb8d1d8cdc143bcda90dab1d2806cfb97ef00025cd70b030f630954e05"
+  },
+  {
+    "name": "r48-a1-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      2,
+      24,
+      24,
+      2
+    ],
+    "counter": [
+      2,
+      1,
+      1,
+      2
+    ],
+    "input_sha256": "39fa9006afcbec2d6c0b4afbe2597975d3462aa8f2327250250862b91bc0b4c6",
+    "state_sha256": "ea71092602959b6645c7d550c35bec66d4af35e68e896a6c6c8efceaa597c7b8"
+  },
+  {
+    "name": "r48-a1-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      2,
+      0,
+      24,
+      2
+    ],
+    "counter": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "input_sha256": "5bdd54188d0b0d5388a1a9ad1c32590f5e7d6a0c4e5d242b76873f5a6858bb84",
+    "state_sha256": "7e41263c22cf9b0b6cd4ee92794933fb087395b080075312b952a87dee78fcd1"
+  },
+  {
+    "name": "r48-a3-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      22,
+      24,
+      20,
+      24
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "ef8a50f257ee23a16f8470f0690c6362a1f59803d76321acb3e0a7f667df5b0e",
+    "state_sha256": "f5ad50e555499b0b01570ceb4f1235f9b8d726bdc8a93099bfbbaac35ea438a5"
+  },
+  {
+    "name": "r48-a3-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      24,
+      24,
+      20,
+      24
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "584054177393df225040e7cfef1da46c3cb4e17558200e8a7f185c7589b39d9a",
+    "state_sha256": "248d29d6895166165ad4c94050ae6adc4fb1e261f0a6f938036b771ac96a9130"
+  },
+  {
+    "name": "r72-a1-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "72",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      2,
+      2,
+      24,
+      2
+    ],
+    "counter": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "input_sha256": "75894b4c6f9dc7ee62aa3e76e73c9a54a3057e0712aea93da00d755c9d6c4231",
+    "state_sha256": "e4a3c5876db367387e9e31cd5f0d5558fb6db5e1e829c4455f3735d82b1e83d3"
+  },
+  {
+    "name": "r72-a1-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "72",
+      "--aim-attack",
+      "1",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      2,
+      24,
+      16,
+      24
+    ],
+    "counter": [
+      2,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "3f9ba18b00bec289d6117ec93e7659fb071e7c9afdb7b6f7d08958ef94304350",
+    "state_sha256": "ac6d6217c6efff72e92cd0ec92373698f8bb4272abdbb368c10765c0bf32bb42"
+  },
+  {
+    "name": "r72-a3-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "72",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets",
+      "--no-magic"
+    ],
+    "damage": [
+      24,
+      24,
+      20,
+      24
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "9a7167efbf70e2727042ad5520d1dec28bc921f085bf6a832e403f6052296c3e",
+    "state_sha256": "393f4d7eeca93562215e4e4c5b527ed89eda52aadffc1829477b08845b608032"
+  },
+  {
+    "name": "r72-a3-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "72",
+      "--aim-attack",
+      "3",
+      "--target",
+      "92114",
+      "--target",
+      "9a5fc",
+      "--target",
+      "8424c",
+      "--only-targets"
+    ],
+    "damage": [
+      24,
+      24,
+      20,
+      24
+    ],
+    "counter": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "input_sha256": "f88f2b0f035377f1650b2144f37afb2d4fefbd662599c7a1b2a7ef8f02b573c7",
+    "state_sha256": "4ede8f5bee651a830983fbda5aa7bc85ef3c7dd15cd43f3f94831375349abcde"
+  }
+]

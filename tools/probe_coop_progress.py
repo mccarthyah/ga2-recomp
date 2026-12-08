@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Probe locked couch co-op runs with exact input logs and RGB checkpoints."""
+"""Probe couch co-op runs with exact input logs and RGB checkpoints."""
 import argparse
 from itertools import chain, repeat
 from pathlib import Path
@@ -34,7 +34,7 @@ def avatar_lane(state, player, fallback):
 
 
 def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), only=False,
-        native_lane=False, attack=3):
+        native_lane=False, attack=3, use_magic=True):
     """Steer each joined pad from its own actor, not P1's position."""
     actor = state.objs.get(1 + 2 * player) if state else None
     if actor is None:
@@ -56,7 +56,7 @@ def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), onl
     move = 32 if dl < -7 else 16 if dl > 7 else 0
     if abs(dx) > reach or (phase % 24 < 4 and abs(dx) > 5):
         move |= 64 if dx > 0 else 128
-    return move | (4 if (frame + 61 * player) % 330 < 6 else attack if phase % 24 < 7 else 0)
+    return move | (4 if use_magic and (frame + 61 * player) % 330 < 6 else attack if phase % 24 < 7 else 0)
 
 
 def lane_input(state, player, frame, target, *, native_lane=False):
@@ -97,12 +97,16 @@ def main():
                         help='active physical pads in the 4P cabinet (e.g. 1,3)')
     parser.add_argument('--exe', type=Path, default=default_exe())
     parser.add_argument('--frames', type=int, default=16000)
+    parser.add_argument('--locks', type=int, choices=(0, 2048, 4096, 6144), default=6144,
+                        help='practice lock bitmask: none 0, magic 2048, health 4096, both 6144 (default)')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reach', type=int, default=24)
     parser.add_argument('--direction', type=int, choices=(16, 32, 64, 80, 96, 128), default=64)
     parser.add_argument('--action', type=int, choices=range(8), help='override forward action with a pulse every 18 frames')
     parser.add_argument('--aim-attack', type=int, choices=(1, 2, 3), default=3,
                         help='action pulsed by aim policies (1: ground attack, 2: jump, 3: both)')
+    parser.add_argument('--no-magic', action='store_true',
+                        help='disable the periodic automatic spell in aim policies')
     parser.add_argument('--target', type=lambda value: int(value, 16), action='append', default=[])
     parser.add_argument('--only-targets', action='store_true', help='aim exclusively at the supplied handlers')
     parser.add_argument('--lane', type=int, default=216)
@@ -185,7 +189,8 @@ def main():
                 elif aimed:
                     pads = tuple(aim(state, p, i, wide=args.policy == 'aim-wide',
                                      live=args.policy == 'aim-live', reach=args.reach, extra=tuple(args.target),
-                                     only=args.only_targets, attack=args.aim_attack, native_lane=args.native_lane) for p in slots)
+                                     only=args.only_targets, attack=args.aim_attack, native_lane=args.native_lane,
+                                     use_magic=not args.no_magic) for p in slots)
                 elif args.policy == 'pickup':
                     pads = pickup_inputs(state, slots, i)
                 elif args.policy == 'up-quiet':
@@ -215,7 +220,7 @@ def main():
                 if not args.load and i < 2400:
                     # Cabinet controls and shared coin stay on physical P1.
                     words[0] |= opening[0] & (512 | 8192 | 16384)
-                words[0] |= 6144 | (0 if draw else 1024)
+                words[0] = (words[0] & ~6144) | args.locks | (0 if draw else 1024)
                 pads = tuple(words)
                 log.write(','.join(map(str, pads)) + '\n')
                 try:

@@ -7,13 +7,14 @@
 namespace text_layer {
 inline constexpr unsigned width = 416, height = 224;
 
-inline unsigned palette_index(const Machine& m, unsigned x, unsigned y) {
+inline unsigned palette_index(const Machine& m, unsigned x, unsigned y, unsigned screen_width = width) {
+    if (x >= screen_width || y >= height) return 0x4000;
     const auto word = [&m](unsigned offset) {
         return unsigned(m.video_ram[offset]) | (unsigned(m.video_ram[offset + 1]) << 8);
     };
     if (word(0x1ff00) & 0x200) {
-        x = 511 - x;
-        y = 255 - y;
+        x = screen_width - 1 - x;
+        y = height - 1 - y;
     }
     const auto control = word(0x1ff5c);
     const auto page = ((control >> 4) & 31) * 4096;

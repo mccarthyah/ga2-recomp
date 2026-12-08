@@ -1,0 +1,15 @@
+STREAM 0 pos=0 rate=48000 first=0 last=0
+STREAM 1 pos=0 rate=48000 first=0 last=0
+STREAM 2 pos=0 rate=48000 first=0 last=0
+STREAM 3 pos=0 rate=48000 first=0 last=0
+STREAM 4 pos=0 rate=32552 first=0 last=0
+STREAM 5 pos=0 rate=32552 first=0 last=0
+RF cb=4 wb=9 enable=1 hash=5d6efec3
+RF0 en=1 env=255 pan=68 start=0 addr=4222400 step=1885 loop=0
+RF1 en=0 env=255 pan=68 start=32 addr=16777216 step=1005 loop=8803
+RF2 en=0 env=255 pan=136 start=64 addr=33554432 step=1885 loop=23040
+RF3 en=0 env=255 pan=136 start=96 addr=50331648 step=1005 loop=30854
+RF4 en=1 env=116 pan=255 start=128 addr=70361590 step=942 loop=32768
+RF5 en=0 env=54 pan=255 start=160 addr=83886080 step=1120 loop=47341
+RF6 en=0 env=27 pan=255 start=192 addr=100663296 step=1120 loop=49152
+RF7 en=0 env=0 pan=0 start=0 addr=0 step=0 loop=0

@@ -1,0 +1,431 @@
+{
+  "pre_fix_revision": "7b2fa5a",
+  "reference_commit": "a4df20aee7e101304ee094c75a6fdf0c19782f65",
+  "reference_core_sha256": "b06b134b8a28825b811a24bdc89b984ce4180581dd609aefdce946ce2a813f2c",
+  "clean_core_sha256": "49fa37eede75d3ddd2570b33300808fd702147b715731f530621b584c6860117",
+  "rom_sha256": "23952e0d87951eae9d025ebb817155c22411e7a5de922ca51ae86576f4cdd101",
+  "seed_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "native_checkpoint_sha256": "a53322142d18e076d8b295729f6ae79717ee06d1f01b17539411e17fbfe141ce",
+  "reference_input_sha256": "f9b5a8610c02999a563cec5f500c6e28b3398d3d872463530f705b1078d766cf",
+  "modes": {
+    "0": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      },
+      "old": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "1": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 24122,
+        "outside_hud": 24122,
+        "bounds": [
+          0,
+          100,
+          319,
+          223
+        ],
+        "channel_error": 781423
+      },
+      "old": {
+        "mismatched_pixels": 24122,
+        "outside_hud": 24122,
+        "bounds": [
+          0,
+          100,
+          319,
+          223
+        ],
+        "channel_error": 781423
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "2": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 7243,
+        "outside_hud": 7243,
+        "bounds": [
+          40,
+          113,
+          180,
+          185
+        ],
+        "channel_error": 171132
+      },
+      "old": {
+        "mismatched_pixels": 7243,
+        "outside_hud": 7243,
+        "bounds": [
+          40,
+          113,
+          180,
+          185
+        ],
+        "channel_error": 171132
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "3": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 20338,
+        "outside_hud": 20338,
+        "bounds": [
+          0,
+          100,
+          319,
+          223
+        ],
+        "channel_error": 715837
+      },
+      "old": {
+        "mismatched_pixels": 20338,
+        "outside_hud": 20338,
+        "bounds": [
+          0,
+          100,
+          319,
+          223
+        ],
+        "channel_error": 715837
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "4": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 21625,
+        "outside_hud": 21625,
+        "bounds": [
+          0,
+          8,
+          319,
+          223
+        ],
+        "channel_error": 666191
+      },
+      "old": {
+        "mismatched_pixels": 20971,
+        "outside_hud": 20971,
+        "bounds": [
+          0,
+          100,
+          319,
+          223
+        ],
+        "channel_error": 643041
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "5": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 21009,
+        "outside_hud": 21009,
+        "bounds": [
+          0,
+          8,
+          319,
+          223
+        ],
+        "channel_error": 646173
+      },
+      "old": {
+        "mismatched_pixels": 20355,
+        "outside_hud": 20355,
+        "bounds": [
+          0,
+          100,
+          319,
+          223
+        ],
+        "channel_error": 623023
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "6": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 20667,
+        "outside_hud": 20667,
+        "bounds": [
+          20,
+          8,
+          289,
+          223
+        ],
+        "channel_error": 624420
+      },
+      "old": {
+        "mismatched_pixels": 20013,
+        "outside_hud": 20013,
+        "bounds": [
+          20,
+          111,
+          289,
+          223
+        ],
+        "channel_error": 601270
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "7": {
+      "reference_control_mode": 8,
+      "reference_change": {
+        "mismatched_pixels": 22743,
+        "outside_hud": 22683,
+        "bounds": [
+          0,
+          0,
+          319,
+          123
+        ],
+        "channel_error": 724904
+      },
+      "old": {
+        "mismatched_pixels": 22743,
+        "outside_hud": 22683,
+        "bounds": [
+          0,
+          0,
+          319,
+          123
+        ],
+        "channel_error": 724904
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "8": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 67023,
+        "outside_hud": 66963,
+        "bounds": [
+          0,
+          0,
+          319,
+          223
+        ],
+        "channel_error": 1437275
+      },
+      "old": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "9": {
+      "reference_control_mode": 10,
+      "reference_change": {
+        "mismatched_pixels": 22743,
+        "outside_hud": 22683,
+        "bounds": [
+          0,
+          0,
+          319,
+          123
+        ],
+        "channel_error": 724904
+      },
+      "old": {
+        "mismatched_pixels": 24038,
+        "outside_hud": 23978,
+        "bounds": [
+          0,
+          0,
+          319,
+          223
+        ],
+        "channel_error": 765866
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "10": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 67023,
+        "outside_hud": 66963,
+        "bounds": [
+          0,
+          0,
+          319,
+          223
+        ],
+        "channel_error": 1446749
+      },
+      "old": {
+        "mismatched_pixels": 1879,
+        "outside_hud": 1860,
+        "bounds": [
+          0,
+          8,
+          271,
+          223
+        ],
+        "channel_error": 62849
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "11": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 23203,
+        "outside_hud": 23143,
+        "bounds": [
+          0,
+          0,
+          319,
+          136
+        ],
+        "channel_error": 970250
+      },
+      "old": {
+        "mismatched_pixels": 23203,
+        "outside_hud": 23143,
+        "bounds": [
+          0,
+          0,
+          319,
+          136
+        ],
+        "channel_error": 970250
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "12": {
+      "reference_control_mode": 0,
+      "reference_change": {
+        "mismatched_pixels": 11956,
+        "outside_hud": 11956,
+        "bounds": [
+          40,
+          35,
+          180,
+          136
+        ],
+        "channel_error": 362973
+      },
+      "old": {
+        "mismatched_pixels": 11956,
+        "outside_hud": 11956,
+        "bounds": [
+          40,
+          35,
+          180,
+          136
+        ],
+        "channel_error": 362973
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "13": {
+      "reference_control_mode": 10,
+      "reference_change": {
+        "mismatched_pixels": 20488,
+        "outside_hud": 20484,
+        "bounds": [
+          0,
+          0,
+          319,
+          215
+        ],
+        "channel_error": 620384
+      },
+      "old": {
+        "mismatched_pixels": 20977,
+        "outside_hud": 20958,
+        "bounds": [
+          0,
+          0,
+          319,
+          223
+        ],
+        "channel_error": 635856
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    }
+  }
+}

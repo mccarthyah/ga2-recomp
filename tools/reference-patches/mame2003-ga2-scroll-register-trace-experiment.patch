@@ -1,0 +1,13 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..880b75f4 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -2682 +2682,7 @@ VIDEO_UPDATE( system32 )
+-	UINT8 enablemask;
++    UINT8 enablemask;
++    { static unsigned n; unsigned i; n++; if (n >= 4000 && n <= 4250) {
++        fprintf(stderr, "SCROLL n=%u ac=%u", n, system32_workram[0xac20/2]);
++        for (i=0; i<4; i++) fprintf(stderr, " bg%u=%04x,%04x,%04x,%04x", i, system32_videoram[(0x1ff10+8*i)/2], system32_videoram[(0x1ff12+8*i)/2], system32_videoram[(0x1ff14+8*i)/2], system32_videoram[(0x1ff16+8*i)/2]);
++        fprintf(stderr, "\n");
++    } }
++

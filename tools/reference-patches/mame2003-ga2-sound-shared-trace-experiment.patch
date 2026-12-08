@@ -1,0 +1,21 @@
+diff --git a/src/drivers/segas32.c b/src/drivers/segas32.c
+index 5c72e6aa..db85d837 100644
+--- a/src/drivers/segas32.c
++++ b/src/drivers/segas32.c
+@@ -818,0 +819 @@ static READ16_HANDLER( shared_ram_16_r )
++	if (offset >= 0x1f10/2 && offset < 0x1f18/2) fprintf(stderr,"SOUND V60R pc=%06x ac=%u offset=%04x val=%04x\n",activecpu_get_pc(),system32_workram[0xac20/2],(unsigned)(offset*2),z80_shared_ram[offset*2] | (z80_shared_ram[offset*2+1] << 8));
+@@ -823,0 +825 @@ static WRITE16_HANDLER( shared_ram_16_w )
++    if (offset >= 0x1f10/2 && offset < 0x1f18/2) fprintf(stderr,"SOUND V60W pc=%06x ac=%u offset=%04x val=%04x mask=%04x\n",activecpu_get_pc(),system32_workram[0xac20/2],(unsigned)(offset*2),data,mem_mask);
+@@ -1064,0 +1067,6 @@ static READ_HANDLER( sound_bank_r )
++static WRITE_HANDLER( z80_shared_ram_trace_w )
++{
++    if (offset >= 0x1f10 && offset < 0x1f18) fprintf(stderr,"SOUND Z80W pc=%06x ac=%u offset=%04x val=%02x\n",activecpu_get_pc(),system32_workram ? system32_workram[0xac20/2] : 0,(unsigned)offset,data);
++    z80_shared_ram[offset] = data;
++}
++
+@@ -1088 +1096 @@ static MEMORY_WRITE_START( system32_sound_map_w )
+-	{ 0xe000, 0xffff, MWA_RAM, &z80_shared_ram },
++	{ 0xe000, 0xffff, z80_shared_ram_trace_w, &z80_shared_ram },
+@@ -1102 +1110 @@ static MEMORY_WRITE_START( multi32_sound_map_w )
+-	{ 0xe000, 0xffff, MWA_RAM, &z80_shared_ram },
++	{ 0xe000, 0xffff, z80_shared_ram_trace_w, &z80_shared_ram },

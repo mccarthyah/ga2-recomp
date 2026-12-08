@@ -1,0 +1,153 @@
+{
+  "checkpoint_frame": 60180,
+  "frames_per_case": 300,
+  "checkpoint_sha256": "b38b514030a15d92e11de3d9bc8adb016d44921dd6d24a8b4f168e2bffc02307",
+  "source_summary_sha256": "eb7d8447f75f68fce515e12e0c4082053a4714c63327f48904b950452b615542",
+  "source_zip_sha256": "636ef9a82eb6d70b9929869ec24ddc8d8cb2f57448833b62106021ed4e109ab4",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "selection": "endpoint counters all 2 and positive candidate damage bytes",
+  "results": [
+    {
+      "name": "common80-p396-p24-s0-a3",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "b8b5425d1fd573b10dc8598e3aa0cd44c93348d2f926683ef14a9d4833f2777a",
+      "counter_sha256": "2c7b5d95f98d5a1ff0e688d65dcb853cd9d8dc16e6720efc040e425794149c82",
+      "actor_sha256": "e16ed0b5ed5c55aa87ce5d49426106b751b5958544660f1ba2b2c132460a7de3",
+      "state_sha256": "34dd44717581991be1e117169c565a7270d12fa5e76e01fedf6ff3f92e4c1396",
+      "input_sha256": "92ffc3ed3bcde0d86eef3fdafd86c0f3494156922e409c8420120d38151725a2",
+      "image_sha256": "50e6dc31e6fd0cc9754c78db3dd6fb9d42107bd1b77329ac9014e86288112ba2",
+      "scroll": 192,
+      "final_actors": [
+        271,
+        226,
+        168,
+        5,
+        271,
+        218,
+        258,
+        243,
+        220,
+        163,
+        5,
+        243,
+        213,
+        253,
+        251,
+        172,
+        142,
+        5,
+        251,
+        185,
+        225,
+        278,
+        256,
+        191,
+        1,
+        278,
+        243,
+        283
+      ]
+    },
+    {
+      "name": "common80-p396-p40-s0-a3",
+      "first_damage_zero": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_counter_not_two": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "action_22_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_actor_or_shadow_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shadow_y_over_400_frames": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage_sha256": "b4b253d68db368a2d646e3517fcdafd5119ecd063405da7fc31420531162b2d7",
+      "counter_sha256": "2c7b5d95f98d5a1ff0e688d65dcb853cd9d8dc16e6720efc040e425794149c82",
+      "actor_sha256": "fed8b7c48ec7327673d023abfdfcc42970ca735bc348e6abc134282270f46dc5",
+      "state_sha256": "57133de81a17f0a63a7b3695c9f910ccc28dd9ad8234af71deed751a8c0d0b09",
+      "input_sha256": "8e5b1c7449da1ea1fb161ff794d5979e7722a9606d1e810225149c9784c757b1",
+      "image_sha256": "a3e1a73e57580f17a1781f97bb8f0af656e24c1ea4f4f8a7dc17f7fef8ffa938",
+      "scroll": 192,
+      "final_actors": [
+        268,
+        245,
+        191,
+        5,
+        268,
+        240,
+        280,
+        281,
+        218,
+        162,
+        5,
+        281,
+        212,
+        252,
+        280,
+        202,
+        144,
+        5,
+        280,
+        194,
+        234,
+        278,
+        256,
+        191,
+        1,
+        278,
+        243,
+        283
+      ]
+    }
+  ],
+  "qualification": "Candidate bytes, action 22, positions and shadow outliers are unvalidated native screens, not life, fall, landing or hardware oracles."
+}

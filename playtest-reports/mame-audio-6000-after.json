@@ -1,0 +1,61 @@
+{
+  "source_commit": "a4df20aee7e101304ee094c75a6fdf0c19782f65",
+  "clean_core_sha256": "49fa37eede75d3ddd2570b33300808fd702147b715731f530621b584c6860117",
+  "experimental_core_sha256": "4b47754a0bae17dc1f82e1660803ac825c876935f02b12db4e03904c62b72481",
+  "video_patch_sha256": "df947e72a56860ffcc7d7aae44f7531acc8855ab588de60ebeb60f77f1f5302f",
+  "sound_patch_sha256": "9f0be99bffb96e4cc455ab10500ea6bd599c139466659b4ac02505cffb659878",
+  "pcm_patch_sha256": "f5f24bf8b8b435084f89ea3db9675d55e93eca582cccba025496e2823dec5836",
+  "host_sha256": "e5e6fbfb4567cabceaaac3fd7c5cf2b7c818ac820bca4a0dc728894d4edcf0f8",
+  "rom_sha256": "be00a3323d802fed6d4c25811dff00e5a45b1b719d173f6c7cc27379c8089175",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "input_sha256": "abd9102d9860bf3b361831346e0734982deee6e5f4d0a45d33e481efde841777",
+  "state_sha256": "2fe1e270d02707913825160aeadc1950d6ad31c154746c8735d39a44a82b4ce8",
+  "frames": {
+    "save": 6000,
+    "first": 6001,
+    "last": 6500
+  },
+  "format": "signed 16-bit little-endian interleaved stereo; index gives sample frames per emulated frame",
+  "captures": {
+    "save": {
+      "pcm_sha256": "dd3097af070ff204b50f989db647a0b8683aa3018b005e52f5d6df4f52163c1e",
+      "stereo_samples": 400000,
+      "nonzero_bytes": 1522198,
+      "min_samples_per_frame": 800,
+      "max_samples_per_frame": 800
+    },
+    "resume": {
+      "pcm_sha256": "dd3097af070ff204b50f989db647a0b8683aa3018b005e52f5d6df4f52163c1e",
+      "stereo_samples": 400000,
+      "nonzero_bytes": 1522198,
+      "min_samples_per_frame": 800,
+      "max_samples_per_frame": 800
+    },
+    "no_save": {
+      "pcm_sha256": "dd3097af070ff204b50f989db647a0b8683aa3018b005e52f5d6df4f52163c1e",
+      "stereo_samples": 400000,
+      "nonzero_bytes": 1522198,
+      "min_samples_per_frame": 800,
+      "max_samples_per_frame": 800
+    },
+    "clean": {
+      "pcm_sha256": "dd3097af070ff204b50f989db647a0b8683aa3018b005e52f5d6df4f52163c1e",
+      "stereo_samples": 400000,
+      "nonzero_bytes": 1522198,
+      "min_samples_per_frame": 800,
+      "max_samples_per_frame": 800
+    }
+  },
+  "checks": {
+    "save_vs_resume_mismatched_frames": [],
+    "save_vs_no_save_mismatched_frames": [],
+    "clean_vs_patched_mismatched_frames": []
+  },
+  "qualification": "Experimental GA2 path only; raw callback samples, not verified hardware audio or full save-state coverage.",
+  "endpoint_ppm_sha256": {
+    "save": "91fe5f1715d5e58c44f31e24035e1270cda15f1d3be80b11491d89a75c8acb3a",
+    "resume": "91fe5f1715d5e58c44f31e24035e1270cda15f1d3be80b11491d89a75c8acb3a",
+    "no_save": "91fe5f1715d5e58c44f31e24035e1270cda15f1d3be80b11491d89a75c8acb3a",
+    "clean": "91fe5f1715d5e58c44f31e24035e1270cda15f1d3be80b11491d89a75c8acb3a"
+  }
+}

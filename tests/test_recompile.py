@@ -83,6 +83,74 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(rc.lift_instruction(bytes.fromhex('78 c7 00'), 0),
                          (3, '', (0xc7, 's.psw & 2')))
 
+    def test_courtyard_object_retry_indirect_jump(self):
+        rom = bytearray(0x65056)
+        rom[0x65054:0x65056] = bytes.fromhex('d6 70')  # JMP [R16]
+        target, effects, *edges = rc.lift_instruction(rom, 0x65054)
+        self.assertIsNone(target)
+        self.assertEqual(effects, '')
+        self.assertEqual(edges, [(0x64ead, '(s.r[16] & 0xffffffu) == 0x64eadu'),
+                                 (0x64f31, '(s.r[16] & 0xffffffu) == 0x64f31u')])
+
+    def test_character_combat_tail_allows_observed_third_target(self):
+        for pc in (0x105315, 0x1087b3, 0x10b891, 0x10e6d5):
+            rom = bytearray(pc + 2)
+            rom[pc:] = bytes.fromhex('d6 6a')  # JMP [R10]
+            _, _, *edges = rc.lift_instruction(rom, pc)
+            self.assertIn((0x1187b0, '(s.r[10] & 0xffffffu) == 0x1187b0u'), edges)
+            self.assertNotIn((0x107c36, '(s.r[10] & 0xffffffu) == 0x107c36u'), edges)
+
+    def test_goah_combat_continuation_is_dispatched_and_installed(self):
+        rom = bytearray(0x1117dc)
+        rom[0x1117da:] = bytes.fromhex('d6 6c')  # JMP [R12]
+        _, _, *edges = rc.lift_instruction(rom, 0x1117da)
+        self.assertIn((0x1187c4, '(s.r[12] & 0xffffffu) == 0x1187c4u'), edges)
+        self.assertIn(0x1187c4, rc.GA2_OBJECT_CALLBACKS)
+
+    def test_goah_combat_state_table_is_bounded_and_validated(self):
+        pc, base = 0x11884c, 0x119075
+        rom = bytearray(base + 44 * 3)
+        rom[pc:pc + 7] = bytes.fromhex('d7 c0 f2 29 08 00 00')
+        for i in range(44):
+            rom[base + i * 3] = 0x7a
+        _, _, *edges = rc.lift_instruction(rom, pc)
+        self.assertEqual(edges, [(base + i * 3, f's.r[0] == 0x{i * 3:x}u') for i in range(44)])
+        rom[base + 5 * 3] = 0
+        with self.assertRaises(rc.Unsupported):
+            rc.lift_instruction(rom, pc)
+
+    def test_goah_combat_character_tail_tables(self):
+        rom = bytearray(0x119036)
+        tables = {
+            0x112384: (0x1052a2, 0x10873f, 0x10b81e, 0x10e662),
+            0x112394: (0x10526c, 0x108704, 0x10b7e8, 0x10e62c),
+            0x1123a4: (0x105260, 0x1086f8, 0x10b7dc, 0x10e620),
+        }
+        for base, targets in tables.items():
+            for i, target in enumerate(targets):
+                rom[base + 4 * i:base + 4 * i + 4] = target.to_bytes(4, 'little')
+        for pc, base in ((0x118bda, 0x112394), (0x118e4d, 0x1123a4), (0x119034, 0x112384)):
+            rom[pc - 8:pc] = bytes.fromhex('2d 60 c0 f3') + base.to_bytes(4, 'little')
+            rom[pc:pc + 2] = bytes.fromhex('d6 60')
+            _, _, *edges = rc.lift_instruction(rom, pc)
+            self.assertEqual(edges, [(target, f'(s.r[0] & 0xffffffu) == {target:#x}u') for target in tables[base]])
+            rom[pc - 1] ^= 1
+            with self.assertRaises(rc.Unsupported):
+                rc.lift_instruction(rom, pc)
+            rom[pc - 1] ^= 1
+
+    def test_goah_combat_signed_state_jump_table(self):
+        pc, start, base = 0x118e72, 0x119075, 0x1190db
+        rom = bytearray(start + 44 * 3)
+        rom[pc:pc + 7] = bytes.fromhex('d7 c3 f2 69 02 00 00')
+        for i in range(44):
+            rom[start + i * 3] = 0x7a
+        _, _, *edges = rc.lift_instruction(rom, pc)
+        self.assertEqual(edges, [(start + i * 3, f's.r[3] == 0x{(start + i * 3 - base) & 0xffffffff:x}u') for i in range(44)])
+        rom[start] = 0
+        with self.assertRaises(rc.Unsupported):
+            rc.lift_instruction(rom, pc)
+
     def test_stage4_enemy_activation_tail(self):
         pc = 0x134c18
         rom = bytearray(pc + 2)
@@ -92,6 +160,34 @@ class RecompileTests(unittest.TestCase):
         self.assertEqual(effects, '')
         self.assertIn((0x829b8, '(s.r[10] & 0xffffffu) == 0x829b8u'), edges)
         self.assertIn((0x8163a, '(s.r[10] & 0xffffffu) == 0x8163au'), edges)
+
+    def test_post_fin_script_table_and_indirect_call(self):
+        rom = bytearray(0x62700)
+        rom[0x61ea2:0x61eac] = bytes.fromhex('40 80 f2 14 06 00 00 39 3c 2d')
+        rom[0x61f3b:0x61f40] = bytes.fromhex('2d 6a 93 e8 6a')
+        # A compact synthetic table exercises both single and paired lists.
+        rom[0x6258e:0x62598] = bytes.fromhex('02 00 c3 22 06 00 cd 1f 06 00')
+        for i, address in enumerate(range(0x624b6, 0x6258e, 6)):
+            when = 0x142c if address == 0x62588 else i
+            rom[address:address + 6] = when.to_bytes(2, 'little') + (0x6258e).to_bytes(4, 'little')
+        targets = rc.post_fin_script_targets(rom)
+        self.assertEqual(targets, (0x622c3, 0x61fcd))
+        _, effects, *edges = rc.lift_instruction(rom, 0x61f3e, indirect_calls={0x61f3e: targets})
+        self.assertIn('untranslated indirect call target', effects)
+        self.assertIn((0x622c3, '(s.r[10] & 0xffffffu) == 0x622c3u'), edges)
+        rom[0x6258e] = 3
+        with self.assertRaisesRegex(ValueError, 'spawn list'):
+            rc.post_fin_script_targets(rom)
+        rom[0x61ea2] = 0
+        with self.assertRaisesRegex(ValueError, 'dispatcher layout'):
+            rc.post_fin_script_targets(rom)
+
+    def test_post_fin_object_callback(self):
+        pc = 0x132945
+        rom = bytearray(pc + 3)
+        rom[pc:] = bytes.fromhex('e8 94 02')  # JSR [R20+2]
+        _, _, *edges = rc.lift_instruction(rom, pc, indirect_calls={pc: rc.GA2_OBJECT_CALLBACKS})
+        self.assertIn((0x06ae3b, '(s.read32(s.r[20] + 0x2u) & 0xffffffu) == 0x6ae3bu'), edges)
 
     def test_stage4_post_pit_object_callback(self):
         pc = 0x132945

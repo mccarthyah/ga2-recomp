@@ -1,0 +1,51 @@
+{
+  "description": "Diagnostic only: one substituted timer operand at native frame 1607; not a runtime fix.",
+  "sample_frames": 401,
+  "frame_offset": 88,
+  "operand_read_native": 947,
+  "operand_read_reference": 371,
+  "substitution": "at pc 0x09aa50 when object=0x2005a0 and work counter 0x20ac20=1927, replace 0x03b3 with 0x0173",
+  "sample_sha256": {
+    "native-intervention.slot0": "c4d599802836d24f2c969c376b7621064899302a997598a07ed683e71b17b235",
+    "native-intervention.slot8": "2c32da7d0fff0a301e3891082ebe3a1699757abb24bdc3e0d85d7bccf6eb4e89",
+    "native-intervention.slot9": "142ee64182f3a1b6a3662a101c150b240f4b19b5027d9e9b3af22b25de5ea867",
+    "native-slot-trace.log.gz": "a3ade0c9836f769cf191e042db0f641c024d4b7e58dd55dde4f10e8d332a2be6",
+    "mame-slot-trace.log.gz": "427fa363a6e37cf5c88e7c68828f4a3c9f5d6096f62e0f528e1006a49e1a2320"
+  },
+  "patch_sha256": {
+    "native-slot-trace-experiment.patch": "4d7b45bd6b94d4fa9ba8733f6b01a920030b79628f99686f2b90c78c19f3de73",
+    "mame2003-ga2-v60-slot-trace-experiment.patch": "ec841bca46678933286686a4032805eb4d974234533124fd80cff48e7fbf046d",
+    "native-one-read-timer-intervention-experiment.patch": "b0233199dd8ae2ef28f53077a9a0405dd25bb08106b165753fd8760a1caee9e1"
+  },
+  "comparisons": {
+    "slot0_vs_reference": {
+      "first_mismatch": 306,
+      "mismatch_count": 95
+    },
+    "slot0_vs_native": {
+      "first_mismatch": 108,
+      "mismatch_count": 293
+    },
+    "slot8_vs_reference": {
+      "first_mismatch": 101,
+      "mismatch_count": 300
+    },
+    "slot8_vs_native": {
+      "first_mismatch": 88,
+      "mismatch_count": 313
+    },
+    "slot9_vs_reference": {
+      "first_mismatch": 290,
+      "mismatch_count": 111
+    },
+    "slot9_vs_native": {
+      "first_mismatch": 100,
+      "mismatch_count": 301
+    }
+  },
+  "instrumented_trace_ram_byte_equal_to_original": {
+    "native": true,
+    "mame": true
+  },
+  "trace_scope": "Trace filtered to slot register 0x2005a0 and work counter 1926..1928 native / 4097..4099 reference; not proof of full CPU or hardware equivalence."
+}

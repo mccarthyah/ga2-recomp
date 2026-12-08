@@ -8,16 +8,24 @@ from play_ga2 import ROOT, default_exe
 from probe_scene2 import State, guest
 
 
+def control_words(frame, frames, locks, driven_pad=None):
+    """Headless pad words for an isolated input-response comparison."""
+    if locks not in (0, 2048, 4096, 6144):
+        raise ValueError('invalid lock mask')
+    masks = [locks | 1024, 0, 0, 0]
+    if driven_pad is not None:
+        if driven_pad not in range(1, 5):
+            raise ValueError('pad must be between 1 and 4')
+        masks[driven_pad - 1] |= ((128 if frame < frames // 2 else 16)
+                                  | (1 if frame % 24 < 6 else 0))
+    return tuple(masks)
+
+
 def replay(args, driven_pad=None):
     game = guest(args, GA2_LOAD_STATE=str(args.checkpoint.resolve()))
     try:
         for frame in range(args.frames):
-            # Headless, health and magic locked, as in probe_coop_progress.py.
-            masks = [7168, 0, 0, 0]
-            if driven_pad is not None:
-                masks[driven_pad - 1] |= ((128 if frame < args.frames // 2 else 16)
-                                          | (1 if frame % 24 < 6 else 0))
-            game.step(tuple(masks))
+            game.step(control_words(frame, args.frames, args.locks, driven_pad))
             state = State(game.state_line)
             yield {pad: state.objs[2 * pad - 1][1:4] for pad in args.pads
                    if 2 * pad - 1 in state.objs}
@@ -35,6 +43,8 @@ def main():
     parser.add_argument('--exe', type=Path, default=native if native.is_file() else default_exe())
     parser.add_argument('--pads', required=True, help='comma-separated physical pads, e.g. 2,4')
     parser.add_argument('--frames', type=int, default=220)
+    parser.add_argument('--locks', type=int, choices=(0, 2048, 4096, 6144), default=6144,
+                        help='practice lock bitmask: none 0, magic 2048, health 4096, both 6144 (default)')
     args = parser.parse_args()
     try:
         args.pads = tuple(map(int, args.pads.split(',')))

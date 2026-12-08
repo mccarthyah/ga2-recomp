@@ -1,0 +1,13 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..f12f6f41 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -2158 +2158,7 @@ static void sprite_render_list(void)
+-				spritenum += 1 + draw_one_sprite(sprite, xoffs, yoffs, &clipin, &clipout);
++				/* Diagnostic intervention: draw selected opening sprite as a shadow, then restore RAM. */
++				if (spritenum == 0x803 && sprite[0] == 0x0044) {
++					sprite[0] |= 0x0800;
++					spritenum += 1 + draw_one_sprite(sprite, xoffs, yoffs, &clipin, &clipout);
++					sprite[0] &= ~0x0800;
++				} else
++					spritenum += 1 + draw_one_sprite(sprite, xoffs, yoffs, &clipin, &clipout);

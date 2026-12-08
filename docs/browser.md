@@ -35,8 +35,16 @@ Use **Boot & play from start** to play from boot, or choose a recorded roster
 and **Watch replay**. Arrow keys move, Z attacks, X jumps, C casts magic, Enter
 is Start and 5 inserts a coin. Click the screen to focus. The keyboard player
 can be set to P1–P4; up to four standard-mapped gamepads can also be used locally.
-Touch buttons control the selected keyboard player. Health/magic practice locks
-are off by default for live play and may be enabled explicitly. Recorded replays
+Connected gamepads keep their player slots when another disconnects; a new or
+waiting controller takes the lowest vacant slot. To reassign them, disconnect
+all gamepads, then reconnect them in the desired order. If the browser blocks gamepad
+access (for example, due to an embedding policy),
+keyboard and touch still work. Touch buttons control the selected keyboard
+player. A keyboard or touch press released between rendered frames is delivered
+for at least one live game step;
+presses while paused or watching a replay are not queued. Pending taps are
+discarded on pause or focus loss. Health/magic practice locks are off by default
+for live play and may be enabled explicitly. Recorded replays
 use the exact original per-frame masks, including any locks, regardless of the
 live toggles. **Take control** branches into live play from the current frame.
 
@@ -47,14 +55,27 @@ a native Continue from Dora; health lock is off for Dora's intentional defeat
 and on for Goah's subsequent gameplay. The Stern/Dora/Goah and quartet long
 replays begin after native Stage 5 opening joins. The quartet route is not a
 verified continuous four-player full-game run. Completion is marked verified
-only when the browser's final native checkpoint has the expected SHA-256.
+only when the browser's final native checkpoint has the expected SHA-256. Once a
+replay completes, use **Take control** or load another session; it cannot be
+resumed past its recorded inputs. If a session fails to load or execute, start
+a new game or reload a replay rather than resuming the incomplete state.
 
 For a browser/core regression test, build the native executable with the same
 current `tools/recompile.py` output and prepare `build/program.bin` as usual,
 then run `node tools/check_web.cjs` (or add `--all` for every catalog entry).
 The test compares local ZIP assembly, native and WebAssembly boot state, a
-native and WebAssembly RGB frame, and replay final checkpoint hashes. Set
-`GA2_NATIVE` to the native executable if it is not `build/ga2_boot`.
+native and WebAssembly RGB frame, and replay final checkpoint hashes. It also
+checks WebAssembly frames for artificial display-blank and sprite-flip setups
+against archived native output; those setups were compared separately to an
+older MAME reference. `make test` and CTest additionally exercise the browser
+adapter as native C++ at both screen widths. Run `node tools/test_web_controls.cjs`
+for deterministic control and session-race tests (no ROM or WebAssembly
+needed). Selecting a new archive cancels the previous session; a late result
+from an older selection cannot replace the new one. Likewise, messages already
+in transit from a replay or game cannot change the controls or display after a
+new session is requested. If the browser worker fails unexpectedly, reload the
+page to start a fresh worker. Set `GA2_NATIVE` to the native executable if it
+is not `build/ga2_boot`.
 
 ## GitHub Pages
 
@@ -73,12 +94,14 @@ separate, authorized build process rather than committing or uploading it.
 - Rendering is experimental; sound is not implemented.
 - Real-time speed depends on the browser and device. Replay speed settings are
   targets, not guaranteed frame rates.
-- Some game paths can stop at an untranslated instruction or callback; the
-  post-Fin `0x06ae3b` callback is known to stop. Stops are reported, not hidden.
+- Some game paths can stop at an untranslated instruction or callback. A native
+  post-Fin replay now reaches title and attract after lifting the observed
+  callback chain, but other paths may still stop. Stops are reported, not hidden.
 - The checked native-to-WASM state format assumes the compatible v2 checkpoint
   serialization and the pinned World Rev B program. The automated replay hash
   comparison detects mismatches instead of silently claiming verification.
-- The standalone full-game quartet replay remains unverified.
+- A practice-locked quartet boot-to-Fin replay exists; no-lock and continuously
+  deathless quartet clears remain unverified.
 
 ## Prototype validation
 

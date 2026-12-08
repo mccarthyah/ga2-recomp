@@ -1,0 +1,229 @@
+{
+  "checkpoint_sha256": "8563c78a3bf540ec1232c8db836cb2dcf27c2c31bd1833f76738c0e6114b4c66",
+  "start_frame": 29480,
+  "frames": 900,
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "actions": {
+    "0": "neutral",
+    "1": "attack",
+    "2": "jump",
+    "3": "attack and jump"
+  },
+  "pulse": "seven frames on, eleven off; only P1, with no movement, no locks and no Start",
+  "qualification": "Raw candidate damage bytes and sampled RGB; not proof of an executed move, life status, landing or hardware behavior.",
+  "results": [
+    {
+      "action": 0,
+      "input_sha256": "3d0dc3365b01b23e09545c35223e5035614b4e9426d9861dee7412fdcb184a1a",
+      "state_sha256": "409c764d7b3ea324dacf585d24076a4e86dc386bfe208cf83ea5d1629c187eb4",
+      "image_sha256": "668fd1d12c18b8a882e5495e5162be5702086774a9f1e83fc3501fc59eebe487",
+      "trace_sha256": "411decc936f0dd579cc7fb4945a4cc921a849c0a1a9679861564f4ce92906632",
+      "candidate_byte_transitions": {
+        "1": {
+          "at_audit_start": 10,
+          "final": 10,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              10
+            ]
+          ]
+        },
+        "2": {
+          "at_audit_start": 2,
+          "final": 2,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "3": {
+          "at_audit_start": 18,
+          "final": 18,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              18
+            ]
+          ]
+        },
+        "4": {
+          "at_audit_start": 6,
+          "final": 6,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              6
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "action": 1,
+      "input_sha256": "81dd24b6e4765dfc3baa279baecd5b99ef7e89641826ae469ae1236093b378e5",
+      "state_sha256": "29c7d4a333b95dc1d1c373df08441ad52f2fb53d8d17868e2f7e51e80bd25aa9",
+      "image_sha256": "bc8fbe973522ff25e04448b5e708be84519f2658fc1903777d049d2b71687375",
+      "trace_sha256": "411decc936f0dd579cc7fb4945a4cc921a849c0a1a9679861564f4ce92906632",
+      "candidate_byte_transitions": {
+        "1": {
+          "at_audit_start": 10,
+          "final": 10,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              10
+            ]
+          ]
+        },
+        "2": {
+          "at_audit_start": 2,
+          "final": 2,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "3": {
+          "at_audit_start": 18,
+          "final": 18,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              18
+            ]
+          ]
+        },
+        "4": {
+          "at_audit_start": 6,
+          "final": 6,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              6
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "action": 2,
+      "input_sha256": "ad0399b337059bd00d2c8a34f491642e22b41fa3a7e7f41a3cc5649c236170a7",
+      "state_sha256": "65ce0a83969c72dcb79977d4e7182c54f810f560722c3407beb9e17ef80bc55c",
+      "image_sha256": "ce1607c9afbe6f32a53a34e2277dce91f559bbcf905e482e07ad0c5c8fd02879",
+      "trace_sha256": "411decc936f0dd579cc7fb4945a4cc921a849c0a1a9679861564f4ce92906632",
+      "candidate_byte_transitions": {
+        "1": {
+          "at_audit_start": 10,
+          "final": 10,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              10
+            ]
+          ]
+        },
+        "2": {
+          "at_audit_start": 2,
+          "final": 2,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "3": {
+          "at_audit_start": 18,
+          "final": 18,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              18
+            ]
+          ]
+        },
+        "4": {
+          "at_audit_start": 6,
+          "final": 6,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              6
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "action": 3,
+      "input_sha256": "a17548a74c18d12f36ce8d9b0a95c8ef9c60e5bb4b540d0f2762c91e3c3007e8",
+      "state_sha256": "06326fe12c7547cc76350fd25399aa3bae07a7d7f6a96b7747bedda8766241ae",
+      "image_sha256": "4990f3a2e2528a870f881dce78ed9d4efea84583178bff4cf9435f17046d4748",
+      "trace_sha256": "411decc936f0dd579cc7fb4945a4cc921a849c0a1a9679861564f4ce92906632",
+      "candidate_byte_transitions": {
+        "1": {
+          "at_audit_start": 10,
+          "final": 10,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              10
+            ]
+          ]
+        },
+        "2": {
+          "at_audit_start": 2,
+          "final": 2,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "3": {
+          "at_audit_start": 18,
+          "final": 18,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              18
+            ]
+          ]
+        },
+        "4": {
+          "at_audit_start": 6,
+          "final": 6,
+          "zero_frames_from_audit_start": 0,
+          "transitions": [
+            [
+              1,
+              6
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

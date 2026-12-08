@@ -1,0 +1,60 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..de12af29 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -2682 +2682,48 @@ VIDEO_UPDATE( system32 )
+-	UINT8 enablemask;
++    UINT8 enablemask;
++    static unsigned video_frame;
++    UINT16 saved_regs[0x80/2], saved_table[0x800/2];
++    int mode = getenv("GA2_CLIP_EXPERIMENT") ? atoi(getenv("GA2_CLIP_EXPERIMENT")) : 0;
++    int intervene;
++    video_frame++;
++    intervene = (video_frame == 4030 && mode >= 1 && mode <= 13);
++    if (intervene)
++    {
++        int y;
++        UINT16 *v = system32_videoram;
++        memcpy(saved_regs, &v[0x1ff00/2], sizeof(saved_regs));
++        memcpy(saved_table, &v[0x1e000/2], sizeof(saved_table));
++        if (mode == 8 || mode == 10) { v[0x1ff00/2] |= 0x200; if (mode == 8) v[0x1ff02/2] |= 0x10; }
++        else if (mode == 11 || mode == 12)
++        {
++            v[0x1ff60/2]=40; v[0x1ff62/2]=35; v[0x1ff64/2]=180; v[0x1ff66/2]=185;
++            v[0x1ff02/2] = (v[0x1ff02/2] | 0x1000) & ~0x80;
++            if (mode == 12) v[0x1ff02/2] |= 0x80;
++            v[0x1ff06/2] = (v[0x1ff06/2] & 0xff0f) | 0x10;
++        }
++        else
++        {
++        v[0x1ff02/2] |= 0x800;
++        if (mode == 7) v[0x1ff02/2] |= 0x10;
++        if (mode == 2 || mode == 6) v[0x1ff02/2] |= 0x40;
++        else v[0x1ff02/2] &= ~0x40;
++        v[0x1ff60/2]=40; v[0x1ff62/2]=35; v[0x1ff64/2]=180; v[0x1ff66/2]=185;
++        v[0x1ff68/2]=130; v[0x1ff6a/2]=60; v[0x1ff6c/2]=280; v[0x1ff6e/2]=160;
++        v[0x1ff70/2]=0; v[0x1ff72/2]=0; v[0x1ff74/2]=319; v[0x1ff76/2]=223;
++        v[0x1ff78/2]=0; v[0x1ff7a/2]=0; v[0x1ff7c/2]=319; v[0x1ff7e/2]=223;
++        v[0x1ff06/2] = (v[0x1ff06/2] & 0xfff0) |
++            ((mode <= 2 || mode == 7 || mode == 9) ? 1 : mode == 3 ? 3 : (mode == 4 || mode == 13) ? 4 : mode == 5 ? 8 : 12);
++        if ((mode >= 4 && mode <= 6) || mode == 13)
++        {
++            v[0x1ff04/2] = 0xf000 | ((mode == 4 || mode == 13) ? 0x10 : mode == 5 ? 0x20 : 0x30);
++            for (y = 0; y < 224; y++)
++            {
++                v[(0x1e000 + 2*y)/2] = y % 13 ? 20 + y % 60 : 0xffff;
++                v[(0x1e400 + 2*y)/2] = 160 + y % 30;
++                v[(0x1e200 + 2*y)/2] = 150 + y % 20;
++                v[(0x1e600 + 2*y)/2] = y % 17 ? 260 + y % 30 : 0xffff;
++            }
++        }
++        if (mode == 7 || mode == 9 || mode == 13) v[0x1ff00/2] |= 0x200;
++        }
++    }
++
+@@ -2701,0 +2749,5 @@ VIDEO_UPDATE( system32 )
++    if (intervene)
++    {
++        memcpy(&system32_videoram[0x1ff00/2], saved_regs, sizeof(saved_regs));
++        memcpy(&system32_videoram[0x1e000/2], saved_table, sizeof(saved_table));
++    }

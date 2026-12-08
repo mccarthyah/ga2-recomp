@@ -1,0 +1,45 @@
+{
+  "pre_fix_revision": "4b86653",
+  "reference_commit": "a4df20aee7e101304ee094c75a6fdf0c19782f65",
+  "reference_core_sha256": "0082907cc7ec86922dbaaf8ea6514bcd6dabd1722c52c5bf81a1e2ec96a49f81",
+  "clean_core_sha256": "49fa37eede75d3ddd2570b33300808fd702147b715731f530621b584c6860117",
+  "rom_sha256": "23952e0d87951eae9d025ebb817155c22411e7a5de922ca51ae86576f4cdd101",
+  "seed_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "native_checkpoint_sha256": "a53322142d18e076d8b295729f6ae79717ee06d1f01b17539411e17fbfe141ce",
+  "reference_input_sha256": "f9b5a8610c02999a563cec5f500c6e28b3398d3d872463530f705b1078d766cf",
+  "modes": {
+    "0": {
+      "old": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    },
+    "1": {
+      "old": {
+        "mismatched_pixels": 71425,
+        "outside_hud": 70929,
+        "bounds": [
+          0,
+          0,
+          319,
+          223
+        ],
+        "channel_error": 2902766
+      },
+      "new": {
+        "mismatched_pixels": 0,
+        "outside_hud": 0,
+        "bounds": null,
+        "channel_error": 0
+      }
+    }
+  }
+}

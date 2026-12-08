@@ -1,0 +1,24 @@
+{
+  "artifact_sha256": {
+    "summary.json": "1c257540b71e653ad5db84a7c69433d102dd4e62b5fd891be387d218550b8932",
+    "video-summary.json": "2468834ba4c9f34e4411dd9accb35085ea5b9f09bfa82c9f815b77b595130b1b",
+    "native-baseline-1548.state": "468c7d0894377fa9fdf42de96070387696fec8a3e96a329d8e3412de9a39037e",
+    "native-video.zip": "3d45621604e67c68c4f7609d83ad4983dc24a3e4e293df07bbcd001089fcb062",
+    "native-boot-trace.txt.gz": "401867de022a78dbc9f015519b0ca20ced6a303b4d6218651c0d1b3c4c570703",
+    "mame-boot-trace.txt.gz": "89269c0f338ece3912029b12e9753313d7587fe90edbb87080baea2d2805ff46",
+    "native-delayed-boot-trace.txt.gz": "1622ee85ccf4b311facad80b683fa7e9a59ea0b58047b9cacead3313ac3005fc"
+  },
+  "patch_sha256": {
+    "mame2003-ga2-hud-boot-trace-experiment.patch": "6d489d1216ee009a7f47e377052af47cd4e787e02817e7958e3f3e331cac1576",
+    "native-hud-write-trace-experiment.patch": "7edac786211e8e831cb8bebdf8bf7eecd007bcd13a9d77a065482a1f67ad7dff"
+  },
+  "controls": {
+    "native_traced_baseline_matches_original": true,
+    "reference_telemetry_boot_tracer_baseline_and_object_samples_match": true,
+    "native_delayed_traced_baseline_matches_natural": true,
+    "native_original_hud_update_count": 957,
+    "native_delayed_hud_update_count": 986,
+    "mame_hud_update_count": 2126,
+    "reference_traced_ram_sha256": "75a934cfe949f218a9438e1a594508f61a80dbd5078412080bafbddd763e93a1"
+  }
+}

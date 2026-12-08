@@ -1,0 +1,5 @@
+--- a/reset.cpp
++++ b/reset.cpp
+@@ -291342 +291342 @@
+-    s.add_half(1, s.read16((s.r[25] + 0x2d00u)));
++    s.add_half(1, (s.r[20] == 0x2005a0u && s.read16(0x20ac20u) == 1927u) ? 0x0173u : s.read16((s.r[25] + 0x2d00u)));

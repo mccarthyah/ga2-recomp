@@ -1,0 +1,60 @@
+--- a/src/machine.h
++++ b/src/machine.h
+@@ -67,0 +68,3 @@
++    std::uint64_t experiment_sprite_next = frame_clocks + 805;
++    void (*experiment_sprite_hook)(Machine&, void*) = nullptr;
++    void* experiment_sprite_context = nullptr;
+@@ -858,0 +862,4 @@
++        }
++        if (clocks >= experiment_sprite_next) {
++            experiment_sprite_next += frame_clocks;
++            if (experiment_sprite_hook) experiment_sprite_hook(*this, experiment_sprite_context);
+--- a/src/tile_preview.h
++++ b/src/tile_preview.h
+@@ -255 +255,2 @@
+-                      std::span<const std::uint8_t> sprites = {}, unsigned width = text_layer::width) {
++                      std::span<const std::uint8_t> sprites = {}, unsigned width = text_layer::width,
++                      std::span<const std::uint16_t> buffered = {}) {
+@@ -264 +265 @@
+-    const auto sprite_frame = sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
++    const auto sprite_frame = !buffered.empty() ? std::vector<std::uint16_t>(buffered.begin(), buffered.end()) : sprites.empty() ? std::vector<std::uint16_t>{} : sprite_preview::render(m, sprites);
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -33,0 +34,21 @@
++struct SpriteExperiment {
++    std::span<const std::uint8_t> rom;
++    std::vector<std::uint16_t> visible = std::vector<std::uint16_t>(416*224, 0xffff);
++    std::vector<std::uint16_t> back = std::vector<std::uint16_t>(416*224, 0xffff);
++    unsigned count = 0, updates = 0, manual = 0;
++    static void update(Machine& m, void* context) {
++        auto& e = *static_cast<SpriteExperiment*>(context);
++        if (!(m.sprite_control[3] & 2)) {
++            if (e.count-- == 0) { m.sprite_control[0] = 3; e.count = m.sprite_control[3] & 1; }
++            e.count &= 255;
++        } else ++e.manual;
++        if (m.sprite_control[0] & 2) std::fill(e.visible.begin(), e.visible.end(), 0xffff);
++        if (m.sprite_control[0] & 1) {
++            std::swap(e.visible, e.back);
++            e.back = sprite_preview::render(m, e.rom);
++        }
++        m.sprite_control[0] = 0;
++        ++e.updates;
++    }
++};
++
+@@ -41,0 +63,3 @@
++    SpriteExperiment exp{sprites};
++    machine.experiment_sprite_hook = SpriteExperiment::update;
++    machine.experiment_sprite_context = &exp;
+@@ -60,0 +85,5 @@
++        auto clocks = machine.executed * 8;
++        machine.experiment_sprite_next = (clocks / Machine::frame_clocks) * Machine::frame_clocks + 805;
++        if (machine.experiment_sprite_next <= clocks) machine.experiment_sprite_next += Machine::frame_clocks;
++        exp.visible = sprite_preview::render(machine, sprites);
++        exp.back = exp.visible;
+@@ -133 +162 @@
+-                tile_preview::write_ppm(machine, tiles, std::cout, sprites, tile_preview::visible_width(machine));
++                tile_preview::write_ppm(machine, tiles, std::cout, sprites, tile_preview::visible_width(machine), exp.visible);
+@@ -135 +164 @@
+-        else tile_preview::write_ppm(machine, tiles, std::cout, sprites, tile_preview::visible_width(machine));
++        else tile_preview::write_ppm(machine, tiles, std::cout, sprites, tile_preview::visible_width(machine), exp.visible);
