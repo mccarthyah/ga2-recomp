@@ -301,3 +301,8 @@ identity can change during selection and no escape was established. Goah's
 separate `gap-jump-branch` reaches 466,000, with Goah visible at the cliff in
 the last sample after retries. That branch is unaudited and does not prove
 continuous identity/control or an ending.
+
+Goah's gap-jump branch is saved through 484,000, with a likely cliff stall,
+repeated retries and no clearly visible hero at the endpoint. An independent
+boot audit to this branch's 418,000 checkpoint was started; its outcome must be
+checked and saved. No ending or continuous identity/control is established.

@@ -788,3 +788,12 @@ are `b064395a92bf6d20f13a630a81ab04c881cc24a01bd68713196874d48c57030c` /
 `222c1feed89826c6643c79f28d4495d06fdfaa87750e1047cd323781c426bd97`.
 This branch remains unaudited and its samples do not establish an ending,
 continuous identity, control or survival.
+
+The Goah gap-jump branch continued under `aim` to 484,000. Samples remain at
+the same cliff scroll and repeated retries occur; the final sample has no
+clearly visible hero and candidate state 26. This is a likely stall, not an
+ending or evidence of continuous identity. The saved full input/state hashes
+are `a2afb97f29a295334d442af266009512872fdbf1dce0885e37e1f86578e2d32d` /
+`ea9667fcd0af5e3b359e59d323012244610f54df112eb71c64f012bf3624bc58`.
+The independent full-boot audit to this branch's 418,000 checkpoint was started
+but its outcome is pending; check and preserve it before claiming a pass.

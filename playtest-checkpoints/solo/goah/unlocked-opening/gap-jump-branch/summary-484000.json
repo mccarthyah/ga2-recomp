@@ -1,0 +1,107 @@
+{
+  "hero_intended": "goah",
+  "start_frame": 466000,
+  "frames_attempted": 18000,
+  "mode": "aim",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "running_jump_start_frame": null,
+  "running_lead": null,
+  "combat_targets": [],
+  "only_targets": false,
+  "aim_attack": 1,
+  "aim_reach": 24,
+  "ledge_jump": null,
+  "continue_attempt_frames": [
+    466257,
+    466857,
+    467644,
+    468244,
+    471608,
+    472208,
+    475395,
+    475995,
+    478697,
+    479297,
+    480084,
+    480684,
+    481472,
+    482072,
+    482859,
+    483459
+  ],
+  "samples": [
+    {
+      "frame": 467800,
+      "x": 35,
+      "lane": 240,
+      "state": 26,
+      "scroll": 136
+    },
+    {
+      "frame": 469600,
+      "x": 67,
+      "lane": 251,
+      "state": 0,
+      "scroll": 136
+    },
+    {
+      "frame": 471400,
+      "x": 97,
+      "lane": 237,
+      "state": 11,
+      "scroll": 136
+    },
+    {
+      "frame": 473200,
+      "x": 83,
+      "lane": 240,
+      "state": 28,
+      "scroll": 136
+    },
+    {
+      "frame": 475000,
+      "x": 95,
+      "lane": 240,
+      "state": 1,
+      "scroll": 136
+    },
+    {
+      "frame": 476800,
+      "x": 95,
+      "lane": 244,
+      "state": 1,
+      "scroll": 136
+    },
+    {
+      "frame": 478600,
+      "x": 53,
+      "lane": 244,
+      "state": 45,
+      "scroll": 136
+    },
+    {
+      "frame": 480400,
+      "x": 35,
+      "lane": 240,
+      "state": 26,
+      "scroll": 136
+    },
+    {
+      "frame": 482200,
+      "x": 88,
+      "lane": 240,
+      "state": 3,
+      "scroll": 136
+    },
+    {
+      "frame": 484000,
+      "x": 32,
+      "lane": 232,
+      "state": 26,
+      "scroll": 136
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}
