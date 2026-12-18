@@ -219,12 +219,12 @@ frames 24,001–36,000, 1 for Dora frames 24,001–36,000, and 2 for Goah frames
 evidence folder. These fields are investigative only and are not validated
 identity, liveness, or active-control oracles; Stern was not traced in this batch.
 
-## Latest saved continuations (audits pending)
+## Latest boot-audited continuations
 
 Additional 18,000-frame checkpoint-loaded aim trials with candidate-state hold
-are saved below. The pictured HUDs are only samples. Independent boot audits and
-three candidate-field traces were launched; do not treat them as passed until
-the results have been recorded. These are not endings or identity proofs.
+are saved below. The pictured HUDs are only samples. All four independent boot
+audits and three candidate-field traces completed as described below. These are
+not endings or identity proofs.
 
 | Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
 | --- | ---: | --- | --- | --- |
@@ -235,8 +235,9 @@ the results have been recorded. These are not endings or identity proofs.
 
 The independent boot audits have completed for [Trix](solo-unlocked-trix-54000-audit.json),
 [Dora](solo-unlocked-dora-54000-audit.json), and [Goah](solo-unlocked-goah-82000-audit.json):
-each matched its checkpoint with zero health- and magic-lock frames. Stern's
-146,848 audit was still running at this update. Separate checkpoint-loaded
+each matched its checkpoint with zero health- and magic-lock frames. The
+[Stern 146,848 audit](solo-unlocked-stern-146848-audit.json) also matched with
+both locks off. Separate checkpoint-loaded
 candidate-field traces matched the three end states; both bytes stayed 3 for
 Trix frames 36,001–54,000, 1 for Dora frames 36,001–54,000, and 2 for Goah
 frames 64,001–82,000. These raw field traces are in the corresponding
