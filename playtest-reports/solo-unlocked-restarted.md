@@ -1150,3 +1150,34 @@ images are under `latership-306600`. The full input/state hashes are
 `fba8c415dbcbffda4f2c7c84f35f26b2b5f34c47b0449791299851b1f865b7f1`.
 It is exploratory, not boot-audited and does not establish a clear, identity
 or control continuity. Next investigate routing forward from this checkpoint.
+
+## Further route and candidate-field investigations
+
+Dora 306,600→312,600 ship trials compared `right`, `down-right`,
+`jump-up-right`, and `aim`. The `aim` endpoint shows Dora and a GO prompt,
+with one recorded retry; right and down-right each ended on a tombstone sample
+after five retries, while jump showed Dora after four retries. Full segment
+inputs/states and representative images are in `latership-312600-*`. The
+selected `aim` input/state hashes are
+`910576a5436dda07f1e2be989987cdf963408c1ac7df719c1a2dd16a2419b9a5` /
+`9f905b713286cad57296fec2d7813c5219f14d8e15305b175c167b0244e26923`.
+It is not boot-audited; prompt-point follow-ups are running.
+
+Trix's four 6,000-frame trials from the saved running-lead20 frame-186,600
+checkpoint remained at the forest gap. The retained `aim` endpoint shows Trix
+near the ledge, with one recorded retry; the trial's full stream comprises the
+boot prefix to 186,000, `running-lead20/inputs.txt`, then
+`retry-192600-aim/inputs.txt`. Its full input/state hashes are
+`86f20896a2ed71ac5d1efa0afc022238e4d82f708ce221a03e7a0e3eaae9057a` /
+`f8f0c81afd1939f885896cec0ef6e8cc941bb56edf9f7720d0ef78f0055c130e`, saved
+in `lead20-retry-branch/`. All four comparison segments are saved under
+`retry-192600-*`; this branch is not boot-audited or a proven crossing.
+Repositioned jump follow-ups are running.
+
+Four checkpoint-loaded Goah Fin-route RAM traces were started for intervals
+178,000–298,000, 298,000–418,000, 418,000–478,000, and 496,000–610,300.
+Each compares its end checkpoint and records the two experimental fields;
+results are pending. They are not independent boot replays and the fields are
+not validated identity, survival or active-control oracles. The 478,000–496,000
+interval was traced previously. Do not assume `build/` outputs or running
+processes survive an interruption; preserve successful results under evidence.

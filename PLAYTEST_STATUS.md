@@ -422,3 +422,9 @@ identity or control continuity is established.
 Dora's latest retained exploratory branch reaches 306,600 inside the ship,
 with seven segment retries and Dora visible in the final sample. It has not
 been independently boot-audited and is not a clear or fixed-control proof.
+
+Dora alternate 312,600 shows a GO prompt after one segment retry; Trix alternate
+192,600 remains at the forest ledge after one retry. Repositioning follow-ups
+are running. Four checkpoint-loaded Goah candidate-field traces (178k–298k,
+298k–418k, 418k–478k, 496k–610300) are running; outcomes are unknown. Their
+candidate bytes are not validated identity/control/liveness oracles.
