@@ -175,3 +175,12 @@ python3 tools/audit_solo_unlocked.py --timeout 1800 \
 5. Commit and push small, verified milestones to the current PR branch; confirm
    both the handoff and its referenced evidence can be retrieved from GitHub.
    Update this file whenever a result or recovery status changes.
+
+### Latest neutral-first continuations
+
+Additional 12,000-frame segments are saved through Stern 206,848, Trix/Dora
+114,000 and Goah 142,000; see the report for hashes and screenshots. These
+endpoints have not been boot-audited. Trix appears in a 103,200 sample after a
+Continue screen, but that does not verify continuous identity or a robust
+rejoin. No ending has been established. Independent audits to Stern 182,848,
+Trix/Dora 90,000 and Goah 118,000 were still running at this update.

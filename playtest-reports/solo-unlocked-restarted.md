@@ -317,3 +317,22 @@ first frame before observing the loaded state, rather than sending a direction
 while the state is unknown. This is a conservative input-policy change, not a
 validated rejoin fix; earlier input streams remain unchanged. The updated
 policy has a focused unit test.
+
+## Neutral-first loaded continuations (boot audits pending)
+
+Each candidate was extended 12,000 frames with a neutral first loaded frame and
+candidate-state hold. Stern, Trix and Goah used `aim`; Dora used
+`jump-up-right`. Full streams, checkpoints, summaries and ten sampled images
+per segment are saved. Trix's [103,200 sample](evidence/solo-unlocked-trix/hold-114000/103200.png)
+shows Trix after the previous Continue screen, but this does not establish
+continuous identity or a validated rejoin policy. The 114,000 sample shows a
+prone figure with a Trix HUD. Other final samples show Stern at a castle, Dora
+at the forest wall and Goah in combat. None establishes an ending or continuous
+control; these new endpoints have not been independently boot-audited.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 206,848 | `bbbb65cdcb36175e971a2eea9720d0e59372ead0511442882b6c473338b34954` | `c7e223e0b0a385226335e2e8fdd2fa58525eab9ae803ead532077c84e1c821d5` | [Stern](evidence/solo-unlocked-stern/hold-206848/206848.png) |
+| Trix | 114,000 | `098e85a6a3b8f7267765391c26af348b2657b73518c5c7511e0a7d8608774020` | `92351a8fb689f486fd8682b7e2173be8464884ddafe6ea1cafec9ca83e687ceb` | [Trix](evidence/solo-unlocked-trix/hold-114000/114000.png) |
+| Dora | 114,000 | `09a08ca93dff3e00b18bc78c21f1ee5a02d02bee241ee1164e43e8ce448212aa` | `b19cb2713b5b6a5807399db898c80ccfbadcdd4d3b0f85cd02b79cac79ee50d2` | [Dora](evidence/solo-unlocked-dora/hold-114000/114000.png) |
+| Goah | 142,000 | `57aac9881be04d490de304aad0cd3f7e8a98868de5bdb9d3a1c9c91938070c33` | `16545ae761a582d4ea0b9a47873c1f890268d77c9345ce419eacd1bb7b8c7453` | [Goah](evidence/solo-unlocked-goah/hold-142000/142000.png) |
