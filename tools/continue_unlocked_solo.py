@@ -83,13 +83,14 @@ class Policy:
     def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False,
                  jump_x=160, jump_lane=208, jump_direction=64, running_lead=None,
                  targets=(), only_targets=False, aim_attack=1, aim_reach=24,
-                 candidate_states=(26, 65)):
+                 candidate_states=(26, 65), aim_max_x=None):
         self.hero, self.boot, self.mode = hero, boot, mode
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
         self.hold_candidate_states = hold_candidate_states
         self.candidate_states = tuple(candidate_states)
         self.targets = tuple(targets)
         self.only_targets, self.aim_attack, self.aim_reach = only_targets, aim_attack, aim_reach
+        self.aim_max_x = aim_max_x
         self.ledge_jump = LedgeJump(jump_x, jump_lane, jump_direction) if mode == 'ledge-jump' else None
         self.script_start = None
         self.running_jump = RUNNING_JUMP.get(hero)
@@ -133,8 +134,10 @@ class Policy:
             return 64 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'left':
             return 128 | (1 if frame % 24 < 7 else 0)
-        if self.mode == 'jump-up-right':
-            return 96 | (2 if frame % 80 < 8 else 0)
+        if self.mode in ('jump-up-right', 'jump-up-left', 'jump-left', 'jump-down-left'):
+            direction = {'jump-up-right': 96, 'jump-up-left': 160,
+                         'jump-left': 128, 'jump-down-left': 144}[self.mode]
+            return direction | (2 if frame % 80 < 8 else 0)
         if self.mode == 'courtyard-boss':
             return courtyard_boss_input(frame, state)
         if self.mode == 'running-jump':
@@ -151,7 +154,8 @@ class Policy:
                 return mask
         targets = self.targets if self.only_targets else EXTRA + self.targets
         return aim(state, 0, frame, live=True, native_lane=True, reach=self.aim_reach,
-                   attack=self.aim_attack, use_magic=True, extra=targets, only=self.only_targets)
+                   attack=self.aim_attack, use_magic=True, extra=targets, only=self.only_targets,
+                   max_target_x=self.aim_max_x)
 
 
 def checkpoint_input(policy, frame, state, first_loaded_frame):
@@ -166,8 +170,8 @@ def main():
     p.add_argument('--frames', type=int, required=True)
     p.add_argument('--output', type=Path, required=True, help='new output directory')
     p.add_argument('--mode', choices=('aim', 'up', 'down', 'down-right', 'right', 'left',
-                                     'mash', 'mash-right', 'jump-up-right', 'ledge-jump', 'running-jump',
-                                     'courtyard-boss'), default='aim')
+                                     'mash', 'mash-right', 'jump-up-right', 'jump-up-left', 'jump-left',
+                                     'jump-down-left', 'ledge-jump', 'running-jump', 'courtyard-boss'), default='aim')
     p.add_argument('--jump-x', type=int, default=160, help='experimental ledge launch x in screen coordinates')
     p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
     p.add_argument('--jump-direction', type=int, choices=(64, 80, 96), default=64,
@@ -179,6 +183,7 @@ def main():
     p.add_argument('--aim-attack', type=int, choices=(1, 2, 3), default=1,
                    help='attack/jump action pulse for aim steering')
     p.add_argument('--aim-reach', type=int, default=24, help='target horizontal standoff distance')
+    p.add_argument('--aim-max-x', type=int, help='experimental maximum screen x for combat targets')
     p.add_argument('--stride', type=int, default=600)
     p.add_argument('--neutral-frames', type=int, default=300,
                    help='neutral frames after each continue attempt (not a selection-state oracle)')
@@ -219,7 +224,7 @@ def main():
     policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown,
                     args.hold_candidate_states, args.jump_x, args.jump_lane, args.jump_direction,
                     args.running_lead, args.target, args.only_targets, args.aim_attack, args.aim_reach,
-                    tuple(map(int, args.candidate_states.split(','))))
+                    tuple(map(int, args.candidate_states.split(','))), args.aim_max_x)
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -250,6 +255,7 @@ def main():
             'running_lead': args.running_lead,
             'combat_targets': [hex(target) for target in args.target],
             'only_targets': args.only_targets, 'aim_attack': args.aim_attack, 'aim_reach': args.aim_reach,
+            'aim_max_x': args.aim_max_x,
             'ledge_jump': ({'target_x': args.jump_x, 'max_lane': args.jump_lane,
                             'direction': args.jump_direction,
                             'start_frame': policy.ledge_jump.start + 1 if policy.ledge_jump.start is not None else None}

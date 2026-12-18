@@ -34,7 +34,7 @@ def avatar_lane(state, player, fallback):
 
 
 def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), only=False,
-        native_lane=False, attack=3, use_magic=True):
+        native_lane=False, attack=3, use_magic=True, max_target_x=None):
     """Steer each joined pad from its own actor, not P1's position."""
     actor = state.objs.get(1 + 2 * player) if state else None
     if actor is None:
@@ -45,6 +45,7 @@ def aim(state, player, frame, *, wide=False, live=False, reach=24, extra=(), onl
     foes = [(ex, el) for slot, (handler, ex, _, el, status) in state.objs.items()
             if slot >= 8 and handler in (extra if only else (0x72880, 0x7660e, 0x86fe6, 0x8424c, 0x85830) + extra)
             and status not in ((22, 49) if live else (22,))
+            and (max_target_x is None or ex <= max_target_x)
             and (
                 -80 <= ex <= 400 if wide or live else -48 <= ex <= 368
             )]

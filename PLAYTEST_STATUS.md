@@ -511,3 +511,35 @@ five segment retries. Neither is boot-audited or establishes passage. A full-
 boot audit for the earlier 318,920 endpoint is running as process
 `trix-ship-route-full-boot-audit-ee974984`, with disposable output
 `build/audit-trix-ledged-318920.json`; inspect and preserve if successful.
+Trix's 318,920 ship-ramp checkpoint independently boot-replays with zero
+practice locks. An alternate aim-attack3 branch reached a farther doorway view
+at 390,920 after six segment retries, but Trix remained left of the doorway.
+Further comparisons were started; the later state is unaudited and does not
+prove passage, continuous identity, survival, or control.
+Trix follow-ups from 390,920 stayed left of the doorway. A short paired
+jump/no-jump matrix was started from that checkpoint; results were pending.
+Trix's paired ship-lip matrix produced a 391,240 lower-deck sample; the
+no-jump pair remained behind. Its image and endpoint matched a checkpoint-loaded
+replay. Follow-up samples remained around the lip; a further matrix and doorway
+repositioning trial were started. No doorway passage or continuity is claimed.
+Trix's paired 391,560 jump sample shows a raised deck in front of the door;
+its no-jump control remained below. A loaded-checkpoint replay matched the
+selected image and endpoint. Its full-boot audit is running as process
+`trix-upper-deck-full-boot-audit-297b589e`, output
+`build/audit-trix-upper-391560.json`; preserve if successful. An exploratory
+continuation sampled Trix inside the ship at 415,560 after six segment retries;
+it is unaudited and does not establish identity or control continuity.
+Trix's latest saved interior checkpoint at 433,560 remained at ship tentacles;
+up, jump and specialized follow-ups stayed at the right edge. Optional aim
+clipping was added and tested to avoid selecting target actors beyond the edge;
+three comparisons from 433,560 were started. The checkpoint is unaudited and
+zero retry signals in some tests do not prove liveness or control.
+Trix 391,560 now independently boot-replays with both locks off; its crossing
+images replayed separately. At 451,560 the exploratory bound-and-combined-
+attack trial sampled a later green ship deck after three retries. Trix remains
+near the mast at 469,560 and follow-ups, with zero recorded retries in some
+segments. This is not a life/control oracle. Leftward jump trials were started.
+Trix's down-left mast experiment sampled a lower view at 475,560 after five
+retries; its aim-attack3 continuation had nineteen retries and ended in an
+earlier-looking ship room. No cleared encounter or continuity is established.
+Full `make -j4 test` passed (177 Python tests plus native/runtime/combat checks).

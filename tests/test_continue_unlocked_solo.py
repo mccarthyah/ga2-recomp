@@ -87,6 +87,21 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertEqual(mask & 3, 3)
         self.assertEqual(mask & 6144, 0)
 
+    def test_aim_max_x_ignores_inaccessible_right_side_targets(self):
+        state = SimpleNamespace(state=1, lane=240, objs={
+            1: (0x64d1e, 278, 156, 240, 0),
+            12: (0x7ee5d, 177, 172, 240, 1),
+            18: (0x7ee5d, 311, 270, 240, 1),
+        })
+        default = Policy('trix', False, 'aim')
+        clipped = Policy('trix', False, 'aim', aim_max_x=280)
+        self.assertTrue(default.input(24, state) & 64)
+        mask = clipped.input(24, state)
+        self.assertTrue(mask & 128)
+        self.assertFalse(mask & 64)
+        self.assertFalse(mask & 6144)
+        self.assertEqual(len(state.objs), 3)
+
     def test_courtyard_steering_uses_no_practice_locks(self):
         policy = Policy('goah', False, 'courtyard-boss', hold_candidate_states=True)
         state = SimpleNamespace(state=1, objs={})
@@ -98,6 +113,15 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
             policy = Policy('goah', False, mode, hold_candidate_states=True)
             words = [policy.input(i, SimpleNamespace(state=1)) for i in range(50)]
             self.assertTrue(all((word & direction) == direction for word in words))
+            self.assertTrue(all(not (word & 6144) for word in words))
+
+    def test_leftward_jump_experiments_pulse_jump_without_practice_locks(self):
+        state = SimpleNamespace(state=1)
+        for mode, direction in [('jump-up-left', 160), ('jump-left', 128), ('jump-down-left', 144)]:
+            policy = Policy('trix', False, mode, hold_candidate_states=True)
+            words = [policy.input(i, state) for i in range(80)]
+            self.assertEqual(words[:8], [direction | 2] * 8)
+            self.assertEqual(words[8:], [direction] * 72)
             self.assertTrue(all(not (word & 6144) for word in words))
 
     def test_excluding_65_allows_mash_but_still_holds_26(self):

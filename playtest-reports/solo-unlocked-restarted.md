@@ -1519,3 +1519,157 @@ aim full input/state hashes are
 None establishes passage, fixed identity, survival, or active control; these
 branches are unaudited. A full-boot audit of the earlier 318,920 ship sample
 was started separately.
+
+Trix 318,920 now independently full-boot replays to the exact checkpoint with
+zero health/magic lock frames; see
+`solo-unlocked-trix-ledge-318920-audit.json`. Endpoint equality does not prove
+uninterrupted identity, survival or control.
+
+Trix 348,920→354,920 `up` remained on the ship ramp with no retry attempts;
+`jump-up-right` and `courtyard-boss` remained near it with five and four
+attempts, and an 18,000-frame aim comparison ended on a tombstone after five.
+Evidence is `deck-354920-*` and `deck-366920-aim`. The `up` checkpoint's full
+input/state hashes are `d6991a74172b192c0433aee78c93d1cc46fb2aea3c9f6f4f9f65a7920b1c7b57` /
+`bd469114dff3e4fe2bf47b99e4b2d9f031703c6d6b864531da41fe24d332b716`.
+Three further trials from there (`right`, `jump-up-right`, and 18,000-frame
+`aim`) also remained on the ramp. Their evidence is `upper-360920-*` and
+`upper-372920-aim`.
+
+From 354,920, 18,000-frame aggressive `mash-right`, combined attack/jump aim,
+and aim with 48-pixel reach all remained on the ramp, recording one, seven,
+and nine retry attempts; evidence is `combat-372920-*`. The selected combined
+aim full input/state hashes are
+`d053b33ccf3f74a3bb46804aca1b2cf31c45fb9420f433062f981dfae80ae6a2` /
+`4923f31192a2d3e440a5e6a108b65e3231f1d1eca34eadfabf64e64543f8f6f2`.
+
+From that 372,920 state, 6,000-frame jump and right variants stayed at the
+ramp; 18,000-frame combined aim sampled a farther view of the ship and doorway
+at 390,920 after six retries, but Trix remained to the left of the doorway.
+Evidence is `ship-edge-378920-*` and `ship-edge-390920-aim3`. The retained
+390,920 full input/state hashes are
+`dc79c0b64c3cba4c5969885c0a92b41cf74528aa0b8b09c4b3c5fae18b372b37` /
+`8ebe481e9d1735bbf1ba75fd214446908ab501115628689a0a6a4136fde1ecdf`.
+Later states are unaudited; none shows passage into the doorway or establishes
+uninterrupted identity/control. Follow-ups were started.
+
+Trix 390,920 follow-ups: 6,000-frame jump and down-right and 18,000-frame
+combined aim all remained left of the ship doorway; each recorded six retry
+attempts. The jump endpoint was a tombstone. Evidence is `door-396920-*` and
+`door-408920-aim3`. A paired short-jump matrix from 390,920 was started to
+compare directional approaches without retry inputs. These are exploratory,
+unaudited trials, not identity, survival, control, or passage evidence.
+
+A paired 192-case ship-lip sweep from 390,920 (96 jump and 96 matched no-jump
+controls) finished with no native stops, coin, Start or practice-lock inputs.
+The selected `up00-run30-dir80-jump1` sampled Trix on the lower deck beyond the
+lip at 391,240; its paired no-jump control remained on the near side. This is a
+local observation, not proof of doorway passage or earlier uninterrupted play.
+`ship-paired-391240` retains every input, endpoint PNG and trace summary, plus
+end states for the selected pair. A separate checkpoint-loaded replay matched
+its endpoint state and image, with intermediate captures and hashes in
+`checkpoint-replay.json`. Full solo input/state hashes at 391,240 are
+`6a69cb556e470d7b2a28125c445d71b2506e3d3801d92dde4dd3ed00c73b7c4e` /
+`d36991214c89b241f7aa7b36e806fd141b4b7a77fd070dae1a63774ed79abfe2`.
+To rerun the sweep, use `tools/quartet_ledge_sweep.py` with frame-390920.state,
+`--frame-start 390920 --pad 1 --approaches 0,10,20,30,40,50,60,70`.
+
+From 391,240, `right` ended on Continue after seven retries, `up` sampled Trix
+near the lip at 397,240 after two, and 18,000-frame combined aim remained by
+the lip after six. Evidence is `lip-397240-*` and `lip-409240-aim3`. The
+retained up variant's full input/state hashes are
+`8e6ddad78e98d11e413cd1d799f05cf0328a9acd5b5ad1bc984db13c1bc41d59` /
+`a9bc5311f99e2924de4e37c56a1a7e00ff7992616c4ec2ef6057178d238e1293`.
+These endpoints are not boot-audited and do not prove a doorway passage or
+identity/control continuity; additional trials were started.
+
+A second 192-case paired 320-frame sweep from 391,240 finished without native
+stops, coin, Start, or practice-lock inputs. The selected
+`up00-run10-dir96-jump1` sampled Trix on the raised deck in front of the ship
+door at 391,560; its no-jump control remained lower and left. Full per-case
+input, screenshot and trace summary, plus selected-pair end states, are under
+`ship-upper-paired-391560`. A separate checkpoint-loaded replay matched the
+endpoint and image and captured intermediate frames; see its
+`checkpoint-replay.json`. Full solo input/state hashes are
+`23d6aa68d71a1f2cc4b0c72f530c38004ffdbc4cd8948df18be1865680d397c2` /
+`cd01c0b4e21cbd182e5493551a52e5ec53fa5cb656db1ecb57f9562a3607883d`.
+The samples support only a local raised-deck crossing, not continuous character
+control or passage through the door. A full-boot audit of 391,560 was started.
+
+The alternate specialized route from 397,240 to 415,240 remained around the
+door with 27 retry attempts; see `upper-door-415240-special`. From 391,560,
+up/down-right/right 6,000-frame trials and 18,000-frame combined aim did not
+show passage, with eight, seven, eight, and five retries respectively.
+Evidence is under `entry-397560-*` and `entry-409560-aim3`. A `mash-right`
+18,000-frame comparison sampled Trix at the right edge with no recorded retries;
+full input/state hashes are `de8303875b08dc3fef1d11da42a2ee728d075a62daf774dceb73561d31030f71` /
+`a4cb2b79b8465448e991f8dca6d874ebfcf69c62dcaec98104a842c11b733869`.
+No retry signal is not a life or identity oracle.
+
+From that 409,560 state, `down-right` sampled Trix in a ship interior with
+large tentacles at 415,560 after six retry attempts; `up` showed a different
+interior position after five, and the specialized trial ended on a tombstone
+after eight. Evidence is under `doorway-415560-*`; selected full input/state
+hashes are `d0d84e9e2eee1d4714c5b8ad5745dbccfe68fba968bd3bd05332948647238813` /
+`c1fce0f59274c6a17e95e91730ec2d5011db0c7e74247fa44320c7557c21d1c2`.
+This is an unaudited exploratory branch with retries; samples do not establish
+uninterrupted identity, survival, active control or an ending. A continuation
+was started.
+
+Trix 415,560→433,560 `aim` remained in the ship interior near tentacles after
+six retry attempts, with Trix visible at the right edge in the last sample.
+Full input/state hashes are
+`45e40a7d24ba54fe1c040add4208886c6b01133fd60a60dcb23559bddae142fc` /
+`2bed7c10a3b66c637713b04aa27136d3532d4013ba747063f2f508f8ed9cb1cf`;
+evidence is `interior-433560-aim`. Up, jump and specialized 6,000-frame
+comparisons from 433,560 remained at the right edge with zero recorded retries;
+evidence is `tentacles-439560-*`. Zero retries does not prove liveness or
+control. The object stream at 433,561 included visible target `0x7ee5d` at x177
+and additional `0x7ee5d` actors at x311 and x324; the normal aim policy can
+choose the nearer offscreen actors. Added an optional `--aim-max-x` target
+bound, defaulting to no bound, with a unit test verifying the leftward choice
+and unchanged input lock bits. Comparisons using this experimental bound were
+started; no change to default steering or identity guarantees is implied.
+
+The Trix 391,560 raised-deck checkpoint now matches an independent full-boot
+replay with zero health/magic lock frames; see
+`solo-unlocked-trix-ship-391560-audit.json`. The raised-deck screenshots were
+reproduced separately from frame 391,240. Neither result establishes continuity.
+
+At 433,560, two 18,000-frame aim-attack1 trials with maximum target x 280
+(default targets versus only `0x7ee5d`) remained near the right side with zero
+recorded retries. The maximum-x-280 combined attack/jump variant instead sampled
+a later green ship deck at 451,560 after three retries. Both the x bound and the
+attack mode differ from the original continuation, so the cause of progression
+is not isolated. Evidence is `tentacles-451560-*`. The selected full
+input/state hashes are `309cf1bc5d46372a8bb17c8633a54389d4117e47fae705f0d396654504c51c31` /
+`8a57fdd1adeec08450173844cb62ea59e29fbd19a29e3299c2ed971fb65b7e35`.
+This endpoint has not been boot-audited and does not prove identity, survival,
+active control, or a clear.
+
+Trix 451,560→469,560 default `aim` remained beside a mast and two enemies on
+the green ship deck with zero recorded retries. The 18,000-frame combined aim
+and 6,000-frame up/specialized comparisons from there also stayed near the mast
+with zero retries; see `lateship-469560-aim` and `mast-*`. The saved 469,560
+full input/state hashes are
+`a8d104338a502aba0a5a4a654c9270ad6e6ba9c524e203c98e75e8dd83c5a1a2` /
+`3816b9c1117d5dcefbb31d6d476154ea4beaa8f748999e73e20cfca6c594e7dc`.
+Zero recorded retries and samples alone do not establish life/control or a
+clear. Leftward-jump experiments were added with unit coverage and started to
+reposition past the apparent mast obstacle.
+
+At 469,560, upper-left and straight-left jump experiments remained by the mast
+without retry attempts; down-left jumped to a lower view with Trix and enemies
+after five. Evidence is `mast-475560-{upleft,left,downleft}`. The retained
+experimental down-left full input/state hashes are
+`580a4a3ffe01707d789e9f6c66f6b8ec40a6255eeed22412673fc4c280d8c984` /
+`8477f7f55ee44127911d6514fb52eb8c0f7459df23c25c243d8a7eaa19ed8b53`.
+The 18,000-frame aim-attack3 continuation had nineteen retry attempts and
+ended at an earlier-looking ship room; evidence is `mast-lower-493560-aim3`.
+This does not demonstrate a cleared encounter, continuity or progression;
+the selected earlier 469,560 and 475,560 checkpoints remain available.
+
+`make -j4 test` passed after adding the experimental bound and leftward jump
+modes: 177 Python tests, native/web-runtime checks, and the three recorded
+combat regressions. Defaults for existing aim behavior and rightward jumps are
+unchanged. These tests do not turn heuristic candidate states or screenshots
+into identity, survival, or control oracles.
