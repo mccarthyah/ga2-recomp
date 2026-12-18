@@ -1367,3 +1367,100 @@ barrel obstacle after three retry attempts. Full input/state hashes are
 Segment evidence is in `stone-530848-aim`. It is not boot-audited and does not
 establish fixed-character survival or active control; the 512,848 boot audit
 was still running when last checked.
+
+A paired Trix ledge sweep loaded the 198,600 alternate checkpoint and ran 120
+320-frame scripts (60 jump and 60 matched no-jump controls), all without coin,
+Start or practice locks and without native stops. Results, per-case four-pad
+inputs and endpoint images are under `paired-ledge-198920`; the matrix stores
+all sampled positions and end-state hashes, but only the selected pair's end
+states are retained. To rerun, use `tools/quartet_ledge_sweep.py` with the
+198,600 checkpoint, `--frame-start 198600 --pad 1 --approaches 0,10,20,30,40`.
+
+The selected `up16-run20-dir64-jump1` sample shows Trix across the gap at
+198,720 and standing beyond it at 198,920; its paired `jump0` control fell and
+was back on the near side at the endpoint. The jump sample's native scroll
+wrapped from 455 to 40 and its recorded state at 198,920 was 0; control stayed
+at scroll 455. A separate checkpoint-loaded replay from 198,600 matched the
+198,920 state and endpoint image, and captured frames 198,660, 198,700 and
+198,720. Comparisons and hashes are in `checkpoint-replay.json`. This supports
+the observed crossing for that segment, not continuity of identity, survival,
+or control before it. The matrix input is four-pad CSV; the selected P1 column
+is saved as `p1-inputs.txt` and appended to the full solo prefix. The resulting
+full input/state hashes are
+`94f2b6e4b39d0d0e901434a45a202d49fd3cac76b43cd00dd6ead5faa1688135` /
+`81b1f4e5340b5329d442e9de751a1ddbfe02203383890ff4b38addbfad796352`.
+A full-boot 198,920 audit was started.
+
+Trix 198,920→216,920 `aim` sampled a later forest combat room after fifteen
+retry attempts; the last image does not clearly show Trix. Input/state hashes
+are `77febb014576bf2893831c8879ab2d3d2f5fd36159c0db0b91d5d4709a07d31d` /
+`af8349f14bc91ed62a72ed802bb34f80cac8224ab3420e0e7fcba46f37911d15`.
+Evidence is in `farside-216920-aim`. This endpoint has not been boot-audited
+and neither segment establishes fixed identity or active control throughout;
+a continuation was started.
+
+Stern 530,848→536,848 `jump-up-right` sampled Stern on the barrel area after
+two retry attempts; down-right stayed near the left after one, and a longer aim
+comparison remained at the obstacle after two. Evidence is under
+`barrels-536848-*` and `barrels-548848-aim`. The selected jump's full
+input/state hashes are `2b61acd76b451c35a9dfbf9aa95925ab66d58c849e0dc2a7bb226c79801f9564` /
+`c108e3a75a9d1d78cb6751c5897c549fcaddb9373f07129c3ed3d0ebfce75f62`.
+From there, aim reached a later outdoor boss scene by 554,848 after six retries;
+the last sample shows a tombstone and boss. Full input/state hashes are
+`f475a9d6c5802577d161ee747f9baa05a1a79f959d235e786333811c3170d264` /
+`8f36eceb92eb3a5044ca818c52643aa5e892e4ffd00a8220dbd4487990c07f62`;
+evidence is `barrels-554848-aim`. It is unaudited and proves neither boss
+defeat nor continuous identity or control. A continuation was started.
+
+Trix's independent full-boot audit to the far-side frame 198,920 matched its
+checkpoint, with zero health/magic lock frames; results are saved in
+`solo-unlocked-trix-ledge-198920-audit.json`. The crossing screenshots were
+independently reproduced in the checkpoint-loaded replay, not the full-boot
+audit. Earlier retries still preclude a fixed-identity or uninterrupted-play
+claim.
+
+Trix 216,920→234,920 `aim` sampled a castle-wall approach after eleven retry
+attempts. The 234,920→252,920 aim follow-up sampled Trix at a courtyard after
+three retries; the shorter specialized comparison remained at the wall after
+seven. Evidence is `forest-234920-aim` and `castle-252920-aim` /
+`castle-240920-special`. Full input/state hashes at 234,920 are
+`53759494e0dbbd21061cb70dd3840a5828ef19fe75f01b8c7c7ed77f6b78b6ab` /
+`61434f064c626f80917ea8432d62db7dbfc78635ce0b199aee1dabd7c1135ccf`, and at
+252,920 `f024f74e5395c6f3f722f2f814ec219b52fd3fce922f4ff17d996c133394c9bc` /
+`8d2759b8aeb7e5bd773fd5738e65da86b957f4109942f30dd9dbcc8910c1b405`.
+A further 18,000 aim frames recorded no retries but stayed by the right wall;
+270,920 input/state hashes are
+`34abea85710143f8ff91c5c249a5c053d396b8cf1d73817766ed3c28065ff17d` /
+`fccfd85d61acb77c7189155f9a05bbbc25b58cd655b1f9dfd6eba01a5ad94af3`.
+These later endpoints are not boot-audited and samples do not prove continuous
+identity/control. Repositioning trials were started.
+
+Stern 554,848→572,848 `aim` recorded one retry attempt, sampled Stern in a
+later boss scene at 557,848 and a `Fin` image at 560,848, then title/attract
+images. Full 572,848 input/state hashes are
+`17a61fb0dfa7902cf365be73210721997a3b44b93f2199f0ee4b6351c4f84470` /
+`c5ef473bf12881343628b334442f3b1788400da72c9922ef84968778671b68e1`.
+A checkpoint at exactly 560,848 was reconstructed by replaying the first
+6,000 segment inputs from frame 554,848 with rendering suppressed; its full
+input/state hashes are `79e09722869faaf355173b3009219fba881b7d59f1fb15d6ff23a7a4ebf75c5d` /
+`99c7fb87e112ebc822174b5f86a13b585a7609e578cb0cd858b410608d7dba8e`.
+A separate checkpoint-loaded replay reproduced that state and both original
+557,848/560,848 PNGs; comparisons are in `boss-572848-aim/fin-checkpoint-replay.json`.
+A full-boot 560,848 audit was started. These observations do not prove
+uninterrupted identity, survival, or active control, and the Fin image itself
+was reproduced from the loaded checkpoint rather than from boot.
+
+Stern's independent full-boot 512,848 audit matched, with zero health and magic
+lock frames; see `solo-unlocked-stern-upper-512848-audit.json`. The Fin endpoint
+560,848 audit was still running when last checked. Neither result establishes
+uninterrupted identity or active control.
+
+Trix 270,920→276,920 repositioning: `courtyard-boss` sampled a later exterior
+path with Trix at the right edge after four retry attempts; `jump-up-right`
+also sampled this exterior after four. `up` ended on a prone sample after three,
+while down-right stayed at the courtyard wall with no retries. Evidence is in
+`courtyard-276920-*`. The selected specialized full input/state hashes are
+`50ea914a872f150fb133e251176e39086718ef56c8183274f5e5d502b34bf2c7` /
+`e501003ad21f4f8708207404cf71f72c542503e021b01d1dd8ca74f39a78a86a`.
+This later checkpoint is unaudited, does not establish identity/control, and
+an aim continuation was started.

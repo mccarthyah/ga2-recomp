@@ -1,0 +1,20 @@
+{
+  "method": "checkpoint-loaded segment replay",
+  "start_frame": 554848,
+  "end_frame": 560848,
+  "inputs_sha256": "79e09722869faaf355173b3009219fba881b7d59f1fb15d6ff23a7a4ebf75c5d",
+  "start_state_sha256": "8f36eceb92eb3a5044ca818c52643aa5e892e4ffd00a8220dbd4487990c07f62",
+  "end_state_sha256": "99c7fb87e112ebc822174b5f86a13b585a7609e578cb0cd858b410608d7dba8e",
+  "end_state_matches": true,
+  "frames": {
+    "557848": {
+      "sha256": "13f6fec801dda6c5546d178621fb7bf91da3cc82f6c4385dea2ea9296a2a1a72",
+      "original_png_matches": true
+    },
+    "560848": {
+      "sha256": "50e30599693768dc428171eee698344f9a93d78e050d9ddf3ae7214a6d52347a",
+      "original_png_matches": true
+    }
+  },
+  "qualification": "Checkpoint-loaded replay only; no uninterrupted identity, survival or active-control conclusion."
+}

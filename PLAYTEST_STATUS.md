@@ -478,3 +478,22 @@ three additional retries; it is not boot-audited. The 512,848 full-boot audit
 was started as process `stern-full-boot-replay-c6b07c3b`, with disposable output
 `build/audit-stern-upper-512848.json`; inspect and preserve its result if it
 survives. No fixed identity/control or ending claim follows.
+Trix's paired jump/no-jump matrix from 198,600 produced a far-side sample at
+198,720 and a standing far-side sample at 198,920; the paired control fell back.
+The selected segment checkpoint and image replayed from the loaded checkpoint.
+A full-boot audit was started; earlier retries prevent identity/control
+continuity claims. An aim continuation sampled later forest combat at 216,920
+after fifteen retries; that endpoint is unaudited.
+Stern's exploratory branch reached a later outdoor boss scene at 554,848 after
+six segment retries, ending on a tombstone sample. Follow-ups were started.
+Trix's far-side 198,920 endpoint now independently boot-replays with zero
+practice locks; crossing images were reproduced separately from 198,600.
+Trix's later unaudited 270,920 sample remains against a courtyard wall after
+18,000 frames without retry attempts; repositioning comparisons were started.
+Stern sampled `Fin` at 560,848. A reconstructed checkpoint and two images
+matched in a checkpoint-loaded replay. Full-boot audits for 512,848 and 560,848
+were running when last checked; neither screenshots nor replay alone establish
+uninterrupted identity/control. See the restarted report for hashes.
+Stern 512,848 full-boot audit matched with both locks off; the 560,848 Fin audit
+remains pending. Trix 276,920 specialized repositioning reached a later
+exterior sample after four retries; the unaudited continuation was started.

@@ -1,0 +1,17 @@
+{
+  "method": "checkpoint-loaded independent segment replay",
+  "start_frame": 198600,
+  "end_frame": 198920,
+  "inputs_sha256": "94f2b6e4b39d0d0e901434a45a202d49fd3cac76b43cd00dd6ead5faa1688135",
+  "start_state_sha256": "06c3e130c9f22e16cc9a11f16ca4a7eac867726d1779e6fb939f76a3bf431f23",
+  "end_state_sha256": "81b1f4e5340b5329d442e9de751a1ddbfe02203383890ff4b38addbfad796352",
+  "end_state_matches_recorded": true,
+  "captures_sha256": {
+    "198660": "342a98e2f470e43032a2e2856da330081c2117051913f26390f6fd21f65edf1e",
+    "198700": "fbd35cb1f0bd50722e55ca9c1b30c0462545b439a33e108eb37310ca8ebd1a88",
+    "198720": "b2b7cdd47e2dcb87dd133a5d8c60ad45681e97ef8a3ceadf33e5971a31be8fb5",
+    "198920": "1223d69f15ceac3b2078f6b12300df5db1f387bc943e252f0e3b290b9319a2b9"
+  },
+  "end_png_matches_matrix": true,
+  "qualification": "Checkpoint-loaded segment reproduction does not establish uninterrupted identity, life, control, or a full-boot replay."
+}
