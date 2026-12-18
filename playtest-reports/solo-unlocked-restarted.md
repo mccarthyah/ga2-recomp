@@ -243,3 +243,18 @@ Trix frames 36,001–54,000, 1 for Dora frames 36,001–54,000, and 2 for Goah
 frames 64,001–82,000. These raw field traces are in the corresponding
 `hold-<frame>/player-fields/` folders. They are not validated identity/life
 oracles, and the observed HUD samples do not prove continuous control.
+
+## Next checkpoint candidates (awaiting independent audit)
+
+From the previously audited checkpoints, checkpoint-loaded trials with
+`--hold-candidate-states` ran for 18,000 frames each. Stern and Goah used
+`jump-up-right`, Trix used `up`, and Dora used `aim`. Inputs, states, summaries,
+and sampled screenshots are saved. Independent boot audits and field traces
+must be run; the samples do not prove continuous identity or control.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 164,848 | `025989d36a14f3f70711730050813e2e9c2d14103cc1f09ec467d37c5743f585` | `633530b407705d64a731ce8506f1a8be371c4972094c62e6d9437f3be5dbcdb4` | [Stern](evidence/solo-unlocked-stern/hold-164848/164848.png) |
+| Trix | 72,000 | `60974f37757a39939796de1e2a586389c24fab49f7134a8e393708a7d5822d86` | `6b64c627a04829275ce93ff58a46c5b8e1962c78fc161f6fc00068a3f2a96974` | [Trix](evidence/solo-unlocked-trix/hold-72000/072000.png) |
+| Dora | 72,000 | `69eb2cc261573465ee008dd80bd71045b9f52d6bbcc4a76e9607d73ab59fc1a7` | `251cd365199bc81888346bc69300d501ce0c8e6890959dabc5bd40396c446d03` | [Dora](evidence/solo-unlocked-dora/hold-72000/072000.png) |
+| Goah | 100,000 | `72f15d5f56bd7a04d794ce10a69c53c884a0c1d45828145dded7fa10cfd13c88` | `cbdc5ee3db7d2d8157942863b1b72dc34af5ea6398c24986aa6bd60500650626` | [Goah](evidence/solo-unlocked-goah/hold-100000/100000.png) |
