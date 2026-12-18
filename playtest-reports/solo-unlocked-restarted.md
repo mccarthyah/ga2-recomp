@@ -925,3 +925,13 @@ are under `route-trials-dec/barrels-*`. Full input/state hashes are
 `3e11b52bbd07557c77af19df05a45fb83baeaeabcb722f5ad9c913f03963dfae`.
 The endpoint is exploratory and no ending, boss defeat, identity continuity or
 control is established. A continuation is running.
+
+Goah 574,000→592,000 `aim` samples show a later dark-room boss, with a near
+empty boss bar and a tombstone at the endpoint. Nineteen retries were recorded.
+Full inputs/state SHA-256:
+`0a667b9d3c14f3e3a2a55aa3427e921e56af84bc91aff501af71e35ed1748a4a` /
+`79d3599ca06a1af880f38ac2bf460b5b5baa882cf3835dad9747bcc85f902c4c`.
+Full sampled evidence is under `route-trials-dec/barrelboss-592000`. This
+checkpoint is not yet boot-audited and does not show a boss defeat, ending,
+continuous identity or control. The 592,000 full-boot audit and a continuation
+were started; outcomes must be checked before use.
