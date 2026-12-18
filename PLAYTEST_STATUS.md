@@ -69,7 +69,7 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes now have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 182,848, Goah through frame 118,000,
+independent boot audits: Stern through frame 206,848, Goah through frame 160,000,
 and Trix and Dora through frame 132,000 each. Stern showed a tombstone at
 104,848 and later a Stern HUD/avatar; that is not uninterrupted life evidence.
 Several earlier rejoin trials visibly switched identities and were rejected. A
@@ -203,9 +203,8 @@ all three trials. It branches before and does not include the stalled
 
 Latest saved continuation endpoints: Stern's alternate branch 230,848 (ship),
 Trix and Dora 150,000 (forest), Goah 178,000 (village). These endpoints are not
-boot-audited. Longer independent audits were launched for Stern 206,848,
-Goah 160,000; check their outcomes and preserve successful JSONs before
-claiming success. Trix/Dora 132,000 audits passed. No ending or continuous control is established.
+boot-audited. Independent audits to Stern 206,848, Goah 160,000 and Trix/Dora 132,000
+passed with zero health and magic lock frames. No ending or continuous control is established.
 
 Further saved candidates reach Stern 248,848, Trix/Dora 168,000 and Goah
 196,000. Goah's endpoint shows a tombstone; none is boot-audited or establishes

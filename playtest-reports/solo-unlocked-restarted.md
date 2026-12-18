@@ -439,3 +439,8 @@ shows Continue. None establishes continuous identity, survival or an ending.
 | Trix | 186,000 | `c1c77ab3f5521114ba82012e9f3af5178ec409682fd85347c33efaccd6d3dcca` | `adc79ebb86028ec18a0f115c1e53c24072514c903ae5bf8cf179ba5922a5420f` | [Trix](evidence/solo-unlocked-trix/hold-186000/186000.png) |
 | Dora | 186,000 | `cdff4b692706eca70504a884ad1f441db0c7bcca489990ae281eeaa062e9af69` | `4b13fd972cc6922f9a80d1741642e9a49145504cefe6197041b52de7fa7c6b0a` | [Dora](evidence/solo-unlocked-dora/hold-186000/186000.png) |
 | Goah | 214,000 | `36dc8dac8b8f8974308bdbabf6326c7a827dd92bc4312dd75b3903485e1845f4` | `2ad3d112998b308ca32ecf500e5fdc86b7c2b9532755e176a655776b5ee77bf4` | [Continue](evidence/solo-unlocked-goah/hold-214000/214000.png) |
+
+Independent boot audits to [Stern 206,848](solo-unlocked-stern-206848-audit.json)
+and [Goah 160,000](solo-unlocked-goah-160000-audit.json) also matched their
+checkpoints with zero health and magic lock frames. Later endpoints remain
+unaudited and no continuous identity, control or ending follows from this.
