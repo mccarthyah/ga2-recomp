@@ -1057,3 +1057,21 @@ under `outdoor-234600`. The full input/state hashes are
 `437a7ff29939b90f32712d3eba74a2d170492b81b967da86f082fbfcb9ae55bc`.
 This branch has not been boot-audited and the samples do not establish fixed
 identity/control, survival, a scene clear or an ending. Follow-ups are running.
+
+**Independent Goah Fin audit passed:** boot replay of the exact 610,300-frame
+stream matched the Fin checkpoint with zero health-lock and magic-lock frames.
+The saved result is
+`playtest-reports/solo-unlocked-goah-gap-branch-610300-fin-audit.json`.
+The Fin image was separately reproduced in the checkpoint-loaded segment
+replay; the full-boot auditor checks state equality and inputs, not video or
+identity. Repeated retries and tombstones mean this is **not** evidence of
+continuous fixed-character survival or active control.
+
+Dora 234,600→240,600 `down-right` recorded six retries and ended with Dora in
+ship combat; the 18,000-frame `aim` comparison ended prone at 252,600 after
+nine retries. Evidence is in `scene4-*`. The selected 240,600 branch's full
+input/state hashes are
+`480cc8b4bd614ba213f9033d4782ca3ec9e3a8289a1a6646d038afd3a003b67f` /
+`19ceca0b3a63dfef94d7bbb154e8a3c95b36eb815239f0b168ee76ca2caefc22`.
+It has not been independently boot-audited and does not prove continuous
+identity/control. Three ship-ramp trials are running.

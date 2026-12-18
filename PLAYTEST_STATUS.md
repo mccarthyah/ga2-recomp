@@ -69,17 +69,17 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 308,848, Goah gap-jump branch through 496,000,
+independent boot audits: Stern through frame 308,848, Goah gap-jump branch through its Fin checkpoint at 610,300,
 and Trix and Dora through 204,000 each. These audits reproduce checkpoints;
 they do not prove continuous identity, survival, control or a clear. Stern
 showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
 rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
-identity or liveness oracles. Captures are samples. Goah has a Fin candidate,
-but its independent full-boot audit and identity/control validation remain pending.
+identity or liveness oracles. Captures are samples. Goah has an independently
+reproduced Fin checkpoint, but identity/control validation remains pending.
 
 Latest saved exploratory continuations reach Stern 416,848 and Goah gap-jump
-branch 610,300; these later endpoints are not boot-audited. Trix and Dora have boot-audited
+branch 610,300; the Goah Fin endpoint is boot-audited, whereas Stern’s later endpoint is not. Trix and Dora have boot-audited
 204,000-frame streams and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
@@ -350,17 +350,17 @@ Goah 592,000 shows a tombstone and near-empty later boss bar, after 19 segment
 retries. The 592,000 full-boot audit was later stopped to prioritize the Fin audit; the
 continuation reached 610,000. No ending or continuous identity/control has been established.
 Goah's exploratory 610,000 endpoint shows a group cutscene following a boss
-encounter and twelve retries. The continuation showed Fin at frame 610,300. The Fin endpoint is not yet boot-audited and is not a continuous-control run.
+encounter and twelve retries. The continuation showed Fin at frame 610,300. The Fin endpoint was later boot-audited; it is not a continuous-control run.
 
 Goah **Fin candidate at 610,300**: exact prefix, state and screenshot are
 saved, and a checkpoint-loaded 300-frame rerun reproduced its inputs/image.
-The Fin 610,300 full-boot audit is running; its outcome is unknown. The
+The Fin 610,300 full-boot audit later passed with zero practice locks. The
 592,000 audit was stopped to prioritize it. Numerous retries and tombstones occur: identity, active
 control and survival continuity are not established. Other solo characters
 and multiplayer still require start-to-ending coverage and validation.
 The 610,000→622,000 checkpoint-loaded replay matched its endpoint and four
 images including Fin. This is not an independent boot audit; the 592,000 audit
-was stopped to prioritize the running 610,300 audit.
+was stopped to prioritize the 610,300 audit, which later passed.
 
 If the running Fin audit or disposable `build/` output disappears after a
 restore, rebuild the native runtime and rerun it before making any full-boot
@@ -393,3 +393,9 @@ continuation was recorded; this branch has not been boot-audited.
 Dora alternate 234,600 follows a Scene 4 title and shows Dora at a dock after
 seven segment retries; two follow-ups are running. It is unaudited and does not
 prove identity or control continuity.
+
+Goah's 610,300 Fin checkpoint now independently boot-replays with zero health
+and magic lock frames; saved audit JSON is linked in the restarted report. Fin
+video was reproduced in a separate checkpoint-loaded replay. Neither proves
+continuous identity, survival or active control. Dora's exploratory 240,600
+ship branch has six segment retries; ramp trials are running.
