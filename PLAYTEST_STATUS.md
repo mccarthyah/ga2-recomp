@@ -295,3 +295,9 @@ and appears stalled. New trials from 398,848 disable candidate-state hold,
 which may change identity during selection; audit/inspect before accepting.
 Goah's alternate gap branch reached a skull scene sample at 448,000 after
 retries, but neither endpoint is boot-audited or establishes an ending.
+
+Both Stern no-hold trials from 398,848 ended in candidate state 65 at the ship;
+identity can change during selection and no escape was established. Goah's
+separate `gap-jump-branch` reaches 466,000, with Goah visible at the cliff in
+the last sample after retries. That branch is unaudited and does not prove
+continuous identity/control or an ending.

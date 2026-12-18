@@ -777,3 +777,14 @@ These branches are not boot-audited and do not establish an ending or
 continuous identity. New Stern trials branch from 398,848 with candidate-state
 hold **disabled**; direction during selection can change identity and must be
 checked, so these trials are not accepted as fixed-hero runs.
+
+Both Stern no-hold 6,000-frame trials from 398,848 are saved under
+`nohold-right` and `nohold-combat`. Both ended at candidate state 65 in the
+ship scene; disabling hold did not establish escape in these trials. Input
+during selection can change identity and neither is accepted as a fixed-hero
+run. Goah's alternate gap-jump branch continued to 466,000: Goah is visible
+in the final sample at the cliff after numerous retries. Its input/state hashes
+are `b064395a92bf6d20f13a630a81ab04c881cc24a01bd68713196874d48c57030c` /
+`222c1feed89826c6643c79f28d4495d06fdfaa87750e1047cd323781c426bd97`.
+This branch remains unaudited and its samples do not establish an ending,
+continuous identity, control or survival.
