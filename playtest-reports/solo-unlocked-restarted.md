@@ -644,3 +644,13 @@ survival is established. The full input SHA-256 is
 `165e705fd977cc85637905e0d8806471d3a4c452e64d0e662f28d19d2da054d3`, state
 SHA-256 `13ab41e3d222fd5cfdcf3bf9a78be7ce8bb06e561bce9d3568e53b8f13f4ff49`.
 It is not independently boot-audited.
+
+A checkpoint-loaded trace of Goah's 352,000–358,000 exit segment matched its
+endpoint; both unvalidated candidate bytes remained 2 for all 6,000 frames.
+The raw trace and summary are saved in `pyramid-down/player-fields/`; this is
+not a boot audit or identity/liveness proof. Goah's next 18,000-frame `aim`
+segment is saved at 376,000, with Goah visible fighting in the final sample.
+Input SHA-256 `a79feda104998871d5f3160e1fdd2cd3c97e44ae7f0ae527b9303b48a70409d0`,
+state SHA-256 `97984290bc54523c42582a542939e218eceef5b44f445133d554b4156c88dfba`;
+[sample](evidence/solo-unlocked-goah/hold-376000/376000.png). This endpoint is
+not independently boot-audited and does not establish an ending.

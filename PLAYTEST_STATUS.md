@@ -244,3 +244,9 @@ Goah's 352,000 exit trials are saved; Down+Right reached a sampled outdoor
 battle and its 358,000 endpoint is retained. The final image does not clearly
 show Goah, so the HUD alone does not prove survival or control. A further
 continuation is running; the branch is not yet boot-audited.
+
+Goah's 376,000 checkpoint and inputs are saved; the last sample shows Goah in
+combat. A checkpoint-loaded trace to 358,000 matched and both candidate bytes
+stayed 2, but those bytes are not validated as identity/liveness oracles. Full
+boot audits for Stern 308,848 and Goah 358,000 were launched; inspect their
+outcomes before claiming success. Neither 376,000 nor an ending is audited.
