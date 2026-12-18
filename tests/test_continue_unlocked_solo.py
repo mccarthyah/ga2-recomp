@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from continue_unlocked_solo import Policy, SELECTION, boot_input, continue_input
+from continue_unlocked_solo import Policy, SELECTION, boot_input, checkpoint_input, continue_input
 
 
 class ContinueUnlockedSoloTests(unittest.TestCase):
@@ -29,6 +29,13 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertTrue(all(x in (0, 256, 512) for x in words[19:619]))
         self.assertTrue(words[619] & 64)
         self.assertEqual(policy.retries, [20])
+
+    def test_first_loaded_frame_is_neutral_before_state_observation(self):
+        policy = Policy('trix', False, 'right', hold_candidate_states=True)
+        self.assertEqual(checkpoint_input(policy, 102000, None, True), 0)
+        self.assertEqual(policy.retries, [])
+        self.assertEqual(checkpoint_input(policy, 102001, SimpleNamespace(state=26), False), 0)
+        self.assertTrue(checkpoint_input(policy, 102002, SimpleNamespace(state=1), False) & 64)
 
     def test_candidate_hold_stays_neutral_until_state_changes(self):
         policy = Policy('trix', False, 'right', hold_candidate_states=True)

@@ -301,3 +301,17 @@ control or survival.
 | Trix | 102,000 | `e64485d28ca800c8e34ff95fac89c689415dfd64e0d6cfd11ac37337c433185c` | `24d70fa38820ed329f34457692564f50264b05894a5aba3adf67400d2eaad6ba` | [Continue](evidence/solo-unlocked-trix/hold-102000/102000.png) |
 | Dora | 102,000 | `f87e4499fc6741e4980f69426c3b6d2ed712804dd0118d0938b2cd2c51208750` | `d347b35afa8f6f3fc9d34fb73257940935d3b8f56ede8c31e1d20269499be7e8` | [Dora](evidence/solo-unlocked-dora/hold-102000/102000.png) |
 | Goah | 130,000 | `84b962992b2be1ed3cc6edd750f49ebd2d138221113c047b891cc8c8499d985a` | `bd78bbecf7d85c33753f72b146f9f0707916daf7f17667b9672e2b28162b21b6` | [Goah](evidence/solo-unlocked-goah/hold-130000/130000.png) |
+
+The [Stern 164,848 boot audit](solo-unlocked-stern-164848-audit.json) later
+passed with both locks off. Separately, checkpoint-loaded field traces matched
+the next saved checkpoints and both candidate bytes stayed 0 for Stern frames
+164,849–182,848, 3 for Trix frames 72,001–90,000, 1 for Dora frames
+72,001–90,000, and 2 for Goah frames 100,001–118,000. Raw traces and summaries
+are under the corresponding `hold-<frame>/player-fields/` folders. This is
+not evidence of uninterrupted identity, active control or survival.
+
+On resuming from a checkpoint, the continuation generator now sends a neutral
+first frame before observing the loaded state, rather than sending a direction
+while the state is unknown. This is a conservative input-policy change, not a
+validated rejoin fix; earlier input streams remain unchanged. The updated
+policy has a focused unit test.

@@ -69,7 +69,7 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes now have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 146,848, Goah through frame 100,000,
+independent boot audits: Stern through frame 164,848, Goah through frame 100,000,
 and Trix and Dora through frame 72,000 each. Stern showed a tombstone at
 104,848 and later a Stern HUD/avatar; that is not uninterrupted life evidence.
 Several earlier rejoin trials visibly switched identities and were rejected. A
@@ -79,9 +79,9 @@ loaded traces for Trix, Dora and Goah. Those fields and the hold heuristic are
 not validated identity or life oracles. Captures are samples; no ending or
 continuous identity/control is established. The Stern 146,848 candidate also passed its independent boot audit. Further
 saved candidates reach Stern 182,848, Trix/Dora 90,000 and Goah 118,000;
-their boot audits are pending. Field traces of the preceding segments matched
-those checkpoints and showed constant candidate values; Stern's 164,848 full
-boot audit was still pending at the last update. Those fields
+their boot audits are pending. Checkpoint-loaded field traces matched those
+saved states and showed constant candidate values. A neutral-first-frame
+change was added for future loaded-checkpoint continuations. Those fields
 are not validated identity/liveness oracles. Newer saved endpoints reach
 Stern 194,848, Trix/Dora 102,000 and Goah 130,000, but are not yet boot-audited;
 Trix's latest sample shows Continue rather than active play.

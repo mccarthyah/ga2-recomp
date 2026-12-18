@@ -78,6 +78,11 @@ class Policy:
                    attack=1, use_magic=True, extra=EXTRA)
 
 
+def checkpoint_input(policy, frame, state, first_loaded_frame):
+    """Do not send direction before observing a loaded checkpoint's state."""
+    return 0 if first_loaded_frame else policy.input(frame, state)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--hero', choices=tuple(SELECTION), required=True)
@@ -118,7 +123,9 @@ def main():
     try:
         for i in range(args.frames):
             frame = start + i
-            mask = policy.input(frame, state)
+            # A loaded checkpoint may already be in character selection. The
+            # previous frame's state is unknown until one frame has been read.
+            mask = checkpoint_input(policy, frame, state, bool(args.load and i == 0))
             draw = i % args.stride == args.stride - 1 or i == args.frames - 1
             if not draw:
                 mask |= 1024
