@@ -66,6 +66,13 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
             self.assertEqual(policy.input(21, SimpleNamespace(state=1)), expected[0])
             self.assertEqual(policy.script_start, 21)
 
+    def test_running_jump_lead_override_preserves_other_segments(self):
+        policy = Policy('dora', False, 'running-jump', running_lead=21)
+        self.assertEqual(policy.running_jump[0], RUNNING_JUMP['dora'][0])
+        self.assertEqual(policy.running_jump[1], (21, 64))
+        self.assertEqual(policy.running_jump[2:], RUNNING_JUMP['dora'][2:])
+        self.assertEqual(RUNNING_JUMP['dora'][1], (51, 64))
+
     def test_courtyard_steering_uses_no_practice_locks(self):
         policy = Policy('goah', False, 'courtyard-boss', hold_candidate_states=True)
         state = SimpleNamespace(state=1, objs={})

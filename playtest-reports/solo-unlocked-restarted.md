@@ -602,3 +602,21 @@ The continuation tool now exposes the existing `courtyard_boss_input` steering
 as an experimental mode without practice-lock bits, to test the documented
 rope/exit behavior from this unlocked branch. It is a policy, not evidence
 that the trial succeeds or that old practice checkpoints match this one.
+
+Eight 600-frame `running-jump` tests vary only the first Right duration after
+an initial short jump: Trix 20/35/50/60 (from 186,000) and Dora 21/31/41/61
+(from 168,000). They are saved under `route-trials-dec/running-lead*`. The
+Trix tests and Dora 31/41/61 end in candidate state 26; Dora 21 ends visibly at
+the ledge without an observed retry, not across it. The Dora 21 endpoint is
+saved as an exploratory 168,600 checkpoint and full prefix (input SHA-256
+`7a45e85d888c91ab5185fc872136e0c709178cfa967b91a6a605df5a5e120c35`, state
+SHA-256 `5fb6c0594838de257ef340440c105ed18b199f7c29e2c415e8ba5d8db627afec`)
+for further trials. None is an independently boot-audited crossing.
+
+Goah's 18,000-frame `courtyard-boss` continuation is saved at 334,000; the
+last sample shows Goah in a desert combat scene, not an ending. The input
+SHA-256 is `caf4fab229403e1a7bdef2011b25577724d82a4132c0611632ea9647dc4ef4f9`
+and the state SHA-256 is
+`cfc9c8b302d8828e8771888446c0f0fdbe86c1c4a4be0fc3b803b40abd04e46a`.
+This later branch remains unaudited, and the screenshots and retries do not
+prove continuous identity or control.

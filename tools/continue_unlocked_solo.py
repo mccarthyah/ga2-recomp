@@ -81,12 +81,17 @@ class LedgeJump:
 
 class Policy:
     def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False,
-                 jump_x=160, jump_lane=208, jump_direction=64):
+                 jump_x=160, jump_lane=208, jump_direction=64, running_lead=None):
         self.hero, self.boot, self.mode = hero, boot, mode
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
         self.hold_candidate_states = hold_candidate_states
         self.ledge_jump = LedgeJump(jump_x, jump_lane, jump_direction) if mode == 'ledge-jump' else None
         self.script_start = None
+        self.running_jump = RUNNING_JUMP.get(hero)
+        if self.running_jump is not None and running_lead is not None:
+            segments = list(self.running_jump)
+            segments[1] = (running_lead, segments[1][1])
+            self.running_jump = tuple(segments)
         self.retry_start, self.last_retry, self.death_frames = None, -cooldown, 0
         self.retries = []
 
@@ -128,7 +133,7 @@ class Policy:
                 if state is None or state.state not in (0, 1, 10, 11):
                     return 0
                 self.script_start = frame
-            mask = scripted_mask(RUNNING_JUMP[self.hero], frame - self.script_start)
+            mask = scripted_mask(self.running_jump, frame - self.script_start)
             if mask is not None:
                 return mask
         if self.ledge_jump:
@@ -157,6 +162,7 @@ def main():
     p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
     p.add_argument('--jump-direction', type=int, choices=(64, 80, 96), default=64,
                    help='direction during experimental jump: right 64, down-right 80, up-right 96')
+    p.add_argument('--running-lead', type=int, help='override the first Right duration in a running-jump script')
     p.add_argument('--stride', type=int, default=600)
     p.add_argument('--neutral-frames', type=int, default=300,
                    help='neutral frames after each continue attempt (not a selection-state oracle)')
@@ -170,6 +176,8 @@ def main():
         p.error('frames and stride must be positive')
     if args.mode == 'running-jump' and args.hero not in RUNNING_JUMP:
         p.error('running-jump has only Trix and Dora experimental scripts')
+    if args.running_lead is not None and (args.mode != 'running-jump' or not 1 <= args.running_lead <= 200):
+        p.error('running-lead requires running-jump and must be between 1 and 200')
     if args.neutral_frames < 153 or args.cooldown < args.neutral_frames:
         p.error('neutral frames must be at least 153 and cooldown at least the neutral interval')
     start = 0
@@ -187,7 +195,8 @@ def main():
         env['GA2_LOAD_STATE'] = str(args.load.resolve())
     guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
     policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown,
-                    args.hold_candidate_states, args.jump_x, args.jump_lane, args.jump_direction)
+                    args.hold_candidate_states, args.jump_x, args.jump_lane, args.jump_direction,
+                    args.running_lead)
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -214,6 +223,7 @@ def main():
             'mode': args.mode, 'neutral_frames': args.neutral_frames, 'cooldown': args.cooldown,
             'hold_candidate_states': args.hold_candidate_states,
             'running_jump_start_frame': policy.script_start + 1 if policy.script_start is not None else None,
+            'running_lead': args.running_lead,
             'ledge_jump': ({'target_x': args.jump_x, 'max_lane': args.jump_lane,
                             'direction': args.jump_direction,
                             'start_frame': policy.ledge_jump.start + 1 if policy.ledge_jump.start is not None else None}

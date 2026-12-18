@@ -229,3 +229,8 @@ Goah's saved marketplace/courtyard branch reaches 316,000 in a sampled tavern;
 this newer endpoint is not boot-audited. A test of the existing courtyard-boss
 steering policy without practice locks is running. Stern's alternate 18,000-frame
 ship jump trial is saved and remains at the ship. Neither establishes a clear.
+
+Goah's current saved branch is 334,000 in sampled desert combat (not yet
+boot-audited). Eight running-jump lead timings are saved; none establishes a
+crossing. Dora's 21-frame lead endpoint is a saved exploratory checkpoint at
+168,600, with more ledge trials launched from it. See the solo report.
