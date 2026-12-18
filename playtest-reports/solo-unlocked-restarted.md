@@ -1189,3 +1189,22 @@ matched the endpoint. Both candidate bytes `0x20b412` and `0x2049fd` remained
 bytes are not validated identity, liveness or control oracles and their
 stability cannot establish fixed-character control. The other three requested
 long traces remain pending.
+
+Trix repositioned jump tests from the alternate 192,600 checkpoint: the
+continuous jump reached scroll 455 and a GO-prompt ledge at 198,600 with Trix
+visible, after nine recorded retries. Running-jump and ledge-jump comparisons
+remained near the gap; none establishes a far-side landing or fixed identity.
+The selected `lead20-retry-branch/` full input/state hashes are
+`b5e459ccbcfe0d2eef30b6f558d11f762cef84e1d4390f22a386c77675412a2f` /
+`06c3e130c9f22e16cc9a11f16ca4a7eac867726d1779e6fb939f76a3bf431f23`.
+Segment evidence is under `reposition-198600-*`; it is unaudited.
+
+Dora 312,600→318,600 GO-prompt trials: `down-right` reached the far right side
+of the ship room after five retries but Dora is partly obscured in the final
+sample; `jump-up-right` and `courtyard-boss` remain in the room after four and
+three retries. Segment evidence is under `prompt-318600-*`. The selected
+`continuous-jump-branch/` full input/state hashes are
+`365288567baa777436e29a16b0b1ff563b4cb7c951692dab8ae743a7abdfa534` /
+`27be44f8bf406a59e9393e14f3ad96d8c7a4eed5a5e91ef4a49049147fcd47a7`.
+Neither endpoint proves survival, identity, active control or an ending; both
+are unaudited and further continuations are running.
