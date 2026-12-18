@@ -747,3 +747,15 @@ number. Input/state SHA-256
 `cac15de43484a6410bb0b1d5e002fa283be1e4f262900d7999458f7196e19890` /
 `e5c51e86aa24f4b5e6bae7ca03eba466561895be22d603b7f54ba9f8bcd1cb1c`.
 Neither new branch is independently boot-audited; both are being continued.
+
+Stern's 18,000-frame target-only continuation reaches a sampled GO Right prompt
+inside the ship at 398,848, with Stern visible. The input/state hashes are
+`db2d9d3bcf2be299bfe879e199f5ef9c00114ed8d8293c6dec48acef9827051b` /
+`80e14e2e9a34386431f78645ea14358be9089bcaf227e6e4a60c6d1a8b2f03c4`.
+Goah's alternate gap-jump branch is saved at 436,000, ending in candidate state
+26 with no clearly visible Goah; input/state hashes are
+`9ebcb1b81af75830c1fb97136d4969872aafa95d966ecc95dd669fc3cb18f8ef` /
+`a90649face09263340c8fecfb194e37f2180e5c3db87119ccbc5d689837d048c`.
+The Goah files are under `gap-jump-branch/`, not the separate 436,000 branch.
+Neither endpoint has been boot-audited or establishes an ending or continuous
+identity/control.

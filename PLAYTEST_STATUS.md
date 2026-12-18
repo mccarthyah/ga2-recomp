@@ -284,3 +284,8 @@ multiple retries; its inputs/state are in `gap-jump-branch/`, separate from
 the other frame-418,000 stream. Stern's target-only tentacle trial is saved at
 380,848. Both are unaudited exploratory branches with continuations running;
 the Goah sample does not establish a clean crossing or continuous identity.
+
+Stern's targeted encounter branch reaches a sampled GO Right prompt at 398,848.
+Goah's separate gap-jump branch reaches 436,000 in candidate state 26 without a
+clearly visible hero. Both saved branches have continuations running, remain
+unaudited and do not establish an ending or continuous identity/control.
