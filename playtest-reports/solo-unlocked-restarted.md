@@ -1122,3 +1122,14 @@ Full segment evidence is under `interior-276600`. Full input/state hashes:
 `ac8654b7b266870668894722dfbaf6294f8743bb21e929301433187472cae235`.
 This later endpoint has not been boot-audited and does not establish identity,
 control, survival or an ending. Two tentacle trials are running.
+
+Dora tentacle trials from 276,600: `aim` remained in the encounter at 294,600
+with twenty retry attempts; `up` ended at 282,600 with Dora visible above the
+tentacles and two retries. The latter is retained as an alternate branch for
+further trials. Inputs, states, and representative screenshots are under
+`tentacle-294600-aim` and `tentacle-282600-up`. The selected full input/state
+hashes are `f0291e0da3f1e624ed28b0ba51f44e89738b1efa7798f45b88e8afd9803968c3`
+and `c81a6e13e3046dcbe0b3f0e08bbe887f78fc52e68b7a7412810d42e616d5a07c`.
+This checkpoint is not boot-audited, and neither trial establishes encounter
+completion, identity, active control, survival or an ending. Four follow-ups
+are running.

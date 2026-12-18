@@ -412,4 +412,7 @@ ship after four retries; it is not boot-audited and its continuation was recorde
 Identity and active-control continuity remain unestablished.
 Dora's 276,600 exploratory checkpoint reaches ship tentacles after fourteen
 segment retries, with no clearly visible Dora in the final sample. Two further
-trials are running; the endpoint is not boot-audited.
+trials were recorded; the endpoint is not boot-audited.
+Dora 282,600 `up` branch shows Dora above tentacles after two segment retries;
+four follow-up trials are running. The branch is unaudited and proves no
+identity or control continuity.
