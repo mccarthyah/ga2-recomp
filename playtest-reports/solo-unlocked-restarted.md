@@ -470,3 +470,15 @@ returns to combat steering. The defaults are borrowed from an earlier practice
 probe and are not validated for these forest scenes. Candidate-state hold and
 Coin/Start retries retain their existing limitations. Its configured coordinates
 and actual launch frame, if any, are recorded in the segment summary.
+
+The first route-specific 6,000-frame trials have been saved under each hero's
+`route-trials-dec` evidence folder (segment input, native state, summary and ten
+images). Each starts from the latest previously saved checkpoint. None has
+been independently boot-audited. The ledge-alignment trials never launched:
+Trix's sampled lane reached 264 and Dora's 256, not the guessed maximum 208;
+Trix ended at Continue. Stern's `right` trial reached scroll 415, versus the
+starting 383, while `up` and `jump-up-right` ended at 383 and 391 respectively.
+Goah's three trials (`up`, `right`, `jump-up-right`) ended at scroll 431 with
+the village wall still visible. Scroll and screenshots are only observations,
+not proof of progress, identity, survival or control; further route-specific
+trials are needed.
