@@ -795,8 +795,8 @@ clearly visible hero and candidate state 26. This is a likely stall, not an
 ending or evidence of continuous identity. The saved full input/state hashes
 are `a2afb97f29a295334d442af266009512872fdbf1dce0885e37e1f86578e2d32d` /
 `ea9667fcd0af5e3b359e59d323012244610f54df112eb71c64f012bf3624bc58`.
-The independent full-boot audit to this branch's 418,000 checkpoint was started
-but its outcome is pending; check and preserve it before claiming a pass.
+The independent full-boot audit to this branch's 418,000 checkpoint subsequently
+matched with zero health and magic lock frames; later endpoints remain unaudited.
 
 The continuation tool now allows experimental `--candidate-states 26` rather
 than the default `26,65`, and adds `mash` / `mash-right` action pulses. This
@@ -844,3 +844,9 @@ are saved under `interior-496000` and `interior-right`. The selected branch's
 `c4108d1b087347ee66dbe4e64ed121fbc42782d0c354316193f806e9e1fce270`.
 It is not independently boot-audited and does not establish identity
 continuity, survival, control, or an ending.
+
+Independent full-boot replay of the Goah gap-jump branch to 418,000 matched
+the saved endpoint, with zero health-lock and zero magic-lock frames. Audit
+JSON: `playtest-reports/solo-unlocked-goah-gap-branch-418000-audit.json`.
+This does not prove survival, continuous identity/control, progression or a
+clear, and does not audit the later 472,000–496,000 branches.

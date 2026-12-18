@@ -310,7 +310,7 @@ checked and saved. No ending or continuous identity/control is established.
 Stern state-65 mashing trials, Goah cliff route alternatives, and shorter Dora
 running-jump leads have been recorded. Excluding 65 from candidate holds/retries can
 send input during selection and change identity; do not accept trials without
-independent checks. The existing Goah gap-branch full-boot audit is still running.
+independent checks. The Goah gap-branch 418,000 full-boot audit passed with zero lock frames; later endpoints remain unaudited.
 
 Goah's alternate gap branch has a new 472,000 jump-up-right checkpoint from
 466,000, with Goah visible at a doorway and no retry recorded in that segment;
