@@ -706,3 +706,19 @@ ending is established. Full input/state SHA-256:
   `a9c9bf68095afc21a8a272ca0ee0410049b81afb7c2f8601a7cef4967fb8b938`.
 - Stern: `d52e4976354d4f6dcbccb51070cfe02d47129d7c77cc641fc96b43648339665d` /
   `919c87da21dc9ad87d426daad0eba6d782ad0fb06450e76f9638dd17a36f66b2`.
+
+Recovery and alternate trials are saved. Stern's 6,000-frame continuation from
+368,848 shows Stern again at 374,848 after the previous candidate state 65;
+that image does not prove continuous identity or a validated rejoin. Goah's
+6,000-frame continuation to 442,000 ends at candidate state 26 with no clearly
+visible hero. A 12,000-frame alternate `aim` branch from Goah 400,000 ends at
+412,000 with Goah visible on the left of a gap, after retry attempts. It does
+not establish uninterrupted survival or control. These endpoints are not
+boot-audited. Full input/state SHA-256:
+
+- Stern 374,848: `a1af0bec77d820f1d007ae6800425bfa0662d7b3f04c8d657ae7dda9f2c5714b` /
+  `1a6bb018b4f87f926a0c4db308a477f057bd0e0669145ac01faf392d7abe7cda`.
+- Goah 442,000: `fa327e45a51fea384f9d89300fe223c63db79f8363176bd06d22623012854b79` /
+  `cc26b85af5c222b2d1c660e24f5f0ca4522d7efa708f2b11b3de8803909b1f76`.
+- Goah alternate 412,000: `fa6201e1ed447c0bbb8f0c7463ae5b3e741be25f4b553901cf8dddea389c4c08` /
+  `70fc975b9a6e1823bad3921734d70661056ff4b1284042c323ecd12989d326e6`.

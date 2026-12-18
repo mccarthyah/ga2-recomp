@@ -77,7 +77,7 @@ rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
-Latest saved exploratory continuations reach Stern 368,848 and Goah 436,000;
+Latest saved exploratory continuations reach Stern 374,848 and Goah 442,000;
 these later branches are not boot-audited. Trix and Dora have boot-audited
 204,000-frame streams and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
@@ -272,3 +272,9 @@ health and magic lock frames. Latest saved candidates Stern 368,848 and Goah
 436,000 show no clearly visible hero in the last sample and are not boot-audited;
 candidate states 65 and 26 respectively require careful recovery. No ending or
 continuous control has been established.
+
+
+Stern 374,848 visibly shows Stern after the prior state-65 sample; Goah 442,000
+ends in state 26 without a clearly visible hero. An alternate Goah 412,000
+checkpoint from 400,000 visibly shows Goah before a gap. All three are saved
+but unaudited; none proves continuous identity, rejoin correctness or a clear.
