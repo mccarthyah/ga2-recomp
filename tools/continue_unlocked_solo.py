@@ -18,6 +18,21 @@ from stress_native_play import save_png
 
 SELECTION = {'stern': (32, 0), 'trix': (32, 1), 'dora': (16, 1), 'goah': (16, 2)}
 EXTRA = (0x7ee5d, 0x7c275, 0x8168f, 0x79426, 0x8a4e1, 0x8ddf4, 0x8de21)
+# Earlier practice-lock gap experiments, reapplied experimentally to unlocked
+# checkpoints; these inputs are not proof that the starting positions match.
+RUNNING_JUMP = {
+    'dora': ((4, 66), (51, 64), (6, 0), (2, 64), (2, 0), (8, 64), (6, 66), (141, 64)),
+    'trix': ((4, 66), (70, 64), (6, 0), (2, 64), (2, 0), (8, 96), (6, 98),
+             (65, 96), (6, 0), (2, 64), (2, 0), (8, 64), (6, 66), (140, 64)),
+}
+
+
+def scripted_mask(segments, elapsed):
+    for duration, mask in segments:
+        if elapsed < duration:
+            return mask
+        elapsed -= duration
+    return None
 
 
 def boot_input(hero, frame):
@@ -70,6 +85,7 @@ class Policy:
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
         self.hold_candidate_states = hold_candidate_states
         self.ledge_jump = LedgeJump(jump_x, jump_lane, jump_direction) if mode == 'ledge-jump' else None
+        self.script_start = None
         self.retry_start, self.last_retry, self.death_frames = None, -cooldown, 0
         self.retries = []
 
@@ -104,6 +120,14 @@ class Policy:
             return 128 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'jump-up-right':
             return 96 | (2 if frame % 80 < 8 else 0)
+        if self.mode == 'running-jump':
+            if self.script_start is None:
+                if state is None or state.state not in (0, 1, 10, 11):
+                    return 0
+                self.script_start = frame
+            mask = scripted_mask(RUNNING_JUMP[self.hero], frame - self.script_start)
+            if mask is not None:
+                return mask
         if self.ledge_jump:
             mask = self.ledge_jump.input(frame, state)
             if mask is not None:
@@ -124,7 +148,7 @@ def main():
     p.add_argument('--frames', type=int, required=True)
     p.add_argument('--output', type=Path, required=True, help='new output directory')
     p.add_argument('--mode', choices=('aim', 'up', 'down', 'down-right', 'right', 'left',
-                                     'jump-up-right', 'ledge-jump'), default='aim')
+                                     'jump-up-right', 'ledge-jump', 'running-jump'), default='aim')
     p.add_argument('--jump-x', type=int, default=160, help='experimental ledge launch x in screen coordinates')
     p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
     p.add_argument('--jump-direction', type=int, choices=(64, 80, 96), default=64,
@@ -140,6 +164,8 @@ def main():
     args = p.parse_args()
     if args.frames < 1 or args.stride < 1:
         p.error('frames and stride must be positive')
+    if args.mode == 'running-jump' and args.hero not in RUNNING_JUMP:
+        p.error('running-jump has only Trix and Dora experimental scripts')
     if args.neutral_frames < 153 or args.cooldown < args.neutral_frames:
         p.error('neutral frames must be at least 153 and cooldown at least the neutral interval')
     start = 0
@@ -183,6 +209,7 @@ def main():
             'hero_intended': args.hero, 'start_frame': start, 'frames_attempted': len(inputs),
             'mode': args.mode, 'neutral_frames': args.neutral_frames, 'cooldown': args.cooldown,
             'hold_candidate_states': args.hold_candidate_states,
+            'running_jump_start_frame': policy.script_start + 1 if policy.script_start is not None else None,
             'ledge_jump': ({'target_x': args.jump_x, 'max_lane': args.jump_lane,
                             'direction': args.jump_direction,
                             'start_frame': policy.ledge_jump.start + 1 if policy.ledge_jump.start is not None else None}

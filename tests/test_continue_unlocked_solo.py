@@ -4,7 +4,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from continue_unlocked_solo import LedgeJump, Policy, SELECTION, boot_input, checkpoint_input, continue_input
+from continue_unlocked_solo import (LedgeJump, Policy, RUNNING_JUMP, SELECTION, boot_input,
+                                    checkpoint_input, continue_input, scripted_mask)
 
 
 class ContinueUnlockedSoloTests(unittest.TestCase):
@@ -53,6 +54,17 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertEqual(jump.input(5, SimpleNamespace(x=160, lane=264, state=1)), 98)
         self.assertEqual(jump.input(13, SimpleNamespace()), 96)
         self.assertIsNone(jump.input(98, SimpleNamespace()))
+
+    def test_running_jump_sequences_are_exact_and_unlocked(self):
+        for hero, segments in RUNNING_JUMP.items():
+            expected = [mask for duration, mask in segments for _ in range(duration)]
+            self.assertEqual([scripted_mask(segments, i) for i in range(len(expected))], expected)
+            self.assertIsNone(scripted_mask(segments, len(expected)))
+            self.assertTrue(all(not word & 6144 for word in expected))
+            policy = Policy(hero, False, 'running-jump', hold_candidate_states=True)
+            self.assertEqual(policy.input(20, SimpleNamespace(state=26)), 0)
+            self.assertEqual(policy.input(21, SimpleNamespace(state=1)), expected[0])
+            self.assertEqual(policy.script_start, 21)
 
     def test_southward_experiments_never_add_practice_locks(self):
         for mode, direction in [('down', 16), ('down-right', 80)]:

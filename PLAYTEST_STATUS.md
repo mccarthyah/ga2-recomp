@@ -69,17 +69,18 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 206,848, Goah through 160,000,
-and Trix and Dora through 132,000 each. These audits reproduce checkpoints;
+independent boot audits: Stern through frame 284,848, Goah through 232,000,
+and Trix and Dora through 204,000 each. These audits reproduce checkpoints;
 they do not prove continuous identity, survival, control or a clear. Stern
 showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
 rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
-Latest saved candidates reach Stern 284,848 on a branch from 206,848, Trix
-and Dora 204,000, and Goah 232,000; these latest endpoints are not boot-audited.
-Goah appeared again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
+Latest saved exploratory continuations reach Stern 308,848 and Goah 298,000;
+these later branches are not boot-audited. Trix and Dora have boot-audited
+204,000-frame streams and additional short alternate trials. Goah appeared
+again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
 lost ending artifacts remain missing; these prefixes do not replace them.
 
@@ -182,17 +183,15 @@ Goah reappears after an earlier Continue sample; this is not continuous identity
 The checkpoint-loaded traces through Stern 230,848, Trix/Dora 150,000 and
 Goah 178,000 matched their endpoints. Stern's second candidate byte briefly
 read 255 three times (details in the report), so do not describe that trace as
-constant or as an identity oracle. No ending is established. Full boot audits
-through Stern 206,848, Trix/Dora 132,000 and Goah 160,000 passed with zero
-health and magic lock frames. Continue longer runs, verify any successful
+constant or as an identity oracle. No ending is established. Full boot audits through Stern 284,848, Trix/Dora 204,000 and Goah 232,000
+passed with zero health and magic lock frames. Continue longer runs, verify any successful
 rejoins, and independently audit later endpoints. Multiplayer coverage remains
 outstanding.
 
 Route-specific 6,000-frame forest ledge, ship and village trials are saved
 under `route-trials-dec` evidence folders. Both forest trials failed to reach
 the guessed launch lane; Stern right moved the sampled scroll from 383 to 415.
-Independent boot audits to the latest saved checkpoints were launched; check
-their results before claiming success. The experimental `ledge-jump` policy is documented in the
+The boot audits to those four checkpoints passed and are saved. The experimental `ledge-jump` policy is documented in the
 solo report; its scene coordinates and candidate-state handling are unvalidated.
 
 Stern's 290,848 `right` ship trial was promoted to a saved exploratory branch;
@@ -214,10 +213,14 @@ trials and a Goah continuation were started; check their outcomes.
 
 Goah's marketplace branch is saved through 274,000 with a castle combat sample,
 not a clear. Five further Trix/Dora ledge launch-coordinate trials are saved;
-none establishes crossing. The Goah continuation and four long boot audits are
-running; inspect and preserve completed results.
+none establishes crossing. The Goah continuation was saved and four long boot audits passed.
 
 Goah's saved branch reaches 292,000 with a likely courtyard stall; route trials
 are running from there. Trix/Dora diagonal jump trials are saved and did not
-establish crossing. The four long boot audits to prior checkpoints remain
-pending until their results are confirmed and copied from `build/`.
+establish crossing. The four long boot audits to prior checkpoints passed and their JSONs are saved.
+
+
+Goah's courtyard jump branch is saved at 298,000, showing combat beyond the
+courtyard. Four practice-derived running-jump scripts were tried from unlocked
+Trix/Dora checkpoints, but no far-side landing was established; a retry
+interrupted the Trix 186,000 attempt. These are not clears or survival proof.

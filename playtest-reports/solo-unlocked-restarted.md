@@ -559,3 +559,32 @@ SHA-256 `6c526eab9366e6bd37826d1dc95ad61a961d02fd8a5069cf96653888cefeaae7`.
 The [last sample](evidence/solo-unlocked-goah/hold-292000/292000.png) shows Goah
 in a courtyard; the final nine samples have identical position/scroll and
 indicate a likely stall. It is not boot-audited and proves no ending.
+
+## Later boot audits and running-jump trials
+
+Independent full-boot replays matched [Stern 284,848](solo-unlocked-stern-284848-audit.json),
+[Trix 204,000](solo-unlocked-trix-204000-audit.json),
+[Dora 204,000](solo-unlocked-dora-204000-audit.json), and
+[Goah 232,000](solo-unlocked-goah-232000-audit.json), all with zero health and
+magic lock frames. Endpoint equality is not proof of identity, control,
+survival or an ending; Goah's 298,000 and Stern's 308,848 branches extend
+beyond these audits.
+
+The documented running-jump input sequences from the earlier practice-lock
+[forest investigation](roster-scene2.md#verified-running-jump) were added as
+an experimental unlocked continuation mode. These checkpoints are not known to
+match the earlier starting states; the policy begins at the first observed
+candidate active state and a Coin/Start retry can interrupt a script. Four
+600-frame trials from Trix 186,000/204,000 and Dora 168,000/204,000 are saved
+with inputs, checkpoint states and 30-frame samples under `route-trials-dec`.
+The Trix 186,000 run was interrupted by a retry before the script ended. The
+Dora 168,000 sample at 168,210 shows an empty gap view and later candidate
+state 26; none demonstrates a far-side landing. These are not clean crossings.
+
+Goah's 6,000-frame courtyard `up`, `jump-up-right`, and `right` trials are also
+saved. The jump sample shows combat beyond the courtyard, so it is retained as
+a candidate 298,000 branch. Full input SHA-256
+`5433681fc28aca00a17abc0330716506ef86ca61fbfedfba4a4f7c27aeceabbb`, state
+SHA-256 `5cafc27d7b5970f9fc77a97e38cf7e9c9247d0e01984e5fb34532fd7d88d2226`.
+The Up endpoint shows a tombstone, and Right stayed at the courtyard edge.
+The chosen branch has not been boot-audited and proves no clear.
