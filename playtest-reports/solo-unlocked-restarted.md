@@ -272,7 +272,7 @@ with both practice locks off: [Trix 72,000](solo-unlocked-trix-72000-audit.json)
 [Goah 100,000](solo-unlocked-goah-100000-audit.json). The Stern 164,848 boot
 audit remains pending at this update.
 
-## Further continuation checkpoints (partially boot-audited)
+## Further continuation checkpoints (boot-audited)
 
 Each of the prior candidates was extended by 18,000 frames with
 `--hold-candidate-states`: Dora used `jump-up-right`, while Stern, Trix and
@@ -347,3 +347,23 @@ Stern (194,849–206,848), 3 for Trix and 1 for Dora (102,001–114,000), and
 2 for Goah (130,001–142,000). Raw traces and summaries are saved in each
 `hold-<frame>/player-fields/` evidence folder. These fields remain unvalidated
 as identity or liveness oracles and the traces are not boot audits.
+
+
+The independent boot audits to [Stern 182,848](solo-unlocked-stern-182848-audit.json)
+and [Goah 118,000](solo-unlocked-goah-118000-audit.json) matched the checkpoints
+with zero health and magic lock frames.
+
+## Next saved candidates (boot audits pending)
+
+Each neutral-first, candidate-state-hold continuation used `aim` for 18,000
+frames. Stern's ten samples all show identical x/lane/state/scroll, indicating
+a likely stall. Dora ends on a Continue screen. Trix appears at a forest
+barricade and Goah at a village. None establishes continuous identity, active
+control or an ending.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 224,848 | `5377d46566e55dad39b8870232d9d998a4699b0c72cbfa13bafc1270f12b4e42` | `3fb2844ddddd6addcdd5663c8f709596f801ac5812e1bac636bfadf04ec89cd2` | [Stern](evidence/solo-unlocked-stern/hold-224848/224848.png) |
+| Trix | 132,000 | `b9f55daecbe47242392bede9b982e62a2686bfb8054167456d92d664df8d47f6` | `065b682c7c6161a129d9180986c910d51c834550323d2039e7ad64d93e4666f8` | [Trix](evidence/solo-unlocked-trix/hold-132000/132000.png) |
+| Dora | 132,000 | `32e87be945845621e7160f45fd72eb373d17f76ac7fb6f555ba808551b6e0924` | `e334373c0c9ba6ff0707cfa6dd67b46845f8f39ba2be96285ba540dc4b7693e0` | [Continue](evidence/solo-unlocked-dora/hold-132000/132000.png) |
+| Goah | 160,000 | `3bbc78916e0973e6cbef99c2639e6ba3918df853fafa0b663c4e102f9d56738d` | `2ad7ef9f69cb176307b43ac413f4cd026354850970b5a55879f778f98734b77d` | [Goah](evidence/solo-unlocked-goah/hold-160000/160000.png) |

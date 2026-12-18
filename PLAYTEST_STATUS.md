@@ -69,7 +69,7 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes now have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 164,848, Goah through frame 100,000,
+independent boot audits: Stern through frame 182,848, Goah through frame 118,000,
 and Trix and Dora through frame 90,000 each. Stern showed a tombstone at
 104,848 and later a Stern HUD/avatar; that is not uninterrupted life evidence.
 Several earlier rejoin trials visibly switched identities and were rejected. A
@@ -78,8 +78,8 @@ samples; two candidate RAM fields stayed constant during separate checkpoint-
 loaded traces for Trix, Dora and Goah. Those fields and the hold heuristic are
 not validated identity or life oracles. Captures are samples; no ending or
 continuous identity/control is established. The Stern 146,848 candidate also passed its independent boot audit. Further
-saved candidates reach Stern 182,848 and Goah 118,000;
-their boot audits are pending. Trix/Dora 90,000 boot audits passed. Checkpoint-loaded field traces matched those
+the Stern 182,848, Goah 118,000 and Trix/Dora 90,000
+boot audits passed. Checkpoint-loaded field traces matched those
 saved states and showed constant candidate values. A neutral-first-frame
 change was added for future loaded-checkpoint continuations. Those fields
 are not validated identity/liveness oracles. Newer saved endpoints reach
@@ -182,5 +182,15 @@ Additional 12,000-frame segments are saved through Stern 206,848, Trix/Dora
 114,000 and Goah 142,000; see the report for hashes and screenshots. These
 endpoints have not been boot-audited. Trix appears in a 103,200 sample after a
 Continue screen, but that does not verify continuous identity or a robust
-rejoin. No ending has been established. Independent audits to Trix/Dora 90,000 passed; Stern 182,848 and Goah
-118,000 were still running at this update.
+rejoin. No ending has been established. Independent audits to Trix/Dora 90,000, Stern 182,848 and Goah
+118,000 passed with zero health and magic lock frames.
+
+
+### Further saved candidates
+
+Next 18,000-frame `aim` continuations were saved to Stern 224,848, Trix/Dora
+132,000 and Goah 160,000. These latest endpoints are not boot-audited. Stern
+appears stalled at identical sampled coordinates throughout; Dora ends on a
+Continue screen. Trix is at a forest barricade and Goah at a village. Test
+alternate routes from earlier checkpoints rather than treating samples as
+continuous survival or completion.
