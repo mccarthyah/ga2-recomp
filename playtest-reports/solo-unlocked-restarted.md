@@ -620,3 +620,17 @@ and the state SHA-256 is
 `cfc9c8b302d8828e8771888446c0f0fdbe86c1c4a4be0fc3b803b40abd04e46a`.
 This later branch remains unaudited, and the screenshots and retries do not
 prove continuous identity or control.
+
+Four 600-frame running-jump tests from the exploratory Dora 168,600 state used
+leads of 21/31/41/51 and are saved in `upper-running-lead*`. All ended in
+candidate state 26 after a retry; leads 41 and 51 sampled actor state 25 during
+the attempt, but a far-side landing was not established. These are exploratory
+checkpoint-loaded trials, not boot audits.
+
+Goah's next 18,000-frame `aim` segment is saved at 352,000. The last sample
+shows Goah in a gold-walled interior and the final four samples share position
+and scroll, indicating another likely stall. Input SHA-256
+`83d67cb2e26bb66737b36e95496239fc045711d3a92a92cd60d4578e8bd37cd2`, state
+SHA-256 `cbcbaa09d314701a65815d1127252c6c163b21ab5bc974c940ae29e8d26ba628`.
+See [sample](evidence/solo-unlocked-goah/hold-352000/352000.png). This is not
+a boot-audited ending or continuous-identity claim.

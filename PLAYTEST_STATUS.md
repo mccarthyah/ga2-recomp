@@ -234,3 +234,8 @@ Goah's current saved branch is 334,000 in sampled desert combat (not yet
 boot-audited). Eight running-jump lead timings are saved; none establishes a
 crossing. Dora's 21-frame lead endpoint is a saved exploratory checkpoint at
 168,600, with more ledge trials launched from it. See the solo report.
+
+Goah is saved through 352,000 in a sampled gold-walled interior, with a likely
+stall; three route trials are running from that state. Four Dora upper-ledge
+running-jump timings are saved; they ended in candidate state 26, with no
+established far-side landing. Newer branches remain unaudited.
