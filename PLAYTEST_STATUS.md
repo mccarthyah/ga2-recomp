@@ -379,5 +379,9 @@ a failure rather than treating an empty or missing file as a pass.
 New Dora `continuous-jump-branch` 174,600 shows a later forest area after eight
 segment retries; Trix continuous-jump comparisons remain near the gap. New
 Stern `ship-upper-branch` 404,848 has Stern visible and no recorded retries in
-that segment. Both are unaudited exploratory branches with follow-ups running;
+that segment. Both are unaudited exploratory branches; their follow-ups were recorded;
 no clean crossing, fixed identity or control continuity is established.
+Dora's alternate 192,600 field sample shows Dora in combat after six segment
+retry attempts. Stern's 422,848 upper-branch sample remains on the ship after
+fifteen retries. Both are exploratory and not boot-audited. Dora field trials
+and Stern prompt-point reproduction are running.

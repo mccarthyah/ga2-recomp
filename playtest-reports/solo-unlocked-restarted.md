@@ -998,3 +998,22 @@ input/state hashes are
 `2652f319d4ffd9c4ac9ca3ef848a9eb57f4ee78927db40464f9370bacadf7f94` /
 `246ae6a40c218df2a0c22504ccb7aee8bcd3540ed1367b47630d6d8bf6d1256a`.
 Both retained endpoints remain unaudited; follow-up route trials are running.
+
+Dora's selected far-forest `aim` continuation reached 192,600, with Dora
+visible fighting in a banner field after six retry attempts in the segment;
+the down-right comparison ended prone near the forest gap after seven retries.
+Full input/state hashes for the `continuous-jump-branch` 192,600 endpoint:
+`e777711ca84ffc0977a3336739de44ababd823b0370b7fc136d6542d0412ceda` /
+`241349d0143702d86e3e3e3865d3c10a87a6b5aa55f6f5be3623e1801ebc9487`.
+The later branch has not been boot-audited and does not prove identity or
+control continuity. Segment evidence is in `farforest-*` and two more field
+trials are running.
+
+Stern's 404,848→422,848 `aim` upper-branch continuation remains in the ship
+and recorded fifteen retries; a sample shows Stern and a GO prompt. `right`
+and `jump-up-right` comparisons both ended in sampled Continue screens with ten
+retry attempts. Inputs/states/screenshots are in `upper-*`; the exploratory
+422,848 full input/state hashes are
+`9f8e37a0db05b7c8e8a38d7502b2376c3c440aa284e5933d23463793a97e6b0c` /
+`ce61e34db5c10a64423d8d88eac1d8cf2e078667b87ac38a277c3ee114413e2b`.
+The branch is not boot-audited and shows no clear or identity continuity.
