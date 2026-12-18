@@ -78,7 +78,7 @@ hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
 Latest saved exploratory continuations reach Stern 416,848 and Goah gap-jump
-branch 508,000; these later endpoints are not boot-audited. Trix and Dora have boot-audited
+branch 526,000; these later endpoints are not boot-audited. Trix and Dora have boot-audited
 204,000-frame streams and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
@@ -329,5 +329,9 @@ retry attempts; three doorway continuations were recorded. The prior 478,000 to
 496,000 field trace reproduced its endpoint but does not establish identity or
 control. A full-boot audit to 496,000 is running; its result is not yet known.
 Goah's 508,000 down-right branch shows a boss encounter after five segment
-retries; boss continuations are running. The endpoint is not boot-audited and
+retries; boss continuations were recorded. The endpoint is not boot-audited and
 does not establish a defeat, ending or continuous identity/control.
+Goah's exploratory 526,000 checkpoint follows boss-area and outdoor samples;
+twelve retry attempts occurred in its segment and the endpoint shows clouds.
+A continuation is running. The samples do not establish an ending or identity
+continuity, and this endpoint has not been boot-audited.

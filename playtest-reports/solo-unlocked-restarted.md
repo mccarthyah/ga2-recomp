@@ -878,3 +878,15 @@ All three trial segments and representative screenshots are under
 `route-trials-dec/next-door-*`. The 508,000 checkpoint is unaudited and the
 samples do not demonstrate a boss defeat, a clear, or continuous identity or
 control. Boss continuations are running.
+
+The Goah 508,000→526,000 `aim` continuation produced a near-empty boss bar at
+515,200 and showed Goah on an outdoor stone area at 520,000; the final 526,000
+sample shows clouds and a Goah HUD. Twelve retry attempts were recorded during
+the segment. These sampled frames suggest scene progression but do not by
+themselves prove the defeat event, identity continuity, control or an ending.
+Full stream/state hashes:
+`1e7b09ddcbc0a0a138657c8a1d420a8ce57e13e2e0425a9db7034e548b56b552` /
+`bf139d20743b63086749c375de478e63feeb0025cc5a83b6aa6c2c072377ed1e`.
+The boss segment and its two 6,000-frame comparison trials are saved with all
+sampled images under `route-trials-dec/boss-*`. The selected later branch is
+not boot-audited; a post-boss continuation is running.
