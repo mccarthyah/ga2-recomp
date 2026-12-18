@@ -274,10 +274,11 @@ audit remains pending at this update.
 
 ## Further continuation checkpoints (not yet boot-audited)
 
-Each of the prior candidates was extended by 18,000 frames using `aim` with
-`--hold-candidate-states`; these new inputs and states were saved before their
-independent boot audits. Images are samples, not evidence of continuous identity,
-liveness or control.
+Each of the prior candidates was extended by 18,000 frames with
+`--hold-candidate-states`: Dora used `jump-up-right`, while Stern, Trix and
+Goah used `aim`. These inputs and states were saved before their independent
+boot audits. Images are samples, not evidence of continuous identity, liveness
+or control.
 
 | Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
 | --- | ---: | --- | --- | --- |
@@ -289,7 +290,8 @@ liveness or control.
 ## Subsequent saved checkpoints (boot audit pending)
 
 Another 12,000-frame checkpoint-loaded continuation for each hero used the
-candidate-state hold. The full input streams, checkpoints, summaries and
+candidate-state hold: Stern, Trix and Dora used `aim`, and Goah used
+`jump-up-right`. The full input streams, checkpoints, summaries and
 sampled images are saved. These endpoints have **not** been independently
 boot-audited. The final Trix sample shows a Continue screen, not a living
 Trix; Dora's shows a prone avatar. None establishes uninterrupted identity,
