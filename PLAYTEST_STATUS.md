@@ -205,3 +205,9 @@ Stern's saved continuation reaches 308,848 on the ship. Trix/Dora one-shot
 jumps from earlier checkpoints launched but did not visibly clear the ledge;
 their trial branches and exact input streams are saved. These branches have not
 been boot-audited; inspect ongoing replays and jump samples before conclusions.
+
+Goah's marketplace branch has been saved through 256,000 (not yet boot-audited).
+Detailed checkpoint-loaded Trix/Dora jump samples and two additional Stern ship
+trials are saved. Trix is visible over the gap and absent from the view later;
+this is not a proven cause or successful crossing. Additional launch-coordinate
+trials and a Goah continuation were started; check their outcomes.

@@ -508,3 +508,20 @@ continuous hero, control or ending.
 | Dora aligned launch | 174,000 | `86c2bcd80c9f8c5e59583eb8fa0ea68bbc1d48eb332defb6958f1b6643b26998` | `82e522e4fb6bd1115f13337fa127a860b7888b7518571602e8fa40c72c057117` | [samples](evidence/solo-unlocked-dora/route-trials-dec/ledge-lane264/) |
 | Goah down-right | 238,000 | `86e6acdbb7204c42b144cfba50edb2d308e0d911c7ca04b574c73f7cbe96b06e` | `b85460a8a2b66cddbec716a216199e995ed2dbf098f9802c033a0475479eb857` | [marketplace](evidence/solo-unlocked-goah/route-trials-dec/down-right/232600.png) |
 | Stern ship | 308,848 | `a906498ac1c487cb3100db5c347492139bfa8ad4f3f812c294ece1628e0c6fba` | `e3aeeb7a98b100e4dc4169a786936e512702d86a38a1431a3c12681665ff8166` | [ship](evidence/solo-unlocked-stern/hold-308848/308848.png) |
+
+The 264-lane Trix and Dora jump segments were separately replayed from their
+loaded checkpoints while sampling twelve frames each; both end states matched.
+The frames are saved under `route-trials-dec/jump-frames/`. Trix is visible over
+the gap at 186,102 and absent from the view at 186,142; a later Continue was
+sampled. Dora is visible near the ledge at 168,102. These images do not prove
+an exact cause or a successful crossing. Two more Stern 6,000-frame trials
+from 308,848, `down-right` and `jump-up-right`, both ended on the ship at scroll
+415; full evidence is saved under `ship-next-*`.
+
+Goah's next 18,000-frame `aim` continuation is saved at 256,000; its last sample
+shows Goah near a marketplace doorway. Input SHA-256
+`9398c4d88339eb369f8045e2dadc0476782fe4efb02fe83441f9e36eb067c096`, state
+SHA-256 `5ae3a54b50ad9e8d4eabddd4732b3a0ccd7d166aae5d69d37a3ffc089d9737ef`.
+See [sample](evidence/solo-unlocked-goah/hold-256000/256000.png). It has not
+been independently boot-audited and does not establish continuous identity or an
+ending.
