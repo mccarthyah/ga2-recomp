@@ -69,7 +69,7 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 308,848, Goah gap-jump branch through 418,000,
+independent boot audits: Stern through frame 308,848, Goah gap-jump branch through 496,000,
 and Trix and Dora through 204,000 each. These audits reproduce checkpoints;
 they do not prove continuous identity, survival, control or a clear. Stern
 showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
@@ -78,7 +78,7 @@ hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
 Latest saved exploratory continuations reach Stern 416,848 and Goah gap-jump
-branch 562,000; these later endpoints are not boot-audited. Trix and Dora have boot-audited
+branch 574,000; these later endpoints are not boot-audited. Trix and Dora have boot-audited
 204,000-frame streams and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
@@ -327,7 +327,7 @@ ending claim follows from the visible endpoint.
 Goah 502,000 jump branch shows Goah at a right-side doorway after three
 retry attempts; three doorway continuations were recorded. The prior 478,000 to
 496,000 field trace reproduced its endpoint but does not establish identity or
-control. A full-boot audit to 496,000 is running; its result is not yet known.
+control. The 496,000 full-boot audit later matched with zero health and magic lock frames.
 Goah's 508,000 down-right branch shows a boss encounter after five segment
 retries; boss continuations were recorded. The endpoint is not boot-audited and
 does not establish a defeat, ending or continuous identity/control.
@@ -339,5 +339,9 @@ Goah's exploratory 544,000 endpoint shows Goah in a later interior, after eleven
 segment retry attempts; two continuations were recorded. It is not boot-audited
 and does not establish continuous identity, control or an ending.
 Goah's exploratory 562,000 checkpoint is in a barrel room, following twelve
-retries in its segment. Three more route trials are running; it is not an
+retries in its segment. Three further route trials were recorded; it is not an
 audited or continuous-identity clear.
+The independent Goah 496,000 gap-branch full-boot audit matched with zero
+practice-lock frames. The later exploratory 574,000 checkpoint has a boss bar
+and six segment retry attempts; its continuation is running and later endpoints
+are unaudited. Neither audit nor screenshot proves identity/control or a clear.

@@ -910,3 +910,18 @@ selected 562,000 input/state hashes are
 `6c604ed55688c927c175f7f381316e1b2993eabade3efbc549b49ed35b8accfa`.
 The selected endpoint is not boot-audited; the sampled sequence does not prove
 boss defeat, continuous identity/control, survival or an ending.
+
+The independent full-boot replay of Goah's gap-jump branch to 496,000 matched
+its saved checkpoint with zero health-lock and magic-lock frames. The audit is
+`playtest-reports/solo-unlocked-goah-gap-branch-496000-audit.json`. This is
+endpoint reproducibility, not evidence of uninterrupted identity, survival or
+control. Endpoints after 496,000 have not been boot-audited.
+
+Goah 562,000→574,000 `aim` shows another boss health bar in the barrel room;
+the last image has Goah visible and a partly depleted bar. The segment records
+six retry attempts. Comparison right/down-right segments and their captures
+are under `route-trials-dec/barrels-*`. Full input/state hashes are
+`29d2fd941795134b296afd06db221f31ac0708b8cec38ce1f7eb585ca5c78b2b` /
+`3e11b52bbd07557c77af19df05a45fb83baeaeabcb722f5ad9c913f03963dfae`.
+The endpoint is exploratory and no ending, boss defeat, identity continuity or
+control is established. A continuation is running.
