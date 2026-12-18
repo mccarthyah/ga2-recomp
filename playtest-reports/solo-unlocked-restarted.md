@@ -962,3 +962,13 @@ are not yet known. The 496,000 boot audit passed, not the Fin endpoint yet.
 The path contains repeated continue attempts and tombstones, and the sampled
 Goah HUD/avatar do **not** establish fixed identity, survival, or active control
 across the run. Do not describe this as a verified fixed-character clear.
+
+The checkpoint-loaded replay from 610,000 through 622,000 matched its saved
+end state and reproduced the 610,300 Fin image and the 610,600, 611,500, and
+613,000 images byte-for-byte. The full combined stream and final state SHA-256
+are `7277fdceaa36ef7317adbf5d0367e82c522a591736d10e79ca135336ff1ead99` and
+`17a8bf4743f0e911c2b3c052ec1f2863600c00f6a21ac0371e46bce3bae6e1de`;
+reconstruct the stream from `inputs-to-610000.txt` and the saved
+`after-fin-622000/inputs.txt`. This is not an independent boot replay.
+The redundant 592,000 boot audit was stopped to prioritize the 610,300 Fin
+audit; it has no result. The Fin boot audit is still running.

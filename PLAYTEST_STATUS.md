@@ -346,14 +346,17 @@ practice-lock frames. The later exploratory 574,000 checkpoint has a boss bar
 and six segment retry attempts; its continuation was recorded and later endpoints
 are unaudited. Neither audit nor screenshot proves identity/control or a clear.
 Goah 592,000 shows a tombstone and near-empty later boss bar, after 19 segment
-retries. A 592,000 full-boot audit is running and its outcome is unknown; the
+retries. The 592,000 full-boot audit was later stopped to prioritize the Fin audit; the
 continuation reached 610,000. No ending or continuous identity/control has been established.
 Goah's exploratory 610,000 endpoint shows a group cutscene following a boss
 encounter and twelve retries. The continuation showed Fin at frame 610,300. The Fin endpoint is not yet boot-audited and is not a continuous-control run.
 
 Goah **Fin candidate at 610,300**: exact prefix, state and screenshot are
 saved, and a checkpoint-loaded 300-frame rerun reproduced its inputs/image.
-Independent full-boot audits to 592,000 and Fin 610,300 are running; their
-outcomes are unknown. Numerous retries and tombstones occur: identity, active
+The Fin 610,300 full-boot audit is running; its outcome is unknown. The
+592,000 audit was stopped to prioritize it. Numerous retries and tombstones occur: identity, active
 control and survival continuity are not established. Other solo characters
 and multiplayer still require start-to-ending coverage and validation.
+The 610,000→622,000 checkpoint-loaded replay matched its endpoint and four
+images including Fin. This is not an independent boot audit; the 592,000 audit
+was stopped to prioritize the running 610,300 audit.
