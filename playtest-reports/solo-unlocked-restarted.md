@@ -944,3 +944,21 @@ continuous identity/control or survival. Segment samples and inputs are under
 `e8eab1f68a2275ac588d12e8ccd89ab736b5a43554973c0c5e4f1296a2642c6b` /
 `3602d79509ae21c769d4050a586e7b532655143df40c020ac5a7e48698da1623`.
 A 12,000-frame continuation is running to inspect the subsequent sequence.
+
+**Goah Fin candidate:** the 610,000 continuation shows `Fin` at frame
+610,300. A separately rerun 300-frame checkpoint-loaded segment reproduced
+the same 300 inputs and image; the exact Fin checkpoint, stream and image are
+saved under `gap-jump-branch/` and `route-trials-dec/fin-610300`. Full
+input/state/image SHA-256 values:
+`07ef0baa605f57dc9d8fb8378a7d9a4ef6a329edbf841301a9e79aaad7f44402` /
+`ff21d18b65c5de5470a279162aec24e499413f5a50da1331666892542283a2b6` /
+`41a1aaa052ec2b53c6ed9d070123bcf2c24ebad888d4303b9bcd96962e3a3f41`.
+A separate continuation through 622,000 shows attract sequences afterward; its
+segment inputs, endpoint and selected images are stored under
+`route-trials-dec/after-fin-622000`. A checkpoint-loaded replay of that segment
+and independent full-boot audits to 592,000 and 610,300 were started; results
+are not yet known. The 496,000 boot audit passed, not the Fin endpoint yet.
+
+The path contains repeated continue attempts and tombstones, and the sampled
+Goah HUD/avatar do **not** establish fixed identity, survival, or active control
+across the run. Do not describe this as a verified fixed-character clear.
