@@ -1017,3 +1017,23 @@ retry attempts. Inputs/states/screenshots are in `upper-*`; the exploratory
 `9f8e37a0db05b7c8e8a38d7502b2376c3c440aa284e5933d23463793a97e6b0c` /
 `ce61e34db5c10a64423d8d88eac1d8cf2e078667b87ac38a277c3ee114413e2b`.
 The branch is not boot-audited and shows no clear or identity continuity.
+
+Dora 192,600→210,600 `aim` samples show the banner field, then marketplace
+and courtyard; Dora is visible at the final sample. The summary records nine
+retry attempts. The alternate down-right comparison stayed in the field after
+six retries. Exact segment evidence is saved under `field-*`; the full selected
+input/state hashes are
+`f7460026bea1bbc1fbf244838a0e934daf9fa4a94f59f4a9da7e64cd28d111b8` /
+`4522a8a4bbcb13f6231bcd8a2de0c2d0e12a8bae00de0994e3086976824dfb19`.
+The route has not been independently boot-audited past its branch point;
+identity, active control and survival continuity remain unproven.
+
+Stern's 406,048 checkpoint was separately reconstructed from 404,848; its
+1,200 inputs and image matched the corresponding prefix of the longer aim
+trial. Full input/state hashes:
+`7fc26bb39af8325a3069a823317ad38fb0b80e0baec2db744c395e3bf0769db8` /
+`61ed263710f3951086cfe0d29d266c0ba2ac14e5948f31825f830636aebaa7f8`.
+From this GO-prompt sample, `right`, `down-right` and `jump-up-right` each
+ended on a Continue screen with ten retries; see `prompt-412048-*`. None
+established escape or proves continuous identity/control. Three Dora courtyard
+trials are running.

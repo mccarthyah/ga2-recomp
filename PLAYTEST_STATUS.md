@@ -383,5 +383,7 @@ that segment. Both are unaudited exploratory branches; their follow-ups were rec
 no clean crossing, fixed identity or control continuity is established.
 Dora's alternate 192,600 field sample shows Dora in combat after six segment
 retry attempts. Stern's 422,848 upper-branch sample remains on the ship after
-fifteen retries. Both are exploratory and not boot-audited. Dora field trials
-and Stern prompt-point reproduction are running.
+fifteen retries. Both are exploratory and not boot-audited. Dora field trials and Stern prompt-point reproduction were recorded.
+Dora's alternate 210,600 checkpoint shows a courtyard after nine segment
+retries; further courtyard trials are running. Three Stern prompt-point route
+trials ended on Continue screens. Neither establishes fixed identity/control.
