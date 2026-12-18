@@ -82,7 +82,9 @@ saved candidates reach Stern 182,848, Trix/Dora 90,000 and Goah 118,000;
 their boot audits are pending. Field traces of the preceding segments matched
 those checkpoints and showed constant candidate values; Stern's 164,848 full
 boot audit was still pending at the last update. Those fields
-are not validated identity/liveness oracles.
+are not validated identity/liveness oracles. Newer saved endpoints reach
+Stern 194,848, Trix/Dora 102,000 and Goah 130,000, but are not yet boot-audited;
+Trix's latest sample shows Continue rather than active play.
 Exact hashes, checkpoints, commands and qualifications are in the [restarted
 solo report](playtest-reports/solo-unlocked-restarted.md). Earlier lost ending
 artifacts remain missing; these new prefixes do not replace them.

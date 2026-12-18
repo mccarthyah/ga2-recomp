@@ -285,3 +285,19 @@ liveness or control.
 | Trix | 90,000 | `792a93a358333899cacef602af892b52120bbb4ae019e0d50ed156585c303de6` | `b7a3156eb315a8eda450f9fce9ab4772fb81d538e36f4d213b9b9ee0a83e7119` | [Trix](evidence/solo-unlocked-trix/hold-90000/090000.png) |
 | Dora | 90,000 | `3f6a6450f17a85482aba9fbd35153ff906638d165ed4713932817f8b7c2fea7d` | `b7ca634488c968e9f453592de5003466c0d5625dcafa6f96f233bfc8353117c1` | [Dora](evidence/solo-unlocked-dora/hold-90000/090000.png) |
 | Goah | 118,000 | `ca3b5f20c9308077c850aa11a2ff6d12b4f924a8925dc3ff9c94acc2704db59e` | `c60c2dd7d1dd6207b465e798128c15af25193741a99f5f70fc5a0d57edf0197b` | [Goah](evidence/solo-unlocked-goah/hold-118000/118000.png) |
+
+## Subsequent saved checkpoints (boot audit pending)
+
+Another 12,000-frame checkpoint-loaded continuation for each hero used the
+candidate-state hold. The full input streams, checkpoints, summaries and
+sampled images are saved. These endpoints have **not** been independently
+boot-audited. The final Trix sample shows a Continue screen, not a living
+Trix; Dora's shows a prone avatar. None establishes uninterrupted identity,
+control or survival.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 194,848 | `ee03529dfc14b60fe164dc87bc34e3fd02b05b12eea1293ec75df252d042b7eb` | `07ac8c696db4d866d999b5d5496e0a021f28a2cb6161451f57f2d12b99ddd6a9` | [Stern](evidence/solo-unlocked-stern/hold-194848/194848.png) |
+| Trix | 102,000 | `e64485d28ca800c8e34ff95fac89c689415dfd64e0d6cfd11ac37337c433185c` | `24d70fa38820ed329f34457692564f50264b05894a5aba3adf67400d2eaad6ba` | [Continue](evidence/solo-unlocked-trix/hold-102000/102000.png) |
+| Dora | 102,000 | `f87e4499fc6741e4980f69426c3b6d2ed712804dd0118d0938b2cd2c51208750` | `d347b35afa8f6f3fc9d34fb73257940935d3b8f56ede8c31e1d20269499be7e8` | [Dora](evidence/solo-unlocked-dora/hold-102000/102000.png) |
+| Goah | 130,000 | `84b962992b2be1ed3cc6edd750f49ebd2d138221113c047b891cc8c8499d985a` | `bd78bbecf7d85c33753f72b146f9f0707916daf7f17667b9672e2b28162b21b6` | [Goah](evidence/solo-unlocked-goah/hold-130000/130000.png) |
