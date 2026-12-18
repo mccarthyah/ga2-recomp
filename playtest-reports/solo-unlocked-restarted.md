@@ -805,3 +805,21 @@ stalling Stern's tentacle encounter. **State 65 is not validated**: excluding
 it from holds/retries can send action or directional input during character
 selection and potentially change identity. These are explicitly speculative
 trials, not an accepted rejoin or fixed-hero policy. Defaults remain unchanged.
+
+From Goah gap-branch 466,000, a 6,000-frame `jump-up-right` trial reached a
+later cliff doorway at 472,000, with Goah visible in the final screenshot and
+no retry attempts recorded within this segment. This is a branch from 466,000,
+not a continuation of the separate 484,000 endpoint. The full input/state
+hashes are `d2428214ef96d42083f4382c76ad636db52d54becaac896c4a34bd98026f60fa`
+and `dfe85cee35c854e2d58dd1ffa6e86af7b3cb8044d41d410cb8873a6c5a2efdfa`.
+The right and down-right comparison trials made multiple retry attempts.
+These checkpoint-loaded samples do not establish continuous identity, control,
+survival, a clean gap crossing, or an ending. Four doorway trials are running.
+
+Stern 398,848 trials excluding 65: stationary mashing ended with Stern visible
+among the tentacles; mash-right ended at a visible continue prompt; targeted
+combat ended at an attract-like screen. None demonstrates reliable escape or
+fixed identity. Dora 168,600 running-jump lead 1, 6, 11, and 16 trials all
+ended in candidate state 26; no crossing is established. Segment inputs,
+end states, summaries and representative images for these and the Goah cliff
+comparisons are under each hero's `route-trials-dec/` evidence directory.

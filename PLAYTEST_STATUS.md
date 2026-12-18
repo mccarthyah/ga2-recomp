@@ -311,3 +311,9 @@ Stern state-65 mashing trials, Goah cliff route alternatives, and shorter Dora
 running-jump leads are running. Excluding 65 from candidate holds/retries can
 send input during selection and change identity; do not accept trials without
 independent checks. The existing Goah gap-branch full-boot audit is still running.
+
+Goah's alternate gap branch has a new 472,000 jump-up-right checkpoint from
+466,000, with Goah visible at a doorway and no retry recorded in that segment;
+it is exploratory and does not establish identity continuity. Four doorway
+routes are running. Stern's speculative state-65 exclusion and Dora's shorter
+jump leads did not demonstrate reliable escape or crossing; see report.
