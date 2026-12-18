@@ -1229,3 +1229,18 @@ ship's right side, with seven and six retries. Segment evidence is saved under
 Trix `upper-*` and Dora `exit-*`; neither set establishes a clean passage,
 identity continuity or control. Further upper-ledge and ship-exit trials are
 running.
+
+Four Trix upper-ledge running-jump lead variants (40/55/70/85) launched a
+script at 198,602 but each had two retry attempts and the final sample did not
+show Trix across the gap. Their input and end-state hashes differ; the same
+sampled positions do not imply identical trajectories. Inputs, states and
+representative images are under `upper-lead*-199800`.
+
+Dora's 318,600→324,600 specialized courtyard-boss policy reached a later green
+ship deck with Dora visible, after six recorded retries; the `right` comparison
+remained in the previous room after seven. Evidence is under
+`exit-324600-special` and `exit-324600-right`. The selected full input/state
+hashes are `f2520b9f5b0f5b91cfba6addd5779c3f32db31b38edbf56aa7e80385cd486d66`
+and `5dbf7325fbececc7c05520bf3088f606a49603469c2c1931294498e98d4b9e86`.
+This later checkpoint has not been boot-audited and does not establish a clean
+exit, identity continuity, survival or active control. Two continuations run.

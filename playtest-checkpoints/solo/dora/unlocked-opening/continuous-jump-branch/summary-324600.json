@@ -1,0 +1,101 @@
+{
+  "hero_intended": "dora",
+  "start_frame": 318600,
+  "frames_attempted": 6000,
+  "mode": "courtyard-boss",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "candidate_states": [
+    26,
+    65
+  ],
+  "running_jump_start_frame": null,
+  "running_lead": null,
+  "combat_targets": [],
+  "only_targets": false,
+  "aim_attack": 1,
+  "aim_reach": 24,
+  "ledge_jump": null,
+  "continue_attempt_frames": [
+    318650,
+    319597,
+    320197,
+    321172,
+    322282,
+    322882
+  ],
+  "samples": [
+    {
+      "frame": 319200,
+      "x": 276,
+      "lane": 293,
+      "state": 1,
+      "scroll": 431
+    },
+    {
+      "frame": 319800,
+      "x": 213,
+      "lane": 288,
+      "state": 26,
+      "scroll": 431
+    },
+    {
+      "frame": 320400,
+      "x": 220,
+      "lane": 288,
+      "state": 0,
+      "scroll": 431
+    },
+    {
+      "frame": 321000,
+      "x": 281,
+      "lane": 288,
+      "state": 5,
+      "scroll": 431
+    },
+    {
+      "frame": 321600,
+      "x": 281,
+      "lane": 288,
+      "state": 5,
+      "scroll": 431
+    },
+    {
+      "frame": 322200,
+      "x": 281,
+      "lane": 288,
+      "state": 5,
+      "scroll": 431
+    },
+    {
+      "frame": 322800,
+      "x": 269,
+      "lane": 288,
+      "state": 26,
+      "scroll": 431
+    },
+    {
+      "frame": 323400,
+      "x": 172,
+      "lane": 256,
+      "state": 1,
+      "scroll": 86
+    },
+    {
+      "frame": 324000,
+      "x": 131,
+      "lane": 256,
+      "state": 5,
+      "scroll": 251
+    },
+    {
+      "frame": 324600,
+      "x": 169,
+      "lane": 193,
+      "state": 5,
+      "scroll": 424
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

@@ -438,4 +438,7 @@ The Goah candidate fields have now been traced through all frames 178001–61030
 in checkpoint-loaded matching segments: `0x20b412` stayed 2, `0x2049fd` was 2
 except 17 isolated 255 values. These unvalidated bytes do not prove identity or
 control continuity. Trix and Dora follow-ups stayed at their obstacles; new
-trials are running.
+trials were recorded.
+Trix's four upper-running-lead tests did not establish a far-side landing.
+Dora's 324,600 specialized route shows Dora on a later green ship deck after six
+segment retries. Two follow-ups run; the branch is not boot-audited.
