@@ -489,3 +489,22 @@ its state SHA-256 is `b33245219a3aa5d6127fcee29f759cb0c3a6d1c0f545a537e72c4e9a99
 The final sample shows Stern and enemies on the ship, not a clear. The branch is
 not independently boot-audited. New trials use a 264 lane launch threshold on
 prior Trix/Dora checkpoints and lower-lane controls for Goah.
+
+### Follow-up branches
+
+The Trix and Dora 264-lane tests launched their one-shot jumps at frames
+186,002 and 168,002, respectively, but their ending images still show the
+forest ledge; Trix showed Continue in a later sample. Both are saved as
+exploratory branches from earlier checkpoints, not replacements for the longer
+streams. Goah's `down-right` trial from 232,000 visibly entered the marketplace,
+while the `down` trial remained near the wall. Both trials are saved with full
+segment evidence. Stern's ship `aim` continuation ended at 308,848 on the same
+sampled ship scene. No new branch below has been boot-audited or proves a
+continuous hero, control or ending.
+
+| Branch | Frame | Full input SHA-256 | State SHA-256 | Evidence |
+| --- | ---: | --- | --- | --- |
+| Trix aligned launch | 192,000 | `b114200614a27b5f668afcbc8d217c6ee42bafc337c9e7b5040c81e4d2156522` | `8b88195ed0a76073209a0303ca06675177633b11ab3beaba5b3f334e255ebb1c` | [samples](evidence/solo-unlocked-trix/route-trials-dec/ledge-lane264/) |
+| Dora aligned launch | 174,000 | `86c2bcd80c9f8c5e59583eb8fa0ea68bbc1d48eb332defb6958f1b6643b26998` | `82e522e4fb6bd1115f13337fa127a860b7888b7518571602e8fa40c72c057117` | [samples](evidence/solo-unlocked-dora/route-trials-dec/ledge-lane264/) |
+| Goah down-right | 238,000 | `86e6acdbb7204c42b144cfba50edb2d308e0d911c7ca04b574c73f7cbe96b06e` | `b85460a8a2b66cddbec716a216199e995ed2dbf098f9802c033a0475479eb857` | [marketplace](evidence/solo-unlocked-goah/route-trials-dec/down-right/232600.png) |
+| Stern ship | 308,848 | `a906498ac1c487cb3100db5c347492139bfa8ad4f3f812c294ece1628e0c6fba` | `e3aeeb7a98b100e4dc4169a786936e512702d86a38a1431a3c12681665ff8166` | [ship](evidence/solo-unlocked-stern/hold-308848/308848.png) |

@@ -199,3 +199,9 @@ Stern's 290,848 `right` ship trial was promoted to a saved exploratory branch;
 its full stream/state are in the opening checkpoint folder and it has not been
 boot-audited. More route trials are running from earlier forest checkpoints and
 Goah's village wall, plus a continuation from Stern's new branch.
+
+Goah's saved down-right branch from 232,000 enters a marketplace by 238,000;
+Stern's saved continuation reaches 308,848 on the ship. Trix/Dora one-shot
+jumps from earlier checkpoints launched but did not visibly clear the ledge;
+their trial branches and exact input streams are saved. These branches have not
+been boot-audited; inspect ongoing replays and jump samples before conclusions.
