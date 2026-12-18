@@ -69,7 +69,7 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 284,848, Goah through 232,000,
+independent boot audits: Stern through frame 308,848, Goah through 358,000,
 and Trix and Dora through 204,000 each. These audits reproduce checkpoints;
 they do not prove continuous identity, survival, control or a clear. Stern
 showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
@@ -77,7 +77,7 @@ rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
-Latest saved exploratory continuations reach Stern 350,848 and Goah 418,000;
+Latest saved exploratory continuations reach Stern 368,848 and Goah 436,000;
 these later branches are not boot-audited. Trix and Dora have boot-audited
 204,000-frame streams and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
@@ -183,7 +183,7 @@ Goah reappears after an earlier Continue sample; this is not continuous identity
 The checkpoint-loaded traces through Stern 230,848, Trix/Dora 150,000 and
 Goah 178,000 matched their endpoints. Stern's second candidate byte briefly
 read 255 three times (details in the report), so do not describe that trace as
-constant or as an identity oracle. No ending is established. Full boot audits through Stern 284,848, Trix/Dora 204,000 and Goah 232,000
+constant or as an identity oracle. No ending is established. Full boot audits through Stern 308,848, Trix/Dora 204,000 and Goah 358,000
 passed with zero health and magic lock frames. Continue longer runs, verify any successful
 rejoins, and independently audit later endpoints. Multiplayer coverage remains
 outstanding.
@@ -265,3 +265,10 @@ Stern 350,848 (ship interior sample) and Goah 418,000 (candidate state 26 at
 cliff) are saved; their current continuations and independent audits of earlier
 branches are running. Neither newer endpoint is boot-audited or proves control,
 survival or a clear.
+
+
+Independent boot audits for Stern 308,848 and Goah 358,000 passed with zero
+health and magic lock frames. Latest saved candidates Stern 368,848 and Goah
+436,000 show no clearly visible hero in the last sample and are not boot-audited;
+candidate states 65 and 26 respectively require careful recovery. No ending or
+continuous control has been established.

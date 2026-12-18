@@ -690,3 +690,19 @@ Stern HUD, but no clearly visible Stern. Full input/state SHA-256 at 350,848:
 `70655bb70e56b15de87bf2148970dd513c3eaaab284b7b0b61aba7fe566796bd`.
 Neither endpoint is boot-audited, and neither establishes survival, identity,
 control, or an ending.
+
+The independent full-boot audits for [Stern 308,848](solo-unlocked-stern-308848-audit.json)
+and [Goah 358,000](solo-unlocked-goah-358000-audit.json) matched their expected
+states and reported zero health and magic lock frames. They do not prove
+uninterrupted identity, life or control.
+
+Further `aim` segments are saved at Goah 436,000 and Stern 368,848. Neither
+last sample clearly shows the hero: Goah is in candidate state 26 at a gap and
+Stern is in candidate state 65 inside the ship; repeated retry attempts appear
+in their summaries. They need careful recovery and independent boot audit; no
+ending is established. Full input/state SHA-256:
+
+- Goah: `8864f608dd1507255df4c7cc9a2f6a33d032c7a274a45f4107a62f36b3c39bce` /
+  `a9c9bf68095afc21a8a272ca0ee0410049b81afb7c2f8601a7cef4967fb8b938`.
+- Stern: `d52e4976354d4f6dcbccb51070cfe02d47129d7c77cc641fc96b43648339665d` /
+  `919c87da21dc9ad87d426daad0eba6d782ad0fb06450e76f9638dd17a36f66b2`.
