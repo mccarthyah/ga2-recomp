@@ -22,6 +22,14 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertEqual(sum(x == 512 for x in words), 8)
         self.assertEqual(sum(x == 256 for x in words), 16)
 
+    def test_longer_neutral_window_suppresses_directions(self):
+        policy = Policy('dora', False, 'jump-up-right', neutral_frames=600, cooldown=900)
+        state = SimpleNamespace(state=26)
+        words = [policy.input(i, state) for i in range(630)]
+        self.assertTrue(all(x in (0, 256, 512) for x in words[19:619]))
+        self.assertTrue(words[619] & 64)
+        self.assertEqual(policy.retries, [20])
+
     def test_candidate_retry_is_bounded_and_does_not_prove_a_continue(self):
         policy = Policy('stern', False, 'right')
         state = SimpleNamespace(state=26)

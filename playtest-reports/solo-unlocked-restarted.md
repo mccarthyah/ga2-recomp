@@ -36,3 +36,57 @@ python3 tools/audit_solo_unlocked.py --timeout 1800 \
 
 The input SHA, EEPROM and program hashes are included in each audit JSON. A
 reproduced final state does not establish identity, actual control or a clear.
+
+## Follow-up: identity-changing rejoin trials
+
+A jump-up-right trial was run from each hero's audited frame-6,000 checkpoint
+with a 300-frame neutral interval after each candidate continue attempt. The
+resulting streams are retained under each hero's `rejected-jump-12000/` as
+segments from frame 6,000, with checkpoints, summaries and screenshots. These
+are **rejected** as fixed-identity continuations:
+
+* Trix's HUD was visible at 6,000, but [Stern appears by 7,200](evidence/solo-unlocked-trix/rejected-jump-12000/007200.png).
+* Dora's HUD was visible at 6,000; a [Continue screen](evidence/solo-unlocked-dora/rejected-jump-12000/008400.png) and later [Stern HUD](evidence/solo-unlocked-dora/rejected-jump-12000/012000.png) appeared.
+* Goah's HUD was visible at 6,000 and 7,200, but [Dora appears at 8,400](evidence/solo-unlocked-goah/rejected-jump-12000/008400.png) before Goah reappears later.
+
+A separate 600-frame neutral-interval experiment did not solve the issue:
+Trix's branch shows [Goah at 7,200](evidence/solo-unlocked-trix/rejected-neutral-12000/007200.png)
+and [Dora at 12,000](evidence/solo-unlocked-trix/rejected-neutral-12000/012000.png);
+Dora's shows [Stern at 12,000](evidence/solo-unlocked-dora/rejected-neutral-12000/012000.png).
+These segments are preserved as `rejected-neutral-12000/`. `--neutral-frames`
+and `--cooldown` allow controlled follow-up experiments, but longer neutral
+intervals do not themselves establish a safe selection state or correct hero.
+The exact mechanism of these changes has not yet been established.
+
+## Further Stern and Goah candidates
+
+Stern's leftward trial stalled at frame 65,848; its checkpoint independently
+replayed from boot with both locks off ([audit](solo-unlocked-stern-65848-audit.json)).
+Subsequent upward input reached [71,848](evidence/solo-unlocked-stern/071848.png),
+and aimed combat reached [83,848](evidence/solo-unlocked-stern/083848.png).
+Goah's 600-neutral trial has Goah HUDs in samples at 7,200, 8,400, 9,600,
+10,800 and 12,000, and further aimed combat reached
+[22,000](evidence/solo-unlocked-goah/022000.png). These are sampled HUDs, not
+continuous identity or control evidence.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Boot replay |
+| --- | ---: | --- | --- | --- |
+| Stern | 71,848 | `2590ef692be33da13a243afe642f0949c2b385efc614644a50c14a4f9619fd50` | `4ef29d5158b170a9ea5b5f2b9b0d6dad049a147bacc97534f75301135fd8e9e0` | [Passed](solo-unlocked-stern-71848-audit.json) |
+| Stern | 83,848 | `d46eb222444fd6c9953e962ed3bf5abcdf34f30c05c91f6486b50b5a6f02474f` | `8240e2877f834daffe4f4794776eeaabd7ec59a620173d89effed0a8dba97ad3` | [Passed](solo-unlocked-stern-83848-audit.json) |
+| Stern | 95,848 | `f640c4c472dd4b08fc63044abd53963f495685cba44f122a9a58539e7883581f` | `759f776d4edbb0a5c3cac2d42ef8fd850fad82453cec7047493179e250ba3974` | [Passed](solo-unlocked-stern-95848-audit.json) |
+| Goah | 12,000 | `6b215885b1da70efd2687196d408f5df369ea1afa5735fd8b37ce0808fd497d8` | `f4bcdc2e2fe730aa220cb37c8c58ebf9f53331ce9950b355f6d01a549f0f9cc4` | [Passed](solo-unlocked-goah-12000-audit.json) |
+| Goah | 22,000 | `2c065562a62363e79bce668e6d910831b830e7637d74b42222970ea0ef6d6d47` | `3e45704ae2e3313c87a7dcda0fad4d23af14095cf732bca482c43c8310bcf58a` | [Passed](solo-unlocked-goah-22000-audit.json) |
+| Goah | 34,000 | `5dea6f40b9900ab46f94bef545f7b78be7af025cf878ded710e5f687b17348e2` | `3b1ba4bdd3c2e9d2065971201c9b40cb3b087d6eba4e8a95cf50f98b41da1d09` | [Passed](solo-unlocked-goah-34000-audit.json) |
+
+Stern's further wall trial reached [104,848](evidence/solo-unlocked-stern/104848.png)
+with a Stern HUD but a visible tombstone. Its input SHA-256 is
+`17d41ec2895da6ade8959ac8bacadb0b6a20094235b3dfab8ac07ee066706bdf` and
+state SHA-256 is `f085885ee792b81cbd475f5e4240499f7a27a035be531d909680d2c18e08df06`.
+It has not been independently boot-audited and is not evidence of life or control.
+
+A Goah exit trial from frame 34,000 is rejected for fixed identity: the
+[35,200 sample](evidence/solo-unlocked-goah/rejected-exit-40000/035200.png)
+shows Goah, while [37,600](evidence/solo-unlocked-goah/rejected-exit-40000/037600.png)
+shows Dora. The segment, checkpoint and summary are under
+`playtest-checkpoints/solo/goah/unlocked-opening/rejected-exit-40000/`. This was
+also a 600-neutral-frame experiment; the precise switch mechanism is unproven.

@@ -81,11 +81,16 @@ def main():
     p.add_argument('--output', type=Path, required=True, help='new output directory')
     p.add_argument('--mode', choices=('aim', 'up', 'right', 'left', 'jump-up-right'), default='aim')
     p.add_argument('--stride', type=int, default=600)
+    p.add_argument('--neutral-frames', type=int, default=300,
+                   help='neutral frames after each continue attempt (not a selection-state oracle)')
+    p.add_argument('--cooldown', type=int, default=600, help='minimum frames between continue attempts')
     p.add_argument('--exe', type=Path, default=default_exe())
     p.add_argument('--eeprom', type=Path, default=ROOT / 'ga2-settings.bin.txt')
     args = p.parse_args()
     if args.frames < 1 or args.stride < 1:
         p.error('frames and stride must be positive')
+    if args.neutral_frames < 153 or args.cooldown < args.neutral_frames:
+        p.error('neutral frames must be at least 153 and cooldown at least the neutral interval')
     start = 0
     if args.load:
         header = args.load.read_bytes()[:21]
@@ -100,7 +105,7 @@ def main():
     if args.load:
         env['GA2_LOAD_STATE'] = str(args.load.resolve())
     guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
-    policy = Policy(args.hero, not args.load, args.mode)
+    policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown)
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -122,7 +127,8 @@ def main():
         (output / 'inputs.txt').write_text(''.join(f'{mask}\n' for mask in inputs))
         (output / 'summary.json').write_text(json.dumps({
             'hero_intended': args.hero, 'start_frame': start, 'frames_attempted': len(inputs),
-            'mode': args.mode, 'continue_attempt_frames': policy.retries, 'samples': samples,
+            'mode': args.mode, 'neutral_frames': args.neutral_frames, 'cooldown': args.cooldown,
+            'continue_attempt_frames': policy.retries, 'samples': samples,
             'qualification': 'Heuristic exploration; no identity, life, control, or ending assertion.'
         }, indent=2) + '\n')
     if not (output / 'end.state').is_file():
