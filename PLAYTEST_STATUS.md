@@ -239,3 +239,8 @@ Goah is saved through 352,000 in a sampled gold-walled interior, with a likely
 stall; three route trials are running from that state. Four Dora upper-ledge
 running-jump timings are saved; they ended in candidate state 26, with no
 established far-side landing. Newer branches remain unaudited.
+
+Goah's 352,000 exit trials are saved; Down+Right reached a sampled outdoor
+battle and its 358,000 endpoint is retained. The final image does not clearly
+show Goah, so the HUD alone does not prove survival or control. A further
+continuation is running; the branch is not yet boot-audited.

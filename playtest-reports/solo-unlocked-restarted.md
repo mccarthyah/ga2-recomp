@@ -634,3 +634,13 @@ and scroll, indicating another likely stall. Input SHA-256
 SHA-256 `cbcbaa09d314701a65815d1127252c6c163b21ab5bc974c940ae29e8d26ba628`.
 See [sample](evidence/solo-unlocked-goah/hold-352000/352000.png). This is not
 a boot-audited ending or continuous-identity claim.
+
+Three 6,000-frame Goah trials from 352,000 are saved in `pyramid-up`,
+`pyramid-jump`, and `pyramid-down`. Up and Jump+Up+Right stayed in the sampled
+interior; Down+Right reached an outdoor battle by 352,600. The Down+Right
+endpoint at 358,000 is retained as an exploratory branch; its final sample
+shows a Goah HUD but does not clearly show Goah, so neither active control nor
+survival is established. The full input SHA-256 is
+`165e705fd977cc85637905e0d8806471d3a4c452e64d0e662f28d19d2da054d3`, state
+SHA-256 `13ab41e3d222fd5cfdcf3bf9a78be7ce8bb06e561bce9d3568e53b8f13f4ff49`.
+It is not independently boot-audited.
