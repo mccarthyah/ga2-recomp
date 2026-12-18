@@ -759,3 +759,21 @@ Goah's alternate gap-jump branch is saved at 436,000, ending in candidate state
 The Goah files are under `gap-jump-branch/`, not the separate 436,000 branch.
 Neither endpoint has been boot-audited or establishes an ending or continuous
 identity/control.
+
+Stern's 18,000-frame `right` continuation to 416,848 remained in the ship and
+its summary records candidate state 65 at the end, with retries every 600
+frames throughout the segment. The final sample shows a prone figure amid
+ship enemies. This suggests the candidate-state hold may be stalling, but does
+not identify state 65 or prove the cause. Input/state hashes:
+`a3526bd2f9336b2adf6c247cf6f0e0f5a8b5ec807ba84fd52f7cf558f43ca059` /
+`90baa91162639c462a48381b798fafd5befcf0ecb5a203e44a761d04b169d2dd`.
+
+Goah's alternate gap branch continued 12,000 frames to 448,000 and shows Goah
+at a skull-shaped scene in the last sample, after several retry attempts.
+Input/state hashes:
+`ac210f6aaefdeac66cc8639daa5bf5da84aec9e3a637a97b737ddb71283b72d7` /
+`a59eb0fd19ea0743bbc909799d48564295740dab7ebac4d536d43b100eb6cc72`.
+These branches are not boot-audited and do not establish an ending or
+continuous identity. New Stern trials branch from 398,848 with candidate-state
+hold **disabled**; direction during selection can change identity and must be
+checked, so these trials are not accepted as fixed-hero runs.

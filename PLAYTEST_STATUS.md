@@ -289,3 +289,9 @@ Stern's targeted encounter branch reaches a sampled GO Right prompt at 398,848.
 Goah's separate gap-jump branch reaches 436,000 in candidate state 26 without a
 clearly visible hero. Both saved branches have continuations running, remain
 unaudited and do not establish an ending or continuous identity/control.
+
+Stern's 416,848 `right` continuation repeatedly retried in candidate state 65
+and appears stalled. New trials from 398,848 disable candidate-state hold,
+which may change identity during selection; audit/inspect before accepting.
+Goah's alternate gap branch reached a skull scene sample at 448,000 after
+retries, but neither endpoint is boot-audited or establishes an ending.
