@@ -900,3 +900,13 @@ full input/state SHA-256 values are
 `5a919d269945e34e1466ca511539b0f5febfc4b04eab8b77803ed7fa26e75ba4`.
 Full segment evidence is under `route-trials-dec/postboss-544000`; this endpoint
 is not boot-audited and two continuations are running.
+
+Goah's 544,000→562,000 `aim` segment shows another boss bar, followed in later
+samples by Goah in a barrel-filled room. Twelve retries were recorded. The
+rightward comparison remained in the boss encounter at 550,000 and recorded
+seven retries. Full segment evidence is under `route-trials-dec/later-*`. The
+selected 562,000 input/state hashes are
+`789de626380efb9cdcccd5a2a7bc01049dc9f20bb852a850c8037629c4bb5b06` /
+`6c604ed55688c927c175f7f381316e1b2993eabade3efbc549b49ed35b8accfa`.
+The selected endpoint is not boot-audited; the sampled sequence does not prove
+boss defeat, continuous identity/control, survival or an ending.
