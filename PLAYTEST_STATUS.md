@@ -211,3 +211,8 @@ Detailed checkpoint-loaded Trix/Dora jump samples and two additional Stern ship
 trials are saved. Trix is visible over the gap and absent from the view later;
 this is not a proven cause or successful crossing. Additional launch-coordinate
 trials and a Goah continuation were started; check their outcomes.
+
+Goah's marketplace branch is saved through 274,000 with a castle combat sample,
+not a clear. Five further Trix/Dora ledge launch-coordinate trials are saved;
+none establishes crossing. The Goah continuation and four long boot audits are
+running; inspect and preserve completed results.

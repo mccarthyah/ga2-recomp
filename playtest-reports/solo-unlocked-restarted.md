@@ -525,3 +525,18 @@ SHA-256 `5ae3a54b50ad9e8d4eabddd4732b3a0ccd7d166aae5d69d37a3ffc089d9737ef`.
 See [sample](evidence/solo-unlocked-goah/hold-256000/256000.png). It has not
 been independently boot-audited and does not establish continuous identity or an
 ending.
+
+Five further 2,400-frame launch-position tests are saved in the Trix/Dora
+`route-trials-dec/launch-x*` folders. Trix's 185, 210 and 230 targets all
+launched and later showed candidate state 26, with samples returning to the
+forest ledge. Dora's 185 and 210 targets also launched after retry attempts;
+the ending samples remain at the forest. These results do not establish a
+crossing or uninterrupted identity.
+
+Goah's 18,000-frame `down-right` branch is saved through 274,000. The last
+sample shows Goah and a large enemy with a health bar in a castle courtyard;
+it does not establish an ending or continuous control. Input SHA-256
+`ac4903ba199ca154af82edbd503cbb4405ebeff1d24cebadcaa5b9ddc74b1355`, state
+SHA-256 `0440ffc9b484c887118c53f8fa177b00fe3bfc4385b945813e6678fc31f6116e`.
+See [sample](evidence/solo-unlocked-goah/hold-274000/274000.png). The branch
+has not been independently boot-audited.
