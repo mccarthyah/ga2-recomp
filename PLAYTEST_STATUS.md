@@ -278,3 +278,9 @@ Stern 374,848 visibly shows Stern after the prior state-65 sample; Goah 442,000
 ends in state 26 without a clearly visible hero. An alternate Goah 412,000
 checkpoint from 400,000 visibly shows Goah before a gap. All three are saved
 but unaudited; none proves continuous identity, rejoin correctness or a clear.
+
+Goah's alternate gap-jump branch shows Goah beyond the gap at 418,000 after
+multiple retries; its inputs/state are in `gap-jump-branch/`, separate from
+the other frame-418,000 stream. Stern's target-only tentacle trial is saved at
+380,848. Both are unaudited exploratory branches with continuations running;
+the Goah sample does not establish a clean crossing or continuous identity.

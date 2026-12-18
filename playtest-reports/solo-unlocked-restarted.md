@@ -729,3 +729,21 @@ reach. Defaults preserve previous behavior. These are experimental targeting
 controls, not validated semantic labels for handlers. The Stern ship state has
 visible tentacles and native objects at handler `0x70f90`; targeted and mixed
 combat trials have been started, alongside two Goah gap approaches.
+
+The 6,000-frame Stern `0x70f90` target-only and mixed-target trials are saved in
+`tentacle-only` and `tentacle-mixed`. Their inputs and end states differ, but
+both final samples remain in the tentacle encounter. The target-only endpoint
+is retained at 380,848 for exploration (input/state SHA-256
+`c2515c6c4b9cea72ef12c05b03d0571bf185255131a061aba8301ff3278aab65` /
+`c962ab704630df3d51f7df6097c7f39d79481c3b482b736ff311c32f1b8bc525`).
+
+Goah's alternate 412,000 gap approach was tested with `jump-up-right` and
+`down-right`; complete trials are saved as `gap-jump` and `gap-down`. The jump
+trial's final sample shows Goah fighting on terrain beyond the gap after several
+retries. This is not evidence of a clean crossing or continuous identity. Its
+418,000 full input and checkpoint are kept separately under
+`unlocked-opening/gap-jump-branch/`, because another branch has the same frame
+number. Input/state SHA-256
+`cac15de43484a6410bb0b1d5e002fa283be1e4f262900d7999458f7196e19890` /
+`e5c51e86aa24f4b5e6bae7ca03eba466561895be22d603b7f54ba9f8bcd1cb1c`.
+Neither new branch is independently boot-audited; both are being continued.
