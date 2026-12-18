@@ -68,26 +68,20 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 
 ## New restarted solo progress
 
-All four heroes now have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 206,848, Goah through frame 160,000,
-and Trix and Dora through frame 132,000 each. Stern showed a tombstone at
-104,848 and later a Stern HUD/avatar; that is not uninterrupted life evidence.
-Several earlier rejoin trials visibly switched identities and were rejected. A
-new experimental candidate-state hold avoided observed switches in bounded
-samples; two candidate RAM fields stayed constant during separate checkpoint-
-loaded traces for Trix, Dora and Goah. Those fields and the hold heuristic are
-not validated identity or life oracles. Captures are samples; no ending or
-continuous identity/control is established. The Stern 146,848 candidate also passed its independent boot audit. Further
-the Stern 182,848, Goah 118,000 and Trix/Dora 90,000
-boot audits passed. Checkpoint-loaded field traces matched those
-saved states and showed constant candidate values. A neutral-first-frame
-change was added for future loaded-checkpoint continuations. Those fields
-are not validated identity/liveness oracles. Newer saved endpoints reach
-Stern 194,848, Trix/Dora 102,000 and Goah 130,000, but are not yet boot-audited;
-Trix's latest sample shows Continue rather than active play.
-Exact hashes, checkpoints, commands and qualifications are in the [restarted
-solo report](playtest-reports/solo-unlocked-restarted.md). Earlier lost ending
-artifacts remain missing; these new prefixes do not replace them.
+All four heroes have newly recorded no-lock opening streams and matching
+independent boot audits: Stern through frame 206,848, Goah through 160,000,
+and Trix and Dora through 132,000 each. These audits reproduce checkpoints;
+they do not prove continuous identity, survival, control or a clear. Stern
+showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
+rejoin trials visibly switched identities and were rejected. Candidate-state
+hold and player-associated RAM fields are experimental, not validated death,
+identity or liveness oracles. Captures are samples. No ending is established.
+
+Latest saved candidates reach Stern 266,848 on a branch from 206,848, Trix
+and Dora 186,000, and Goah 214,000; these latest endpoints are not boot-audited.
+The final Goah sample shows Continue. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
+contains hashes, routes, evidence, earlier audits and qualifications. Earlier
+lost ending artifacts remain missing; these prefixes do not replace them.
 
 ## Historical later results — artifacts currently missing
 
@@ -176,43 +170,20 @@ python3 tools/audit_solo_unlocked.py --timeout 1800 \
    both the handoff and its referenced evidence can be retrieved from GitHub.
    Update this file whenever a result or recovery status changes.
 
-### Latest neutral-first continuations
-
-Additional 12,000-frame segments are saved through Stern 206,848, Trix/Dora
-114,000 and Goah 142,000; see the report for hashes and screenshots. These
-endpoints have not been boot-audited. Trix appears in a 103,200 sample after a
-Continue screen, but that does not verify continuous identity or a robust
-rejoin. No ending has been established. Independent audits to Trix/Dora 90,000, Stern 182,848 and Goah
-118,000 passed with zero health and magic lock frames.
-
-
-### Further saved candidates
-
-Next 18,000-frame `aim` continuations were saved to Stern 224,848, Trix/Dora
-132,000 and Goah 160,000. These latest endpoints are not boot-audited. Stern
-appears stalled at identical sampled coordinates throughout; Dora ends on a
-Continue screen. Trix is at a forest barricade and Goah at a village. Test
-alternate routes from earlier checkpoints rather than treating samples as
-continuous survival or completion.
+### Recent continuation notes
 
 Stern's stalled castle scene was explored with three saved alternate trials
-from 206,848. `jump-up-right` reached an exterior scene and is the current
-exploratory branch at 212,848; its full input and state are saved, along with
-all three trials. It branches before and does not include the stalled
-224,848 stream. This branch has not been boot-audited.
+from 206,848. `jump-up-right` reached an exterior scene; its branch eventually
+reached a sampled ship. It does not include the separate stalled 224,848
+stream. Trix appears after an earlier Continue sample, and Dora likewise later
+reappears, but that does not verify continuous identity or a robust rejoin.
+Goah's latest endpoint shows Continue. Latest endpoints are not boot-audited.
 
-Latest saved continuation endpoints: Stern's alternate branch 230,848 (ship),
-Trix and Dora 150,000 (forest), Goah 178,000 (village). These endpoints are not
-boot-audited. Independent audits to Stern 206,848, Goah 160,000 and Trix/Dora 132,000
-passed with zero health and magic lock frames. No ending or continuous control is established.
-
-Further saved candidates reach Stern 248,848, Trix/Dora 168,000 and Goah
-196,000. Goah's endpoint shows a tombstone; none is boot-audited or establishes
-an ending. The previous 18,000-frame checkpoint-loaded traces matched endpoints;
-Stern's second candidate byte briefly read 255 three times (details in report),
-so do not describe that trace as constant or as an identity oracle.
-
-
-Further candidate endpoints saved: Stern 266,848, Trix/Dora 186,000 and Goah
-214,000. Goah's endpoint shows Continue; the others are sampled on a ship or
-in a forest. They are not independently boot-audited and no clear is claimed.
+The checkpoint-loaded traces through Stern 230,848, Trix/Dora 150,000 and
+Goah 178,000 matched their endpoints. Stern's second candidate byte briefly
+read 255 three times (details in the report), so do not describe that trace as
+constant or as an identity oracle. No ending is established. Full boot audits
+through Stern 206,848, Trix/Dora 132,000 and Goah 160,000 passed with zero
+health and magic lock frames. Continue longer runs, verify any successful
+rejoins, and independently audit later endpoints. Multiplayer coverage remains
+outstanding.

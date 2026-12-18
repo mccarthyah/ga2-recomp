@@ -318,7 +318,7 @@ while the state is unknown. This is a conservative input-policy change, not a
 validated rejoin fix; earlier input streams remain unchanged. The updated
 policy has a focused unit test.
 
-## Neutral-first loaded continuations (boot audits pending)
+## Neutral-first loaded continuations (audit status updated below)
 
 Each candidate was extended 12,000 frames with a neutral first loaded frame and
 candidate-state hold. Stern, Trix and Goah used `aim`; Dora used
@@ -353,7 +353,7 @@ The independent boot audits to [Stern 182,848](solo-unlocked-stern-182848-audit.
 and [Goah 118,000](solo-unlocked-goah-118000-audit.json) matched the checkpoints
 with zero health and magic lock frames.
 
-## Next saved candidates (boot audits pending)
+## Next saved candidates (audit status updated below)
 
 Each neutral-first, candidate-state-hold continuation used `aim` for 18,000
 frames. Stern's ten samples all show identical x/lane/state/scroll, indicating
