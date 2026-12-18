@@ -94,6 +94,10 @@ class Policy:
             return 0
         if self.mode == 'up':
             return 32 | (1 if frame % 24 < 7 else 0)
+        if self.mode == 'down':
+            return 16 | (1 if frame % 24 < 7 else 0)
+        if self.mode == 'down-right':
+            return 80 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'right':
             return 64 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'left':
@@ -119,7 +123,8 @@ def main():
     p.add_argument('--load', type=Path, help='native v2 checkpoint; omit to boot')
     p.add_argument('--frames', type=int, required=True)
     p.add_argument('--output', type=Path, required=True, help='new output directory')
-    p.add_argument('--mode', choices=('aim', 'up', 'right', 'left', 'jump-up-right', 'ledge-jump'), default='aim')
+    p.add_argument('--mode', choices=('aim', 'up', 'down', 'down-right', 'right', 'left',
+                                     'jump-up-right', 'ledge-jump'), default='aim')
     p.add_argument('--jump-x', type=int, default=160, help='experimental ledge launch x in screen coordinates')
     p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
     p.add_argument('--stride', type=int, default=600)

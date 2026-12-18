@@ -194,3 +194,8 @@ the guessed launch lane; Stern right moved the sampled scroll from 383 to 415.
 Independent boot audits to the latest saved checkpoints were launched; check
 their results before claiming success. The experimental `ledge-jump` policy is documented in the
 solo report; its scene coordinates and candidate-state handling are unvalidated.
+
+Stern's 290,848 `right` ship trial was promoted to a saved exploratory branch;
+its full stream/state are in the opening checkpoint folder and it has not been
+boot-audited. More route trials are running from earlier forest checkpoints and
+Goah's village wall, plus a continuation from Stern's new branch.

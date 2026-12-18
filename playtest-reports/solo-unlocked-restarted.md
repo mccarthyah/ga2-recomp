@@ -482,3 +482,10 @@ Goah's three trials (`up`, `right`, `jump-up-right`) ended at scroll 431 with
 the village wall still visible. Scroll and screenshots are only observations,
 not proof of progress, identity, survival or control; further route-specific
 trials are needed.
+
+Stern's `right` trial was retained as an exploratory branch at frame 290,848.
+Its full input SHA-256 is `5b4169412bb759f695a4b54f2e52b97f4c524023de4fcb4694df7df3a5538eb8`;
+its state SHA-256 is `b33245219a3aa5d6127fcee29f759cb0c3a6d1c0f545a537e72c4e9a99aa468d`.
+The final sample shows Stern and enemies on the ship, not a clear. The branch is
+not independently boot-audited. New trials use a 264 lane launch threshold on
+prior Trix/Dora checkpoints and lower-lane controls for Goah.

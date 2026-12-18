@@ -48,6 +48,13 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertEqual(jump.input(95, SimpleNamespace()), 64)
         self.assertIsNone(jump.input(96, SimpleNamespace()))
 
+    def test_southward_experiments_never_add_practice_locks(self):
+        for mode, direction in [('down', 16), ('down-right', 80)]:
+            policy = Policy('goah', False, mode, hold_candidate_states=True)
+            words = [policy.input(i, SimpleNamespace(state=1)) for i in range(50)]
+            self.assertTrue(all((word & direction) == direction for word in words))
+            self.assertTrue(all(not (word & 6144) for word in words))
+
     def test_candidate_hold_stays_neutral_until_state_changes(self):
         policy = Policy('trix', False, 'right', hold_candidate_states=True)
         dead = SimpleNamespace(state=26)
