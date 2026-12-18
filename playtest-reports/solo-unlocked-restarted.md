@@ -935,3 +935,12 @@ Full sampled evidence is under `route-trials-dec/barrelboss-592000`. This
 checkpoint is not yet boot-audited and does not show a boss defeat, ending,
 continuous identity or control. The 592,000 full-boot audit and a continuation
 were started; outcomes must be checked before use.
+
+Goah 592,000→610,000 `aim` samples show a later boss encounter followed by a
+group cutscene at 610,000. Twelve retries were recorded. The endpoint is not
+yet boot-audited; the sampled cutscene is not itself an ending, nor proof of
+continuous identity/control or survival. Segment samples and inputs are under
+`route-trials-dec/laterboss-610000`. Full input/state hashes:
+`e8eab1f68a2275ac588d12e8ccd89ab736b5a43554973c0c5e4f1296a2642c6b` /
+`3602d79509ae21c769d4050a586e7b532655143df40c020ac5a7e48698da1623`.
+A 12,000-frame continuation is running to inspect the subsequent sequence.
