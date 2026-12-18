@@ -678,3 +678,15 @@ the 332,848 branch hashes are
 `e6152625f9a0a0353a5289ccf6f67c095b42848bd99b7f9706ef3d3e708913b5`.
 Neither new branch is boot-audited or establishes an ending or continuous
 identity/control. Both are being continued.
+
+The next 18,000-frame continuations are saved. Goah used `right` from 400,000
+and ends at candidate state 26 in a cliff-side battle; the final HUD alone does
+not establish a living or controlled Goah. Full input/state SHA-256 at 418,000:
+`f1f37499d29264f31504a34f5e4523edf98726c0e9b2c697c74df5ba1aafcbfd` /
+`bd82bdb059084685312f6b1ea7857f975ff9a633af8052ae13682b3743aebcad`.
+Stern used `aim` from 332,848 and the last sample shows the ship interior and
+Stern HUD, but no clearly visible Stern. Full input/state SHA-256 at 350,848:
+`9bce21a297f85abcc2dba922070da9e77176c8f8f86be043ed718f8cf906c443` /
+`70655bb70e56b15de87bf2148970dd513c3eaaab284b7b0b61aba7fe566796bd`.
+Neither endpoint is boot-audited, and neither establishes survival, identity,
+control, or an ending.
