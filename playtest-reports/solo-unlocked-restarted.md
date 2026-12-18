@@ -232,3 +232,13 @@ the results have been recorded. These are not endings or identity proofs.
 | Trix | 54,000 | `024db45fbbbba6de0fd9b85e4d0187bb6118893d3e371be2e49d2a580d184c39` | `142b4f06f103624e2e64c352a477227f0fbc7d147f51eee9a23cfa4158c730f9` | [Trix](evidence/solo-unlocked-trix/hold-54000/054000.png) |
 | Dora | 54,000 | `9f47b89f6a23265d5524949e4cd10b3017922843d5f43f3eabd35d82ec6a36b6` | `4b34a47809a0814a83ec5a75d79fab5598f2a0cf8a05e17a65bf8bfcd2a30dc0` | [Dora](evidence/solo-unlocked-dora/hold-54000/054000.png) |
 | Goah | 82,000 | `cd7b5f179b337a18b42e7a7660486cefec5e1658923f4b907f969c63a62157c1` | `10bee0fadf801d20b537abc52125a5c73de0eb667ac75b7e38df7b09d8d732e7` | [Goah](evidence/solo-unlocked-goah/hold-82000/082000.png) |
+
+The independent boot audits have completed for [Trix](solo-unlocked-trix-54000-audit.json),
+[Dora](solo-unlocked-dora-54000-audit.json), and [Goah](solo-unlocked-goah-82000-audit.json):
+each matched its checkpoint with zero health- and magic-lock frames. Stern's
+146,848 audit was still running at this update. Separate checkpoint-loaded
+candidate-field traces matched the three end states; both bytes stayed 3 for
+Trix frames 36,001–54,000, 1 for Dora frames 36,001–54,000, and 2 for Goah
+frames 64,001–82,000. These raw field traces are in the corresponding
+`hold-<frame>/player-fields/` folders. They are not validated identity/life
+oracles, and the observed HUD samples do not prove continuous control.
