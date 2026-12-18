@@ -441,4 +441,7 @@ control continuity. Trix and Dora follow-ups stayed at their obstacles; new
 trials were recorded.
 Trix's four upper-running-lead tests did not establish a far-side landing.
 Dora's 324,600 specialized route shows Dora on a later green ship deck after six
-segment retries. Two follow-ups run; the branch is not boot-audited.
+segment retries. Two follow-ups were recorded; the branch is not boot-audited.
+Dora 342,600 shows a later stone walkway after thirteen segment retries; the
+branch is unaudited and a continuation is running. The visible sample is not
+proof of uninterrupted identity or control.

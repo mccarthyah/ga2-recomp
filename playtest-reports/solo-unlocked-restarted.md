@@ -1244,3 +1244,13 @@ hashes are `f2520b9f5b0f5b91cfba6addd5779c3f32db31b38edbf56aa7e80385cd486d66`
 and `5dbf7325fbececc7c05520bf3088f606a49603469c2c1931294498e98d4b9e86`.
 This later checkpoint has not been boot-audited and does not establish a clean
 exit, identity continuity, survival or active control. Two continuations run.
+
+Dora 324,600→342,600 `aim` samples show a ship boss bar and then a stone
+walkway with Dora visible; thirteen retry attempts were recorded in the
+segment. The `right` comparison ended with a tombstone after seven retries.
+Evidence is under `deck-342600-aim` and `deck-330600-right`. Selected full
+input/state hashes:
+`bdfe96112aef5d2f7fb8cf3d2699f2ee1ef4dbb0fc07817bdad305073571401a` /
+`6d381aa1a1fefdb48834057270f5aaece6645f2b3687c18dbb01b66cc3cf0a27`.
+The endpoint remains unaudited; samples do not prove boss defeat, fixed
+identity, survival, active control, or an ending. A continuation is running.
