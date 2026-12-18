@@ -1133,3 +1133,12 @@ and `c81a6e13e3046dcbe0b3f0e08bbe887f78fc52e68b7a7412810d42e616d5a07c`.
 This checkpoint is not boot-audited, and neither trial establishes encounter
 completion, identity, active control, survival or an ending. Four follow-ups
 are running.
+
+From Dora 282,600, `jump-up-right` reached a later position in the ship by
+288,600 with Dora visible in combat after seven retries. The right, down-right
+and aim comparisons remained by the tentacles, with ten retries each.
+Full trial evidence is under `tentacle-288600-*`. The selected full input/state
+hashes are `fb59f03fa6ef0a1ff76125c5b80299a3495cac14f5d7d9b222d726df25494ec6`
+and `76c0e861c679107f2a48d5a7119a5c084ef134e95df11e7194974e8030b7eb9e`.
+This branch is unaudited and does not establish fixed identity, continuous
+control, survival or an ending. An aim continuation is running.
