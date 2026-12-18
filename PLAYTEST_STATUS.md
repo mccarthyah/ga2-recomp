@@ -77,9 +77,9 @@ rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
-Latest saved candidates reach Stern 266,848 on a branch from 206,848, Trix
-and Dora 186,000, and Goah 214,000; these latest endpoints are not boot-audited.
-The final Goah sample shows Continue. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
+Latest saved candidates reach Stern 284,848 on a branch from 206,848, Trix
+and Dora 204,000, and Goah 232,000; these latest endpoints are not boot-audited.
+Goah appeared again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
 lost ending artifacts remain missing; these prefixes do not replace them.
 
@@ -177,7 +177,7 @@ from 206,848. `jump-up-right` reached an exterior scene; its branch eventually
 reached a sampled ship. It does not include the separate stalled 224,848
 stream. Trix appears after an earlier Continue sample, and Dora likewise later
 reappears, but that does not verify continuous identity or a robust rejoin.
-Goah's latest endpoint shows Continue. Latest endpoints are not boot-audited.
+Goah reappears after an earlier Continue sample; this is not continuous identity evidence. Latest endpoints are not boot-audited.
 
 The checkpoint-loaded traces through Stern 230,848, Trix/Dora 150,000 and
 Goah 178,000 matched their endpoints. Stern's second candidate byte briefly

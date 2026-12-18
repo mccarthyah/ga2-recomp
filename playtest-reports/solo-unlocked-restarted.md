@@ -444,3 +444,19 @@ Independent boot audits to [Stern 206,848](solo-unlocked-stern-206848-audit.json
 and [Goah 160,000](solo-unlocked-goah-160000-audit.json) also matched their
 checkpoints with zero health and magic lock frames. Later endpoints remain
 unaudited and no continuous identity, control or ending follows from this.
+
+## Subsequent checkpoints (boot audits pending)
+
+A further 18,000-frame continuation used `aim` for Stern, Trix and Goah and
+`jump-up-right` for Dora, with neutral-first and candidate-state hold. The last
+samples show Stern on the ship, Trix and Dora at a forest ledge and Goah at a
+village wall after an earlier Continue screen. These are sampled exploratory
+states, not evidence of continuous identity, successful rejoin or an ending.
+The apparent obstacles need route-specific investigation.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 284,848 | `1b42e1f3cc5366e83a6fc9287bcac1211d0db5d798458660aeb68c8cab699aea` | `d046627087653fcca0c06294489f9ae9bfa5ac77cf6c370f5060881ed82caca1` | [Stern](evidence/solo-unlocked-stern/hold-284848/284848.png) |
+| Trix | 204,000 | `89711d7af401660a8b562688c6937d309899a707c04f096da278017b2dd18478` | `2001763b8770893a8cc7339bacb75e1aac7453dbe11bdb8d133bb23464e863fc` | [Trix](evidence/solo-unlocked-trix/hold-204000/204000.png) |
+| Dora | 204,000 | `f83596205b0ddc370b6969d44e3cc585393275b5fd836bca32def88e4410617f` | `bf72058e62c938fd3eae4b777d33801c9e9fa160c9e859760508f46bc32c21d3` | [Dora](evidence/solo-unlocked-dora/hold-204000/204000.png) |
+| Goah | 232,000 | `563279ee17ba1b14a3e0c2bf184ed54f6c71b5225c37d259adb485c0bb8b40d7` | `b16ed5eaf7b7f2b3e58db936bbf7048801f9add690de43553e5834c5d042b34f` | [Goah](evidence/solo-unlocked-goah/hold-232000/232000.png) |
