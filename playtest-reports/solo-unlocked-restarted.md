@@ -265,3 +265,23 @@ frames 54,001–72,000, 1 for Dora frames 54,001–72,000, and 2 for Goah frames
 82,001–100,000. The raw traces and summaries are in each `hold-<frame>/player-fields/`
 evidence folder. These are not boot audits, and the bytes remain unvalidated
 as identity, survival, or control oracles.
+
+Independent boot audits of the preceding Trix, Dora and Goah endpoints passed
+with both practice locks off: [Trix 72,000](solo-unlocked-trix-72000-audit.json),
+[Dora 72,000](solo-unlocked-dora-72000-audit.json), and
+[Goah 100,000](solo-unlocked-goah-100000-audit.json). The Stern 164,848 boot
+audit remains pending at this update.
+
+## Further continuation checkpoints (not yet boot-audited)
+
+Each of the prior candidates was extended by 18,000 frames using `aim` with
+`--hold-candidate-states`; these new inputs and states were saved before their
+independent boot audits. Images are samples, not evidence of continuous identity,
+liveness or control.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 182,848 | `4bf4b77407b1e1fc5fb77dd817fa2a1ba10e596ae41d2a5b16f1db61f5dda1b8` | `7c6d1b4f9159b42e7d271d8435a876d5c85865560bf4d908f0930a478c84d541` | [Stern](evidence/solo-unlocked-stern/hold-182848/182848.png) |
+| Trix | 90,000 | `792a93a358333899cacef602af892b52120bbb4ae019e0d50ed156585c303de6` | `b7a3156eb315a8eda450f9fce9ab4772fb81d538e36f4d213b9b9ee0a83e7119` | [Trix](evidence/solo-unlocked-trix/hold-90000/090000.png) |
+| Dora | 90,000 | `3f6a6450f17a85482aba9fbd35153ff906638d165ed4713932817f8b7c2fea7d` | `b7ca634488c968e9f453592de5003466c0d5625dcafa6f96f233bfc8353117c1` | [Dora](evidence/solo-unlocked-dora/hold-90000/090000.png) |
+| Goah | 118,000 | `ca3b5f20c9308077c850aa11a2ff6d12b4f924a8925dc3ff9c94acc2704db59e` | `c60c2dd7d1dd6207b465e798128c15af25193741a99f5f70fc5a0d57edf0197b` | [Goah](evidence/solo-unlocked-goah/hold-118000/118000.png) |
