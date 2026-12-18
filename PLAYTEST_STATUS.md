@@ -206,3 +206,9 @@ Trix and Dora 150,000 (forest), Goah 178,000 (village). These endpoints are not
 boot-audited. Longer independent audits were launched for Stern 206,848,
 Trix/Dora 132,000 and Goah 160,000; check their outcomes and preserve successful
 JSONs before claiming success. No ending or continuous control is established.
+
+Further saved candidates reach Stern 248,848, Trix/Dora 168,000 and Goah
+196,000. Goah's endpoint shows a tombstone; none is boot-audited or establishes
+an ending. The previous 18,000-frame checkpoint-loaded traces matched endpoints;
+Stern's second candidate byte briefly read 255 three times (details in report),
+so do not describe that trace as constant or as an identity oracle.

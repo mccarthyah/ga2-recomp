@@ -399,3 +399,24 @@ continuously. No ending is established.
 | Trix | 150,000 | `460a1a2b6983f55962bf2fb7f0455b3e0719f4003122d8b6e2ed8b814c778d05` | `d97a839bc8a38d064fa04891f0802992f10a2bfb58ab35191b9b92b320b89122` | [Trix](evidence/solo-unlocked-trix/hold-150000/150000.png) |
 | Dora | 150,000 | `07fd8b8d2ae3fcd5c310e4430ae2a185b5fe28232e45e50bc6dc3f3189a23f0b` | `3418d7045179d0ed92c469b99b26053adf37f8567e0c60983d2a6527a87f2c9a` | [Dora](evidence/solo-unlocked-dora/hold-150000/150000.png) |
 | Goah | 178,000 | `f64378cb67815e49a97cd20dcaac1c63751f1d087b00303ad7ba713fdbd89144` | `24594c91ef9560615a2730c324eaf0317952322c31fc86ddc02da6a6a92ff952` | [Goah](evidence/solo-unlocked-goah/hold-178000/178000.png) |
+
+Checkpoint-loaded traces of the preceding 18,000-frame segments matched the
+saved endpoints. Both bytes stayed 3 for Trix, 1 for Dora and 2 for Goah. For
+Stern the first byte stayed 0, while the second was 0 for 17,997 frames and
+255 for one frame each at 213,404, 217,233 and 227,665. Their meanings remain
+unvalidated; do not treat these counts as identity or liveness proof. Raw
+files and summaries are under the corresponding `hold-<frame>/player-fields/`.
+
+## Further saved candidates (boot audits pending)
+
+Stern and Goah used `jump-up-right`, Trix and Dora used `aim`, all for 18,000
+frames with neutral-first candidate-state hold. Stern is on a ship, Trix and
+Dora remain in a forest scene, and the Goah endpoint shows a tombstone; these
+samples do not establish survival, continuous control or an ending.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 248,848 | `03a9ac9766d6e47bc7cd6d9b73fea2e22bae605aa0b3f366ed67b10002e78c98` | `4b42724acca3ce88fb6fc48673a6880c905bfc4f2a6123447f6ce7cf250d903b` | [Stern](evidence/solo-unlocked-stern/hold-248848/248848.png) |
+| Trix | 168,000 | `490e5a553a6be5e14124007073971f867e57966d8c126ed1bc9b22fda87d81c5` | `98efd79dbc77066919a3785b1e2a69ca517e916dcebfa0bdf8aa657a41fadef7` | [Trix](evidence/solo-unlocked-trix/hold-168000/168000.png) |
+| Dora | 168,000 | `f65c54df9fcafcc35e909f2636e1af5a0cc1a13c121bad1c6f5498aebe02f45d` | `23114186aa88dee36a75d8dbe79eaaa2f592fbaecb5ad43c819248fc9346efe5` | [Dora](evidence/solo-unlocked-dora/hold-168000/168000.png) |
+| Goah | 196,000 | `63d120083ab7195225f4a13d211f7edc71bae99407809b83543f7fea77a55fca` | `faa67ce5dfa42ab4c0ae77270ea5067312f2eebaa4d84297bb328eee9d4e38a1` | [Tombstone](evidence/solo-unlocked-goah/hold-196000/196000.png) |
