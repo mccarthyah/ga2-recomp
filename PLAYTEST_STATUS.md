@@ -445,3 +445,20 @@ segment retries. Two follow-ups were recorded; the branch is not boot-audited.
 Dora 342,600 shows a later stone walkway after thirteen segment retries; the
 branch is unaudited and a continuation is running. The visible sample is not
 proof of uninterrupted identity or control.
+
+Dora's 360,600 branch shows a stone-area boss bar after ten segment retry
+attempts. An independent full-boot replay to that checkpoint was started.
+The retained exploratory branch reaches a barrel room at 378,600 after ten
+more retries, and a further barrel-room view at 384,600 after six; an aim
+continuation was started. These samples do not establish identity, survival,
+continuous control, a clean crossing, or an ending. See the restarted report
+for input/state hashes and trial comparisons.
+Dora's 402,600 sample shows a later outdoor boss encounter after fifteen retry
+attempts in that segment. Its branch is unaudited, does not prove boss defeat
+or continuous identity/control, and an aim continuation was started.
+Dora's independent full-boot replay matched frame 360,600 with zero practice
+lock frames. At 420,600 the exploratory input has sampled a group scene and
+“See you next game”; a checkpoint-loaded replay reproduced seven images and
+the final state. Eleven retries occurred in that last segment, and continuous
+identity, active control, and survival are not established. A separate full-
+boot audit of 420,600 was started; see the restarted report for details.

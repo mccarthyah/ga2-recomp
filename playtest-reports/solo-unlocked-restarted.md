@@ -1254,3 +1254,54 @@ input/state hashes:
 `6d381aa1a1fefdb48834057270f5aaece6645f2b3687c18dbb01b66cc3cf0a27`.
 The endpoint remains unaudited; samples do not prove boss defeat, fixed
 identity, survival, active control, or an ending. A continuation is running.
+
+Dora 342,600→360,600 `aim` stayed in a stone combat area, with Dora visible
+and a boss bar in the last sample; ten retry attempts were recorded. The full
+input/state hashes are `debd816ee0e5084442e18cad1f3785202e709e6ff97e72ac4cd3bb9c3b7deeae` /
+`cdeeffd7c54527a2f3e19a08aa8bb8683d21274e884a0f33587db6e3bf4fd233`.
+A full-boot audit of this checkpoint was started. Segment evidence is under
+`stone-360600-aim`.
+
+The 360,600→378,600 `aim` continuation recorded ten retry attempts; samples
+show a different combat room followed by a barrel-filled room and GO prompt.
+The full input/state hashes are `8cbb76e955d20944feed6fb2afc1df50cc05e1f1729d5cd805f0068de3069ed2` /
+`675629af4dd2149198f29e9f1643a0bdcf6da56d84de91cabdbd81adde617b00`;
+evidence is under `stone-378600-aim`. Neither later-room sample demonstrates
+continuous identity, active control or a clear.
+
+From 378,600, `jump-up-right` reached a further view of the barrel room with
+enemies by 384,600, with six recorded retry attempts; `up` and `down` remained
+near the left side, with zero and three attempts respectively. These comparison
+segments are saved under `barrels-384600-*`. The retained jump branch has full
+input/state hashes `db1eb04d5b68c77899332a572bdcb0026ce1a5d2adf2d3a7372ef9dcec1880e3` /
+`794a007287d92f61901bba6fe4975908d64198d58ef088559fd737e3be42d20f`.
+It is not boot-audited; a further aim continuation was started. None of these
+observations establishes survival, fixed character identity, control, or an
+ending.
+
+Dora 384,600→402,600 `aim` recorded fifteen retry attempts. Samples show the
+barrel area, another room with a boss bar, and then a different outdoor boss
+encounter; the final image does not clearly show Dora. Evidence is under
+`barrels-402600-aim`. The full input/state hashes are
+`e75ca0d3a43f894fffd6fd7be4a81776496db4a21b4e095b2147dde3981b1daa` /
+`825084f4672835fdfc4c3de1185bad37327fdb779ceba1650784374d0a4637ee`.
+The branch is not boot-audited and these samples do not prove any boss defeat,
+identity continuity, survival, active control or an ending. An aim
+continuation was started.
+
+The independent full-boot audit of Dora frame 360,600 matched the recorded
+checkpoint with zero health and magic lock frames. Results and hashes are in
+`solo-unlocked-dora-jump-branch-360600-audit.json`; equality does not prove
+identity, survival, active control, or an ending.
+
+The 402,600→420,600 `aim` segment records eleven retry attempts. It samples a
+boss fight, then a group scene with Dora visible and the text “See you next
+game” at 419,400, followed by a fire image. Its full input/state SHA-256 is
+`cc23274e07615d4b0871e2d53af664067988e87c614c51db35f77b13afbd5fa7` /
+`27761022b4f4f2bf1efbd6709aed8c2223fef525ac85c0751bb7661560189b85`.
+A checkpoint-loaded replay from 402,600 reproduced the final state and all
+seven selected PNGs, including 419,400; hashes and comparisons are in
+`boss-420600-aim/checkpoint-replay.json`. These are sampled ending-sequence
+images, not evidence that Dora was continuously alive, selected, or actively
+controlled. A full-boot audit of the 420,600 endpoint was started; it does not
+itself validate the intermediate images or identity continuity.
