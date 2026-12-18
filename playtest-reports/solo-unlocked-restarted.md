@@ -1101,3 +1101,15 @@ the ramp with Dora visible; it did not establish entry to the interior.
 Segment inputs, state and representative images are under
 `ship-interior-270600-aim`. The 252,600 image showed Dora near the right edge
 of the ramp, not a proven crossing. Further route trials from 252,600 are running.
+
+Dora's independent full-boot audit to the alternate 246,600 checkpoint
+matched, with zero health and magic lock frames. JSON:
+`playtest-reports/solo-unlocked-dora-jump-branch-246600-audit.json`.
+This verifies checkpoint reproduction, not identity, survival, active control or
+an ending. The 252,600→258,600 `right` and `down-right` trials both show a ship
+interior; the selected down-right endpoint shows Dora and records four retries.
+The jump comparison stayed on the ramp with six retries. Segment evidence is in
+`elevated-258600-*`. The selected full input/state hashes are
+`3fa8d52e6071da6e3aee237a5329776d78bac3addd282b079b981002e4d96e5e` /
+`80a9d5c6a034962a4aec77393de3c2baf37bcec92e117e8831f9b08a784c7d5b`.
+The later endpoint is not boot-audited; an interior continuation is running.

@@ -70,7 +70,7 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 
 All four heroes have newly recorded no-lock opening streams and matching
 independent boot audits: Stern through frame 308,848, Goah gap-jump branch through its Fin checkpoint at 610,300,
-and Trix and Dora through 204,000 each. These audits reproduce checkpoints;
+Trix through 204,000, and Dora alternate branch through 246,600. These audits reproduce checkpoints;
 they do not prove continuous identity, survival, control or a clear. Stern
 showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
 rejoin trials visibly switched identities and were rejected. Candidate-state
@@ -79,8 +79,8 @@ identity or liveness oracles. Captures are samples. Goah has an independently
 reproduced Fin checkpoint, but identity/control validation remains pending.
 
 Latest saved exploratory continuations reach Stern 416,848 and Goah gap-jump
-branch 610,300; the Goah Fin endpoint is boot-audited, whereas Stern’s later endpoint is not. Trix and Dora have boot-audited
-204,000-frame streams and additional short alternate trials. Goah appeared
+branch 610,300; the Goah Fin endpoint is boot-audited, whereas Stern’s later endpoint is not. Trix has a boot-audited 204,000-frame stream; Dora has a separate 246,600-frame
+audited branch and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
 lost ending artifacts remain missing; these prefixes do not replace them.
@@ -399,10 +399,14 @@ and magic lock frames; saved audit JSON is linked in the restarted report. Fin
 video was reproduced in a separate checkpoint-loaded replay. Neither proves
 continuous identity, survival or active control. Dora's exploratory 240,600
 ship branch has six segment retries; ramp trials were recorded.
-Dora 246,600 `aim` branch shows GO on the ship after four retries. An
-independent 246,600 boot audit is running; prompt-point route trials were recorded. The audit output is disposable under `build/` until saved.
+Dora 246,600 `aim` branch shows GO on the ship after four retries. The
+independent 246,600 boot audit later passed with zero practice locks; prompt-point route trials were recorded. The audit output is disposable under `build/` until saved.
 Dora 252,600 down-right trial shows Dora at the right edge of the ship ramp after five segment
 retries; a continuation is running. This later branch is not independently
 boot-audited and does not establish identity or control continuity.
 Dora's 270,600 `aim` trial returned to the ramp; the 252,600 screenshot alone
-did not prove passage. Three alternatives from 252,600 are running.
+did not prove passage. Three alternatives from 252,600 were recorded.
+Dora's independent alternate-branch boot audit passed through 246,600 with zero
+practice-lock frames. The later 258,600 down-right sample shows Dora inside the
+ship after four retries; it is not boot-audited and a continuation is running.
+Identity and active-control continuity remain unestablished.
