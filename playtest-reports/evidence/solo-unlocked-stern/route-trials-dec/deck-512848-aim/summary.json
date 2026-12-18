@@ -1,0 +1,240 @@
+{
+  "hero_intended": "stern",
+  "start_frame": 494848,
+  "frames_attempted": 18000,
+  "mode": "aim",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "candidate_states": [
+    26,
+    65
+  ],
+  "running_jump_start_frame": null,
+  "running_lead": null,
+  "combat_targets": [],
+  "only_targets": false,
+  "aim_attack": 1,
+  "aim_reach": 24,
+  "ledge_jump": null,
+  "continue_attempt_frames": [
+    495979,
+    498400,
+    501233,
+    506707,
+    512502
+  ],
+  "samples": [
+    {
+      "frame": 495448,
+      "x": 88,
+      "lane": 329,
+      "state": 1,
+      "scroll": 424
+    },
+    {
+      "frame": 496048,
+      "x": 155,
+      "lane": 281,
+      "state": 26,
+      "scroll": 26
+    },
+    {
+      "frame": 496648,
+      "x": 125,
+      "lane": 281,
+      "state": 38,
+      "scroll": 32
+    },
+    {
+      "frame": 497248,
+      "x": 177,
+      "lane": 281,
+      "state": 13,
+      "scroll": 121
+    },
+    {
+      "frame": 497848,
+      "x": 256,
+      "lane": 263,
+      "state": 21,
+      "scroll": 224
+    },
+    {
+      "frame": 498448,
+      "x": 204,
+      "lane": 263,
+      "state": 26,
+      "scroll": 256
+    },
+    {
+      "frame": 499048,
+      "x": 106,
+      "lane": 263,
+      "state": 28,
+      "scroll": 256
+    },
+    {
+      "frame": 499648,
+      "x": 119,
+      "lane": 236,
+      "state": 1,
+      "scroll": 256
+    },
+    {
+      "frame": 500248,
+      "x": 270,
+      "lane": 248,
+      "state": 1,
+      "scroll": 336
+    },
+    {
+      "frame": 500848,
+      "x": 150,
+      "lane": 248,
+      "state": 1,
+      "scroll": 336
+    },
+    {
+      "frame": 501448,
+      "x": 197,
+      "lane": 257,
+      "state": 0,
+      "scroll": 336
+    },
+    {
+      "frame": 502048,
+      "x": 71,
+      "lane": 213,
+      "state": 19,
+      "scroll": 336
+    },
+    {
+      "frame": 502648,
+      "x": 104,
+      "lane": 204,
+      "state": 27,
+      "scroll": 336
+    },
+    {
+      "frame": 503248,
+      "x": 68,
+      "lane": 213,
+      "state": 11,
+      "scroll": 336
+    },
+    {
+      "frame": 503848,
+      "x": 144,
+      "lane": 192,
+      "state": 1,
+      "scroll": 336
+    },
+    {
+      "frame": 504448,
+      "x": 107,
+      "lane": 184,
+      "state": 1,
+      "scroll": 96
+    },
+    {
+      "frame": 505048,
+      "x": 61,
+      "lane": 195,
+      "state": 21,
+      "scroll": 0
+    },
+    {
+      "frame": 505648,
+      "x": 174,
+      "lane": 174,
+      "state": 11,
+      "scroll": 48
+    },
+    {
+      "frame": 506248,
+      "x": 260,
+      "lane": 144,
+      "state": 254,
+      "scroll": 96
+    },
+    {
+      "frame": 506848,
+      "x": 272,
+      "lane": 208,
+      "state": 26,
+      "scroll": 96
+    },
+    {
+      "frame": 507448,
+      "x": 259,
+      "lane": 144,
+      "state": 254,
+      "scroll": 96
+    },
+    {
+      "frame": 508048,
+      "x": 276,
+      "lane": 168,
+      "state": 28,
+      "scroll": 144
+    },
+    {
+      "frame": 508648,
+      "x": 200,
+      "lane": 154,
+      "state": 28,
+      "scroll": 144
+    },
+    {
+      "frame": 509248,
+      "x": 137,
+      "lane": 154,
+      "state": 0,
+      "scroll": 165
+    },
+    {
+      "frame": 509848,
+      "x": 109,
+      "lane": 155,
+      "state": 0,
+      "scroll": 165
+    },
+    {
+      "frame": 510448,
+      "x": 100,
+      "lane": 155,
+      "state": 14,
+      "scroll": 165
+    },
+    {
+      "frame": 511048,
+      "x": 138,
+      "lane": 179,
+      "state": 27,
+      "scroll": 165
+    },
+    {
+      "frame": 511648,
+      "x": 245,
+      "lane": 193,
+      "state": 27,
+      "scroll": 165
+    },
+    {
+      "frame": 512248,
+      "x": 222,
+      "lane": 146,
+      "state": 1,
+      "scroll": 165
+    },
+    {
+      "frame": 512848,
+      "x": 120,
+      "lane": 174,
+      "state": 28,
+      "scroll": 192
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

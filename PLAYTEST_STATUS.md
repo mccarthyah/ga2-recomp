@@ -462,3 +462,19 @@ lock frames. At 420,600 the exploratory input has sampled a group scene and
 the final state. Eleven retries occurred in that last segment, and continuous
 identity, active control, and survival are not established. A separate full-
 boot audit of 420,600 was started; see the restarted report for details.
+Stern's upper-ship branch remains in the ship at 446,848: an `up` trial sampled
+Stern and a GO prompt after one segment retry, while jump/down comparisons
+ended on Continue screens. Follow-ups were started; the branch is unaudited and
+does not establish passage or identity/control continuity.
+Dora's 420,600 endpoint now independently boot-replays with both practice locks
+off; ending-sequence PNGs were reproduced separately from a checkpoint. No
+continuous character/control claim follows from either result.
+Stern's exploratory branch sampled a later ship stairway, then green deck at
+494,848 and stone boss area at 512,848. The latest segment recorded five retry
+attempts. Its full-boot audit and an aim continuation were started. This is not
+proof of survival, boss defeat, uninterrupted identity or active control.
+Stern's latest saved exploratory 530,848 sample shows a barrel obstacle after
+three additional retries; it is not boot-audited. The 512,848 full-boot audit
+was started as process `stern-full-boot-replay-c6b07c3b`, with disposable output
+`build/audit-stern-upper-512848.json`; inspect and preserve its result if it
+survives. No fixed identity/control or ending claim follows.

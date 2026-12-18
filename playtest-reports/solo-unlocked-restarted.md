@@ -1305,3 +1305,65 @@ seven selected PNGs, including 419,400; hashes and comparisons are in
 images, not evidence that Dora was continuously alive, selected, or actively
 controlled. A full-boot audit of the 420,600 endpoint was started; it does not
 itself validate the intermediate images or identity continuity.
+
+Stern 422,848→440,848 `aim` remained in the ship room, with Stern visible and
+eight retry attempts; `courtyard-boss` ended on a Continue sample after ten
+attempts. Evidence is under `upper-440848-aim` and `upper-428848-special`.
+The retained aim full input/state hashes are
+`d92d419df1eeb2ac9ff8085464c27ac2eaf8ab76f84fafd677b49a71f4ba68b7` /
+`f821a0f0a935d1ad3e4545ec2cd415ea3c1802e2a52388f086c6699fcc845db0`.
+
+From 440,848, jump and down-right ended on Continue samples after ten retries
+each; `up` produced a Stern sample higher in the same ship room and a GO
+prompt after one retry. Evidence is under `upper-446848-*`; retained `up` full
+input/state hashes are `1f94196da6119bab8bca05feb86a34f321becd8a98d520545aaf1501cfd54f9f` /
+`59523e49c3377f65b951b12ad14be72a9c9617bbe6001e21c387006eb5692bee`.
+These checkpoints are not boot-audited and neither proves an exit, fixed
+identity or active control. Three upper-lane follow-ups were started.
+
+The independent full-boot audit of Dora 420,600 now matches the saved endpoint
+with zero health/magic lock frames. See
+`solo-unlocked-dora-jump-branch-420600-audit.json`. The boot audit establishes
+endpoint reproducibility; the separately matched intermediate ending-sequence
+PNGs were captured in the checkpoint-loaded replay, not directly in that audit.
+Neither proves continuous fixed-character play, survival or active control.
+
+Stern 446,848→452,848 `jump-up-right` sampled Stern beyond the crate at scroll
+352 after four retry attempts. The right comparison ended on Continue after ten;
+the 18,000-frame aim comparison remained in the earlier ship room after
+fourteen. Evidence is in `upper-452848-*` and `upper-464848-aim`. Retained
+jump full input/state hashes are
+`eb1497de10b40179df8f120204725fff895fc55ff7d5ad323a28fa6c2de9c7c4` /
+`a650b2c05eb50e509055728b1d69cf6ceaed708adeea76f0a5568016d60b202a`.
+
+Stern 452,848→470,848 `aim` reached the ship stairway after two retries;
+`jump-up-right` 458,848 showed Stern at a GO prompt after two. The retained
+`aim` full input/state hashes are
+`cb5aacf5095cac5e333c853d6803301d172f21476e2eb8eb85043d07264abebf` /
+`447134a4a0b8c253ef82959995e6357c465a418f802485bfbe62ece99fe785f2`.
+A further 18,000-frame aim segment remained at the stairway after one retry;
+frame-488,848 full input/state hashes are
+`f547f17936985589870732734e14f11f4d9d6e0707731984a1e52b5d61f1b921` /
+`626e6c9accf98090a983e84db6485fe49c3be9ef75d510fc40f91378c9e11bfe`.
+Evidence is in `later-*` and `stairs-488848-aim`.
+
+Stern 488,848→494,848 `down-right` sampled Stern on a green deck after two
+retries; jump and up stayed by the stairway after two and zero, respectively.
+The selected down-right full input/state hashes are
+`1c4622bf6ced0e6351fcf061f03b57035f4a0e05509fbbfd2274838b55e86fa4` /
+`04cdd08510d3b7b37ad7a874b870b6048f795f3e8f7850372b304e387d4a7945`.
+An 18,000-frame aim continuation recorded five retries and sampled a later
+stone combat area with Stern and a boss bar at 512,848. Full input/state
+hashes are `33119730027cef80d5cb6476447dd0eda4fd0ca4db91fa4d4fe65582d8e19d95` /
+`9b796ea81c684d866ae6ea4f4587c1a225a4b744d45d31bc946b21b75a481859`.
+Evidence is under `stairs-494848-*` and `deck-512848-aim`. A full-boot audit
+and continuation were started. These observations do not prove a boss defeat,
+uninterrupted identity, survival, or active control.
+
+Stern 512,848→530,848 `aim` sampled a new combat room and then Stern at a
+barrel obstacle after three retry attempts. Full input/state hashes are
+`4274e4e2a832433ac2387d3e7214d2b29c3c59936d35dba8d13499cdfe67f4b9` /
+`caf7d8dd40752bb5283ee9e7b45ef05af547504d17d9b44651b27035c33de698`.
+Segment evidence is in `stone-530848-aim`. It is not boot-audited and does not
+establish fixed-character survival or active control; the 512,848 boot audit
+was still running when last checked.
