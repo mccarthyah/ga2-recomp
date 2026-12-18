@@ -1113,3 +1113,12 @@ The jump comparison stayed on the ramp with six retries. Segment evidence is in
 `3fa8d52e6071da6e3aee237a5329776d78bac3addd282b079b981002e4d96e5e` /
 `80a9d5c6a034962a4aec77393de3c2baf37bcec92e117e8831f9b08a784c7d5b`.
 The later endpoint is not boot-audited; an interior continuation is running.
+
+Dora 258,600→276,600 `aim` samples show ship combat followed by the tentacle
+encounter, with fourteen retry attempts. The final image has no clearly visible
+Dora; the preceding samples show a Dora HUD and avatar after earlier retries.
+Full segment evidence is under `interior-276600`. Full input/state hashes:
+`e0b5e9251ea8a8feced9b6a3ff0b8d24f586ce037a6433413cc9261a98034bbf` /
+`ac8654b7b266870668894722dfbaf6294f8743bb21e929301433187472cae235`.
+This later endpoint has not been boot-audited and does not establish identity,
+control, survival or an ending. Two tentacle trials are running.

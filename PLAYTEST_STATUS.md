@@ -408,5 +408,8 @@ Dora's 270,600 `aim` trial returned to the ramp; the 252,600 screenshot alone
 did not prove passage. Three alternatives from 252,600 were recorded.
 Dora's independent alternate-branch boot audit passed through 246,600 with zero
 practice-lock frames. The later 258,600 down-right sample shows Dora inside the
-ship after four retries; it is not boot-audited and a continuation is running.
+ship after four retries; it is not boot-audited and its continuation was recorded.
 Identity and active-control continuity remain unestablished.
+Dora's 276,600 exploratory checkpoint reaches ship tentacles after fourteen
+segment retries, with no clearly visible Dora in the final sample. Two further
+trials are running; the endpoint is not boot-audited.
