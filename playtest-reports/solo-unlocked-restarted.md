@@ -850,3 +850,20 @@ the saved endpoint, with zero health-lock and zero magic-lock frames. Audit
 JSON: `playtest-reports/solo-unlocked-goah-gap-branch-418000-audit.json`.
 This does not prove survival, continuous identity/control, progression or a
 clear, and does not audit the later 472,000–496,000 branches.
+
+Goah 496,000→502,000 ledge trials compared `right`, `jump-up-right`,
+`down-right`, and `aim`. The jumping trial ended with Goah visible at the
+right-side doorway after three recorded retry attempts; it was selected for
+further exploration. That observation does not prove an uninterrupted or
+clean jump. Full input/state SHA-256:
+`8fe7b07132645d419b2830ab0b6cdd29527e90663d483b998e7e385dd535f140` /
+`25c8410121ae69b295b564ac61bfd1e3514d879bfca772a746490d28fda79c05`.
+All four segment inputs, states, summaries and representative screenshots are
+saved under Goah `route-trials-dec/interior-ledge-*`. The later 502,000
+endpoint has not yet been independently boot-audited.
+
+A checkpoint-loaded 478,000→496,000 player-field trace matched the saved end
+state. Candidate byte `0x20b412` was 2 for all 18,000 frames, while `0x2049fd`
+was 2 for 17,993 and 255 for seven isolated frames. Raw bytes and transitions
+are saved under `fields-478000-496000`. These fields are **not validated** as
+identity, survival or control indicators and the trace is not a full-boot audit.

@@ -69,7 +69,7 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 308,848, Goah through 358,000,
+independent boot audits: Stern through frame 308,848, Goah gap-jump branch through 418,000,
 and Trix and Dora through 204,000 each. These audits reproduce checkpoints;
 they do not prove continuous identity, survival, control or a clear. Stern
 showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
@@ -77,8 +77,8 @@ rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
-Latest saved exploratory continuations reach Stern 374,848 and Goah 442,000;
-these later branches are not boot-audited. Trix and Dora have boot-audited
+Latest saved exploratory continuations reach Stern 416,848 and Goah gap-jump
+branch 502,000; these later endpoints are not boot-audited. Trix and Dora have boot-audited
 204,000-frame streams and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
@@ -171,7 +171,10 @@ python3 tools/audit_solo_unlocked.py --timeout 1800 \
    both the handoff and its referenced evidence can be retrieved from GitHub.
    Update this file whenever a result or recovery status changes.
 
-### Recent continuation notes
+### Chronological continuation notes
+
+These entries describe the state at the time of each experiment; references
+to running processes or pending audits may be superseded by later entries.
 
 Stern's stalled castle scene was explored with three saved alternate trials
 from 206,848. `jump-up-right` reached an exterior scene; its branch eventually
@@ -320,3 +323,8 @@ jump leads did not demonstrate reliable escape or crossing; see report.
 Goah's selected doorway-right trial reached an interior room at 478,000 after
 several retries; interior continuations were recorded through 496,000. No identity/control or
 ending claim follows from the visible endpoint.
+
+Current: Goah 502,000 jump branch shows Goah at a right-side doorway after three
+retry attempts; three doorway continuations are running. The prior 478,000 to
+496,000 field trace reproduced its endpoint but does not establish identity or
+control. A full-boot audit to 496,000 is running; its result is not yet known.
