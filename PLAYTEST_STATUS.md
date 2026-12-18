@@ -400,5 +400,7 @@ video was reproduced in a separate checkpoint-loaded replay. Neither proves
 continuous identity, survival or active control. Dora's exploratory 240,600
 ship branch has six segment retries; ramp trials were recorded.
 Dora 246,600 `aim` branch shows GO on the ship after four retries. An
-independent 246,600 boot audit and three prompt-point route trials are running;
-outcomes are unknown. The audit output is disposable under `build/` until saved.
+independent 246,600 boot audit is running; prompt-point route trials were recorded. The audit output is disposable under `build/` until saved.
+Dora 252,600 down-right trial shows Dora beyond the ship ramp after five segment
+retries; a continuation is running. This later branch is not independently
+boot-audited and does not establish identity or control continuity.
