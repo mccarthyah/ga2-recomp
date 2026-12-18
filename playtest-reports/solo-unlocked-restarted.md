@@ -867,3 +867,14 @@ state. Candidate byte `0x20b412` was 2 for all 18,000 frames, while `0x2049fd`
 was 2 for 17,993 and 255 for seven isolated frames. Raw bytes and transitions
 are saved under `fields-478000-496000`. These fields are **not validated** as
 identity, survival or control indicators and the trace is not a full-boot audit.
+
+From Goah 502,000, the three doorway routes reached a treasure-lined interior.
+The down-right trial reached a boss encounter at 508,000, with Goah visible
+and a boss health bar, after five recorded retries in the segment. Its full
+input/state hashes are
+`863852195c03b9b832c41c894c68be357c6dd3cee6e0ae5d663248a8392c016b` /
+`2d7cce18cfc8aaf93154b5919185be7040089c28167e5f26a3794703da73fd32`.
+All three trial segments and representative screenshots are under
+`route-trials-dec/next-door-*`. The 508,000 checkpoint is unaudited and the
+samples do not demonstrate a boss defeat, a clear, or continuous identity or
+control. Boss continuations are running.
