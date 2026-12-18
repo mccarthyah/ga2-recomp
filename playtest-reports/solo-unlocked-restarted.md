@@ -367,3 +367,19 @@ control or an ending.
 | Trix | 132,000 | `b9f55daecbe47242392bede9b982e62a2686bfb8054167456d92d664df8d47f6` | `065b682c7c6161a129d9180986c910d51c834550323d2039e7ad64d93e4666f8` | [Trix](evidence/solo-unlocked-trix/hold-132000/132000.png) |
 | Dora | 132,000 | `32e87be945845621e7160f45fd72eb373d17f76ac7fb6f555ba808551b6e0924` | `e334373c0c9ba6ff0707cfa6dd67b46845f8f39ba2be96285ba540dc4b7693e0` | [Continue](evidence/solo-unlocked-dora/hold-132000/132000.png) |
 | Goah | 160,000 | `3bbc78916e0973e6cbef99c2639e6ba3918df853fafa0b663c4e102f9d56738d` | `2ad7ef9f69cb176307b43ac413f4cd026354850970b5a55879f778f98734b77d` | [Goah](evidence/solo-unlocked-goah/hold-160000/160000.png) |
+
+## Stern castle route experiments
+
+From the earlier 206,848 checkpoint, three 6,000-frame, neutral-first trials
+used `up`, `jump-up-right` and `left`, respectively, all with candidate-state
+hold. Complete segment inputs, end states, summaries and sampled images for
+all three are under [castle-route-trials](evidence/solo-unlocked-stern/castle-route-trials/).
+The left trial remained at the castle edge; both up and jump samples reached a
+different castle/exterior view. The jump trial appears farther along and is the
+next exploratory branch, not a demonstrated clear or validated identity. Its
+full boot-prefix input is `inputs-to-212848.txt` (SHA-256
+`09ad92571537aac6dbc8ecc5cb376c3ebb9e21e22da86a7c2cb35343ecee6dd9`),
+and its checkpoint SHA-256 is
+`c0f46e9ed7ea9477dda70b2f7685ee23b3fdd79b7c92e4e0f39cde82b90482c5`.
+This branch does not include the stalled 206,848–224,848 `aim` segment and has
+not been independently boot-audited.

@@ -194,3 +194,9 @@ appears stalled at identical sampled coordinates throughout; Dora ends on a
 Continue screen. Trix is at a forest barricade and Goah at a village. Test
 alternate routes from earlier checkpoints rather than treating samples as
 continuous survival or completion.
+
+Stern's stalled castle scene was explored with three saved alternate trials
+from 206,848. `jump-up-right` reached an exterior scene and is the current
+exploratory branch at 212,848; its full input and state are saved, along with
+all three trials. It branches before and does not include the stalled
+224,848 stream. This branch has not been boot-audited.
