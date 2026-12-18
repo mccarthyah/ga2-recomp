@@ -124,3 +124,52 @@ python3 tools/trace_solo_player_fields.py --inputs build/trix-rejected-full.txt 
   --expected playtest-checkpoints/solo/trix/unlocked-opening/rejected-jump-12000/frame-12000.state \
   --output build/trix-rejected-trace
 ```
+
+## Candidate-state hold experiment
+
+To inspect the Trix transition more closely, a checkpoint-loaded replay
+captured [6,832](evidence/solo-unlocked-trix/rejected-jump-12000/selection-transitions/006832.png)
+and [6,833](evidence/solo-unlocked-trix/rejected-jump-12000/selection-transitions/006833.png),
+then [6,857](evidence/solo-unlocked-trix/rejected-jump-12000/selection-transitions/006857.png)
+and [6,881](evidence/solo-unlocked-trix/rejected-jump-12000/selection-transitions/006881.png).
+The HUD changed from Trix through Goah and Dora to Stern, while the avatar was
+a tombstone. The P1 state-stream value was 26 throughout this interval; the
+recorded Up+Right began at 6,810 while state 26 remained active. The segment
+replay matched its saved endpoint, and `tools/sample_solo_segment.py` reproduced
+all five saved transition PNGs byte-for-byte. This observation motivates a
+conservative heuristic, not a proven definition of state 26.
+
+The experimental `--hold-candidate-states` option keeps directions neutral
+while state 26 or 65 persists outside a retry pulse, rather than resuming
+directions solely on a timer. This may stall or miss a continue and is **not a
+validated selection/death detector**. From the same saved checkpoints, the
+resulting samples show the intended HUD at 12,000 for
+[Trix](evidence/solo-unlocked-trix/hold-12000/012000.png) and
+[Dora](evidence/solo-unlocked-dora/hold-12000/012000.png), and at 40,000 for
+[Goah](evidence/solo-unlocked-goah/hold-40000/040000.png). All three full
+streams independently replayed from boot with matching checkpoints and zero
+lock frames:
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Audit |
+| --- | ---: | --- | --- | --- |
+| Trix | 12,000 | `22e417831c8e18babff7594c010efc1b6770d6d93f46e1423aa7ca6049813adc` | `991bd14e3195c199b5210e454c2752c3dd3fcdff86162502ac63db53c7155ae6` | [Passed](solo-unlocked-trix-12000-audit.json) |
+| Dora | 12,000 | `088a4290fee6a19a13b4370e571f6932ee182c768391d60722882fd3659cb74f` | `9dc84f94e1fb5979172e175e7d8ecc0507840ad02a2abc47b152b0b2dadae5c3` | [Passed](solo-unlocked-dora-12000-audit.json) |
+| Goah | 40,000 | `a4fc3d4b8b69d0c10e24e195989df137de884a17b1c9c5b0fdb2f183886534b9` | `ad6214d5008bc31b92e07aa22c7404272f94ec5169f1656ba66ca75079fecc9d` | [Passed](solo-unlocked-goah-40000-audit.json) |
+
+Separate checkpoint-loaded candidate-field traces match these final states.
+Both bytes remained 3 throughout Trix frames 6,001–12,000, 1 throughout Dora
+frames 6,001–12,000, and 2 throughout Goah frames 34,001–40,000; raw traces
+and summaries are in each `hold-<frame>/player-fields/` evidence folder. These
+fields correlated with sampled HUDs here but remain unvalidated: constant
+values do not prove identity, successful continues, life, or control. Earlier
+parts of the full streams were not covered by these three segment traces.
+
+To reproduce the Trix transition screenshots, first reconstruct
+`build/trix-rejected-full.txt` as above, then:
+
+```sh
+python3 tools/sample_solo_segment.py --inputs build/trix-rejected-full.txt \
+  --load playtest-checkpoints/solo/trix/unlocked-opening/frame-6000.state \
+  --expected playtest-checkpoints/solo/trix/unlocked-opening/rejected-jump-12000/frame-12000.state \
+  --frames 6832,6833,6857,6881,6929 --output build/trix-selection-reproduced
+```

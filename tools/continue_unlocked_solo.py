@@ -40,9 +40,10 @@ def continue_input(phase):
 
 
 class Policy:
-    def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600):
+    def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False):
         self.hero, self.boot, self.mode = hero, boot, mode
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
+        self.hold_candidate_states = hold_candidate_states
         self.retry_start, self.last_retry, self.death_frames = None, -cooldown, 0
         self.retries = []
 
@@ -61,6 +62,10 @@ class Policy:
             if phase < self.neutral_frames:
                 return continue_input(phase)
             self.retry_start = None
+        # Conservative experiment only: these states are not validated as
+        # selection/death. Holding neutral can stall or miss a real continue.
+        if self.hold_candidate_states and state and state.state in (26, 65):
+            return 0
         if self.mode == 'up':
             return 32 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'right':
@@ -84,6 +89,8 @@ def main():
     p.add_argument('--neutral-frames', type=int, default=300,
                    help='neutral frames after each continue attempt (not a selection-state oracle)')
     p.add_argument('--cooldown', type=int, default=600, help='minimum frames between continue attempts')
+    p.add_argument('--hold-candidate-states', action='store_true',
+                   help='hold neutral outside retries while in candidate states 26/65; may stall')
     p.add_argument('--exe', type=Path, default=default_exe())
     p.add_argument('--eeprom', type=Path, default=ROOT / 'ga2-settings.bin.txt')
     args = p.parse_args()
@@ -105,7 +112,8 @@ def main():
     if args.load:
         env['GA2_LOAD_STATE'] = str(args.load.resolve())
     guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
-    policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown)
+    policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown,
+                    args.hold_candidate_states)
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -128,6 +136,7 @@ def main():
         (output / 'summary.json').write_text(json.dumps({
             'hero_intended': args.hero, 'start_frame': start, 'frames_attempted': len(inputs),
             'mode': args.mode, 'neutral_frames': args.neutral_frames, 'cooldown': args.cooldown,
+            'hold_candidate_states': args.hold_candidate_states,
             'continue_attempt_frames': policy.retries, 'samples': samples,
             'qualification': 'Heuristic exploration; no identity, life, control, or ending assertion.'
         }, indent=2) + '\n')

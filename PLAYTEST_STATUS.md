@@ -69,12 +69,13 @@ records program and EEPROM hashes. This remains only an opening checkpoint.
 ## New restarted solo progress
 
 All four heroes now have newly recorded no-lock opening streams and matching
-independent boot audits: Stern through frame 95,848, Goah through frame 34,000,
-and Trix and Dora through frame 6,000 each. A later Stern candidate at 104,848
-has not been boot-audited and shows a tombstone. Trix and Dora rejoin experiments
-visibly switched identities and were rejected; Goah trials also switched. A
-checkpoint-replayed candidate-field trace localizes three switches shortly
-past the heuristic's neutral interval, but is not a validated identity oracle.
+independent boot audits: Stern through frame 95,848, Goah through frame 40,000,
+and Trix and Dora through frame 12,000 each. A later Stern candidate at 104,848
+has not been boot-audited and shows a tombstone. Several earlier rejoin trials
+visibly switched identities and were rejected. A new experimental candidate-
+state hold avoided observed switches in bounded samples, and two candidate RAM
+fields stayed constant during three 6,000-frame checkpoint-loaded traces; those
+fields and the hold heuristic are not validated identity or life oracles.
 Captures are samples; no ending or continuous identity/control is established.
 Exact hashes, checkpoints, commands and qualifications are in the [restarted
 solo report](playtest-reports/solo-unlocked-restarted.md). Earlier lost ending

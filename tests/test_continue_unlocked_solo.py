@@ -30,6 +30,14 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertTrue(words[619] & 64)
         self.assertEqual(policy.retries, [20])
 
+    def test_candidate_hold_stays_neutral_until_state_changes(self):
+        policy = Policy('trix', False, 'right', hold_candidate_states=True)
+        dead = SimpleNamespace(state=26)
+        words = [policy.input(i, dead) for i in range(400)]
+        self.assertTrue(all(x in (0, 256, 512) for x in words))
+        self.assertEqual(policy.input(400, SimpleNamespace(state=1)) & 64, 64)
+        self.assertEqual(policy.retries, [20])
+
     def test_candidate_retry_is_bounded_and_does_not_prove_a_continue(self):
         policy = Policy('stern', False, 'right')
         state = SimpleNamespace(state=26)

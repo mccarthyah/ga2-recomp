@@ -1,0 +1,54 @@
+{
+  "hero_intended": "goah",
+  "start_frame": 34000,
+  "frames_attempted": 6000,
+  "mode": "up",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "continue_attempt_frames": [
+    35204,
+    35804,
+    38542,
+    39320,
+    39920
+  ],
+  "samples": [
+    {
+      "frame": 35200,
+      "x": 292,
+      "lane": 216,
+      "state": 26,
+      "scroll": 32
+    },
+    {
+      "frame": 36400,
+      "x": 144,
+      "lane": 216,
+      "state": 1,
+      "scroll": 144
+    },
+    {
+      "frame": 37600,
+      "x": 144,
+      "lane": 216,
+      "state": 1,
+      "scroll": 144
+    },
+    {
+      "frame": 38800,
+      "x": 28,
+      "lane": 216,
+      "state": 27,
+      "scroll": 144
+    },
+    {
+      "frame": 40000,
+      "x": 205,
+      "lane": 216,
+      "state": 3,
+      "scroll": 144
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}
