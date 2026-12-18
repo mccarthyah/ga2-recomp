@@ -401,6 +401,8 @@ continuous identity, survival or active control. Dora's exploratory 240,600
 ship branch has six segment retries; ramp trials were recorded.
 Dora 246,600 `aim` branch shows GO on the ship after four retries. An
 independent 246,600 boot audit is running; prompt-point route trials were recorded. The audit output is disposable under `build/` until saved.
-Dora 252,600 down-right trial shows Dora beyond the ship ramp after five segment
+Dora 252,600 down-right trial shows Dora at the right edge of the ship ramp after five segment
 retries; a continuation is running. This later branch is not independently
 boot-audited and does not establish identity or control continuity.
+Dora's 270,600 `aim` trial returned to the ramp; the 252,600 screenshot alone
+did not prove passage. Three alternatives from 252,600 are running.

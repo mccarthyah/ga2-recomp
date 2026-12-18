@@ -1087,7 +1087,7 @@ An independent boot audit to 246,600 and three prompt-point trials are running;
 no identity/control or clean-crossing claim is established.
 
 From Dora 246,600, the down-right 6,000-frame trial ended with Dora visible at
-the far side of the ship ramp, after five recorded retries. Right and
+the right edge of the ship ramp, after five recorded retries. Right and
 jump-up-right comparisons remained at the ramp with six and five retries.
 Inputs, states and selected captures are under `ship-prompt-252600-*`. The
 selected full input/state hashes are
@@ -1095,3 +1095,9 @@ selected full input/state hashes are
 `97b147c3c9da4e99d47aff61a1db377728593127fd4db36e1f7d35908b1e0778`.
 It is not boot-audited and does not prove a clean ramp crossing, fixed identity,
 continuous control, survival or an ending. An aim continuation is running.
+
+The Dora 252,600→270,600 `aim` trial recorded six retries and ended back at
+the ramp with Dora visible; it did not establish entry to the interior.
+Segment inputs, state and representative images are under
+`ship-interior-270600-aim`. The 252,600 image showed Dora near the right edge
+of the ramp, not a proven crossing. Further route trials from 252,600 are running.
