@@ -90,3 +90,37 @@ shows Goah, while [37,600](evidence/solo-unlocked-goah/rejected-exit-40000/03760
 shows Dora. The segment, checkpoint and summary are under
 `playtest-checkpoints/solo/goah/unlocked-opening/rejected-exit-40000/`. This was
 also a 600-neutral-frame experiment; the precise switch mechanism is unproven.
+
+## Candidate-field investigation of switches
+
+`tools/trace_solo_player_fields.py` replayed each rejected 300-neutral segment
+from its frame-6,000 checkpoint, recorded two P1 candidate RAM bytes every
+frame through a FIFO, and matched each saved frame-12,000 checkpoint. The
+[Trix trace](evidence/solo-unlocked-trix/rejected-jump-12000/player-fields/summary.json),
+[Dora trace](evidence/solo-unlocked-dora/rejected-jump-12000/player-fields/summary.json),
+and [Goah trace](evidence/solo-unlocked-goah/rejected-jump-12000/player-fields/summary.json)
+include the raw byte streams, transition frames and hashes. This is a
+checkpoint-loaded replay, not a boot audit; neither field is a validated
+identity or life oracle.
+
+In these three segments both candidate fields changed together. Following a
+continue attempt, the first changes occurred at Trix frame 6,833 (3→2), Dora
+frame 8,622 (1→0), and Goah frame 8,012 (2→1). All are 323 frames after their
+respective recorded attempt, and the recorded input on each transition was
+Up+Right with no Start held. Earlier/later HUD samples independently show that
+these branches changed character. This localizes a reproducible weakness in
+the heuristic: directional input resumed after its 300-frame neutral period
+while character selection could still be active. It does **not** prove that a
+specific game state caused the changes, that 600 neutral frames is sufficient,
+or that the fields establish identity or control every frame.
+
+To reconstruct and replay the Trix segment after `make -j4 all prep`:
+
+```sh
+cat playtest-checkpoints/solo/trix/unlocked-opening/inputs-to-6000.txt \
+  playtest-checkpoints/solo/trix/unlocked-opening/rejected-jump-12000/segment-from-6000.txt > build/trix-rejected-full.txt
+python3 tools/trace_solo_player_fields.py --inputs build/trix-rejected-full.txt \
+  --load playtest-checkpoints/solo/trix/unlocked-opening/frame-6000.state \
+  --expected playtest-checkpoints/solo/trix/unlocked-opening/rejected-jump-12000/frame-12000.state \
+  --output build/trix-rejected-trace
+```

@@ -72,7 +72,9 @@ All four heroes now have newly recorded no-lock opening streams and matching
 independent boot audits: Stern through frame 95,848, Goah through frame 34,000,
 and Trix and Dora through frame 6,000 each. A later Stern candidate at 104,848
 has not been boot-audited and shows a tombstone. Trix and Dora rejoin experiments
-visibly switched identities and were rejected; Goah trials also switched.
+visibly switched identities and were rejected; Goah trials also switched. A
+checkpoint-replayed candidate-field trace localizes three switches shortly
+past the heuristic's neutral interval, but is not a validated identity oracle.
 Captures are samples; no ending or continuous identity/control is established.
 Exact hashes, checkpoints, commands and qualifications are in the [restarted
 solo report](playtest-reports/solo-unlocked-restarted.md). Earlier lost ending
