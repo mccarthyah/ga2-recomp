@@ -174,13 +174,12 @@ python3 tools/sample_solo_segment.py --inputs build/trix-rejected-full.txt \
   --frames 6832,6833,6857,6881,6929 --output build/trix-selection-reproduced
 ```
 
-## Next saved candidates (audits pending)
+## Further saved and boot-audited candidates
 
 Further checkpoint-loaded `aim --hold-candidate-states` trials produced the
-following saved full streams. Each listed image is one sample; no uninterrupted
-identity, life, or ending is established. Independent boot audits and
-checkpoint-loaded candidate-field traces were launched, but their outcomes
-must be recorded separately when completed.
+following full streams. Each independently replayed from boot to a matching
+checkpoint, with zero health- and magic-lock frames. Each listed image is one
+sample; no uninterrupted identity, life, or ending is established.
 
 | Hero | Frame | Input SHA-256 | State SHA-256 | Sample |
 | --- | ---: | --- | --- | --- |
@@ -188,3 +187,12 @@ must be recorded separately when completed.
 | Trix | 24,000 | `9a551792c80c9654a51b40a72b443c49b78645d89dbaa75131c0a7a530fed4f9` | `b9ae8a010be96d72eab2a69c9458ec59c6acba5b5cf43a3b2491f6d5659bb4a2` | [Trix](evidence/solo-unlocked-trix/hold-24000/024000.png) |
 | Dora | 24,000 | `5c8c560c7f7b125ae27f473bc1e6a89132518f2624b8b6c761441be0d2eb1223` | `2d723ded24c26e5235a4b182877af055cbf7eca01ffe113602a1a101dbb82cb5` | [Dora](evidence/solo-unlocked-dora/hold-24000/024000.png) |
 | Goah | 52,000 | `5d29d735d58c0ee0c1cd29fe11bc7b43062a854610b6f21a1d598e3dd64cded7` | `d4cbe75cec21dfb2be1d9482cdc7ffc5cc5b0208e801b7519d37e8bfe6d258a4` | [Goah](evidence/solo-unlocked-goah/hold-52000/052000.png) |
+
+Full boot audit results: [Stern](solo-unlocked-stern-116848-audit.json),
+[Trix](solo-unlocked-trix-24000-audit.json), [Dora](solo-unlocked-dora-24000-audit.json),
+[Goah](solo-unlocked-goah-52000-audit.json). Separate checkpoint-loaded traces
+also matched the later checkpoints. Both candidate fields remained 3 for Trix
+frames 12,001–24,000, 1 for Dora frames 12,001–24,000, and 2 for Goah frames
+40,001–52,000. The raw traces and summaries are in each `hold-<frame>/player-fields/`
+evidence folder. These fields have not been validated as identity or life
+oracles; neither trace covers each whole boot stream.
