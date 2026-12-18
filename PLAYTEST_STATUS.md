@@ -375,3 +375,9 @@ python3 tools/audit_solo_unlocked.py --timeout 14400 \
 
 Check exit status, save successful JSON under `playtest-reports/`, and report
 a failure rather than treating an empty or missing file as a pass.
+
+New Dora `continuous-jump-branch` 174,600 shows a later forest area after eight
+segment retries; Trix continuous-jump comparisons remain near the gap. New
+Stern `ship-upper-branch` 404,848 has Stern visible and no recorded retries in
+that segment. Both are unaudited exploratory branches with follow-ups running;
+no clean crossing, fixed identity or control continuity is established.

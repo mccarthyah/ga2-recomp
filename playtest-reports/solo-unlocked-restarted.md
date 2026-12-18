@@ -972,3 +972,29 @@ reconstruct the stream from `inputs-to-610000.txt` and the saved
 `after-fin-622000/inputs.txt`. This is not an independent boot replay.
 The redundant 592,000 boot audit was stopped to prioritize the 610,300 Fin
 audit; it has no result. The Fin boot audit is still running.
+
+## Further Stern, Trix and Dora trials
+
+Continuous `jump-up-right` forest trials were tested from Trix 186,000 and
+204,000 and Dora 168,600 and 204,000. The Trix trials ended at the same gap
+area with nine or ten retry attempts. Dora 204,000 ended near the original
+forest gap after six retries. Dora 168,600→174,600 shows Dora in a later forest
+area on the other side of the gap in the final sample, after eight recorded
+retry attempts. This is not evidence of a clean crossing, uninterrupted
+identity, active control or survival. Segment inputs, states, summaries and
+representative screenshots for all four trials are in the heroes'
+`route-trials-dec/continuous-jump-*` folders. The selected alternate Dora
+full input/state hashes are
+`391e099414c933c3bd218c3a6796d5b00e58701a8eba9bd20f1645d320df7589` /
+`b48d06945c98b9fb4d6defa6b52e5699fde767d9f45fd0e7e47388d8496f7cc9`.
+These 174,600 files are under `continuous-jump-branch/`, not older branches.
+
+From Stern 398,848, `up` for 6,000 frames ended with Stern visible behind the
+tentacles and no retry attempts recorded in that segment; `jump-up-right` and
+`down-right` both repeatedly attempted retries and ended in candidate state 65.
+None establishes a clear or validated state meaning. Evidence is under
+`route-trials-dec/ship-*-from398848`. The retained `ship-upper-branch/` full
+input/state hashes are
+`2652f319d4ffd9c4ac9ca3ef848a9eb57f4ee78927db40464f9370bacadf7f94` /
+`246ae6a40c218df2a0c22504ccb7aee8bcd3540ed1367b47630d6d8bf6d1256a`.
+Both retained endpoints remain unaudited; follow-up route trials are running.
