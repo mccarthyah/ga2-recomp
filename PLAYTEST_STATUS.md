@@ -75,7 +75,8 @@ they do not prove continuous identity, survival, control or a clear. Stern
 showed a tombstone at 104,848 and a later Stern HUD/avatar. Several earlier
 rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
-identity or liveness oracles. Captures are samples. No ending is established.
+identity or liveness oracles. Captures are samples. Goah has a Fin candidate,
+but its independent full-boot audit and identity/control validation remain pending.
 
 Latest saved exploratory continuations reach Stern 416,848 and Goah gap-jump
 branch 610,300; these later endpoints are not boot-audited. Trix and Dora have boot-audited
@@ -360,3 +361,17 @@ and multiplayer still require start-to-ending coverage and validation.
 The 610,000→622,000 checkpoint-loaded replay matched its endpoint and four
 images including Fin. This is not an independent boot audit; the 592,000 audit
 was stopped to prioritize the running 610,300 audit.
+
+If the running Fin audit or disposable `build/` output disappears after a
+restore, rebuild the native runtime and rerun it before making any full-boot
+claim. The command used was:
+
+```sh
+python3 tools/audit_solo_unlocked.py --timeout 14400 \
+  --inputs playtest-checkpoints/solo/goah/unlocked-opening/gap-jump-branch/inputs-to-610300.txt \
+  --expected playtest-checkpoints/solo/goah/unlocked-opening/gap-jump-branch/frame-610300.state \
+  > build/audit-goah-fin-610300.json
+```
+
+Check exit status, save successful JSON under `playtest-reports/`, and report
+a failure rather than treating an empty or missing file as a pass.
