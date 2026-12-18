@@ -48,6 +48,12 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertEqual(jump.input(95, SimpleNamespace()), 64)
         self.assertIsNone(jump.input(96, SimpleNamespace()))
 
+    def test_ledge_jump_can_hold_diagonal_during_launch_and_travel(self):
+        jump = LedgeJump(160, 264, direction=96)
+        self.assertEqual(jump.input(5, SimpleNamespace(x=160, lane=264, state=1)), 98)
+        self.assertEqual(jump.input(13, SimpleNamespace()), 96)
+        self.assertIsNone(jump.input(98, SimpleNamespace()))
+
     def test_southward_experiments_never_add_practice_locks(self):
         for mode, direction in [('down', 16), ('down-right', 80)]:
             policy = Policy('goah', False, mode, hold_candidate_states=True)

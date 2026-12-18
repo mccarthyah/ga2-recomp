@@ -540,3 +540,9 @@ it does not establish an ending or continuous control. Input SHA-256
 SHA-256 `0440ffc9b484c887118c53f8fa177b00fe3bfc4385b945813e6678fc31f6116e`.
 See [sample](evidence/solo-unlocked-goah/hold-274000/274000.png). The branch
 has not been independently boot-audited.
+
+The experimental ledge policy also accepts `--jump-direction` (64 Right, 80
+Down+Right, or 96 Up+Right), recorded in new summaries; default remains Right
+and earlier input streams are unchanged. This only changes a trial policy and
+is not a validated game-mechanics claim. Diagonal tests were launched from the
+same earlier Trix/Dora checkpoints.

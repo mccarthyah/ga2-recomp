@@ -41,8 +41,8 @@ def continue_input(phase):
 
 class LedgeJump:
     """One experimental lined-up jump; coordinates are scene-specific guesses."""
-    def __init__(self, x, lane):
-        self.x, self.lane = x, lane
+    def __init__(self, x, lane, direction=64):
+        self.x, self.lane, self.direction = x, lane, direction
         self.start = None
 
     def input(self, frame, state):
@@ -51,13 +51,13 @@ class LedgeJump:
         if self.start is not None:
             elapsed = frame - self.start
             if elapsed < 8:
-                return 64 | 2
+                return self.direction | 2
             if elapsed < 93:
-                return 64
+                return self.direction
             return None  # resume the ordinary combat policy
         if state.lane <= self.lane and abs(state.x - self.x) <= 12 and state.state in (0, 1, 10, 11):
             self.start = frame
-            return 64 | 2
+            return self.direction | 2
         # Steer into the back lane while aligning with the launch point.
         return ((32 if state.lane > self.lane else 0) |
                 (64 if state.x < self.x - 12 else 128 if state.x > self.x + 12 else 0))
@@ -65,11 +65,11 @@ class LedgeJump:
 
 class Policy:
     def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False,
-                 jump_x=160, jump_lane=208):
+                 jump_x=160, jump_lane=208, jump_direction=64):
         self.hero, self.boot, self.mode = hero, boot, mode
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
         self.hold_candidate_states = hold_candidate_states
-        self.ledge_jump = LedgeJump(jump_x, jump_lane) if mode == 'ledge-jump' else None
+        self.ledge_jump = LedgeJump(jump_x, jump_lane, jump_direction) if mode == 'ledge-jump' else None
         self.retry_start, self.last_retry, self.death_frames = None, -cooldown, 0
         self.retries = []
 
@@ -127,6 +127,8 @@ def main():
                                      'jump-up-right', 'ledge-jump'), default='aim')
     p.add_argument('--jump-x', type=int, default=160, help='experimental ledge launch x in screen coordinates')
     p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
+    p.add_argument('--jump-direction', type=int, choices=(64, 80, 96), default=64,
+                   help='direction during experimental jump: right 64, down-right 80, up-right 96')
     p.add_argument('--stride', type=int, default=600)
     p.add_argument('--neutral-frames', type=int, default=300,
                    help='neutral frames after each continue attempt (not a selection-state oracle)')
@@ -155,7 +157,7 @@ def main():
         env['GA2_LOAD_STATE'] = str(args.load.resolve())
     guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
     policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown,
-                    args.hold_candidate_states, args.jump_x, args.jump_lane)
+                    args.hold_candidate_states, args.jump_x, args.jump_lane, args.jump_direction)
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -182,6 +184,7 @@ def main():
             'mode': args.mode, 'neutral_frames': args.neutral_frames, 'cooldown': args.cooldown,
             'hold_candidate_states': args.hold_candidate_states,
             'ledge_jump': ({'target_x': args.jump_x, 'max_lane': args.jump_lane,
+                            'direction': args.jump_direction,
                             'start_frame': policy.ledge_jump.start + 1 if policy.ledge_jump.start is not None else None}
                            if policy.ledge_jump else None),
             'continue_attempt_frames': policy.retries, 'samples': samples,
