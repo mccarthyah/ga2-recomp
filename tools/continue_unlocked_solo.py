@@ -81,10 +81,13 @@ class LedgeJump:
 
 class Policy:
     def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False,
-                 jump_x=160, jump_lane=208, jump_direction=64, running_lead=None):
+                 jump_x=160, jump_lane=208, jump_direction=64, running_lead=None,
+                 targets=(), only_targets=False, aim_attack=1, aim_reach=24):
         self.hero, self.boot, self.mode = hero, boot, mode
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
         self.hold_candidate_states = hold_candidate_states
+        self.targets = tuple(targets)
+        self.only_targets, self.aim_attack, self.aim_reach = only_targets, aim_attack, aim_reach
         self.ledge_jump = LedgeJump(jump_x, jump_lane, jump_direction) if mode == 'ledge-jump' else None
         self.script_start = None
         self.running_jump = RUNNING_JUMP.get(hero)
@@ -140,8 +143,9 @@ class Policy:
             mask = self.ledge_jump.input(frame, state)
             if mask is not None:
                 return mask
-        return aim(state, 0, frame, live=True, native_lane=True, reach=24,
-                   attack=1, use_magic=True, extra=EXTRA)
+        targets = self.targets if self.only_targets else EXTRA + self.targets
+        return aim(state, 0, frame, live=True, native_lane=True, reach=self.aim_reach,
+                   attack=self.aim_attack, use_magic=True, extra=targets, only=self.only_targets)
 
 
 def checkpoint_input(policy, frame, state, first_loaded_frame):
@@ -163,6 +167,12 @@ def main():
     p.add_argument('--jump-direction', type=int, choices=(64, 80, 96), default=64,
                    help='direction during experimental jump: right 64, down-right 80, up-right 96')
     p.add_argument('--running-lead', type=int, help='override the first Right duration in a running-jump script')
+    p.add_argument('--target', type=lambda value: int(value, 16), action='append', default=[],
+                   help='additional hexadecimal combat target handler (repeatable)')
+    p.add_argument('--only-targets', action='store_true', help='aim only at explicitly supplied handlers')
+    p.add_argument('--aim-attack', type=int, choices=(1, 2, 3), default=1,
+                   help='attack/jump action pulse for aim steering')
+    p.add_argument('--aim-reach', type=int, default=24, help='target horizontal standoff distance')
     p.add_argument('--stride', type=int, default=600)
     p.add_argument('--neutral-frames', type=int, default=300,
                    help='neutral frames after each continue attempt (not a selection-state oracle)')
@@ -178,6 +188,10 @@ def main():
         p.error('running-jump has only Trix and Dora experimental scripts')
     if args.running_lead is not None and (args.mode != 'running-jump' or not 1 <= args.running_lead <= 200):
         p.error('running-lead requires running-jump and must be between 1 and 200')
+    if args.only_targets and not args.target:
+        p.error('only-targets requires at least one target')
+    if args.aim_reach < 0 or any(target < 0 for target in args.target):
+        p.error('target handlers and aim reach must be nonnegative')
     if args.neutral_frames < 153 or args.cooldown < args.neutral_frames:
         p.error('neutral frames must be at least 153 and cooldown at least the neutral interval')
     start = 0
@@ -196,7 +210,7 @@ def main():
     guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
     policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown,
                     args.hold_candidate_states, args.jump_x, args.jump_lane, args.jump_direction,
-                    args.running_lead)
+                    args.running_lead, args.target, args.only_targets, args.aim_attack, args.aim_reach)
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -224,6 +238,8 @@ def main():
             'hold_candidate_states': args.hold_candidate_states,
             'running_jump_start_frame': policy.script_start + 1 if policy.script_start is not None else None,
             'running_lead': args.running_lead,
+            'combat_targets': [hex(target) for target in args.target],
+            'only_targets': args.only_targets, 'aim_attack': args.aim_attack, 'aim_reach': args.aim_reach,
             'ledge_jump': ({'target_x': args.jump_x, 'max_lane': args.jump_lane,
                             'direction': args.jump_direction,
                             'start_frame': policy.ledge_jump.start + 1 if policy.ledge_jump.start is not None else None}

@@ -722,3 +722,10 @@ boot-audited. Full input/state SHA-256:
   `cc26b85af5c222b2d1c660e24f5f0ca4522d7efa708f2b11b3de8803909b1f76`.
 - Goah alternate 412,000: `fa6201e1ed447c0bbb8f0c7463ae5b3e741be25f4b553901cf8dddea389c4c08` /
   `70fc975b9a6e1823bad3921734d70661056ff4b1284042c323ecd12989d326e6`.
+
+The no-lock continuation generator now supports optional explicit hexadecimal
+target handlers, target-only aiming, configurable attack/jump pulses, and aim
+reach. Defaults preserve previous behavior. These are experimental targeting
+controls, not validated semantic labels for handlers. The Stern ship state has
+visible tentacles and native objects at handler `0x70f90`; targeted and mixed
+combat trials have been started, alongside two Goah gap approaches.

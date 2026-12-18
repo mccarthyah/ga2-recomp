@@ -73,6 +73,20 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertEqual(policy.running_jump[2:], RUNNING_JUMP['dora'][2:])
         self.assertEqual(RUNNING_JUMP['dora'][1], (51, 64))
 
+    def test_explicit_combat_targets_and_attack_are_applied(self):
+        state = SimpleNamespace(state=1, lane=200, objs={
+            1: (0x64e51, 80, 100, 200, 0),
+            8: (0x70f90, 160, 100, 200, 2),
+            10: (0x72880, 20, 100, 200, 2),
+        })
+        policy = Policy('stern', False, 'aim', targets=(0x70f90,), only_targets=True,
+                        aim_attack=3, aim_reach=24)
+        mask = policy.input(24, state)
+        self.assertEqual(mask & 64, 64)
+        self.assertEqual(mask & 128, 0)
+        self.assertEqual(mask & 3, 3)
+        self.assertEqual(mask & 6144, 0)
+
     def test_courtyard_steering_uses_no_practice_locks(self):
         policy = Policy('goah', False, 'courtyard-boss', hold_candidate_states=True)
         state = SimpleNamespace(state=1, objs={})
