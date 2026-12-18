@@ -426,11 +426,16 @@ been independently boot-audited and is not a clear or fixed-control proof.
 Dora alternate 312,600 shows a GO prompt after one segment retry; Trix alternate
 192,600 remains at the forest ledge after one retry. Repositioning follow-ups
 were recorded. Four checkpoint-loaded Goah candidate-field traces (178k–298k,
-298k–418k, 418k–478k, 496k–610300) are running; outcomes are unknown. Their
+298k–418k, 418k–478k, 496k–610300) later matched their endpoints. Their
 candidate bytes are not validated identity/control/liveness oracles.
 Goah's 418k–478k checkpoint-loaded field trace matched its endpoint, with both
 candidate bytes equal to 2 throughout; this is not an identity/control proof.
-The remaining three field traces are still running.
+The remaining three field traces later matched their endpoints.
 Trix 198,600 alternate branch shows a GO-prompt ledge after nine segment retries;
-Dora 318,600 shows the right side of the ship after five. Follow-ups are running.
+Dora 318,600 shows the right side of the ship after five. Follow-ups were recorded.
 Neither endpoint is boot-audited or establishes a clean crossing/identity.
+The Goah candidate fields have now been traced through all frames 178001–610300
+in checkpoint-loaded matching segments: `0x20b412` stayed 2, `0x2049fd` was 2
+except 17 isolated 255 values. These unvalidated bytes do not prove identity or
+control continuity. Trix and Dora follow-ups stayed at their obstacles; new
+trials are running.

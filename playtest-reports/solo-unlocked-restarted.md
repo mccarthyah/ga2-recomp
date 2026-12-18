@@ -1208,3 +1208,24 @@ three retries. Segment evidence is under `prompt-318600-*`. The selected
 `27be44f8bf406a59e9393e14f3ad96d8c7a4eed5a5e91ef4a49049147fcd47a7`.
 Neither endpoint proves survival, identity, active control or an ending; both
 are unaudited and further continuations are running.
+
+All four newly requested Goah candidate-field segment replays completed and
+matched their end states: 178,000→298,000, 298,000→418,000,
+418,000→478,000, and 496,000→610,300. The previously saved 478,000→496,000
+trace fills the interval, so checkpoint-loaded traces now cover every frame
+from 178,001 through 610,300. Candidate `0x20b412` was 2 throughout those
+432,300 post-frames. Candidate `0x2049fd` was 255 on 17 isolated frames and 2
+on the remaining 432,283. Raw streams, transition summaries, input/checkpoint
+hashes, and qualifications are under the Goah `fields-START-END/` evidence
+folders. The earlier boot prefix before 178,001 is not fully covered by these
+new traces. Neither field is a validated identity, life, rejoin or control
+oracle; no continuity conclusion follows from these values. These are
+checkpoint-loaded replays, not an independent full-boot field trace.
+
+Trix's follow-up 198,600→204,600 jump and →216,600 aim trials remained at the
+forest gap with nine and seven retry attempts, respectively; the latter ended
+on a Continue sample. Dora's 318,600→324,600 down and jump trials stayed at the
+ship's right side, with seven and six retries. Segment evidence is saved under
+Trix `upper-*` and Dora `exit-*`; neither set establishes a clean passage,
+identity continuity or control. Further upper-ledge and ship-exit trials are
+running.
