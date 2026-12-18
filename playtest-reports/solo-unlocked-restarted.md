@@ -546,3 +546,16 @@ Down+Right, or 96 Up+Right), recorded in new summaries; default remains Right
 and earlier input streams are unchanged. This only changes a trial policy and
 is not a validated game-mechanics claim. Diagonal tests were launched from the
 same earlier Trix/Dora checkpoints.
+
+Five 3,600-frame diagonal ledge tests are preserved under the corresponding
+`route-trials-dec/launch-x*-up` and `launch-x*-down` folders. Trix reached
+candidate state 26 in all three and later appeared back at the ledge. Dora's
+Up+Right trial reached sampled scroll 335 from 303 but remained at the ledge;
+the Down+Right trial ended at scroll 303. None establishes a crossing.
+
+Goah's 18,000-frame `aim` continuation is saved at 292,000, input SHA-256
+`c67e0e68021388d62992ebba4043b259dfac7e582f4c1b3f42836cc47d3f1182` and state
+SHA-256 `6c526eab9366e6bd37826d1dc95ad61a961d02fd8a5069cf96653888cefeaae7`.
+The [last sample](evidence/solo-unlocked-goah/hold-292000/292000.png) shows Goah
+in a courtyard; the final nine samples have identical position/scroll and
+indicate a likely stall. It is not boot-audited and proves no ending.

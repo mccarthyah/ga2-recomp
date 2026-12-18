@@ -216,3 +216,8 @@ Goah's marketplace branch is saved through 274,000 with a castle combat sample,
 not a clear. Five further Trix/Dora ledge launch-coordinate trials are saved;
 none establishes crossing. The Goah continuation and four long boot audits are
 running; inspect and preserve completed results.
+
+Goah's saved branch reaches 292,000 with a likely courtyard stall; route trials
+are running from there. Trix/Dora diagonal jump trials are saved and did not
+establish crossing. The four long boot audits to prior checkpoints remain
+pending until their results are confirmed and copied from `build/`.
