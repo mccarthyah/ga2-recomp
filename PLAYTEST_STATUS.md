@@ -1,0 +1,154 @@
+# Playtest status and recovery handoff
+
+Start here after an interruption. This is an index and handoff, not a substitute
+for the linked input streams, checkpoints, screenshots, or audit output. Update
+it after each meaningful test: record the build, seed, exact inputs, checkpoint,
+result, evidence location, limitations, and next action. Never describe a
+checkpoint, HUD, or Fin screenshot alone as proof of survival or control.
+
+## Important: recovery state of this workspace
+
+The workspace was restored after an interruption with **only part of the
+previous unpushed work**. Many later unlocked inputs, checkpoints, screenshots,
+reports, and helper scripts are absent; the ignored `build/` directory and its
+background processes also did not survive. Therefore the later results below
+are a **historical record from the conversation**, not currently reproducible
+from the surviving files. Do not silently claim that missing artifacts exist or
+that a running process survived. Recover the missing files from an external
+backup if available; otherwise regenerate and independently audit them.
+
+The checked-out branch is `arena/f3888df2-ga2-recomp`, associated with open
+PR [#2](https://github.com/mccarthyah/ga2-recomp/pull/2). The restored workspace
+originally pointed to `bd7c73b` and had 1,694 untracked files. It was safely
+fast-forwarded to the existing PR head `ad80c66278ef1e87269cf8dcf9c8a4056bf602ee`
+without rewriting history. Beforehand, the untracked files were saved in a Git
+stash and an independently verified local archive; the 20 unique newer files
+were restored byte-for-byte and the handoff link reapplied. The archive under
+ignored `build/` is only a temporary safety copy, not a durable backup.
+The PR head contains earlier fixes and reports, **not** the missing later
+unlocked playtest artifacts.
+
+Turn-end artifacts have a best-effort size limit. A small status file alone
+cannot protect large collections of local inputs/evidence from truncation.
+Preserve important new artifacts in appropriately sized durable storage or on
+the existing branch at milestones, then verify they are actually retrievable.
+Do not assume files in `build/`, background processes, or unpushed artifacts
+will survive a restore. Do not commit ROMs or generated builds solely for handoff.
+
+## Goal and acceptance criteria
+
+Document **unlocked boot-to-ending solo playthroughs for each hero**, allowing
+normal arcade coins and continues; then comparable multiplayer coverage. Save
+exact inputs, checkpoints, reproducible build/ROM/EEPROM identifiers, and visual
+or other evidence. Independently replay each full stream from boot with both
+health and magic practice locks disabled. Investigate reproducible blockers.
+Identity, actual active control, and participation across continues need their
+own evidence; lock-free deterministic state equality and an ending image alone
+are not enough. Continue substantive work autonomously.
+
+## Currently surviving, directly inspectable evidence
+
+| Coverage | What was tested and how | Evidence / status |
+| --- | --- | --- |
+| Stern, unlocked opening | A 50,248-frame one-pad boot stream was replayed against the then-local build, with no practice-lock bits, per-frame acknowledgments and identical v2 checkpoint. A coin/Start continue was visually observed early. | [Stern opening report](playtest-reports/solo-unlocked-stern-opening.md); [inputs and states](playtest-checkpoints/solo/stern/unlocked-opening/). This is **not** an ending or continuous-control proof. |
+| Quartet, unlocked opening | Boot replay to frame 24,680, zero lock bits, named HUD samples and separate 220-frame pad-response probes. | [Troubleshooting report](playtest-reports/continued-jump-and-reference-troubleshooting.md); [checkpoint index](playtest-checkpoints/README.md). Presence and counterfactual response do not prove survival. |
+| Older solo, pair, trio, quartet routes | Numerous checkpoints, inputs, visuals, and audits; many use practice locks or begin at checkpoints. | [Checkpoint index](playtest-checkpoints/README.md), [quartet no-lock/ablation](playtest-reports/quartet-no-lock-and-ablation.md), [earlier Stage 4/5 report](playtest-reports/coop-scene4.md). Check each report's qualifications; do not count locked routes as unlocked clears. |
+| Combat dispatch regressions, remote tip | Three previously stopping Dora/Goah 4,000-frame checkpoint probes were fixed and regression-covered. A 26/26 quartet stress sweep with locks off during continuation also completed; most starting checkpoints were locked. | At remote `ad80c66`, `playtest-reports/combat-dispatch-regressions.md`, `tools/check_gameplay_regressions.py`, and `tests/gameplay_regressions.json`. These are stress probes, not clear/survival/hardware proof. |
+| Reference / rendering | Earlier native/MAME comparison and renderer investigations documented nonzero mismatch; no full-game hardware comparison. | [MAME opening alignment](playtest-reports/mame-opening-alignment.md) and [continued troubleshooting](playtest-reports/continued-jump-and-reference-troubleshooting.md). |
+
+The surviving Stern 50,248 input SHA-256 is
+`6c4afcf69be01c44441d1a70e9dd613bf4f0902dd8270ff08f964fc3a5cd934e`;
+its state SHA-256 is
+`77caef9691fb193c3b2317ca28fa440ce13a7a6e1728b7fb83fde7a3ee69f6fb`.
+The prior report tested the older local source. A new independent boot replay
+on isolated remote tip `ad80c66` has now also acknowledged all 50,248 frames,
+matched this checkpoint, and reported zero health- and magic-lock frames;
+[its result](playtest-reports/solo-unlocked-stern-50248-restored-audit.json)
+records program and EEPROM hashes. This remains only an opening checkpoint.
+
+## Historical later results — artifacts currently missing
+
+The prior session reported the following before the restore. These are useful
+for search/recovery and planning, but **cannot now be audited from the surviving
+workspace**. Hashes identify the reported originals; a hash does not recreate
+the missing stream or validate the result.
+
+| Run | Reported result | Reported input SHA-256 | Reported state SHA-256 |
+| --- | --- | --- | --- |
+| Stern solo | Fin at 401,000; independent boot replay to 401,300, locks off | `fd6bd5731417f81c6df4bfdf7ef3afdc5bf0503bf46784a595a5eb921473ad89` | `b7a6d1b836a6360169dd3853aef29ce27c5772a43de1057d9e58f8a432a4f23f` |
+| Trix solo | Fin at 733,980; independent boot replay, locks off | `94686b2fac4f1e25cde890b702bdc737eb5b53ab290a63dc3086d5eead5c62ab` | `8d10e5016980c3adb284efc8716ec4db1cf4699358c4c54ac1180290b4d97e13` |
+| Dora solo | Fin at 667,480; independent boot replay, locks off | `6f996e501b22e6897ed582a924d34503d9c73d97154a6af8eccc87fd618eb58b` | `072aaf7ccab3a4fb4ff7ee1cc682159547c84e828075b57e4b72e62293e3cd84` |
+| Goah solo | Fin at 572,300; independent boot replay, locks off | `8761e0544c5a87bd139178045a48dc56f1fe44611a102420d493231534a1bd3a` | `bc34f9758a2281dfd321b2eff96d0cf810d598e465916bff826393dff8e4e315` |
+| Quartet | Fin at 564,980; independent boot replay, locks off; earlier GAME OVERs and identity swaps | `3228c95a0929642f954f2da08d0a642b2d1c26ba383b2a0da5ad0c210ab4579a` | `ca1e11c231c20a6d81ee95d9e9e804ec564d1e2fc8b805ac1cf8914f6ac9a783` |
+| Pair | Fin candidate at 632,900; full boot audit was running when last observed | `efc6f4a263243562c0e1742ddd12414061147d76730eb6157aa49bd61077fa6b` | `99b339d135b358048e82703c73814c8c9314cbaf7753f673718f07ee1eb645e6` |
+| Trio | Fin candidate at 646,700; full boot audit was running when last observed | `8dfa710966bb5977c7a18aa05d5f28f6136b278b37c4da989caaaa2e8f4c821b` | `10d5f4cfff934b421df37825d66edaa2ac9e849801255811b7646dd85ae37246` |
+
+The four solo runs had only sampled HUD identity; uninterrupted identity and
+control were **not established**. The multiplayer runs had interruptions or
+changed HUD identities; the quartet was **not** a continuous four-player clear.
+The pair/trio audit outcomes after the interruption are unknown. Earlier
+reports of these results were `solo-unlocked-other-heroes.md`,
+`quartet-unlocked-continues.md`, and `pair-trio-unlocked-openings.md`; those
+files and the corresponding later streams are absent from this restored
+workspace. The previous isolated build used program SHA-256
+`871d43dff2276de15b920452c37fd87312dbe285e3d6db7c15a340593e39c2e9` and
+EEPROM seed SHA-256
+`c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05`.
+
+## Rebuild and re-test safely
+
+To rebuild the previously tested remote tip in an isolated directory:
+
+```sh
+git fetch origin refs/heads/arena/f3888df2-ga2-recomp:refs/remotes/origin/arena/f3888df2-ga2-recomp
+git show origin/arena/f3888df2-ga2-recomp:playtest-reports/combat-dispatch-regressions.md
+mkdir -p build/latest-source
+git archive origin/arena/f3888df2-ga2-recomp | tar -xf - -C build/latest-source
+make -j4 -C build/latest-source all prep
+```
+
+`build/` is disposable and must be recreated after a restore. The remote-tip
+suite is `make -C build/latest-source test`; its regression and browser checks
+are described in the remote combat report. A complete earlier run reported
+154 Python tests and CTest 7/7; WASM CI passed at run `47736052100`. Those are
+historical results for those revisions, not evidence of a new playthrough. After
+reconciliation, `make -j4 test` passed: 158 Python tests, native machine and web
+runtime tests, the reset check, and all three 4,000-frame combat regressions.
+
+For the surviving Stern inputs, `tools/audit_solo_unlocked.py` validates input
+format and lock bits, acknowledges every frame, and checks the saved v2 state.
+The auditor now accepts `--cwd` and hashes the actual `build/program.bin`
+relative to that runtime directory; its four input/path unit tests pass. The
+isolated remote-tip build completed successfully. A new remote-tip boot replay
+passed; its result is saved in
+`playtest-reports/solo-unlocked-stern-50248-restored-audit.json`. The disposable
+build must be recreated after a workspace restore:
+
+```sh
+python3 tools/audit_solo_unlocked.py --timeout 1800 \
+  --exe build/latest-source/build/ga2_boot --cwd build/latest-source \
+  --inputs playtest-checkpoints/solo/stern/unlocked-opening/inputs-to-50248.txt \
+  --expected playtest-checkpoints/solo/stern/unlocked-opening/frame-50248.state
+```
+
+## Next actions
+
+1. **Recover missing later artifacts** from any external backup/session if
+   available; compare recovered files to the hashes above. If not available,
+   regenerate the unlocked routes and boot audits from surviving checkpoints,
+   saving each new input, state, audit output, and screenshot durably in small
+   batches. Update this table with actual locations and verified hashes.
+2. Rebuild the isolated remote tip, run targeted tests, and separately verify
+   any retained prefix before extending it. Never assume the older local source
+   behaves like `ad80c66`; an old ship path stopped where that tip continued.
+3. Develop and validate a continuous identity/active-control oracle, including
+   continue and character-selection states, rather than relying on occasional
+   HUD screenshots or player-associated slot presence. Neutral selection
+   timing experiments previously showed characters could still change.
+4. Independently audit full solo ending streams and multiplayer candidates;
+   visually inspect unknown HUDs and explicitly record GAME OVER/Continue,
+   changing identities, and all qualifications. Compare against MAME/hardware
+   where feasible; native reproducibility alone is not hardware equivalence.
+5. Commit and push small, verified milestones to the current PR branch; confirm
+   both the handoff and its referenced evidence can be retrieved from GitHub.
+   Update this file whenever a result or recovery status changes.
