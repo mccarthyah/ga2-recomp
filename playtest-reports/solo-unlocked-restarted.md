@@ -1142,3 +1142,11 @@ hashes are `fb59f03fa6ef0a1ff76125c5b80299a3495cac14f5d7d9b222d726df25494ec6`
 and `76c0e861c679107f2a48d5a7119a5c084ef134e95df11e7194974e8030b7eb9e`.
 This branch is unaudited and does not establish fixed identity, continuous
 control, survival or an ending. An aim continuation is running.
+
+Dora 288,600→306,600 `aim` remains inside the ship, with seven segment retries
+and Dora visible in the final sample. Full segment inputs, state and sampled
+images are under `latership-306600`. The full input/state hashes are
+`75df790d9274384b7b86e1df30f90cf3bb5787205fa99686b93cdcf64a507211` /
+`fba8c415dbcbffda4f2c7c84f35f26b2b5f34c47b0449791299851b1f865b7f1`.
+It is exploratory, not boot-audited and does not establish a clear, identity
+or control continuity. Next investigate routing forward from this checkpoint.

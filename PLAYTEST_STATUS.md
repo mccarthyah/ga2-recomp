@@ -80,7 +80,7 @@ reproduced Fin checkpoint, but identity/control validation remains pending.
 
 Latest saved exploratory continuations reach Stern 416,848 and Goah gap-jump
 branch 610,300; the Goah Fin endpoint is boot-audited, whereas Stern’s later endpoint is not. Trix has a boot-audited 204,000-frame stream; Dora has a separate 246,600-frame
-audited branch and additional short alternate trials. Goah appeared
+audited branch and a later exploratory endpoint at 306,600. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
 contains hashes, routes, evidence, earlier audits and qualifications. Earlier
 lost ending artifacts remain missing; these prefixes do not replace them.
@@ -417,5 +417,8 @@ Dora 282,600 `up` branch shows Dora above tentacles after two segment retries;
 four follow-up trials were recorded. The branch is unaudited and proves no
 identity or control continuity.
 Dora 288,600 jump branch shows Dora at a later ship position after seven segment
-retries. An aim continuation is running; the branch is not boot-audited and no
+retries. The aim continuation was recorded; the branch is not boot-audited and no
 identity or control continuity is established.
+Dora's latest retained exploratory branch reaches 306,600 inside the ship,
+with seven segment retries and Dora visible in the final sample. It has not
+been independently boot-audited and is not a clear or fixed-control proof.
