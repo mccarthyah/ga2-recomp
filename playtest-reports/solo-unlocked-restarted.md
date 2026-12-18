@@ -833,3 +833,14 @@ branch's full input/state hashes are
 Goah is visible in the endpoint sample, but that does not prove continuous
 identity, survival, control, or a clear; the branch has not been boot-audited.
 Interior combat and rightward continuations are running.
+
+The 478,000 interior `aim` continuation reached 496,000 with Goah visible near
+an interior ledge in the final sample; the summary records 20 retry attempts.
+The rightward comparison to 484,000 remained amid skeleton combat with nine
+retry attempts. Their segment inputs, states, summaries and selected captures
+are saved under `interior-496000` and `interior-right`. The selected branch's
+496,000 full input/state hashes are
+`31eda41ea0ccc17944bc9bb4a6ec04dbc4a6e1a40f3d67c6b162eccf8fc499af` /
+`c4108d1b087347ee66dbe4e64ed121fbc42782d0c354316193f806e9e1fce270`.
+It is not independently boot-audited and does not establish identity
+continuity, survival, control, or an ending.
