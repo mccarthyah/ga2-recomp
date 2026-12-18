@@ -497,3 +497,17 @@ uninterrupted identity/control. See the restarted report for hashes.
 Stern 512,848 full-boot audit matched with both locks off; the 560,848 Fin audit
 remains pending. Trix 276,920 specialized repositioning reached a later
 exterior sample after four retries; the unaudited continuation was started.
+Trix's unaudited 300,920 specialized branch sampled a dark boss room after six
+retries; aim and up comparisons remained at the previous wall. A continuation
+was started; no boss defeat or identity/control continuity is established.
+Stern's 560,848 Fin checkpoint now matches a full-boot replay with zero practice
+locks; the Fin PNG was reproduced separately from 554,848. This does not prove
+fixed-character control or survival. Trix's unaudited route reached the ship
+ramp at 318,920, but follow-ups through 342,920 remain at the ramp. Alternate
+trials were started from 324,920; no clean passage or continuity is established.
+Trix's alternate 330,920 right branch and 348,920 aim continuation remain on
+the ship ramp, with the interior visible at right in the latter sample after
+five segment retries. Neither is boot-audited or establishes passage. A full-
+boot audit for the earlier 318,920 endpoint is running as process
+`trix-ship-route-full-boot-audit-ee974984`, with disposable output
+`build/audit-trix-ledged-318920.json`; inspect and preserve if successful.

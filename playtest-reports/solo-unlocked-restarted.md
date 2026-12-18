@@ -1464,3 +1464,58 @@ while down-right stayed at the courtyard wall with no retries. Evidence is in
 `e501003ad21f4f8708207404cf71f72c542503e021b01d1dd8ca74f39a78a86a`.
 This later checkpoint is unaudited, does not establish identity/control, and
 an aim continuation was started.
+
+Trix 276,920→294,920 `aim` sampled exterior combat followed by an interior
+wall after twelve retry attempts. Full input/state hashes are
+`43699569dcd8d6b85b0632c6fe3c8e8a89b309dfb19ca21ab83a1ee36e55366d` /
+`addb5ab4b4a9d8e126d5769b05ae835b757a8bb8a5354208f174898056126233`;
+evidence is `exterior-294920-aim`. From that checkpoint, `aim` through
+312,920 and `up` through 300,920 remained at the wall without recorded retries;
+`courtyard-boss` instead sampled a dark boss room at 300,920 after six. Its
+full input/state hashes are `a1718ff146822dbdb22dae5c7519ab2f48dc9855377997985a21c5447e03d7a0` /
+`0132e6fc5a8a71843bb173fc0762eed2f746467d52fbd9e3532b9111de6525e8`;
+comparisons are under `interior-*`. These checkpoints are unaudited and do not
+prove a boss defeat or uninterrupted identity/control. A continuation started.
+
+Stern's independent full-boot 560,848 audit matched the reconstructed Fin
+checkpoint with zero health and magic lock frames; see
+`solo-unlocked-stern-upper-560848-fin-audit.json`. The Fin PNG was separately
+reproduced from the 554,848 checkpoint. Equality and the sampled Fin image do
+not prove continuous Stern identity, survival, or active control.
+
+Trix 300,920→318,920 `aim` sampled a Scene 4 title and a ship ramp with Trix
+after eight retry attempts. Its full input/state hashes are
+`49547f2238f0187ee9a2d28c61c7117ec1b5d93b7f4cc8ae9ebee007e163333f` /
+`4ab3ba8ed2b10a2008b534c911edaa6c36c6b490e1cfd907c9b0b09b28f56ccb`.
+From there 324,920 `down-right` showed Trix near the ramp's right side after
+seven retries, while `jump-up-right` ended on a tombstone after five and the
+specialized policy stayed at the ramp after six. Down-right full input/state
+hashes are `d8e7d5f34f8280259f3337511962d73913d7e1203e47fe751e749fcec5550ce2` /
+`2556987524681190cf92201d12eba9d5b2d0228a3ed2f98828ac58586badc7b1`.
+Another down-right 6,000-frame segment ended on a tombstone after seven retries;
+18,000 frames of aim remained at the ramp after three. Retained aim 342,920
+full input/state hashes are
+`6de07a3a491cf30e1cc5ecb33904d03901102d92f73c3697deadeaea547588c5` /
+`a057b0752b2fc11f2f94eaa48ebe229195a261c2883b73a7272925da4c38d7b7`.
+Evidence is under `boss-318920-aim` and `ship-324920-*`, `ship-330920-down`,
+`ship-342920-aim`. These checkpoints remain unaudited; ship passage,
+continuous identity and active control are unestablished. Alternate trials
+were started from 324,920.
+
+Trix's alternate 324,920→330,920 ship trials: `up` sampled the ramp after three
+retry attempts, `right` sampled Trix standing on the ramp after six, and the
+specialized policy remained there after five. Evidence is in
+`ship-alt-330920-*`. The right variant is an alternate to the previously
+retained 342,920 aim route; its full input/state hashes are
+`cf64d9e94d60f7c6050bcc8df569cdaac95adf73b46ad96f4042215348fedfc5` /
+`365f32bc2327401fd204c89d10e4dd999370211260696c33d2dbbd6d68b5c386`.
+From this alternate 330,920, down-right ended on a tombstone after six retries;
+jump sampled combat near the ramp after six; aim reached scroll 383 at 348,920
+with the interior visible at the right after five retries, but the last sample
+still shows combat on the ramp. Evidence is in `ship-reposition-*`; retained
+aim full input/state hashes are
+`ee68e01a913c900b3064b6dc645f7fd5d617f1e0482f758d43173e369cfcb8f2` /
+`13d273123ec0f49f68d4a997a9f444886c642317829135485ef4fd7f7f688e46`.
+None establishes passage, fixed identity, survival, or active control; these
+branches are unaudited. A full-boot audit of the earlier 318,920 ship sample
+was started separately.
