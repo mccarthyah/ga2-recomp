@@ -1,0 +1,90 @@
+{
+  "hero_intended": "dora",
+  "start_frame": 168000,
+  "frames_attempted": 18000,
+  "mode": "up",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "continue_attempt_frames": [
+    168501,
+    169101,
+    171216,
+    174054,
+    174654,
+    185385
+  ],
+  "samples": [
+    {
+      "frame": 169800,
+      "x": 182,
+      "lane": 264,
+      "state": 1,
+      "scroll": 303
+    },
+    {
+      "frame": 171600,
+      "x": 225,
+      "lane": 264,
+      "state": 1,
+      "scroll": 303
+    },
+    {
+      "frame": 173400,
+      "x": 170,
+      "lane": 264,
+      "state": 1,
+      "scroll": 358
+    },
+    {
+      "frame": 175200,
+      "x": 38,
+      "lane": 256,
+      "state": 1,
+      "scroll": 358
+    },
+    {
+      "frame": 177000,
+      "x": 38,
+      "lane": 256,
+      "state": 1,
+      "scroll": 358
+    },
+    {
+      "frame": 178800,
+      "x": 38,
+      "lane": 256,
+      "state": 1,
+      "scroll": 358
+    },
+    {
+      "frame": 180600,
+      "x": 39,
+      "lane": 256,
+      "state": 1,
+      "scroll": 358
+    },
+    {
+      "frame": 182400,
+      "x": 39,
+      "lane": 256,
+      "state": 1,
+      "scroll": 358
+    },
+    {
+      "frame": 184200,
+      "x": 39,
+      "lane": 256,
+      "state": 1,
+      "scroll": 358
+    },
+    {
+      "frame": 186000,
+      "x": 39,
+      "lane": 256,
+      "state": 1,
+      "scroll": 358
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}
