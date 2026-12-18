@@ -823,3 +823,13 @@ fixed identity. Dora 168,600 running-jump lead 1, 6, 11, and 16 trials all
 ended in candidate state 26; no crossing is established. Segment inputs,
 end states, summaries and representative images for these and the Goah cliff
 comparisons are under each hero's `route-trials-dec/` evidence directory.
+
+From the Goah 472,000 doorway checkpoint, rightward and down-right trials
+reached an interior skeleton room by 478,000; both recorded multiple retry
+attempts. The jump-up-right and aim comparisons stayed outside. The rightward
+branch's full input/state hashes are
+`a3516ab506837fb47007fa08b6787b1e0c7ee23d0ef537be90d1c2b74a7da314` /
+`59e0be00a49ee14689605c96c486a0b6ad98fa8d0614a626e8804c20c3bbe3e5`.
+Goah is visible in the endpoint sample, but that does not prove continuous
+identity, survival, control, or a clear; the branch has not been boot-audited.
+Interior combat and rightward continuations are running.

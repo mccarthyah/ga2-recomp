@@ -317,3 +317,6 @@ Goah's alternate gap branch has a new 472,000 jump-up-right checkpoint from
 it is exploratory and does not establish identity continuity. Four doorway
 routes are running. Stern's speculative state-65 exclusion and Dora's shorter
 jump leads did not demonstrate reliable escape or crossing; see report.
+Goah's selected doorway-right trial reached an interior room at 478,000 after
+several retries; interior continuations are running. No identity/control or
+ending claim follows from the visible endpoint.
