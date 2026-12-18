@@ -82,10 +82,12 @@ class LedgeJump:
 class Policy:
     def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False,
                  jump_x=160, jump_lane=208, jump_direction=64, running_lead=None,
-                 targets=(), only_targets=False, aim_attack=1, aim_reach=24):
+                 targets=(), only_targets=False, aim_attack=1, aim_reach=24,
+                 candidate_states=(26, 65)):
         self.hero, self.boot, self.mode = hero, boot, mode
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
         self.hold_candidate_states = hold_candidate_states
+        self.candidate_states = tuple(candidate_states)
         self.targets = tuple(targets)
         self.only_targets, self.aim_attack, self.aim_reach = only_targets, aim_attack, aim_reach
         self.ledge_jump = LedgeJump(jump_x, jump_lane, jump_direction) if mode == 'ledge-jump' else None
@@ -101,8 +103,8 @@ class Policy:
     def input(self, frame, state):
         if self.boot and frame < 850:
             return boot_input(self.hero, frame)
-        # 26/65 are only candidate states; no claim that they mean death.
-        self.death_frames = self.death_frames + 1 if state and state.state in (26, 65) else 0
+        # These are only candidate states; no claim that they mean death.
+        self.death_frames = self.death_frames + 1 if state and state.state in self.candidate_states else 0
         if (self.retry_start is None and self.death_frames >= 20 and
                 frame - self.last_retry >= self.cooldown):
             self.retry_start = frame
@@ -115,8 +117,12 @@ class Policy:
             self.retry_start = None
         # Conservative experiment only: these states are not validated as
         # selection/death. Holding neutral can stall or miss a real continue.
-        if self.hold_candidate_states and state and state.state in (26, 65):
+        if self.hold_candidate_states and state and state.state in self.candidate_states:
             return 0
+        if self.mode == 'mash-right':
+            return 64 | (3 if frame % 2 == 0 else 0)
+        if self.mode == 'mash':
+            return 3 if frame % 2 == 0 else 0
         if self.mode == 'up':
             return 32 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'down':
@@ -160,7 +166,7 @@ def main():
     p.add_argument('--frames', type=int, required=True)
     p.add_argument('--output', type=Path, required=True, help='new output directory')
     p.add_argument('--mode', choices=('aim', 'up', 'down', 'down-right', 'right', 'left',
-                                     'jump-up-right', 'ledge-jump', 'running-jump',
+                                     'mash', 'mash-right', 'jump-up-right', 'ledge-jump', 'running-jump',
                                      'courtyard-boss'), default='aim')
     p.add_argument('--jump-x', type=int, default=160, help='experimental ledge launch x in screen coordinates')
     p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
@@ -178,7 +184,9 @@ def main():
                    help='neutral frames after each continue attempt (not a selection-state oracle)')
     p.add_argument('--cooldown', type=int, default=600, help='minimum frames between continue attempts')
     p.add_argument('--hold-candidate-states', action='store_true',
-                   help='hold neutral outside retries while in candidate states 26/65; may stall')
+                   help='hold neutral outside retries while in the configured candidate states; may stall')
+    p.add_argument('--candidate-states', choices=('26,65', '26'), default='26,65',
+                   help='experimental retry/hold states; omitting 65 can send input during selection')
     p.add_argument('--exe', type=Path, default=default_exe())
     p.add_argument('--eeprom', type=Path, default=ROOT / 'ga2-settings.bin.txt')
     args = p.parse_args()
@@ -210,7 +218,8 @@ def main():
     guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
     policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown,
                     args.hold_candidate_states, args.jump_x, args.jump_lane, args.jump_direction,
-                    args.running_lead, args.target, args.only_targets, args.aim_attack, args.aim_reach)
+                    args.running_lead, args.target, args.only_targets, args.aim_attack, args.aim_reach,
+                    tuple(map(int, args.candidate_states.split(','))))
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -236,6 +245,7 @@ def main():
             'hero_intended': args.hero, 'start_frame': start, 'frames_attempted': len(inputs),
             'mode': args.mode, 'neutral_frames': args.neutral_frames, 'cooldown': args.cooldown,
             'hold_candidate_states': args.hold_candidate_states,
+            'candidate_states': list(policy.candidate_states),
             'running_jump_start_frame': policy.script_start + 1 if policy.script_start is not None else None,
             'running_lead': args.running_lead,
             'combat_targets': [hex(target) for target in args.target],

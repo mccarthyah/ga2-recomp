@@ -797,3 +797,11 @@ are `a2afb97f29a295334d442af266009512872fdbf1dce0885e37e1f86578e2d32d` /
 `ea9667fcd0af5e3b359e59d323012244610f54df112eb71c64f012bf3624bc58`.
 The independent full-boot audit to this branch's 418,000 checkpoint was started
 but its outcome is pending; check and preserve it before claiming a pass.
+
+The continuation tool now allows experimental `--candidate-states 26` rather
+than the default `26,65`, and adds `mash` / `mash-right` action pulses. This
+allows testing whether repeatedly suppressing input in candidate state 65 is
+stalling Stern's tentacle encounter. **State 65 is not validated**: excluding
+it from holds/retries can send action or directional input during character
+selection and potentially change identity. These are explicitly speculative
+trials, not an accepted rejoin or fixed-hero policy. Defaults remain unchanged.

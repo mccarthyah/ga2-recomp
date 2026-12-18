@@ -306,3 +306,8 @@ Goah's gap-jump branch is saved through 484,000, with a likely cliff stall,
 repeated retries and no clearly visible hero at the endpoint. An independent
 boot audit to this branch's 418,000 checkpoint was started; its outcome must be
 checked and saved. No ending or continuous identity/control is established.
+
+Stern state-65 mashing trials, Goah cliff route alternatives, and shorter Dora
+running-jump leads are running. Excluding 65 from candidate holds/retries can
+send input during selection and change identity; do not accept trials without
+independent checks. The existing Goah gap-branch full-boot audit is still running.

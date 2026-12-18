@@ -100,6 +100,17 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
             self.assertTrue(all((word & direction) == direction for word in words))
             self.assertTrue(all(not (word & 6144) for word in words))
 
+    def test_excluding_65_allows_mash_but_still_holds_26(self):
+        policy = Policy('stern', False, 'mash-right', hold_candidate_states=True, candidate_states=(26,))
+        grabbed = SimpleNamespace(state=65)
+        self.assertEqual([policy.input(i, grabbed) for i in range(4)], [67, 64, 67, 64])
+        self.assertEqual(policy.retries, [])
+        self.assertEqual(policy.input(4, SimpleNamespace(state=26)), 0)
+        for i in range(5, 24):
+            policy.input(i, SimpleNamespace(state=26))
+        self.assertEqual(policy.retries, [24])
+        self.assertTrue(all(not policy.input(i, grabbed) & 6144 for i in range(24, 30)))
+
     def test_candidate_hold_stays_neutral_until_state_changes(self):
         policy = Policy('trix', False, 'right', hold_candidate_states=True)
         dead = SimpleNamespace(state=26)
