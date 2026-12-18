@@ -388,5 +388,8 @@ Dora's alternate 210,600 checkpoint shows a courtyard after nine segment
 retries; further courtyard trials were recorded. Three Stern prompt-point route
 trials ended on Continue screens. Neither establishes fixed identity/control.
 Dora's alternate 216,600 specialized courtyard route reaches a later outdoor
-scene after five retries, without clearly visible Dora at the endpoint. A
-continuation is running; this branch has not been boot-audited.
+scene after five retries, without clearly visible Dora at the endpoint. The
+continuation was recorded; this branch has not been boot-audited.
+Dora alternate 234,600 follows a Scene 4 title and shows Dora at a dock after
+seven segment retries; two follow-ups are running. It is unaudited and does not
+prove identity or control continuity.

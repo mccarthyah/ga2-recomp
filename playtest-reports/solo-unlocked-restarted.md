@@ -1048,3 +1048,12 @@ The selected 216,600 full input/state hashes are
 `32c7e9b4b7accc94bf2d499e89c2234c88eb1789f4620d6409f70f52d55041f8` /
 `31a0dc2774d946525484302e8298a2b032c12fd497157d938e1f86dad1c4d5c5`.
 It is not boot-audited and a further `aim` continuation is running.
+
+Dora's 216,600→234,600 `aim` continuation recorded seven retry attempts;
+samples include Dora in later combat, the `SCENE 4` title at 232,200, and Dora
+visible at a dock at 234,600. Segment inputs, end state, and all samples are
+under `outdoor-234600`. The full input/state hashes are
+`b1082e1d1534b5c3fd4f88efd3d5dc2027c0bbe9d70fc86438094c6db0bdd139` /
+`437a7ff29939b90f32712d3eba74a2d170492b81b967da86f082fbfcb9ae55bc`.
+This branch has not been boot-audited and the samples do not establish fixed
+identity/control, survival, a scene clear or an ending. Follow-ups are running.
