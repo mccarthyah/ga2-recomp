@@ -1181,3 +1181,11 @@ results are pending. They are not independent boot replays and the fields are
 not validated identity, survival or active-control oracles. The 478,000–496,000
 interval was traced previously. Do not assume `build/` outputs or running
 processes survive an interruption; preserve successful results under evidence.
+
+Goah's checkpoint-loaded 418,000→478,000 candidate-field trace completed and
+matched the endpoint. Both candidate bytes `0x20b412` and `0x2049fd` remained
+2 for all 60,000 post-frames. Raw trace and transitions are saved under
+`fields-418000-478000`. This trace is not an independent boot replay; these
+bytes are not validated identity, liveness or control oracles and their
+stability cannot establish fixed-character control. The other three requested
+long traces remain pending.

@@ -428,3 +428,6 @@ Dora alternate 312,600 shows a GO prompt after one segment retry; Trix alternate
 are running. Four checkpoint-loaded Goah candidate-field traces (178k–298k,
 298k–418k, 418k–478k, 496k–610300) are running; outcomes are unknown. Their
 candidate bytes are not validated identity/control/liveness oracles.
+Goah's 418k–478k checkpoint-loaded field trace matched its endpoint, with both
+candidate bytes equal to 2 throughout; this is not an identity/control proof.
+The remaining three field traces are still running.
