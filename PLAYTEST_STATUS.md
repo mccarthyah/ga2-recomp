@@ -398,4 +398,7 @@ Goah's 610,300 Fin checkpoint now independently boot-replays with zero health
 and magic lock frames; saved audit JSON is linked in the restarted report. Fin
 video was reproduced in a separate checkpoint-loaded replay. Neither proves
 continuous identity, survival or active control. Dora's exploratory 240,600
-ship branch has six segment retries; ramp trials are running.
+ship branch has six segment retries; ramp trials were recorded.
+Dora 246,600 `aim` branch shows GO on the ship after four retries. An
+independent 246,600 boot audit and three prompt-point route trials are running;
+outcomes are unknown. The audit output is disposable under `build/` until saved.

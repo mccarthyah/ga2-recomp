@@ -1075,3 +1075,13 @@ input/state hashes are
 `19ceca0b3a63dfef94d7bbb154e8a3c95b36eb815239f0b168ee76ca2caefc22`.
 It has not been independently boot-audited and does not prove continuous
 identity/control. Three ship-ramp trials are running.
+
+Dora 240,600→246,600 ship-ramp trials: `aim` ended with Dora visible and a GO
+prompt after four retries; `down-right` and `jump-up-right` ended at tombstone
+samples after eight and four retries, respectively. All three segments and
+representative images are in `ramp-246600-*`. The selected `aim` branch's full
+input/state hashes are
+`03a4079db16a1432a9a78d77b61d32d97d611402692f92b266ceda6af28f88d5` /
+`cefb817b55c3ec0493003b6c705098ee675dfa855387e278893ce511801d2806`.
+An independent boot audit to 246,600 and three prompt-point trials are running;
+no identity/control or clean-crossing claim is established.
