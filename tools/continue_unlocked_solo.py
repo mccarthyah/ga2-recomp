@@ -39,11 +39,37 @@ def continue_input(phase):
     return 0
 
 
+class LedgeJump:
+    """One experimental lined-up jump; coordinates are scene-specific guesses."""
+    def __init__(self, x, lane):
+        self.x, self.lane = x, lane
+        self.start = None
+
+    def input(self, frame, state):
+        if state is None:
+            return 0
+        if self.start is not None:
+            elapsed = frame - self.start
+            if elapsed < 8:
+                return 64 | 2
+            if elapsed < 93:
+                return 64
+            return None  # resume the ordinary combat policy
+        if state.lane <= self.lane and abs(state.x - self.x) <= 12 and state.state in (0, 1, 10, 11):
+            self.start = frame
+            return 64 | 2
+        # Steer into the back lane while aligning with the launch point.
+        return ((32 if state.lane > self.lane else 0) |
+                (64 if state.x < self.x - 12 else 128 if state.x > self.x + 12 else 0))
+
+
 class Policy:
-    def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False):
+    def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600, hold_candidate_states=False,
+                 jump_x=160, jump_lane=208):
         self.hero, self.boot, self.mode = hero, boot, mode
         self.neutral_frames, self.cooldown = neutral_frames, cooldown
         self.hold_candidate_states = hold_candidate_states
+        self.ledge_jump = LedgeJump(jump_x, jump_lane) if mode == 'ledge-jump' else None
         self.retry_start, self.last_retry, self.death_frames = None, -cooldown, 0
         self.retries = []
 
@@ -74,6 +100,10 @@ class Policy:
             return 128 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'jump-up-right':
             return 96 | (2 if frame % 80 < 8 else 0)
+        if self.ledge_jump:
+            mask = self.ledge_jump.input(frame, state)
+            if mask is not None:
+                return mask
         return aim(state, 0, frame, live=True, native_lane=True, reach=24,
                    attack=1, use_magic=True, extra=EXTRA)
 
@@ -89,7 +119,9 @@ def main():
     p.add_argument('--load', type=Path, help='native v2 checkpoint; omit to boot')
     p.add_argument('--frames', type=int, required=True)
     p.add_argument('--output', type=Path, required=True, help='new output directory')
-    p.add_argument('--mode', choices=('aim', 'up', 'right', 'left', 'jump-up-right'), default='aim')
+    p.add_argument('--mode', choices=('aim', 'up', 'right', 'left', 'jump-up-right', 'ledge-jump'), default='aim')
+    p.add_argument('--jump-x', type=int, default=160, help='experimental ledge launch x in screen coordinates')
+    p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
     p.add_argument('--stride', type=int, default=600)
     p.add_argument('--neutral-frames', type=int, default=300,
                    help='neutral frames after each continue attempt (not a selection-state oracle)')
@@ -118,7 +150,7 @@ def main():
         env['GA2_LOAD_STATE'] = str(args.load.resolve())
     guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
     policy = Policy(args.hero, not args.load, args.mode, args.neutral_frames, args.cooldown,
-                    args.hold_candidate_states)
+                    args.hold_candidate_states, args.jump_x, args.jump_lane)
     state, inputs, samples = None, [], []
     try:
         for i in range(args.frames):
@@ -144,6 +176,9 @@ def main():
             'hero_intended': args.hero, 'start_frame': start, 'frames_attempted': len(inputs),
             'mode': args.mode, 'neutral_frames': args.neutral_frames, 'cooldown': args.cooldown,
             'hold_candidate_states': args.hold_candidate_states,
+            'ledge_jump': ({'target_x': args.jump_x, 'max_lane': args.jump_lane,
+                            'start_frame': policy.ledge_jump.start + 1 if policy.ledge_jump.start is not None else None}
+                           if policy.ledge_jump else None),
             'continue_attempt_frames': policy.retries, 'samples': samples,
             'qualification': 'Heuristic exploration; no identity, life, control, or ending assertion.'
         }, indent=2) + '\n')

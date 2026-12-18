@@ -460,3 +460,13 @@ The apparent obstacles need route-specific investigation.
 | Trix | 204,000 | `89711d7af401660a8b562688c6937d309899a707c04f096da278017b2dd18478` | `2001763b8770893a8cc7339bacb75e1aac7453dbe11bdb8d133bb23464e863fc` | [Trix](evidence/solo-unlocked-trix/hold-204000/204000.png) |
 | Dora | 204,000 | `f83596205b0ddc370b6969d44e3cc585393275b5fd836bca32def88e4410617f` | `bf72058e62c938fd3eae4b777d33801c9e9fa160c9e859760508f46bc32c21d3` | [Dora](evidence/solo-unlocked-dora/hold-204000/204000.png) |
 | Goah | 232,000 | `563279ee17ba1b14a3e0c2bf184ed54f6c71b5225c37d259adb485c0bb8b40d7` | `b16ed5eaf7b7f2b3e58db936bbf7048801f9add690de43553e5834c5d042b34f` | [Goah](evidence/solo-unlocked-goah/hold-232000/232000.png) |
+
+## Route-specific experiments in progress
+
+`--mode ledge-jump` is an experimental one-shot navigation policy: it tries to
+line up at a configurable screen x (default 160) and native lane depth at most
+208, commits eight frames of Right+Jump followed by 85 frames Right, then
+returns to combat steering. The defaults are borrowed from an earlier practice
+probe and are not validated for these forest scenes. Candidate-state hold and
+Coin/Start retries retain their existing limitations. Its configured coordinates
+and actual launch frame, if any, are recorded in the segment summary.

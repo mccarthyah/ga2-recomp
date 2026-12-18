@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from continue_unlocked_solo import Policy, SELECTION, boot_input, checkpoint_input, continue_input
+from continue_unlocked_solo import LedgeJump, Policy, SELECTION, boot_input, checkpoint_input, continue_input
 
 
 class ContinueUnlockedSoloTests(unittest.TestCase):
@@ -36,6 +36,17 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
         self.assertEqual(policy.retries, [])
         self.assertEqual(checkpoint_input(policy, 102001, SimpleNamespace(state=26), False), 0)
         self.assertTrue(checkpoint_input(policy, 102002, SimpleNamespace(state=1), False) & 64)
+
+    def test_experimental_ledge_jump_lines_up_then_commits_once(self):
+        jump = LedgeJump(160, 208)
+        self.assertEqual(jump.input(0, None), 0)
+        self.assertEqual(jump.input(1, SimpleNamespace(x=100, lane=250, state=1)), 96)
+        self.assertEqual(jump.input(2, SimpleNamespace(x=160, lane=208, state=26)), 0)
+        self.assertEqual(jump.input(3, SimpleNamespace(x=160, lane=208, state=1)), 66)
+        self.assertEqual(jump.input(10, SimpleNamespace()), 66)
+        self.assertEqual(jump.input(11, SimpleNamespace()), 64)
+        self.assertEqual(jump.input(95, SimpleNamespace()), 64)
+        self.assertIsNone(jump.input(96, SimpleNamespace()))
 
     def test_candidate_hold_stays_neutral_until_state_changes(self):
         policy = Policy('trix', False, 'right', hold_candidate_states=True)

@@ -187,3 +187,8 @@ through Stern 206,848, Trix/Dora 132,000 and Goah 160,000 passed with zero
 health and magic lock frames. Continue longer runs, verify any successful
 rejoins, and independently audit later endpoints. Multiplayer coverage remains
 outstanding.
+
+Route-specific forest ledge, ship and village trials and independent boot audits
+to the latest saved checkpoints were launched; check their results before
+claiming success. The experimental `ledge-jump` policy is documented in the
+solo report; its scene coordinates and candidate-state handling are unvalidated.
