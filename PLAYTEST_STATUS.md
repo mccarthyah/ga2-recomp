@@ -255,3 +255,7 @@ outcomes before claiming success. Neither 376,000 nor an ending is audited.
 Latest saved Stern 326,848 and Goah 394,000 candidates remain in sampled ship
 and rooftop scenes. Further route trials are running from both. They have not
 been independently boot-audited and no ending is established.
+
+Goah's 400,000 bridge-Up branch and Stern's 332,848 ship-Down+Right branch are
+saved, together with alternative trials; both continuations are running. These
+new branches are not boot-audited and do not establish a clear.

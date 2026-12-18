@@ -666,3 +666,15 @@ Stern's 326,848 input SHA-256 is
 SHA-256 `d558959ca74b8f1b65549a5d93c90ff5978bd8b3aaa8a837102f9b514f396ce3`.
 These newer endpoints are not independently boot-audited; sampled HUDs do not
 establish uninterrupted identity, survival or control.
+
+Four further 6,000-frame route trials are saved in `bridge-up`, `bridge-jump`,
+`ship-late-right`, and `ship-late-down`. Goah Up reaches a view on the bridge;
+the 400,000 branch input/state hashes are
+`6683e27ee3cddc6aba36f491274443b7a88c4bccbc609c995bf706b1bf8af9c4` /
+`f5852e5c2e471e7524fdaa6375f2b5f9285a6650401b3e4e14fa0f7904ca6339`.
+Stern Down+Right reaches the other side of the ship ramp in the sampled image;
+the 332,848 branch hashes are
+`145f20329520800ddb9658009e0e9572d13c1ac65211eea387ec58ccc7ea5f62` /
+`e6152625f9a0a0353a5289ccf6f67c095b42848bd99b7f9706ef3d3e708913b5`.
+Neither new branch is boot-audited or establishes an ending or continuous
+identity/control. Both are being continued.
