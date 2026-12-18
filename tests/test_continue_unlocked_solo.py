@@ -1,0 +1,37 @@
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from continue_unlocked_solo import Policy, SELECTION, boot_input, continue_input
+
+
+class ContinueUnlockedSoloTests(unittest.TestCase):
+    def test_boot_selection_and_no_practice_bits(self):
+        for hero, (direction, count) in SELECTION.items():
+            words = [boot_input(hero, i) for i in range(850)]
+            self.assertEqual(words[:8], [512] * 8)
+            self.assertEqual(sum(x == direction for x in words), count * 7)
+            self.assertTrue(all(x == 256 for x in words[260:270]))
+            self.assertTrue(all(not x & 6144 for x in words))
+
+    def test_continue_schedule_stays_neutral_except_coin_and_start(self):
+        words = [continue_input(i) for i in range(300)]
+        self.assertEqual(set(words), {0, 256, 512})
+        self.assertEqual(sum(x == 512 for x in words), 8)
+        self.assertEqual(sum(x == 256 for x in words), 16)
+
+    def test_candidate_retry_is_bounded_and_does_not_prove_a_continue(self):
+        policy = Policy('stern', False, 'right')
+        state = SimpleNamespace(state=26)
+        words = [policy.input(i, state) for i in range(350)]
+        self.assertEqual(policy.retries, [20])
+        self.assertEqual(words[19], 512)
+        self.assertTrue(all(not x & 6144 for x in words))
+        self.assertTrue(all(x in (0, 256, 512) for x in words[19:319]))
+        self.assertTrue(words[319] & 64)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Explore a no-practice-lock solo route, recording all inputs and samples.
+
+Coin/Start attempts and the state-based policy are heuristics, not evidence of a
+successful continue, fixed identity, survival, control, progression, or a clear.
+Independently replay each full stream from boot and inspect the captures.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+
+from autopilot import State
+from play_ga2 import Guest, ROOT, default_exe
+from probe_coop_progress import aim
+from stress_native_play import save_png
+
+
+SELECTION = {'stern': (32, 0), 'trix': (32, 1), 'dora': (16, 1), 'goah': (16, 2)}
+EXTRA = (0x7ee5d, 0x7c275, 0x8168f, 0x79426, 0x8a4e1, 0x8ddf4, 0x8de21)
+
+
+def boot_input(hero, frame):
+    """Coin, select a portrait and Start using absolute zero-based frames."""
+    direction, count = SELECTION[hero]
+    if frame < 8:
+        return 512
+    if any(155 + 42 * i <= frame < 162 + 42 * i for i in range(count)):
+        return direction
+    return 256 if 260 <= frame < 270 else 0
+
+
+def continue_input(phase):
+    """Coin/Start attempt with neutral directions; not a continue-state oracle."""
+    if phase < 8:
+        return 512
+    if 24 <= phase < 32 or 145 <= phase < 153:
+        return 256
+    return 0
+
+
+class Policy:
+    def __init__(self, hero, boot, mode, neutral_frames=300, cooldown=600):
+        self.hero, self.boot, self.mode = hero, boot, mode
+        self.neutral_frames, self.cooldown = neutral_frames, cooldown
+        self.retry_start, self.last_retry, self.death_frames = None, -cooldown, 0
+        self.retries = []
+
+    def input(self, frame, state):
+        if self.boot and frame < 850:
+            return boot_input(self.hero, frame)
+        # 26/65 are only candidate states; no claim that they mean death.
+        self.death_frames = self.death_frames + 1 if state and state.state in (26, 65) else 0
+        if (self.retry_start is None and self.death_frames >= 20 and
+                frame - self.last_retry >= self.cooldown):
+            self.retry_start = frame
+            self.last_retry = frame
+            self.retries.append(frame + 1)
+        if self.retry_start is not None:
+            phase = frame - self.retry_start
+            if phase < self.neutral_frames:
+                return continue_input(phase)
+            self.retry_start = None
+        if self.mode == 'up':
+            return 32 | (1 if frame % 24 < 7 else 0)
+        if self.mode == 'right':
+            return 64 | (1 if frame % 24 < 7 else 0)
+        if self.mode == 'left':
+            return 128 | (1 if frame % 24 < 7 else 0)
+        if self.mode == 'jump-up-right':
+            return 96 | (2 if frame % 80 < 8 else 0)
+        return aim(state, 0, frame, live=True, native_lane=True, reach=24,
+                   attack=1, use_magic=True, extra=EXTRA)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--hero', choices=tuple(SELECTION), required=True)
+    p.add_argument('--load', type=Path, help='native v2 checkpoint; omit to boot')
+    p.add_argument('--frames', type=int, required=True)
+    p.add_argument('--output', type=Path, required=True, help='new output directory')
+    p.add_argument('--mode', choices=('aim', 'up', 'right', 'left', 'jump-up-right'), default='aim')
+    p.add_argument('--stride', type=int, default=600)
+    p.add_argument('--exe', type=Path, default=default_exe())
+    p.add_argument('--eeprom', type=Path, default=ROOT / 'ga2-settings.bin.txt')
+    args = p.parse_args()
+    if args.frames < 1 or args.stride < 1:
+        p.error('frames and stride must be positive')
+    start = 0
+    if args.load:
+        header = args.load.read_bytes()[:21]
+        if len(header) != 21 or header[:17] != b'GA2-WORLD-STATE-2':
+            p.error('load must be a native v2 checkpoint')
+        start = int.from_bytes(header[17:21], 'little')
+    args.output.mkdir(parents=True, exist_ok=False)
+    output = args.output.resolve()
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GA2_')}
+    env.update(GA2_STATE_STREAM='1', GA2_STATE_ALL_OBJECTS='1',
+               GA2_SAVE_STATE=str(output / 'end.state'), GA2_SAVE_AFTER=str(start + args.frames))
+    if args.load:
+        env['GA2_LOAD_STATE'] = str(args.load.resolve())
+    guest = Guest(args.eeprom.resolve(), args.exe.resolve(), environment=env, state_stream=True)
+    policy = Policy(args.hero, not args.load, args.mode)
+    state, inputs, samples = None, [], []
+    try:
+        for i in range(args.frames):
+            frame = start + i
+            mask = policy.input(frame, state)
+            draw = i % args.stride == args.stride - 1 or i == args.frames - 1
+            if not draw:
+                mask |= 1024
+            inputs.append(mask)
+            picture = guest.step(mask)
+            state = State(guest.state_line)
+            if picture:
+                width, rgb = picture
+                save_png(output / f'{frame + 1:06}.png', f'P6\n{width} 224\n255\n'.encode() + rgb)
+                samples.append({'frame': frame + 1, 'x': state.x, 'lane': state.lane,
+                                'state': state.state, 'scroll': state.scroll})
+    finally:
+        guest.close()
+        (output / 'inputs.txt').write_text(''.join(f'{mask}\n' for mask in inputs))
+        (output / 'summary.json').write_text(json.dumps({
+            'hero_intended': args.hero, 'start_frame': start, 'frames_attempted': len(inputs),
+            'mode': args.mode, 'continue_attempt_frames': policy.retries, 'samples': samples,
+            'qualification': 'Heuristic exploration; no identity, life, control, or ending assertion.'
+        }, indent=2) + '\n')
+    if not (output / 'end.state').is_file():
+        raise RuntimeError('checkpoint not saved; preserve partial inputs and inspect failure')
+    print(f'Attempted {len(inputs)} frames from {start}; inspect evidence and independently replay from boot.')
+
+
+if __name__ == '__main__':
+    main()

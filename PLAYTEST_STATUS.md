@@ -66,6 +66,16 @@ matched this checkpoint, and reported zero health- and magic-lock frames;
 [its result](playtest-reports/solo-unlocked-stern-50248-restored-audit.json)
 records program and EEPROM hashes. This remains only an opening checkpoint.
 
+## New restarted solo progress
+
+All four heroes now have newly recorded no-lock opening streams and matching
+independent boot audits: Stern through frame 62,248, and Trix, Dora, and Goah
+through frame 6,000 each. Captures show the intended HUDs at sampled points;
+no ending or continuous identity/control is established. Exact hashes,
+checkpoints, reproducibility commands, and qualifications are in the
+[restarted solo report](playtest-reports/solo-unlocked-restarted.md). Earlier
+lost ending artifacts remain missing; these new prefixes do not replace them.
+
 ## Historical later results — artifacts currently missing
 
 The prior session reported the following before the restore. These are useful
