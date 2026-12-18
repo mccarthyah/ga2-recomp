@@ -46,6 +46,55 @@ function assert(x, message) {
     if (!n) throw Error(m.UTF8ToString(m._ga2_error()));
     return n;
   };
+  // Artificial display/scanout interventions on the archived aligned v2
+  // checkpoint. Expected RGBA hashes are the native PPMs from the controlled
+  // reference archives, expanded to eight bits with opaque alpha. The same
+  // RGB555 cases were compared to MAME; this test checks the actual WASM path.
+  const sha256 = (bytes) => require("crypto").createHash("sha256").update(bytes).digest("hex");
+  const referenceState = read("playtest-checkpoints/reference/mame2003-plus/render-controls/native-1558.state");
+  assert(
+    sha256(referenceState) === "a53322142d18e076d8b295729f6ae79717ee06d1f01b17539411e17fbfe141ce",
+    "Unexpected reference checkpoint for video controls",
+  );
+  // v2 serialization is packed, in the order defined by checkpoint_fields.
+  const spriteControl = 17 + 4 + 32 * 4 + 29 * 4 + 0x10000 + 0x2000 + 0x800 + 1 + 0x20000 + 0x80 + 0x20000;
+  const ioLatches = spriteControl + 8 + 0x4000 * 2;
+  assert(referenceState.subarray(spriteControl, spriteControl + 8).equals(Buffer.from("0000000002030000", "hex")) &&
+         referenceState[ioLatches + 14] === 0x86, "Unexpected v2 control layout");
+  for (const {name, flip, blank, rgba_sha256: expected} of JSON.parse(read("tests/web_render_reference.json"))) {
+    const state = Buffer.from(referenceState);
+    state[spriteControl + 2] = flip;
+    if (blank) state[ioLatches + 14] &= ~2;
+    checked(m._ga2_init());
+    m.FS.writeFile("/input/checkpoint.state", state);
+    checked(m._ga2_load());
+    assert(m._ga2_frame_number() === 1558 && m._ga2_width() === 320, `${name}: unexpected frame or width`);
+    const ptr = checked(m._ga2_render());
+    const pixels = m.HEAPU8.subarray(ptr, ptr + 320 * 224 * 4);
+    assert(sha256(pixels) === expected, `${name}: WASM frame differs from archived native reference`);
+  }
+  console.log("WebAssembly display blanking and sprite flips match archived native frames.");
+  // Replays that formerly stopped in live combat: exercise the same newly
+  // lifted paths in the actual WebAssembly runtime, not just the native build.
+  const combat = JSON.parse(read("tests/gameplay_regressions.json"));
+  for (const c of combat.cases) {
+    const combatInputs = read(c.inputs || combat.inputs);
+    assert(sha256(combatInputs) === (c.inputs_sha256 || combat.inputs_sha256), `${c.name}: combat input hash mismatch`);
+    const combatLines = combatInputs.toString("ascii").trim().split(/\r?\n/);
+    assert(combatLines.length === combat.frames && combatLines.every(line => /^\d+$/.test(line)), `${c.name}: invalid combat inputs`);
+    const state = read(c.checkpoint);
+    assert(sha256(state) === c.checkpoint_sha256, `${c.name}: starting checkpoint hash mismatch`);
+    checked(m._ga2_init());
+    m.FS.writeFile("/input/checkpoint.state", state);
+    checked(m._ga2_load());
+    assert(m._ga2_frame_number() === c.start_frame, `${c.name}: bad starting frame`);
+    for (const line of combatLines) checked(m._ga2_step(Number(line), 0, 0, 0));
+    checked(m._ga2_save());
+    assert(m._ga2_frame_number() === c.start_frame + combat.frames &&
+           sha256(m.FS.readFile("/output.state")) === c.end_sha256,
+           `${c.name}: WebAssembly checkpoint differs from native replay`);
+    console.log(`${c.name}: ${combat.frames} WebAssembly frames match the native checkpoint.`);
+  }
   checked(m._ga2_init());
   checked(m._ga2_boot());
   checked(m._ga2_step(6144, 0, 0, 0));

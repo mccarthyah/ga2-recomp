@@ -1,0 +1,50 @@
+{
+  "hero_intended": "dora",
+  "start_frame": 6000,
+  "frames_attempted": 6000,
+  "mode": "jump-up-right",
+  "continue_attempt_frames": [
+    7107,
+    8299,
+    9736,
+    10452
+  ],
+  "samples": [
+    {
+      "frame": 7200,
+      "x": 272,
+      "lane": 160,
+      "state": 3,
+      "scroll": 6
+    },
+    {
+      "frame": 8400,
+      "x": 269,
+      "lane": 160,
+      "state": 26,
+      "scroll": 6
+    },
+    {
+      "frame": 9600,
+      "x": 278,
+      "lane": 160,
+      "state": 1,
+      "scroll": 6
+    },
+    {
+      "frame": 10800,
+      "x": 216,
+      "lane": 160,
+      "state": 26,
+      "scroll": 6
+    },
+    {
+      "frame": 12000,
+      "x": 276,
+      "lane": 160,
+      "state": 31,
+      "scroll": 6
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

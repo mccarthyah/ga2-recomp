@@ -36,11 +36,16 @@ run: all
 build/test_machine: tests/test_machine.cpp src/machine.h src/text_layer.h src/tile_preview.h src/sprite_preview.h | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc $< $(LDFLAGS) -o $@
 
-test: all build/test_machine
-	$(PYTHON) tools/prep_ga2.py "$(ROM)" --verify-only
+build/test_web_runtime: tests/test_web_runtime.cpp web/runtime.cpp src/machine.h src/checkpoint.h src/text_layer.h src/tile_preview.h src/sprite_preview.h build/v25_startup.h | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Isrc -Ibuild $< $(LDFLAGS) -o $@
+
+test: all build/test_machine build/test_web_runtime
+	$(PYTHON) tools/prep_ga2.py "$(ROM)" --output build/roms
 	$(PYTHON) -m unittest discover -s tests
 	./build/test_machine
+	./build/test_web_runtime
 	./build/ga2_boot --check
+	$(PYTHON) tools/check_gameplay_regressions.py --exe ./build/ga2_boot
 
 prep:
 	$(PYTHON) tools/prep_ga2.py "$(ROM)"

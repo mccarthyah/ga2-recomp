@@ -1,0 +1,1668 @@
+{
+  "checkpoint_frame": 28720,
+  "frames_per_case": 600,
+  "locks": 0,
+  "magic": true,
+  "checkpoint_sha256": "bf5444f89c7072b0b654b16c9d4d1bfd90bff103ba8e1aea68547c944a2d317d",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "results": [
+    {
+      "name": "d16-p24-w4-s0",
+      "direction": 16,
+      "period": 24,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        2,
+        18,
+        2,
+        2
+      ],
+      "counter": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "e989ac3723e0e05b9a38e679697b455dee13c1c80a8fcb1ad362e52dcc308e3a",
+      "input_sha256": "b9d7a427665b4645565d43de9992a7adf0e75e84114405f315ada351241c0660",
+      "image_sha256": "a878578ec01fb68589408d392b22e0ebfae313c72a76821728e7657f8db909e1"
+    },
+    {
+      "name": "d16-p24-w4-s5",
+      "direction": 16,
+      "period": 24,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "85361792c9dd2f5683c77bbe96effce142f20919920e283643292f8557e475ba",
+      "input_sha256": "c86588b3b77384e1f13f1b9e57c8b77845b40bf77ace20cf8acbd6629262546b",
+      "image_sha256": "de1e0f49c4f39f1ab328503e5e195693da5f4819dbf9d4632e2c06859e7c99e7"
+    },
+    {
+      "name": "d16-p24-w8-s0",
+      "direction": 16,
+      "period": 24,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        12,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "a8974e84b78a854d19a40cf0ef133a4d64aac5f1a6f6b127c2cca8bda77097c2",
+      "input_sha256": "e7171776aa98f761d7077143f9b028d966591d7918cd0aef12536f5d76da364c",
+      "image_sha256": "346c160073158a549b825eb53985104001298c5a7e7817a70ecaa3cd4435128e"
+    },
+    {
+      "name": "d16-p24-w8-s5",
+      "direction": 16,
+      "period": 24,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        22,
+        12,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "b3cbe00ab2c7e2612ecedbd2475a515fa97fbbac56c233899589835ce125e419",
+      "input_sha256": "dc21f5e62dad4d057eb4e90cba3643b0a52865813f36897e22c7556c1e162246",
+      "image_sha256": "0c78cb8cd145c0725374b822c2b9905f37fd6aa5add6fc24c6b6988a123d0263"
+    },
+    {
+      "name": "d16-p40-w4-s0",
+      "direction": 16,
+      "period": 40,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        2,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "021605a928cc6fa4ab672e6302788faaea3da7cc2a426bc6b55eba4fe52f761f",
+      "input_sha256": "6c496b89c581d8d0d5bf7bf73f54af58d36ce1aec761afe673bf94c530817e9b",
+      "image_sha256": "0a8c84b258382300a9a292d0ff4bcd98433e5d64177f5cdbf80244663e09d140"
+    },
+    {
+      "name": "d16-p40-w4-s5",
+      "direction": 16,
+      "period": 40,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        12,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "a449b72aa92b35d079c5f10ad3cdd11e8e07c4f42450f9dfbc81d4907f850e67",
+      "input_sha256": "993bcb1db41d78eea93590ef1fb8d10f4c6f4bd7bf420e80365c72124fc8f8b0",
+      "image_sha256": "8fe7a79d83625090f763eacc285afb7a3bf522137fe8d38c7735b5dbcf010e10"
+    },
+    {
+      "name": "d16-p40-w8-s0",
+      "direction": 16,
+      "period": 40,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "f746bb6e423d52523a4b4db497bcef1a3020ffb1e53d27699fe7a67d778a892f",
+      "input_sha256": "daa5ea16f75f33f6779f2defbfdb50b88b99b1303aa33eea322f99fe24295689",
+      "image_sha256": "30bd81a8da95a4772d65e6f229451c594474d929ae79e4cdfb07cc303cf1974a"
+    },
+    {
+      "name": "d16-p40-w8-s5",
+      "direction": 16,
+      "period": 40,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        22,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "e4d2b179dc77aa404e4e58e98eb8a5237c3f3c572fedd3d3b165b49e14d078fb",
+      "input_sha256": "50e0b23d62f45dfc2612332e74c0b09c0c78836a02e751c0bd1a42deb33530ab",
+      "image_sha256": "f341659f0be3f4dfac3ca269ff28e04145f68000b437029878a52cc0c457cbec"
+    },
+    {
+      "name": "d16-p60-w4-s0",
+      "direction": 16,
+      "period": 60,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        2,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "5524c7c498fb279f121a93f70e7a5d1318a9f2b3e9854d2e7d1f4001d3a88f0a",
+      "input_sha256": "7f2940bd669321f35784d856d8229b2482480b73ee488386a17aef18fea5d49b",
+      "image_sha256": "8c9ccf8d7d89b772998724c06a960583bcb4b0fb5e07f5719efc3387aa7cda30"
+    },
+    {
+      "name": "d16-p60-w4-s5",
+      "direction": 16,
+      "period": 60,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "86b3bd14f993dfacc1e338f9d8548ad157d1d6e676cff8aefedf2de184fd4760",
+      "input_sha256": "9d5e6583f95740ae19888d96bc270b117aa91062db1e51f5151246bd6c7ce48b",
+      "image_sha256": "8762f2da3799dcbf3faaee0cd407204ff46b88e3270537c9e031708051a9830a"
+    },
+    {
+      "name": "d16-p60-w8-s0",
+      "direction": 16,
+      "period": 60,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "7dffb1f7fcc82108c9345011a21351f8c3ea86c8f7beb4593c30d07e587d6950",
+      "input_sha256": "e8c2ac1dd912ecf9439900a9ec5a71055fa59c4b97760d073dbb4888b3efd6be",
+      "image_sha256": "58942ae2a0ccd45a75fe1808ea99162c719e45110694b512ac4a10d10886e58f"
+    },
+    {
+      "name": "d16-p60-w8-s5",
+      "direction": 16,
+      "period": 60,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "1aa022e65d77c00bf4fdd69171695c560800fb369b8c81cf01dea6578c0bb263",
+      "input_sha256": "8422714c392f5fe93044e306b4746c21de79f648f3ae37c47adb5be2241296d7",
+      "image_sha256": "a5a971402a25792f2ddc6c95e6758fbc259ab9c61a039c59734ca9e432f21a19"
+    },
+    {
+      "name": "d32-p24-w4-s0",
+      "direction": 32,
+      "period": 24,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        20,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "5fbfc72bdcbd4092fca976f166194bca99f6200a9bd44322c13378ac180d7f35",
+      "input_sha256": "db7e591d4af1ccf280225b9553eef3ee21cba492885e68f81a9ff9c7d4caa376",
+      "image_sha256": "29dae3fb24fb4979ef8705c33fbef90c93b8693ddded54da07f8e057abb885f7"
+    },
+    {
+      "name": "d32-p24-w4-s5",
+      "direction": 32,
+      "period": 24,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        22,
+        20,
+        18,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "e03915347bfc1e41fa0b9d0ed9f456c1fc522cf0fc4bf747d118cd7fd4cba198",
+      "input_sha256": "60adf4a8775ee013587fa4c60d85debc006abadb4698289a3aff7801dd93c2fb",
+      "image_sha256": "5653228059d9a60d0f1ce3402ca56167c046561752b1032e27785426dd2d3256"
+    },
+    {
+      "name": "d32-p24-w8-s0",
+      "direction": 32,
+      "period": 24,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        20,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "37e7816b7f12fff4528bb59b0460ec7f745a0cacf3a5ac707619d64a183d9582",
+      "input_sha256": "576355af3a7da718a7a38f98fc2e501ca659bba2a778c1ebf5a425b5cee53102",
+      "image_sha256": "29dae3fb24fb4979ef8705c33fbef90c93b8693ddded54da07f8e057abb885f7"
+    },
+    {
+      "name": "d32-p24-w8-s5",
+      "direction": 32,
+      "period": 24,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        22,
+        20,
+        18,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "9d456cc12bec9372ee69047692e3cc32bfa59045ce7e91041f1a720c99575077",
+      "input_sha256": "ee36676c0981425330e9c8d9f5f73dbaa6d6f600e31168547b420bcf93d14e19",
+      "image_sha256": "5653228059d9a60d0f1ce3402ca56167c046561752b1032e27785426dd2d3256"
+    },
+    {
+      "name": "d32-p40-w4-s0",
+      "direction": 32,
+      "period": 40,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "31be434ab7adf7bf47df3d9efb5e50de38608eb6c781798100e38648fb5a6c9d",
+      "input_sha256": "57f0d1a297cf26423c89ec2b16cb69dd997ff06c9c84d425520f8f8754a13679",
+      "image_sha256": "2c12ea562f362b3bc929d3c8bae09feea5ba7d6f4c2851a593ed735349978ce9"
+    },
+    {
+      "name": "d32-p40-w4-s5",
+      "direction": 32,
+      "period": 40,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        22,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "b70aa532d6befa07ff03f37d01d35f516db3697a54cda81df72fd9e4588f2de7",
+      "input_sha256": "e2c4566446a895620085be039c11d891e9792411a637dce29930ea0c57c8e470",
+      "image_sha256": "5ad0357f9e370bcd642b9984454d7b8baf23ddab91b4bee1a190eb83839297fa"
+    },
+    {
+      "name": "d32-p40-w8-s0",
+      "direction": 32,
+      "period": 40,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "13b8ab789ca079876db6c8604a6e10d0e1598fa11539fbbf2a9754e1b44706c9",
+      "input_sha256": "a066c1e65f63d6b8f26d69948ad8d21d90650d68982998eebc10efabf601cf90",
+      "image_sha256": "2c12ea562f362b3bc929d3c8bae09feea5ba7d6f4c2851a593ed735349978ce9"
+    },
+    {
+      "name": "d32-p40-w8-s5",
+      "direction": 32,
+      "period": 40,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        22,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "94ad580b43c6974341e5754fab5998e96ba7529be139cc5be2cda079ede9165c",
+      "input_sha256": "088f81b7da051962b32afaa333e6bc2534f22a26488187641b2ed79e9dc2650a",
+      "image_sha256": "5ad0357f9e370bcd642b9984454d7b8baf23ddab91b4bee1a190eb83839297fa"
+    },
+    {
+      "name": "d32-p60-w4-s0",
+      "direction": 32,
+      "period": 60,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "bba9f119c344b196231717eb34d4a4f41dabfc2f21b078445f28ad86242fc976",
+      "input_sha256": "9c0b0dad2bd0f39a6a84337d0c40362e1e7e88aee3e4f0ca96916ab8e4b62d0b",
+      "image_sha256": "40359b24f2010c408fba8a5f73184e2a86a9807a2e7afc04dd09682e197b3b34"
+    },
+    {
+      "name": "d32-p60-w4-s5",
+      "direction": 32,
+      "period": 60,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "d1960ba049f725ea12daa0fdd733a164ccbab8c73ef953caabca81667ff5ee3d",
+      "input_sha256": "f7a708f43243f2c585dbdff031e1f3133cf963c28586eb99f10ab02666739d22",
+      "image_sha256": "2f033421adbdb18d2f0a266b23338a6b1cd3f446552ab96de332e3be7b6e85e7"
+    },
+    {
+      "name": "d32-p60-w8-s0",
+      "direction": 32,
+      "period": 60,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "68e2e6241e9613e10e21eb893130df9b4cb4193c8924230d977a75d044dbc852",
+      "input_sha256": "efc3320310ffd7b3288cdb7435b913ea9c4699de8d3f47c02a374f7f449b779e",
+      "image_sha256": "40359b24f2010c408fba8a5f73184e2a86a9807a2e7afc04dd09682e197b3b34"
+    },
+    {
+      "name": "d32-p60-w8-s5",
+      "direction": 32,
+      "period": 60,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "86d102ac65ef6a98af7d088a2109f873b2643aa89f1845c28ab065af6124be55",
+      "input_sha256": "e572a969e5904e1d8876c45cffc304eb6ca90884bf97427bdb2198b2db326215",
+      "image_sha256": "2f033421adbdb18d2f0a266b23338a6b1cd3f446552ab96de332e3be7b6e85e7"
+    },
+    {
+      "name": "d64-p24-w4-s0",
+      "direction": 64,
+      "period": 24,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        18,
+        22,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "84ace7df0dab1fc1b5521412f4bc03528f86d1d3a465f1bbfe372820157f1b72",
+      "input_sha256": "959dfeab8378a64eac81f5d85fc51506d8ab6f3c87ee0e27b48129b259a39880",
+      "image_sha256": "7f46d81c75f27c56a368f9642d3daebc0202810a35563b5485f6cdc4ed4e98f6"
+    },
+    {
+      "name": "d64-p24-w4-s5",
+      "direction": 64,
+      "period": 24,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        20,
+        24,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "1a12eeecbd904e3db8fde2c31f2aef52c9663b9831bdd347dd9756d9c2e89630",
+      "input_sha256": "969567df5db97d39303754a6ba7f95898d6070ba1ac9c449b18aaf30ebdc07bc",
+      "image_sha256": "303cc711ddc1143ca950050486fa520f2ff7ad8c338e4227adf49d0eb5ad03bb"
+    },
+    {
+      "name": "d64-p24-w8-s0",
+      "direction": 64,
+      "period": 24,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        18,
+        22,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "ee1eb2025d01b58094b9f7ffaafc5b4f754c18ee149404220244c50c91ebbef6",
+      "input_sha256": "c272057030b03f8c590e2ade5c63f1329f21d7f9cb22f2db803e983b1d7120a5",
+      "image_sha256": "7f46d81c75f27c56a368f9642d3daebc0202810a35563b5485f6cdc4ed4e98f6"
+    },
+    {
+      "name": "d64-p24-w8-s5",
+      "direction": 64,
+      "period": 24,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        20,
+        24,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "616ebb96b3b1b26e3fdfe1c4e16888d08853983159c10ca64587c1d263f6d69f",
+      "input_sha256": "e4526bfb159904d90475ead5f56b98fa4c190bdc70205422690d79e80bd00c48",
+      "image_sha256": "303cc711ddc1143ca950050486fa520f2ff7ad8c338e4227adf49d0eb5ad03bb"
+    },
+    {
+      "name": "d64-p40-w4-s0",
+      "direction": 64,
+      "period": 40,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        16,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "7f0135cce04d1d188eeb74f90e3e1551b547242a73c6e804c6633fa2b3811db7",
+      "input_sha256": "e8c950c98543f11f45201b9bcf5b4f32865e38d074c58284f97b2b89b0b52c01",
+      "image_sha256": "3d290cf0773fc036026d91194f810d02e38cc3e20168dec8f63d62b569c39aa0"
+    },
+    {
+      "name": "d64-p40-w4-s5",
+      "direction": 64,
+      "period": 40,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        16,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "1b31c06803d429d5e62f3bd290eb368a202d321c4bb477a8940fc83719cda0d6",
+      "input_sha256": "ca096343db9f047961b9d4316c309c94968ea285c46f8ce9cba8463469f3c4ae",
+      "image_sha256": "65de6db3a51306ece73e8bd67107e4c8438d88f3fdc312e222304e11e3daa107"
+    },
+    {
+      "name": "d64-p40-w8-s0",
+      "direction": 64,
+      "period": 40,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        16,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "17d12e8a5825290e63939932dc0b0b80bf18fdf29d2e6a35e03c567b899b3b4f",
+      "input_sha256": "a5d80e5a4c166ce77c17a3829a1e7cf3ace74cb275e04eafae86d99ec8073ab1",
+      "image_sha256": "3d290cf0773fc036026d91194f810d02e38cc3e20168dec8f63d62b569c39aa0"
+    },
+    {
+      "name": "d64-p40-w8-s5",
+      "direction": 64,
+      "period": 40,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        16,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "326d191f34fd900ac38e944260b72517a9af1db9cff89112bb134a6c908c8bcc",
+      "input_sha256": "792875054fc33f3a29a132f3748c7a8508bd0406056856bcd50b9f0894feabbd",
+      "image_sha256": "65de6db3a51306ece73e8bd67107e4c8438d88f3fdc312e222304e11e3daa107"
+    },
+    {
+      "name": "d64-p60-w4-s0",
+      "direction": 64,
+      "period": 60,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        0,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "3ee22679886d6b30b7f98cd496c69d29e7fc8e517c790130ffde678a1dd15147",
+      "input_sha256": "1387fd86cd709f1dbd9a4b23720d4df124f49c6d31f29f970e9c4152d611e545",
+      "image_sha256": "cfe0b3daa058c816d96543fe878a6dcd940e560ca041d09702d7e1aec9186c72"
+    },
+    {
+      "name": "d64-p60-w4-s5",
+      "direction": 64,
+      "period": 60,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "321b854689f4bb83088adfe3cc10f98671fdedcdb72fe7e4da3ac01fa21b8a87",
+      "input_sha256": "a86db4d46308c0eeb500f5a0dc26f0b8a11a48019a40d1834e7674a78406488d",
+      "image_sha256": "b6254908e6318cb91d4b9906643a3e1cec5d4bbf3ac9b2e51a1c222dfff08e0b"
+    },
+    {
+      "name": "d64-p60-w8-s0",
+      "direction": 64,
+      "period": 60,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        0,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "a6c1da717795536cca5beea46649bd97e041a5aef21179384b3c07c13f1e51f6",
+      "input_sha256": "5ce6cf3716a7f5f4a64ef496b1954f73db757231d4f0bf4bf7420eeddb55862c",
+      "image_sha256": "2764c422efdd9145070f92ec4b88ef968f10f31d1bbf65a463b71f476db8f0a9"
+    },
+    {
+      "name": "d64-p60-w8-s5",
+      "direction": 64,
+      "period": 60,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "666c87cafedfaf391e73d76302a6697216d902cd509d54aff1acf39566b7332f",
+      "input_sha256": "6f1c8269005320f8a5f34d06d59eeade9a6949385f90951be9df0cc9a777ccb6",
+      "image_sha256": "b6254908e6318cb91d4b9906643a3e1cec5d4bbf3ac9b2e51a1c222dfff08e0b"
+    },
+    {
+      "name": "d80-p24-w4-s0",
+      "direction": 80,
+      "period": 24,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        20,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "e9d6b6d9abd8ed6643990e73f0b82ec25d33bb0621ee1478da8af9ade1bc351e",
+      "input_sha256": "3e0daa32578fe2ed499cbe3a31c2443e2e2fec430c57d1e1f2e1ffa99b722513",
+      "image_sha256": "71530d2494d58ef50c04ca6aaef2f0f030c6a5f162a0982d3b98d3a9c53032a6"
+    },
+    {
+      "name": "d80-p24-w4-s5",
+      "direction": 80,
+      "period": 24,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        22,
+        2,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "4fedec9d0f1d7b6ee205307d4d47f9b766b73f308d5a22a681e281a008862edf",
+      "input_sha256": "c94960758cf0b7a262444b8b890771335019e5b29cf107f01517b6fa9b7d6fc4",
+      "image_sha256": "6989921277703664739459793bd5cf5abf0d542a4131361c19c24a5378cedb3c"
+    },
+    {
+      "name": "d80-p24-w8-s0",
+      "direction": 80,
+      "period": 24,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        20,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "5fa8fbb9d5b597a50722979938e3fb515a67f92eb48dd3d29068353cc89e8a0c",
+      "input_sha256": "3cbd5b5038aa0094a404139183e32b338b7857a077a023472fa5fa3a754a4d54",
+      "image_sha256": "17e0771c335e991bdb19237d745abaaeeb74a5832058010d320bcd72453624f3"
+    },
+    {
+      "name": "d80-p24-w8-s5",
+      "direction": 80,
+      "period": 24,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        20,
+        16,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "8628c4c63bf47a8647194e7b9466ea326f20d135d3a32c9d07dc2b88343f9a7c",
+      "input_sha256": "115b30d9c240dc8346ee9bd39836cee11b438e9619eb751cb81be3c22eb9f78b",
+      "image_sha256": "3bbc702d55179c10edf73c955ad7b2a6a3551c34e609ecf62a1d7ef13215b3aa"
+    },
+    {
+      "name": "d80-p40-w4-s0",
+      "direction": 80,
+      "period": 40,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "b2644c3551699433945d4a61ae9b17030a836226ed7e41811e08683482308d52",
+      "input_sha256": "cac2fd043697e88e8fd5fe242ffcb0fe3b6da0ff91a6e02c063dc991e8695cbb",
+      "image_sha256": "392a823709dc58955789ee21dcb7a581f259f1e9134dd1f8a3e5442964a93db0"
+    },
+    {
+      "name": "d80-p40-w4-s5",
+      "direction": 80,
+      "period": 40,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        22,
+        2,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "e40d2b5d0874aa2ba25fbc47c2e3ff741a79238b211ce2ab6924a01d5217d0ac",
+      "input_sha256": "4784d5e1afb9058d5a32c269656da853cca6d036a6208fce07526247a23f2b38",
+      "image_sha256": "c278345811bd8a8197e873170abe01a1810f5dce7d582e616251c73cb69f0e1a"
+    },
+    {
+      "name": "d80-p40-w8-s0",
+      "direction": 80,
+      "period": 40,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        24,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "56503f5d3e81e6f6641eebbf3d9011ff6e2d7c0cafc4ac32bde8b5c7961acf74",
+      "input_sha256": "0a9d6909503d8a57c022a92ec45069464427ac9cabb2d3a1316428f32525eedd",
+      "image_sha256": "24f6c61218448f2bd39120b7c1832ace6589d73444ced5e1a9ae56214223b765"
+    },
+    {
+      "name": "d80-p40-w8-s5",
+      "direction": 80,
+      "period": 40,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "309611f4565a97765c8aca954158ddb4971cbdd0f80246874f048f44350ed7d6",
+      "input_sha256": "49a0ce97bc286b54426205325e0137db8716d3a857965bed9a9bf369312cc85c",
+      "image_sha256": "c2352c9379784c22b229f115e83aa68b5d55cbee6d03e03d55049a59552faf50"
+    },
+    {
+      "name": "d80-p60-w4-s0",
+      "direction": 80,
+      "period": 60,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        0,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "b0a550b37f176f9a3836f6fe447fdc91859e91588affe67d897af183197944ff",
+      "input_sha256": "a4962b75255165f9ea95eed47ac5f8a3c977fd167ecc90a286f62043e1b09fe6",
+      "image_sha256": "b824d65723f8abb847315d0d9f58cb883583dc5bc31fea78aa48e0439ff48d9d"
+    },
+    {
+      "name": "d80-p60-w4-s5",
+      "direction": 80,
+      "period": 60,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        18,
+        24,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "7622839004c5160c60b2f8549a37a51d0199a4b8fcf42ac633e4a4f7468c2a2f",
+      "input_sha256": "ed284cb60efb7882fc6a2040727acf845f15a83543cc5319c81f4685f79d34ed",
+      "image_sha256": "fb85dbeba89d5a01639614637e5b3a9e247cc82607363c2e9475e25fb30b4a98"
+    },
+    {
+      "name": "d80-p60-w8-s0",
+      "direction": 80,
+      "period": 60,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        24,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "6a2b6a83a52819361f7b01f42b4fbef341ad06afbc17740f55673a77e49fc07c",
+      "input_sha256": "0dac00d0be13f56ef60da457f02a9083ffb60e3fcedd61ed1f4361c5824423ea",
+      "image_sha256": "b00b8290088cbe8645be7878a0f26e8441a508f4e829f3460afbdf78642f9c09"
+    },
+    {
+      "name": "d80-p60-w8-s5",
+      "direction": 80,
+      "period": 60,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "77ae07d98f4f81941d637c259a9b1206fed982549f09b2b34b5ca9648b453ac5",
+      "input_sha256": "84f4852737da6b9372c63b51e01d1b1d1a085c6ac1f26a1b1d3eb3389f39922c",
+      "image_sha256": "9fa8c9226e30dd21aa1a9c2c2cd0537e27f474cbe1dbc39978990bab27905b72"
+    },
+    {
+      "name": "d96-p24-w4-s0",
+      "direction": 96,
+      "period": 24,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        20,
+        22,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "5daec6128ad52336d6cf3d6571cce41be3d8433d7228c65a0d69f8aceafa6873",
+      "input_sha256": "8a4e5f37a87dbb42d43f965fb3977491a51f152b1d45cfbd0eb08632424a153a",
+      "image_sha256": "dc3fb80431ef3497ea8eb3eece6d79347f35a67cf119cbbe51b141776f680b41"
+    },
+    {
+      "name": "d96-p24-w4-s5",
+      "direction": 96,
+      "period": 24,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        20,
+        14,
+        24,
+        22
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "790119fbc8f5c32cb6bf835e6d83965120ffbf5e1438c11520733f4412f5684c",
+      "input_sha256": "666c8588b60a5a99a09d41f828becbdf1165c9a157a644c25ad58ad590d0f63d",
+      "image_sha256": "5a8ea298151ddb237e35983725f1750b86b0c7c2987bf6b75419588936b6daa2"
+    },
+    {
+      "name": "d96-p24-w8-s0",
+      "direction": 96,
+      "period": 24,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        20,
+        22,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "912f01b5f8e9db1c4bbc4594944f43714abcaf64630e262f3de3910c221e7fdb",
+      "input_sha256": "65bf24fc0f9c25c356a10124d168d24e3ed54e4d59aa32c4a05f73ed60527394",
+      "image_sha256": "dc3fb80431ef3497ea8eb3eece6d79347f35a67cf119cbbe51b141776f680b41"
+    },
+    {
+      "name": "d96-p24-w8-s5",
+      "direction": 96,
+      "period": 24,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        20,
+        14,
+        24,
+        22
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "e01a1e5705b08933e9721b9fd1ff504c75079bf61ef768ef4f5b6aab51e55e90",
+      "input_sha256": "b4c5bf6231423435b2d6b199626d0d84c5c8b7bf688c2f6d7bd8f5c6f6ec0553",
+      "image_sha256": "5a8ea298151ddb237e35983725f1750b86b0c7c2987bf6b75419588936b6daa2"
+    },
+    {
+      "name": "d96-p40-w4-s0",
+      "direction": 96,
+      "period": 40,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "30e0b79938cb804050f9b2a2a8607d4a2a085ad14070c221d2825a3d3c90369a",
+      "input_sha256": "bb5d8f28300e57a3620ce8e26b3df12c250a33654cac7ece455642e902f72c7b",
+      "image_sha256": "9ad467bd18a0d161ac803d0ccc8ebb3f875773176711430662e19eed4d124999"
+    },
+    {
+      "name": "d96-p40-w4-s5",
+      "direction": 96,
+      "period": 40,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        16,
+        16,
+        16
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "915d01aaeb1992a9dae7cb73f30e7460d4e55c95aaf9dfb123e422ac050de950",
+      "input_sha256": "17a9ae9e710dc39258ba8ec4f57d19019c26f45519c7ea9eff6b3cdd9fef7dd8",
+      "image_sha256": "003bb39bda34592486053f3e0caaadeb7e66b404ce48c416c639c57a9ef1df10"
+    },
+    {
+      "name": "d96-p40-w8-s0",
+      "direction": 96,
+      "period": 40,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "5f7a0b32fe60c922c383b6e2b84fdf2921a1eb832774b0f0d2f30d58b40bc510",
+      "input_sha256": "c1c4330012751ae0f3a1980f601b983760cb020f9b502a7e2ce59362c8e5b407",
+      "image_sha256": "9ad467bd18a0d161ac803d0ccc8ebb3f875773176711430662e19eed4d124999"
+    },
+    {
+      "name": "d96-p40-w8-s5",
+      "direction": 96,
+      "period": 40,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        16,
+        16,
+        16
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "ae2dd63113fe65ba0ec1ae3bfc4aeb5f47d47f2b75ad20a4ff7dff76887962c8",
+      "input_sha256": "1928865105b70adf41de15616e92f5a3ff9bdf8fc6cd71e31f67bc9334062ad2",
+      "image_sha256": "003bb39bda34592486053f3e0caaadeb7e66b404ce48c416c639c57a9ef1df10"
+    },
+    {
+      "name": "d96-p60-w4-s0",
+      "direction": 96,
+      "period": 60,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "8e602dc9d3e59b3fa154eb692cb5440afc266b7a278984b9cadb6e191f1cb071",
+      "input_sha256": "00432e07e2ad9fe8fd1f407fa23e63f25d16988b0a3094fd0357cb2273fcba4d",
+      "image_sha256": "b151cfb7682a75ab2dea7a0aec69d56642553adc2aea2d60659b55bdbdb87c66"
+    },
+    {
+      "name": "d96-p60-w4-s5",
+      "direction": 96,
+      "period": 60,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "52f222619a2d6782f47fa780eb412795fc2057069caff6173b61667696773ec7",
+      "input_sha256": "ed3d91f7e53d54c71d2b2a25f3412f3c14134eb52e8d6895bed316d8c16e25ed",
+      "image_sha256": "b47eb7a93ea5949dcdd03716a7aed80a3368254f815157b8c9c70e88c04792f6"
+    },
+    {
+      "name": "d96-p60-w8-s0",
+      "direction": 96,
+      "period": 60,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "fd9d0016be19ccae01884f6970445d26fd20666a4b994d952839aa3ad7c71c78",
+      "input_sha256": "e22ce71dedaa5a806e6b13d0f1eecc01f0f4e95c208a853dfd330bb047469062",
+      "image_sha256": "b151cfb7682a75ab2dea7a0aec69d56642553adc2aea2d60659b55bdbdb87c66"
+    },
+    {
+      "name": "d96-p60-w8-s5",
+      "direction": 96,
+      "period": 60,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        24,
+        22,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "b9f8ccd55ccbd6306c37d1b2e916442d770d1519cece033d3371d6ad68985d2c",
+      "input_sha256": "727506df75ebc2b81e7d344fe6fa5eb44e8241fa275598c2e7aab62619cc3ab6",
+      "image_sha256": "b47eb7a93ea5949dcdd03716a7aed80a3368254f815157b8c9c70e88c04792f6"
+    },
+    {
+      "name": "d128-p24-w4-s0",
+      "direction": 128,
+      "period": 24,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        22,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "d922ba7dd74a89e51ec60d9fb02c2845e26db2d343bd0d8a8ec73f2333307ed6",
+      "input_sha256": "86714eef58bb672e161d147cf6f289965e02abc56b74d8eb7d29ec2793c159b4",
+      "image_sha256": "3e8f5c745aa8453f71fa15b71abeb033d4ea955f6edf49ee6c75ad3cd49be558"
+    },
+    {
+      "name": "d128-p24-w4-s5",
+      "direction": 128,
+      "period": 24,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        24,
+        20,
+        0,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "8f126b97e0ed03ed794a52187a98d446ff729552d290579a08ed2a557bd14b16",
+      "input_sha256": "75d538a2d9af0797c001072e9321f808005d1f4fe12691d93b0a2c743c76266e",
+      "image_sha256": "b415a2e91980027ea8ac7cfd871687325a32bad69a41f20ca3792be513a43466"
+    },
+    {
+      "name": "d128-p24-w8-s0",
+      "direction": 128,
+      "period": 24,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        22,
+        24,
+        24
+      ],
+      "counter": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "scroll": 192,
+      "state_sha256": "c42b39353ac8e957730bf897a9cdad9066639398c7060d2bcf9977b7a103740f",
+      "input_sha256": "caef5d8e5311e9b27a52882f8b59b5d98bd6f0adfa754e9ea4d439295c938e13",
+      "image_sha256": "abf88e2f46a125072aa8cd1f461694d60de088d06f89b5b522adfb906204f12a"
+    },
+    {
+      "name": "d128-p24-w8-s5",
+      "direction": 128,
+      "period": 24,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        24,
+        20,
+        0,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "f1f896865638d1b16729c1a7505f0aeda38ffcbd3aa9f92b373d036b6bcf1782",
+      "input_sha256": "23f506eb3a6a2214c13d8c36423eff74c2451920db2602f700dc7d20c6048cdf",
+      "image_sha256": "b415a2e91980027ea8ac7cfd871687325a32bad69a41f20ca3792be513a43466"
+    },
+    {
+      "name": "d128-p40-w4-s0",
+      "direction": 128,
+      "period": 40,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        2,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "b2da77d5857133a28fd6b2ea4af60d890bea8213f575e902332565c6418af1f9",
+      "input_sha256": "8cfe225a42ed58418919511706b69bd39035c0b25ddf54fe1f8e7b8caa85d26e",
+      "image_sha256": "b8322b6337762e3efc9ee108c329f6cb51e1cca746cb00bd33593ddca8ebf8f4"
+    },
+    {
+      "name": "d128-p40-w4-s5",
+      "direction": 128,
+      "period": 40,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        22,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "dfd736cd7f3377ed12137b8f336a1e5cfc582af0f7afc0169c547afddc0086ca",
+      "input_sha256": "a69fd70919be728dffe7f30fab196e919699bbca0a2a04a4cd29402528668d8c",
+      "image_sha256": "9dfb9c9f415b89da368ae6ef53e0c766de677863fc407c0b014608aaac09482d"
+    },
+    {
+      "name": "d128-p40-w8-s0",
+      "direction": 128,
+      "period": 40,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        2,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "68fee5621119895badbcfb736e1227c38d228d33d2a1a6609d3b798cc7af8f38",
+      "input_sha256": "786a1d0efedfd5948ebbe367d78baf8fb0d3f5360b2fc99ba23b7c95480028a0",
+      "image_sha256": "b8322b6337762e3efc9ee108c329f6cb51e1cca746cb00bd33593ddca8ebf8f4"
+    },
+    {
+      "name": "d128-p40-w8-s5",
+      "direction": 128,
+      "period": 40,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        22,
+        22,
+        2,
+        2
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "c9b71d5e10f3f8c976c72e47b298d4f0872c467fdfcd2a64691381108d38e88e",
+      "input_sha256": "03f2c4005b3086173a662b61089e9583b57768449dd70abd626606ee8e48e5bb",
+      "image_sha256": "51c7eee8b57708e6d1b10240d655c37cd035fc84e035057bafbb70f737d541a2"
+    },
+    {
+      "name": "d128-p60-w4-s0",
+      "direction": 128,
+      "period": 60,
+      "width": 4,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        2,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "67457ba089bb5fecdef2f68dbe04501030816cce7a8f9d2d2c5667e65adae35b",
+      "input_sha256": "109ae12c5d29dd70a21525fee1648712c279743d8fc7c76ab08b78985aa3796a",
+      "image_sha256": "fd685d2382cd9d126ee77f928d8a38822ff3c2f142d19542a89f112abbb681a5"
+    },
+    {
+      "name": "d128-p60-w4-s5",
+      "direction": 128,
+      "period": 60,
+      "width": 4,
+      "stagger": 5,
+      "hp": [
+        22,
+        24,
+        2,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "10d2d39e6d32a0927943befd7779c55b1c5ea443b53cd7521c3342f75379bcb6",
+      "input_sha256": "66e6296afbcc32c8c663d85121bbc9b6d55594e02902c84de9c2366612cb874e",
+      "image_sha256": "f2ad6b16ca18dbfb289b167dda5e89034cd92dc8c9c3ff36926754fee9ac2596"
+    },
+    {
+      "name": "d128-p60-w8-s0",
+      "direction": 128,
+      "period": 60,
+      "width": 8,
+      "stagger": 0,
+      "hp": [
+        22,
+        24,
+        2,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "25ee35b05f1f3350bed03971a4f93be819f9e5d283ab5ad1ca10e85d4a797e6b",
+      "input_sha256": "07e9a9a49cb8d5b9b6bb2ec732d446e3126f3cc2967aa76c6d16e5ccf2b2f443",
+      "image_sha256": "4f22da8cf8aee75519386e8651d526fc6122e021349f83a5e79f7b615443dc72"
+    },
+    {
+      "name": "d128-p60-w8-s5",
+      "direction": 128,
+      "period": 60,
+      "width": 8,
+      "stagger": 5,
+      "hp": [
+        22,
+        24,
+        2,
+        0
+      ],
+      "counter": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "scroll": 192,
+      "state_sha256": "7d6886d3cae837c62f1f2405e1fcd56f3ee3f934ac99e5f3c9660e0c26d039fe",
+      "input_sha256": "5907c5cbf2d183af978c63b88289475eabd3ddd96e1f52b6972ebc5eb508f7a2",
+      "image_sha256": "f2ad6b16ca18dbfb289b167dda5e89034cd92dc8c9c3ff36926754fee9ac2596"
+    }
+  ],
+  "qualification": "Endpoint signals do not prove survival or a clear."
+}

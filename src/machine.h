@@ -104,6 +104,11 @@ struct Machine {
         if (address < 0x300000) return work_ram[address & 0xffff];
         if ((address >> 20) == 3) return video_ram[address & 0x1ffff];
         if ((address >> 20) == 4) return sprite_ram[address & 0x1ffff];
+        // Two reference sprite-controller readbacks are constant and do not
+        // depend on the as-yet-unmodeled buffer/latch state. Other registers
+        // remain unsupported instead of fabricating frame-buffer status.
+        if (address >= 0x500002 && address <= 0x500003) return (address & 1) ? 0xff : 0xfd;
+        if (address >= 0x50000e && address <= 0x50000f) return (address & 1) ? 0xff : 0xfc;
         if ((address & 0xf10000) == 0x600000) {
             const auto value = palette_bus_word(address, (address >> 1) & 0x3fff);
             return static_cast<std::uint8_t>(value >> (8 * (address & 1)));

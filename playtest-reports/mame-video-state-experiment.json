@@ -1,0 +1,30 @@
+{
+  "source_commit": "a4df20aee7e101304ee094c75a6fdf0c19782f65",
+  "patch_sha256": "df947e72a56860ffcc7d7aae44f7531acc8855ab588de60ebeb60f77f1f5302f",
+  "clean_core_sha256": "49fa37eede75d3ddd2570b33300808fd702147b715731f530621b584c6860117",
+  "experimental_core_sha256": "674b88db16a3fcc2e6bebfa99370ccbcedef37a925f73fcb1172f6935d77324e",
+  "rom_sha256": "9115f93d72485fcc1cfa13d24eb79b7c838e54388aaa39f10cc5c81a7e7a20d7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "scene1_input_sha256": "5fa537f409a140e3329843bf6bab8cb85f0c3828e88d0434287ae1466a9f11aa",
+  "combat_input_sha256": "ae659572d4c1c951d6ed46c248a03004bd1c22ca4743f0ceb69b2cf571442840",
+  "scene1_state_sha256": "3bea4152b65bec21483bee77b65bdc99fd619be53cd2c697c3ca8ba7ef993d35",
+  "combat_state_sha256": "6a6c43e62a0c75e06d62e5ad33b1e873859c809476e37542a841d182a461c2d8",
+  "combat_final_original_sha256": "b6a915338bdd65286421a2d6514c2f28e6d87e8c24af9cb378ffc594a851e941",
+  "combat_final_resumed_sha256": "b6a915338bdd65286421a2d6514c2f28e6d87e8c24af9cb378ffc594a851e941",
+  "checks": {
+    "scene1_frames": {
+      "count": 12,
+      "mismatched": []
+    },
+    "combat_frames": {
+      "count": 80,
+      "mismatched": []
+    },
+    "patched_vs_clean_boot_frames": {
+      "count": 3,
+      "mismatched": []
+    },
+    "combat_final_state_identical": true
+  },
+  "qualification": "Experimental patched reference, finite samples; state equality covers only serialized data, not all emulator state or hardware."
+}

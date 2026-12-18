@@ -82,14 +82,8 @@ const std::uint8_t* ga2_render() {
     if (!guarded([] {
         require_game();
         const unsigned width = tile_preview::visible_width(*game);
-        const auto sprite_frame = sprite_preview::render(*game, sprites_web);
         rgba.resize(width * text_layer::height * 4);
-        for (unsigned y = 0; y < text_layer::height; ++y) for (unsigned x = 0; x < width; ++x) {
-            auto color = tile_preview::pixel_color(*game, tile_preview::pixel_layers(*game, tiles_web, x, y, sprite_frame[y * text_layer::width + x]));
-            auto i = (y * width + x) * 4;
-            for (unsigned c = 0; c < 3; ++c) { unsigned v = (color >> (5 * c)) & 31; rgba[i + c] = (v << 3) | (v >> 2); }
-            rgba[i + 3] = 255;
-        }
+        tile_preview::write_rgba(*game, tiles_web, sprites_web, width, rgba);
     })) return nullptr;
     return rgba.data();
 }

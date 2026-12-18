@@ -137,6 +137,13 @@ int play_stream(Machine& machine) {
     }
     if (std::string_view(reason) == "instruction budget exhausted") return 0;
     std::cerr << "Guest stopped at 0x" << std::hex << machine.pc << ": " << reason << '\n';
+    if (std::getenv("GA2_TRACE_STOP")) {
+        std::cerr << "Stop frame (attempted): " << std::dec << (frame_no + 1)
+                  << " PC=0x" << std::hex << machine.pc << '\n';
+        for (unsigned i = 0; i < machine.r.size(); ++i)
+            std::cerr << " R" << std::dec << i << "=0x" << std::hex << machine.r[i]
+                      << ((i % 4 == 3) ? '\n' : ' ');
+    }
     if (machine.pc == 0x11c4ee) std::cerr << "Magic effect callback target: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x729bc) std::cerr << "Indexed jump offset: 0x" << machine.r[0] << '\n';
     if (machine.pc == 0x64748) std::cerr << "Object tail target: 0x" << machine.r[10] << '\n';

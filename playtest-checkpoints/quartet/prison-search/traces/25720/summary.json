@@ -1,0 +1,344 @@
+{
+  "frames": 25720,
+  "audit_from": 3201,
+  "frame_numbering": "one-based, post-frame; four consecutive bytes per frame, pads 1 through 4",
+  "work_ram_addresses": [
+    "0x20010c",
+    "0x20024c",
+    "0x20038c",
+    "0x2004cc"
+  ],
+  "input_sha256": "c8f5ea8057bab0c3bcdd471b7d2ae4d79a1fd08a81caa7eb645697c1fd137cfc",
+  "checkpoint_sha256": "5ccfeb52c364b122dafc6ff643130d24cb33c6395b8a6f27110f77c4203a4f22",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "trace_sha256": "c701fbf95b127fc61d8c869f428cc4ddb650c9e303ca86b26fb45003458b8bfb",
+  "players": {
+    "1": {
+      "at_audit_start": 24,
+      "final": 16,
+      "zero_frames_from_audit_start": 92,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          7140,
+          22
+        ],
+        [
+          7536,
+          20
+        ],
+        [
+          7662,
+          18
+        ],
+        [
+          10382,
+          16
+        ],
+        [
+          11042,
+          14
+        ],
+        [
+          11582,
+          12
+        ],
+        [
+          11642,
+          10
+        ],
+        [
+          12722,
+          8
+        ],
+        [
+          12782,
+          6
+        ],
+        [
+          21319,
+          4
+        ],
+        [
+          21349,
+          2
+        ],
+        [
+          23928,
+          0
+        ],
+        [
+          24020,
+          24
+        ],
+        [
+          24144,
+          22
+        ],
+        [
+          24864,
+          20
+        ],
+        [
+          25098,
+          18
+        ],
+        [
+          25386,
+          16
+        ]
+      ]
+    },
+    "2": {
+      "at_audit_start": 24,
+      "final": 6,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          3308,
+          22
+        ],
+        [
+          3500,
+          20
+        ],
+        [
+          4028,
+          18
+        ],
+        [
+          4484,
+          16
+        ],
+        [
+          4556,
+          14
+        ],
+        [
+          11401,
+          12
+        ],
+        [
+          12776,
+          10
+        ],
+        [
+          21396,
+          8
+        ],
+        [
+          21948,
+          6
+        ]
+      ]
+    },
+    "3": {
+      "at_audit_start": 24,
+      "final": 20,
+      "zero_frames_from_audit_start": 142,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          3970,
+          22
+        ],
+        [
+          4042,
+          20
+        ],
+        [
+          4660,
+          18
+        ],
+        [
+          4712,
+          16
+        ],
+        [
+          6754,
+          14
+        ],
+        [
+          7330,
+          12
+        ],
+        [
+          7546,
+          10
+        ],
+        [
+          10332,
+          8
+        ],
+        [
+          10573,
+          6
+        ],
+        [
+          12284,
+          4
+        ],
+        [
+          21768,
+          2
+        ],
+        [
+          23928,
+          0
+        ],
+        [
+          24070,
+          24
+        ],
+        [
+          24547,
+          22
+        ],
+        [
+          24820,
+          20
+        ]
+      ]
+    },
+    "4": {
+      "at_audit_start": 24,
+      "final": 10,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2724,
+          24
+        ],
+        [
+          3248,
+          22
+        ],
+        [
+          6937,
+          16
+        ],
+        [
+          11699,
+          14
+        ],
+        [
+          12224,
+          12
+        ],
+        [
+          21768,
+          10
+        ]
+      ]
+    }
+  },
+  "qualification": "Raw candidate damage bytes and counters, not validated life counts or proof of survival, respawn, landing or hardware equivalence.",
+  "counter_addresses": [
+    "0x20b430",
+    "0x20b530",
+    "0x20b630",
+    "0x20b730"
+  ],
+  "counter_trace_sha256": "4d8a3dfbccdef67e8860b0e414ceaf227d0f15b9350bccca49de9bd3ee9a1dfb",
+  "counters": {
+    "1": {
+      "at_audit_start": 2,
+      "final": 1,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ],
+        [
+          1323,
+          0
+        ],
+        [
+          1502,
+          2
+        ],
+        [
+          24020,
+          1
+        ]
+      ]
+    },
+    "2": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          1702,
+          2
+        ]
+      ]
+    },
+    "3": {
+      "at_audit_start": 2,
+      "final": 1,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          1862,
+          2
+        ],
+        [
+          24070,
+          1
+        ]
+      ]
+    },
+    "4": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          0
+        ],
+        [
+          2022,
+          2
+        ]
+      ]
+    }
+  }
+}

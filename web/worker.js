@@ -2,15 +2,20 @@
 importScripts("rom.js", "ga2.js");
 let moduleGA2,
   ready = false,
+  sessionValid = false,
   running = false,
   timer = 0,
-  generation = 0;
+  generation = 0,
+  sessionId = 0;
 let replay = null,
   position = 0,
   speed = 1,
   livePads = [0, 0, 0, 0],
+  pendingPresses = [0, 0, 0, 0],
   locks = 0;
-const send = (type, data = {}) => postMessage({ type, ...data });
+const send = (type, data = {}) => postMessage({
+  type, ...data, ...(data.romSelection === undefined ? { sessionId } : {}),
+});
 const status = (message) => send("status", { message });
 const fetchBytes = async (path) => {
   const r = await fetch(path);
@@ -23,6 +28,7 @@ function checked(result) {
 }
 function stop() {
   running = false;
+  pendingPresses.fill(0);
   clearTimeout(timer);
   generation++;
 }
@@ -33,6 +39,7 @@ function render() {
   postMessage(
     {
       type: "frame",
+      sessionId,
       width,
       pixels: pixels.buffer,
       frame: moduleGA2._ga2_frame_number(),
@@ -84,8 +91,9 @@ function pump(token) {
     for (let i = 0; i < count; i++) {
       const pads = replay
         ? replay.inputs[position++]
-        : [livePads[0] | locks, livePads[1], livePads[2], livePads[3]];
+        : livePads.map((pad, index) => pad | pendingPresses[index] | (index === 0 ? locks : 0));
       checked(moduleGA2._ga2_step(...pads));
+      if (!replay) pendingPresses.fill(0);
     }
     render();
     if (replay)
@@ -107,11 +115,13 @@ function pump(token) {
     timer = setTimeout(() => pump(token), delay);
   } catch (e) {
     stop();
+    sessionValid = false;
     send("error", { message: e.message });
   }
 }
 function start() {
   if (!ready) throw Error("Load the ROM first.");
+  if (!sessionValid) throw Error("Start a new game or reload a replay first.");
   if (!running) {
     running = true;
     pump(++generation);
@@ -119,22 +129,30 @@ function start() {
 }
 onmessage = async (event) => {
   const msg = event.data;
+  if (["boot", "load-replay", "take-control"].includes(msg.type) && msg.sessionId !== undefined)
+    sessionId = msg.sessionId;
+  let asyncGeneration;
   try {
     if (msg.type === "load-rom") {
       stop();
+      sessionValid = false;
       ready = false;
       replay = null;
-      const token = generation;
-      status("Checking the ROM archive locally…");
+      const token = (asyncGeneration = generation);
+      send("status", {message: "Checking the ROM archive locally…", romSelection: msg.romSelection});
       const manifest = await (await fetch("manifest.json")).json();
       const regions = await prepareRom(msg.buffer, manifest);
       if (token !== generation) return;
-      status("Starting the WebAssembly runtime…");
-      if (!moduleGA2)
-        moduleGA2 = await createGA2({
+      send("status", {message: "Starting the WebAssembly runtime…", romSelection: msg.romSelection});
+      if (!moduleGA2) {
+        const instance = await createGA2({
           noInitialRun: true,
           locateFile: (f) => new URL(f, self.location.href).href,
         });
+        // Do not publish a module created by a superseded ROM load.
+        if (token !== generation) return;
+        moduleGA2 = instance;
+      }
       if (token !== generation) return;
       const fs = moduleGA2.FS;
       try {
@@ -152,11 +170,13 @@ onmessage = async (event) => {
       ready = true;
       send("ready", {
         message: "ROM verified locally. Choose a replay or boot the game.",
+        romSelection: msg.romSelection,
       });
     } else if (msg.type === "load-replay") {
       stop();
+      sessionValid = false;
+      const token = (asyncGeneration = generation);
       if (!ready) throw Error("Load the ROM first.");
-      const token = generation;
       status("Loading recorded checkpoint and inputs…");
       const [state, inputs] = await Promise.all([
         fetchBytes(msg.row.state),
@@ -175,9 +195,11 @@ onmessage = async (event) => {
       position = 0;
       send("mode", { mode: "replay", note: msg.row.note });
       render();
+      sessionValid = true;
       start();
     } else if (msg.type === "boot") {
       stop();
+      sessionValid = false;
       if (!ready) throw Error("Load the ROM first.");
       status("Booting the game…");
       checked(moduleGA2._ga2_init());
@@ -188,18 +210,26 @@ onmessage = async (event) => {
         note: "Live play from boot. Audio is not implemented.",
       });
       render();
+      sessionValid = true;
       start();
     } else if (msg.type === "pause") {
-      stop();
+      // A pause sent just before the final progress message can arrive while
+      // the stopped replay is being verified. Do not cancel that verification.
+      if (!(sessionValid && replay && position === replay.inputs.length && !running)) stop();
       send("paused");
     } else if (msg.type === "resume") {
-      if (replay && position === replay.inputs.length)
-        throw Error("Replay is complete. Reload it or take control.");
+      // A queued second click can also arrive after the final frame. Leave the
+      // replay stopped and its pending verification intact.
+      if (sessionValid && replay && position === replay.inputs.length) {
+        send("paused");
+        return;
+      }
       start();
       send("resumed");
     } else if (msg.type === "take-control") {
       stop();
       if (!ready) throw Error("Load the ROM first.");
+      if (!sessionValid) throw Error("Start a new game or reload a replay first.");
       replay = null;
       send("mode", {
         mode: "live",
@@ -207,13 +237,22 @@ onmessage = async (event) => {
       });
       start();
     } else if (msg.type === "inputs") {
+      // Preserve a press/release that reaches the worker between emulated
+      // frames. Replays remain exact; pauses and focus loss discard the queue.
+      if (msg.cancelPending) pendingPresses.fill(0);
+      else if (running && !replay)
+        for (let i = 0; i < 4; ++i) pendingPresses[i] |= msg.pads[i] & ~livePads[i];
       livePads = msg.pads;
       locks = msg.locks;
     } else if (msg.type === "speed") {
       speed = [1, 2, 4, 8, 16].includes(msg.value) ? msg.value : 1;
     }
   } catch (e) {
+    // A superseded asynchronous load must not stop or overwrite the status of
+    // a newer boot, replay, or ROM selection when its request fails late.
+    if (asyncGeneration !== undefined && asyncGeneration !== generation) return;
     stop();
-    send("error", { message: e.message || String(e) });
+    send("error", { message: e.message || String(e),
+                    ...(msg.type === "load-rom" ? {romSelection: msg.romSelection} : {}) });
   }
 };

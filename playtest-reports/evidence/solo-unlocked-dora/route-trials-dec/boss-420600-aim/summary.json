@@ -1,0 +1,246 @@
+{
+  "hero_intended": "dora",
+  "start_frame": 402600,
+  "frames_attempted": 18000,
+  "mode": "aim",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "candidate_states": [
+    26,
+    65
+  ],
+  "running_jump_start_frame": null,
+  "running_lead": null,
+  "combat_targets": [],
+  "only_targets": false,
+  "aim_attack": 1,
+  "aim_reach": 24,
+  "ledge_jump": null,
+  "continue_attempt_frames": [
+    403463,
+    404063,
+    405054,
+    406158,
+    406758,
+    407789,
+    409135,
+    409735,
+    410903,
+    413012,
+    413612
+  ],
+  "samples": [
+    {
+      "frame": 403200,
+      "x": 216,
+      "lane": 193,
+      "state": 1,
+      "scroll": 0
+    },
+    {
+      "frame": 403800,
+      "x": 207,
+      "lane": 193,
+      "state": 26,
+      "scroll": 0
+    },
+    {
+      "frame": 404400,
+      "x": 182,
+      "lane": 193,
+      "state": 1,
+      "scroll": 0
+    },
+    {
+      "frame": 405000,
+      "x": 262,
+      "lane": 183,
+      "state": 36,
+      "scroll": 0
+    },
+    {
+      "frame": 405600,
+      "x": 276,
+      "lane": 183,
+      "state": 28,
+      "scroll": 0
+    },
+    {
+      "frame": 406200,
+      "x": 202,
+      "lane": 183,
+      "state": 26,
+      "scroll": 0
+    },
+    {
+      "frame": 406800,
+      "x": 205,
+      "lane": 183,
+      "state": 62,
+      "scroll": 0
+    },
+    {
+      "frame": 407400,
+      "x": 132,
+      "lane": 179,
+      "state": 1,
+      "scroll": 0
+    },
+    {
+      "frame": 408000,
+      "x": 120,
+      "lane": 179,
+      "state": 0,
+      "scroll": 0
+    },
+    {
+      "frame": 408600,
+      "x": 91,
+      "lane": 179,
+      "state": 1,
+      "scroll": 0
+    },
+    {
+      "frame": 409200,
+      "x": 207,
+      "lane": 179,
+      "state": 26,
+      "scroll": 0
+    },
+    {
+      "frame": 409800,
+      "x": 204,
+      "lane": 179,
+      "state": 3,
+      "scroll": 0
+    },
+    {
+      "frame": 410400,
+      "x": 215,
+      "lane": 179,
+      "state": 27,
+      "scroll": 0
+    },
+    {
+      "frame": 411000,
+      "x": 204,
+      "lane": 179,
+      "state": 3,
+      "scroll": 0
+    },
+    {
+      "frame": 411600,
+      "x": 65438,
+      "lane": 179,
+      "state": 1,
+      "scroll": 72
+    },
+    {
+      "frame": 412200,
+      "x": 196,
+      "lane": 216,
+      "state": 63,
+      "scroll": 96
+    },
+    {
+      "frame": 412800,
+      "x": 109,
+      "lane": 192,
+      "state": 1,
+      "scroll": 96
+    },
+    {
+      "frame": 413400,
+      "x": 67,
+      "lane": 215,
+      "state": 26,
+      "scroll": 96
+    },
+    {
+      "frame": 414000,
+      "x": 116,
+      "lane": 212,
+      "state": 21,
+      "scroll": 96
+    },
+    {
+      "frame": 414600,
+      "x": 243,
+      "lane": 215,
+      "state": 28,
+      "scroll": 96
+    },
+    {
+      "frame": 415200,
+      "x": 224,
+      "lane": 242,
+      "state": 1,
+      "scroll": 96
+    },
+    {
+      "frame": 415800,
+      "x": 272,
+      "lane": 242,
+      "state": 0,
+      "scroll": 96
+    },
+    {
+      "frame": 416400,
+      "x": 272,
+      "lane": 242,
+      "state": 0,
+      "scroll": 72
+    },
+    {
+      "frame": 417000,
+      "x": 272,
+      "lane": 242,
+      "state": 0,
+      "scroll": 96
+    },
+    {
+      "frame": 417600,
+      "x": 272,
+      "lane": 242,
+      "state": 0,
+      "scroll": 96
+    },
+    {
+      "frame": 418200,
+      "x": 272,
+      "lane": 242,
+      "state": 0,
+      "scroll": 1022
+    },
+    {
+      "frame": 418800,
+      "x": 272,
+      "lane": 242,
+      "state": 0,
+      "scroll": 1022
+    },
+    {
+      "frame": 419400,
+      "x": 272,
+      "lane": 242,
+      "state": 0,
+      "scroll": 1022
+    },
+    {
+      "frame": 420000,
+      "x": 0,
+      "lane": 0,
+      "state": 0,
+      "scroll": 1022
+    },
+    {
+      "frame": 420600,
+      "x": 0,
+      "lane": 0,
+      "state": 0,
+      "scroll": 0
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

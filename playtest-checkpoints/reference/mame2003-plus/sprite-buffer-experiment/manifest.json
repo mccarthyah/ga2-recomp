@@ -1,0 +1,15 @@
+{
+  "base_revision": "96040a5",
+  "patch_sha256": "6b5b6b82f0cf243ec55bab3f82333ac94490178297b586e37313341bab898dd5",
+  "files": {
+    "frames.zip": "a88b90598adf9e8b4dc91ef74db4a7b351b9973e88146a8637a20002b2746879",
+    "summary.json": "6868f609cfd82720709fda1310e916a2d8e2cb13f2c95f4f0a65a49fb725c8d3"
+  },
+  "clean_summary_sha256": "e91b37e5da08552a5a328c88e57218a5f7b70b1d738538968ed067a7772d99c3",
+  "ram_comparison": {
+    "samples": 3000,
+    "bytes_per_sample": 65536,
+    "mismatching_samples": 0,
+    "note": "prototype dump sample i equals prior native dump sample i+1; same guest frame, not the shifted video pairing"
+  }
+}

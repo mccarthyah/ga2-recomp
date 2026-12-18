@@ -1,0 +1,21 @@
+diff --git a/src/mame2003/mame2003.c b/src/mame2003/mame2003.c
+index 5e27f3fd..711f15eb 100644
+--- a/src/mame2003/mame2003.c
++++ b/src/mame2003/mame2003.c
+@@ -697,2 +697,14 @@ unsigned retro_get_region (void) {return RETRO_REGION_NTSC;}
+-void *retro_get_memory_data(unsigned type) {return 0;}
+-size_t retro_get_memory_size(unsigned type) {return 0;}
++/* Experimental GA2 telemetry: the frontend must only READ this pointer.
++ * Like standard libretro RAM pointers it is not mechanically write-protected. */
++extern data16_t *system32_workram;
++static bool ga2_telemetry_game(void) {
++    return Machine && Machine->gamedrv && !strcmp(Machine->gamedrv->name, "ga2j");
++}
++void *retro_get_memory_data(unsigned type) {
++    if (ga2_telemetry_game() && type == RETRO_MEMORY_SYSTEM_RAM) return system32_workram;
++    return NULL;
++}
++size_t retro_get_memory_size(unsigned type) {
++    if (ga2_telemetry_game() && type == RETRO_MEMORY_SYSTEM_RAM) return 0x10000;
++    return 0;
++}

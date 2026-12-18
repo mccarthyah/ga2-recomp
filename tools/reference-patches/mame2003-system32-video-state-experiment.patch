@@ -1,0 +1,18 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..9622305c 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -164,0 +165 @@
++#include "state.h"
+@@ -369,0 +371,11 @@ static int common_start(int multi32)
++	/* Local experiment only: persist System 32 video state for RGB reload tests. */
++	state_save_register_UINT16("sys32experiment", 0, "videoram", system32_videoram, 0x10000);
++	state_save_register_UINT16("sys32experiment", 0, "paletteram", system32_paletteram[0], 0x4000);
++	state_save_register_UINT16("sys32experiment", 0, "spriteram", system32_spriteram, 0x10000);
++	state_save_register_UINT32("sys32experiment", 0, "sprite32", spriteram_32bit, 0x8000);
++	state_save_register_UINT16("sys32experiment", 0, "mixer", &mixer_control[0][0], 0x80);
++	state_save_register_UINT16("sys32experiment", 0, "display", system32_displayenable, 2);
++	state_save_register_UINT16("sys32experiment", 0, "tilebank", &system32_tilebank_external, 1);
++	state_save_register_UINT8("sys32experiment", 0, "spritecontrol", sprite_control, 8);
++	state_save_register_UINT8("sys32experiment", 0, "spritelatched", sprite_control_latched, 8);
++	state_save_register_UINT8("sys32experiment", 0, "spritecount", &sprite_render_count, 1);

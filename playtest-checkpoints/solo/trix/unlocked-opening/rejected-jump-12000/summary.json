@@ -1,0 +1,49 @@
+{
+  "hero_intended": "trix",
+  "start_frame": 6000,
+  "frames_attempted": 6000,
+  "mode": "jump-up-right",
+  "continue_attempt_frames": [
+    6510,
+    8539,
+    10365
+  ],
+  "samples": [
+    {
+      "frame": 7200,
+      "x": 272,
+      "lane": 160,
+      "state": 27,
+      "scroll": 455
+    },
+    {
+      "frame": 8400,
+      "x": 273,
+      "lane": 160,
+      "state": 1,
+      "scroll": 455
+    },
+    {
+      "frame": 9600,
+      "x": 233,
+      "lane": 160,
+      "state": 3,
+      "scroll": 455
+    },
+    {
+      "frame": 10800,
+      "x": 264,
+      "lane": 160,
+      "state": 39,
+      "scroll": 455
+    },
+    {
+      "frame": 12000,
+      "x": 274,
+      "lane": 160,
+      "state": 1,
+      "scroll": 455
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

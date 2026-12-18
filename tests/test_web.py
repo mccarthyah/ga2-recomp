@@ -1,9 +1,13 @@
 """Browser replay catalog must match the native checkpoint timeline."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('build_web', ROOT / 'tools/build_web.py')
@@ -34,6 +38,28 @@ class BrowserCatalogTests(unittest.TestCase):
             bad = Path(path) / 'bad.state'
             bad.write_bytes(b'wrong')
             with self.assertRaises(ValueError): web.frame(bad)
+
+    def test_web_render_hashes_come_from_archived_reference_experiments(self):
+        cases = json.loads((ROOT / 'tests/web_render_reference.json').read_text())
+        self.assertEqual([(c['flip'], c['blank']) for c in cases],
+                         [(0, False), (1, False), (2, False), (3, False), (0, True)])
+        archive_root = ROOT / 'playtest-checkpoints/reference/mame2003-plus'
+        header = b'P6\n320 224\n255\n'
+        for case in cases:
+            with zipfile.ZipFile(archive_root / case['archive']) as archive:
+                image = archive.read(case['member'])
+            self.assertTrue(image.startswith(header))
+            rgb = image[len(header):]
+            self.assertEqual(len(rgb), 320 * 224 * 3)
+            rgba = bytearray(320 * 224 * 4)
+            rgba[0::4], rgba[1::4], rgba[2::4] = rgb[0::3], rgb[1::3], rgb[2::3]
+            rgba[3::4] = b'\xff' * (320 * 224)
+            self.assertEqual(hashlib.sha256(rgba).hexdigest(), case['rgba_sha256'], case['name'])
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for browser control tests')
+    def test_browser_controls_and_session_races(self):
+        subprocess.run(['node', 'tools/test_web_controls.cjs'], cwd=ROOT, check=True,
+                       capture_output=True, text=True)
 
     def test_rom_manifest_has_expected_regions(self):
         manifest = json.loads((ROOT / 'tools/ga2_manifest.json').read_text())

@@ -1,0 +1,25 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..7ebb7191 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -2682 +2682,14 @@ VIDEO_UPDATE( system32 )
+-	UINT8 enablemask;
++    UINT8 enablemask;
++    static unsigned video_frame;
++    UINT16 saved_control = system32_videoram[0x1ff00/2];
++    UINT8 saved_flip = sprite_control_latched[2];
++    UINT16 saved_priority = mixer_control[0][0x28/2];
++    UINT16 saved_pages0=system32_videoram[0x1ff4c/2], saved_pages1=system32_videoram[0x1ff4e/2];
++    int experiment = getenv("GA2_RENDER_EXPERIMENT") ? atoi(getenv("GA2_RENDER_EXPERIMENT")) : 0;
++    video_frame++;
++    if (video_frame == 4030 && (experiment == 1 || experiment == 3)) { mixer_control[0][0x28/2] = (saved_priority & ~15) | 15; system32_videoram[0x1ff4c/2] = system32_videoram[0x1ff40/2]; system32_videoram[0x1ff4e/2] = system32_videoram[0x1ff42/2]; }
++    if (video_frame == 4030 && experiment == 1) system32_videoram[0x1ff00/2] |= 0x2000;
++    if (video_frame == 4030 && experiment == 2) sprite_control_latched[2] |= 1;
++    if (video_frame == 4030 && experiment == 4) sprite_control_latched[2] |= 2;
++    if (video_frame == 4030 && experiment == 5) sprite_control_latched[2] |= 3;
++
+@@ -2701,0 +2715,4 @@ VIDEO_UPDATE( system32 )
++    system32_videoram[0x1ff00/2] = saved_control;
++    sprite_control_latched[2] = saved_flip;
++    mixer_control[0][0x28/2] = saved_priority;
++    system32_videoram[0x1ff4c/2] = saved_pages0; system32_videoram[0x1ff4e/2] = saved_pages1;

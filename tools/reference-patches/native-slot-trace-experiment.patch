@@ -1,0 +1,5 @@
+--- a/src/machine.h
++++ b/src/machine.h
+@@ -850,0 +851,2 @@
++        const auto ac = unsigned(work_ram[0xac20]) | (unsigned(work_ram[0xac21]) << 8);
++        if (r[20] == 0x2005a0 && ac >= 1926 && ac <= 1928) std::fprintf(stderr, "TRACE ac=%u pc=%06x r0=%08x r1=%08x r2=%08x r3=%08x r21=%08x r22=%08x\n", ac, pc, r[0], r[1], r[2], r[3], r[21], r[22]);

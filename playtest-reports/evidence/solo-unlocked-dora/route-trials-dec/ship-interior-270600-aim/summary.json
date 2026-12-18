@@ -1,0 +1,136 @@
+{
+  "hero_intended": "dora",
+  "start_frame": 252600,
+  "frames_attempted": 18000,
+  "mode": "aim",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "candidate_states": [
+    26,
+    65
+  ],
+  "running_jump_start_frame": null,
+  "running_lead": null,
+  "combat_targets": [],
+  "only_targets": false,
+  "aim_attack": 1,
+  "aim_reach": 24,
+  "ledge_jump": null,
+  "continue_attempt_frames": [
+    255276,
+    256515,
+    257115,
+    263135,
+    267152,
+    267752
+  ],
+  "samples": [
+    {
+      "frame": 253800,
+      "x": 126,
+      "lane": 216,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 255000,
+      "x": 126,
+      "lane": 216,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 256200,
+      "x": 44,
+      "lane": 259,
+      "state": 28,
+      "scroll": 352
+    },
+    {
+      "frame": 257400,
+      "x": 179,
+      "lane": 275,
+      "state": 27,
+      "scroll": 352
+    },
+    {
+      "frame": 258600,
+      "x": 126,
+      "lane": 213,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 259800,
+      "x": 98,
+      "lane": 227,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 261000,
+      "x": 64,
+      "lane": 235,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 262200,
+      "x": 142,
+      "lane": 235,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 263400,
+      "x": 175,
+      "lane": 257,
+      "state": 27,
+      "scroll": 352
+    },
+    {
+      "frame": 264600,
+      "x": 158,
+      "lane": 270,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 265800,
+      "x": 158,
+      "lane": 270,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 267000,
+      "x": 44,
+      "lane": 251,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 268200,
+      "x": 98,
+      "lane": 249,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 269400,
+      "x": 150,
+      "lane": 249,
+      "state": 1,
+      "scroll": 352
+    },
+    {
+      "frame": 270600,
+      "x": 41,
+      "lane": 274,
+      "state": 1,
+      "scroll": 352
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

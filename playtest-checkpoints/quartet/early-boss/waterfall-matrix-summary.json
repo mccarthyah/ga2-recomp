@@ -1,0 +1,580 @@
+[
+  {
+    "name": "aim-a1-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "1",
+      "--no-magic"
+    ],
+    "exit": 0,
+    "damage": [
+      6,
+      24,
+      4,
+      4
+    ],
+    "counters": [
+      2,
+      1,
+      2,
+      2
+    ],
+    "state_sha256": "c6d5479e14ec20516b245bbaad2e6022710682730e668e12f99cd80590c83313",
+    "input_sha256": "02094cc04945e2362a04782f40a14cd3977f0784014c807447a791b7d0e74074"
+  },
+  {
+    "name": "aim-a1-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "1"
+    ],
+    "exit": 0,
+    "damage": [
+      6,
+      8,
+      4,
+      4
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "8388fb1fef75698ce709b88a217e89db1a23ec517a51793a17b3e2967017ec03",
+    "input_sha256": "3150994fbb1c830f81fd9a6900e9e66a67c844999cfed78eb6020348c1fbfc6e"
+  },
+  {
+    "name": "aim-a3-m0",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "3",
+      "--no-magic"
+    ],
+    "exit": 0,
+    "damage": [
+      2,
+      8,
+      24,
+      10
+    ],
+    "counters": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "state_sha256": "f0c3fb535f542baca2f428c580b131a681cced7ceac637174df87fc584637d2e",
+    "input_sha256": "2e41b69ab3d1d73961484dea5cb5eb07f79afc6b4eb362314c064f612979a3dc"
+  },
+  {
+    "name": "aim-a3-m1",
+    "arguments": [
+      "--policy",
+      "aim-live",
+      "--native-lane",
+      "--reach",
+      "48",
+      "--aim-attack",
+      "3"
+    ],
+    "exit": 0,
+    "damage": [
+      12,
+      2,
+      24,
+      24
+    ],
+    "counters": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "state_sha256": "03abdc3c07c544da2065b9134f2f6ad5183b8a37a9b8e92b6a1a06d3440bfd72",
+    "input_sha256": "0493c07d4328ebe2c70228566c3f24a34f221eb63b8d1e6894f209248d2f5534"
+  },
+  {
+    "name": "d128-a1",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "128",
+      "--action",
+      "1"
+    ],
+    "exit": 0,
+    "damage": [
+      24,
+      24,
+      24,
+      2
+    ],
+    "counters": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "state_sha256": "bb24b0e924d88a79e354f6fb286f639740b44a0da7a52a06bd9bf32e5a95daf8",
+    "input_sha256": "524ca6fdb9d46044840fdc48aaed618d44fc8d979fce85c1d80e3139174f0240"
+  },
+  {
+    "name": "d128-a2",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "128",
+      "--action",
+      "2"
+    ],
+    "exit": 0,
+    "damage": [
+      24,
+      0,
+      0,
+      0
+    ],
+    "counters": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "88a78898589a365cb1e1c2422582b61695f6eaaa90e1c2874da6f0fee772471c",
+    "input_sha256": "f62be7310da84e2407b2d863807ada755c80ff42e300985f0b8471434c1511c1"
+  },
+  {
+    "name": "d128-a3",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "128",
+      "--action",
+      "3"
+    ],
+    "exit": 0,
+    "damage": [
+      6,
+      6,
+      8,
+      8
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "f5e797b88bd837ae0de2c4d0bd307efd2bbc6fbbfa4a2f7f68ee076c9cffe736",
+    "input_sha256": "80726453bcbfb0e83011a1a13581c377c2c675a4c1761837129689464a306b0c"
+  },
+  {
+    "name": "d16-a1",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "16",
+      "--action",
+      "1"
+    ],
+    "exit": 0,
+    "damage": [
+      2,
+      14,
+      10,
+      12
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "d444b06a16da8c3d20c10340373419f2438dc867008eb97082fba34c40995938",
+    "input_sha256": "cda91111d938b8a72cb028dcb98d57d8027feadafa0c54e95970fc3237dbfbe2"
+  },
+  {
+    "name": "d16-a2",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "16",
+      "--action",
+      "2"
+    ],
+    "exit": 0,
+    "damage": [
+      18,
+      22,
+      24,
+      6
+    ],
+    "counters": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "state_sha256": "2a96daf56ef74dd7480a37eb1b4844ea31a3387dc54ae922b04339265944e82f",
+    "input_sha256": "df1ccc311c64225226330e26635069220fd3e2eeecbe1b737685b8d048285b21"
+  },
+  {
+    "name": "d16-a3",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "16",
+      "--action",
+      "3"
+    ],
+    "exit": 0,
+    "damage": [
+      18,
+      14,
+      10,
+      16
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "fef4d65dc6935c9d77da308197514dc97f89226f151f1e5b4c43a8d6ce910533",
+    "input_sha256": "f2458ef5d68768b7bfa3b11fdb8cb9a8c9c0c8a124965676f13b0d8dc8ebde76"
+  },
+  {
+    "name": "d32-a1",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "32",
+      "--action",
+      "1"
+    ],
+    "exit": 0,
+    "damage": [
+      6,
+      14,
+      10,
+      24
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      1
+    ],
+    "state_sha256": "00a69cca78a493cae61ed0166f5d43cb668522bb6852ed1f2341993b9aa1a322",
+    "input_sha256": "1a0732b75309edca374f9cd2d3c0c4fefa9ebc4da1b2aea7b07fe38934877bd8"
+  },
+  {
+    "name": "d32-a2",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "32",
+      "--action",
+      "2"
+    ],
+    "exit": 0,
+    "damage": [
+      22,
+      10,
+      6,
+      6
+    ],
+    "counters": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "ccf7c2ee3858e2e62184299fc6f8dde53a51dd3dfb6a60787e91cf0c408721c6",
+    "input_sha256": "70c9bbc5a218587310771f6de4b50fce82acd962800ef2e160b09c3a3876d8b5"
+  },
+  {
+    "name": "d32-a3",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "32",
+      "--action",
+      "3"
+    ],
+    "exit": 0,
+    "damage": [
+      18,
+      14,
+      10,
+      16
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "5c319d5b81509d6965db84eb35d32af7dd826c3c875e55f80ef458fa52b7f163",
+    "input_sha256": "6597146d54de18d3431d2544c1dfcb25f94af550230e6cae98cabb286e8b3033"
+  },
+  {
+    "name": "d64-a1",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "64",
+      "--action",
+      "1"
+    ],
+    "exit": 0,
+    "damage": [
+      4,
+      24,
+      24,
+      2
+    ],
+    "counters": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "state_sha256": "12fb30920cd178e11ef64e328b4ce2cc19d0a7a91db4bf10ae354b54d5c0e455",
+    "input_sha256": "c47a7641eb230b84bf3e536062fa0a4398665b23b253e0f6562f160f8822b136"
+  },
+  {
+    "name": "d64-a2",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "64",
+      "--action",
+      "2"
+    ],
+    "exit": 0,
+    "damage": [
+      24,
+      6,
+      2,
+      8
+    ],
+    "counters": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "a138ddc2dfab94ed16214c83e8b4fe96b04dd8a9d0949699fa7ab00cbfb13e41",
+    "input_sha256": "26cacc93a58b178ca00aababe31fe96c8d3c8e70d89a406895a9568a78ed025a"
+  },
+  {
+    "name": "d64-a3",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "64",
+      "--action",
+      "3"
+    ],
+    "exit": 0,
+    "damage": [
+      18,
+      14,
+      10,
+      16
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "f83d15f2b64d1c47eb7d8663bd2106b644d8adc49b524bfe0cf229ddc8521c69",
+    "input_sha256": "67f716d212107d03809ce8c536dcc51c505ef29ffd7d372a4827a97910ed7643"
+  },
+  {
+    "name": "d80-a1",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "80",
+      "--action",
+      "1"
+    ],
+    "exit": 0,
+    "damage": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "counters": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "state_sha256": "dc9c61bda7aff19ef49ab283d672dfb607c0ed4bae0c0edcc836ee3121a1427e",
+    "input_sha256": "244f53ea51722068aede77a6c7a5b9f65632da96eda76d658d8459f05913d797"
+  },
+  {
+    "name": "d80-a2",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "80",
+      "--action",
+      "2"
+    ],
+    "exit": 0,
+    "damage": [
+      10,
+      6,
+      2,
+      8
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "b52ff736ff8ded39f84ab94883498933f298e04838d210959e4368a691fdef02",
+    "input_sha256": "bfa9aa515f0561b952eeaac95ca29195c6735a14041dbd068f553f03c5b8d252"
+  },
+  {
+    "name": "d80-a3",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "80",
+      "--action",
+      "3"
+    ],
+    "exit": 0,
+    "damage": [
+      18,
+      14,
+      10,
+      16
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "327b256da8492b337e267cbfc7912e3ddce0056fcb4d75ed5aeebfc145af937a",
+    "input_sha256": "25bbb5b674735736eb4087e51bbe3805761a7a3234ee1e176023655894e9dcba"
+  },
+  {
+    "name": "d96-a1",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "96",
+      "--action",
+      "1"
+    ],
+    "exit": 0,
+    "damage": [
+      2,
+      6,
+      0,
+      6
+    ],
+    "counters": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "state_sha256": "0772fb431b44809d13c91546aaf346e70c43999938f67d85491b13948abf298e",
+    "input_sha256": "c08ada5c626d824f7b23cfdb673521dceee78c0524877f1261455cd2766d2903"
+  },
+  {
+    "name": "d96-a2",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "96",
+      "--action",
+      "2"
+    ],
+    "exit": 0,
+    "damage": [
+      10,
+      14,
+      2,
+      16
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "44f6d22797a0d867ddafc067d9ec8ccf8eb445b77b0535ff21a9531dcaaf76d8",
+    "input_sha256": "1796d6e395a376c8eaf3aa3d97e07548009640e36f50d0cffbac30b18c5c122f"
+  },
+  {
+    "name": "d96-a3",
+    "arguments": [
+      "--policy",
+      "forward",
+      "--direction",
+      "96",
+      "--action",
+      "3"
+    ],
+    "exit": 0,
+    "damage": [
+      18,
+      14,
+      10,
+      16
+    ],
+    "counters": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_sha256": "197c0b720b7651b04484514df02a5c4e44c39609618db376302948b70bd890dc",
+    "input_sha256": "fbead05e8c0453341155ef7ddfa8ffe800e788f0d5e8f1026568dbfa38c85930"
+  }
+]

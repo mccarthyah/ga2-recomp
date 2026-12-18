@@ -1,0 +1,36 @@
+{
+  "start_frame": 100000,
+  "end_frame": 118000,
+  "input_sha256": "ca3b5f20c9308077c850aa11a2ff6d12b4f924a8925dc3ff9c94acc2704db59e",
+  "start_checkpoint_sha256": "cbdc5ee3db7d2d8157942863b1b72dc34af5ea6398c24986aa6bd60500650626",
+  "end_checkpoint_sha256": "c60c2dd7d1dd6207b465e798128c15af25193741a99f5f70fc5a0d57edf0197b",
+  "trace_sha256": "ec328937c208ec83f8adddd9dd623e4f475fcfcb46a768548c0fe09f618272e6",
+  "layout": "two bytes per post-frame, at 0x20b412 and 0x2049fd",
+  "fields": [
+    {
+      "work_ram_address": "0x20b412",
+      "counts": {
+        "2": 18000
+      },
+      "transitions": [
+        [
+          100001,
+          2
+        ]
+      ]
+    },
+    {
+      "work_ram_address": "0x2049fd",
+      "counts": {
+        "2": 18000
+      },
+      "transitions": [
+        [
+          100001,
+          2
+        ]
+      ]
+    }
+  ],
+  "qualification": "Checkpoint-loaded segment; candidate fields are not validated identity or liveness."
+}

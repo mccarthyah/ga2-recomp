@@ -1,0 +1,16 @@
+diff --git a/src/drivers/segas32.c b/src/drivers/segas32.c
+index 5c72e6aa..4e64e69d 100644
+--- a/src/drivers/segas32.c
++++ b/src/drivers/segas32.c
+@@ -352,0 +353 @@ Stephh's notes (based on some tests) :
++#include "state.h"
+@@ -3546,0 +3548,6 @@ static DRIVER_INIT ( brival )
++/* GA2-only save-state experiment. sound_bankptr is derived, not serialized. */
++static void ga2_restore_sound_bank(void)
++{
++	sound_bankptr = memory_region(REGION_CPU2) + 0x2000 * sound_bank;
++}
++
+@@ -3548,0 +3556,2 @@ static DRIVER_INIT ( ga2 )
++	state_save_register_UINT16("ga2soundexperiment", 0, "sound_bank", &sound_bank, 1);
++	state_save_register_func_postload(ga2_restore_sound_bank);

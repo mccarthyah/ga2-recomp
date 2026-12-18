@@ -1,0 +1,16 @@
+diff --git a/src/vidhrdw/segas32.c b/src/vidhrdw/segas32.c
+index 91851084..808f5938 100644
+--- a/src/vidhrdw/segas32.c
++++ b/src/vidhrdw/segas32.c
+@@ -2682 +2682,8 @@ VIDEO_UPDATE( system32 )
+-	UINT8 enablemask;
++    UINT8 enablemask;
++    static unsigned video_frame;
++    UINT16 saved_display = system32_displayenable[0];
++    int intervene;
++    video_frame++;
++    intervene = video_frame == 4030 && getenv("GA2_BLANK_EXPERIMENT") && atoi(getenv("GA2_BLANK_EXPERIMENT"));
++    if (intervene) system32_displayenable[0] = 0;
++
+@@ -2693,0 +2701 @@ VIDEO_UPDATE( system32 )
++        if (intervene) system32_displayenable[0] = saved_display;

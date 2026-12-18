@@ -1,0 +1,25 @@
+{
+  "source_commit": "a4df20aee7e101304ee094c75a6fdf0c19782f65",
+  "core_sha256": {
+    "clean": "49fa37eede75d3ddd2570b33300808fd702147b715731f530621b584c6860117",
+    "video": "674b88db16a3fcc2e6bebfa99370ccbcedef37a925f73fcb1172f6935d77324e",
+    "video_and_sound": "96f5551fa7e9df71475d5e6f9f00f9936f43d238f52d171ad9712400846a08f5"
+  },
+  "video_patch_sha256": "df947e72a56860ffcc7d7aae44f7531acc8855ab588de60ebeb60f77f1f5302f",
+  "sound_patch_sha256": "9f0be99bffb96e4cc455ab10500ea6bd599c139466659b4ac02505cffb659878",
+  "host_sha256": "a36a4ae397c6fe52ab4f69c1d76d2ee91a6a54fc4d917fedb6d960eda0be8fe8",
+  "rom_sha256": "9115f93d72485fcc1cfa13d24eb79b7c838e54388aaa39f10cc5c81a7e7a20d7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "input_sha256": "abd9102d9860bf3b361831346e0734982deee6e5f4d0a45d33e481efde841777",
+  "video_18000_state_sha256": "63fb864d22d74c6f3e1af0a2cd4efd8ccadf5f57f150dce7fc3185f982eae89f",
+  "combined_18000_state_sha256": "a07d33d468289aee2c52a219b33643b8bba4ccc3f458395bfb3aabb956fd6b1a",
+  "combined_final_original_sha256": "d136084f2f5e8ff20aaff536d4fa9ebc9d5671f1040a0034a5c290abe1d51560",
+  "combined_final_resumed_sha256": "d136084f2f5e8ff20aaff536d4fa9ebc9d5671f1040a0034a5c290abe1d51560",
+  "checks": {
+    "video_only_resumed_exit": -11,
+    "combined_resume_rgb_mismatched_frames": [],
+    "clean_vs_combined_rgb_mismatched_frames": [],
+    "final_serialized_states_equal": true
+  },
+  "qualification": "One GA2 scene and input only; sampled RGB and serialized equality do not prove sound correctness, full state coverage, other games or hardware accuracy."
+}

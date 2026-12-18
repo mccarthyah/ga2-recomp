@@ -1,0 +1,29 @@
+{
+  "initial_frame": 56240,
+  "end_frame": 56490,
+  "initial_sha256": "fd3c098ba775a76b2964bf6fab57eee51e796de358a2de2c57e5827604394139",
+  "expected_sha256": "f756d9ba3058d1dd11bf570c6e64f70f01346789cf28f3b01374a25b93375d70",
+  "input_sha256": "1c3a0b95c427f40fc401224f0942af477ce6169c1b7def39f77ad6e7d121735d",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "trace_sha256": "8c46b6455a1f7110aa745ed36498c55b66b6a53e472a929c383b6ba711e19d31",
+  "action_22_frames": [
+    23,
+    106,
+    0,
+    130
+  ],
+  "first_action_22": [
+    56468,
+    56309,
+    null,
+    56309
+  ],
+  "missing_actor_or_shadow_frames": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "qualification": "Raw player action and shadow values, not validated life, fall, landing, or hardware oracles. P1 body fields use the state header; P2\u2013P4 use object slots."
+}

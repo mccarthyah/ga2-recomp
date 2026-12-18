@@ -1,0 +1,105 @@
+{
+  "initial_frame": 55340,
+  "end_frame": 55540,
+  "frame_numbering": "one-based post-frame; transitions in summaries are one-based segment-relative",
+  "initial_sha256": "f890ab7d093981b3f3fa810a7056f97b7fc54c583b5302fc8481d0ae23160df9",
+  "expected_sha256": "dc0332b9aa988665d5c9b306be0bf0623e16361c687409abf121823791269cab",
+  "input_sha256": "0b9245336ddcf010857b294b06806584697e12e41af2a7f9b4a594c63ba29f1e",
+  "executable_sha256": "a96229bd57df2341a0ba141fc4a35c748d48edd81c01b8fc1cf4636c233282a7",
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "damage_sha256": "3fe1ef5007c855ab1e67a6c57665f1bfc1a947d95605fd17bbe051ff987e2b00",
+  "counter_sha256": "3fe1ef5007c855ab1e67a6c57665f1bfc1a947d95605fd17bbe051ff987e2b00",
+  "players": {
+    "1": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "2": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "3": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "4": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  },
+  "counters": {
+    "1": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "2": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "3": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "4": {
+      "at_audit_start": 2,
+      "final": 2,
+      "zero_frames_from_audit_start": 0,
+      "transitions": [
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  },
+  "qualification": "Raw native candidate bytes are not a validated life, landing, or hardware oracle; endpoint matching does not prove a boot replay."
+}

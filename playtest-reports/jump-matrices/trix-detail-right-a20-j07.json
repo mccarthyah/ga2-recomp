@@ -1,0 +1,2383 @@
+{
+  "schema": 1,
+  "scenario": "trix-forest",
+  "description": {
+    "checkpoint": "playtest-checkpoints/solo/trix/upper-forest-stair.state",
+    "character": "Trix",
+    "physical_pad": 1,
+    "location": "Forest upper ledge, near gap",
+    "lead": 12,
+    "control_approach": 13,
+    "carry": 45,
+    "settle": 60,
+    "caveat": "Checkpoint includes nearby enemies; GO Right is visible at the starting ledge."
+  },
+  "checkpoint": "playtest-checkpoints/solo/trix/upper-forest-stair.state",
+  "checkpoint_sha256": "2bf6944d44df732e8113cc321936b6170bd5f28760970f5035bfd5518aeb8687",
+  "checkpoint_frame": 180773,
+  "eeprom_sha256": "c36c4ca45c5d339f533dff9cadb08176763fe93a42cd1a679ecc545f6a97aa05",
+  "executable_sha256": "ff9b018c88630ec26717a296298e417c7dd958ebd48eec718337b552f2c5bb7a",
+  "program_sha256": "871d43dff2276de15b920452c37fd87312dbe285e3d6db7c15a340593e39c2e9",
+  "practice_locks": "on",
+  "mame_reference": null,
+  "interpretation": "Telemetry and RGB captures are observations, not automatic fall or glitch verdicts.",
+  "results": [
+    {
+      "id": "right-a20-j07",
+      "direction": "right",
+      "approach": 20,
+      "jump_frames": 7,
+      "segments": [
+        [
+          12,
+          0
+        ],
+        [
+          20,
+          64
+        ],
+        [
+          7,
+          66
+        ],
+        [
+          45,
+          64
+        ],
+        [
+          60,
+          0
+        ]
+      ],
+      "status": "completed",
+      "error": null,
+      "frame_start": 180773,
+      "planned_frames": 144,
+      "completed_frames": 144,
+      "final": {
+        "x": 164,
+        "y": 535,
+        "lane": 264,
+        "state": 24,
+        "scroll": 448,
+        "shadow_present": true,
+        "shadow": [
+          412958,
+          164,
+          1333,
+          1509,
+          0
+        ]
+      },
+      "samples": [
+        {
+          "relative_frame": 1,
+          "x": 168,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 2,
+          "x": 174,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 3,
+          "x": 174,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 4,
+          "x": 174,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 5,
+          "x": 174,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 6,
+          "x": 174,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 7,
+          "x": 174,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 8,
+          "x": 173,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            173,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 9,
+          "x": 173,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            173,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 10,
+          "x": 173,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            173,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 11,
+          "x": 173,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            173,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 12,
+          "x": 173,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            173,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 13,
+          "x": 173,
+          "y": 90,
+          "lane": 264,
+          "state": 0,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            173,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 14,
+          "x": 167,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            167,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 15,
+          "x": 167,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            167,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 16,
+          "x": 167,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 355,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            167,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 17,
+          "x": 168,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 356,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 18,
+          "x": 170,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 357,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            170,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 19,
+          "x": 171,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 358,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            171,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 20,
+          "x": 172,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 359,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            172,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 21,
+          "x": 174,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 360,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 22,
+          "x": 175,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 361,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            175,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 23,
+          "x": 177,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 362,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            177,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 24,
+          "x": 178,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 363,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            178,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 25,
+          "x": 179,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 364,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            179,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 26,
+          "x": 181,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 365,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 27,
+          "x": 182,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 366,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            182,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 28,
+          "x": 183,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 367,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            183,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 29,
+          "x": 185,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 368,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            185,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 30,
+          "x": 186,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 369,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            186,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 31,
+          "x": 188,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 370,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            188,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 32,
+          "x": 189,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 371,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            189,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 33,
+          "x": 190,
+          "y": 97,
+          "lane": 264,
+          "state": 1,
+          "scroll": 372,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            190,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 34,
+          "x": 193,
+          "y": 96,
+          "lane": 264,
+          "state": 24,
+          "scroll": 373,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            193,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 35,
+          "x": 192,
+          "y": 96,
+          "lane": 264,
+          "state": 24,
+          "scroll": 374,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            192,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 36,
+          "x": 191,
+          "y": 96,
+          "lane": 264,
+          "state": 24,
+          "scroll": 375,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            191,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 37,
+          "x": 190,
+          "y": 96,
+          "lane": 264,
+          "state": 24,
+          "scroll": 376,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            190,
+            84,
+            260,
+            0
+          ]
+        },
+        {
+          "relative_frame": 38,
+          "x": 183,
+          "y": 88,
+          "lane": 264,
+          "state": 24,
+          "scroll": 377,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            183,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 39,
+          "x": 182,
+          "y": 88,
+          "lane": 264,
+          "state": 24,
+          "scroll": 378,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            182,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 40,
+          "x": 181,
+          "y": 88,
+          "lane": 264,
+          "state": 24,
+          "scroll": 379,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            82,
+            258,
+            0
+          ]
+        },
+        {
+          "relative_frame": 41,
+          "x": 168,
+          "y": 82,
+          "lane": 264,
+          "state": 24,
+          "scroll": 380,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            80,
+            256,
+            0
+          ]
+        },
+        {
+          "relative_frame": 42,
+          "x": 168,
+          "y": 77,
+          "lane": 264,
+          "state": 24,
+          "scroll": 381,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            79,
+            255,
+            0
+          ]
+        },
+        {
+          "relative_frame": 43,
+          "x": 168,
+          "y": 71,
+          "lane": 264,
+          "state": 24,
+          "scroll": 382,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            77,
+            253,
+            0
+          ]
+        },
+        {
+          "relative_frame": 44,
+          "x": 157,
+          "y": 66,
+          "lane": 264,
+          "state": 24,
+          "scroll": 383,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            76,
+            252,
+            0
+          ]
+        },
+        {
+          "relative_frame": 45,
+          "x": 157,
+          "y": 62,
+          "lane": 264,
+          "state": 24,
+          "scroll": 384,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            75,
+            251,
+            0
+          ]
+        },
+        {
+          "relative_frame": 46,
+          "x": 157,
+          "y": 57,
+          "lane": 264,
+          "state": 24,
+          "scroll": 385,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            74,
+            250,
+            0
+          ]
+        },
+        {
+          "relative_frame": 47,
+          "x": 157,
+          "y": 53,
+          "lane": 264,
+          "state": 24,
+          "scroll": 386,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            73,
+            249,
+            0
+          ]
+        },
+        {
+          "relative_frame": 48,
+          "x": 157,
+          "y": 49,
+          "lane": 264,
+          "state": 24,
+          "scroll": 387,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            72,
+            248,
+            0
+          ]
+        },
+        {
+          "relative_frame": 49,
+          "x": 157,
+          "y": 45,
+          "lane": 264,
+          "state": 24,
+          "scroll": 388,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            71,
+            247,
+            0
+          ]
+        },
+        {
+          "relative_frame": 50,
+          "x": 157,
+          "y": 42,
+          "lane": 264,
+          "state": 24,
+          "scroll": 389,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            70,
+            246,
+            0
+          ]
+        },
+        {
+          "relative_frame": 51,
+          "x": 157,
+          "y": 38,
+          "lane": 264,
+          "state": 24,
+          "scroll": 390,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            69,
+            245,
+            0
+          ]
+        },
+        {
+          "relative_frame": 52,
+          "x": 157,
+          "y": 35,
+          "lane": 264,
+          "state": 24,
+          "scroll": 391,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            68,
+            244,
+            0
+          ]
+        },
+        {
+          "relative_frame": 53,
+          "x": 157,
+          "y": 33,
+          "lane": 264,
+          "state": 24,
+          "scroll": 392,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            68,
+            244,
+            0
+          ]
+        },
+        {
+          "relative_frame": 54,
+          "x": 157,
+          "y": 30,
+          "lane": 264,
+          "state": 24,
+          "scroll": 393,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            67,
+            243,
+            0
+          ]
+        },
+        {
+          "relative_frame": 55,
+          "x": 157,
+          "y": 28,
+          "lane": 264,
+          "state": 24,
+          "scroll": 394,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            67,
+            243,
+            0
+          ]
+        },
+        {
+          "relative_frame": 56,
+          "x": 157,
+          "y": 26,
+          "lane": 264,
+          "state": 24,
+          "scroll": 395,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            66,
+            242,
+            0
+          ]
+        },
+        {
+          "relative_frame": 57,
+          "x": 157,
+          "y": 24,
+          "lane": 264,
+          "state": 24,
+          "scroll": 396,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            66,
+            242,
+            0
+          ]
+        },
+        {
+          "relative_frame": 58,
+          "x": 157,
+          "y": 23,
+          "lane": 264,
+          "state": 24,
+          "scroll": 397,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 59,
+          "x": 157,
+          "y": 21,
+          "lane": 264,
+          "state": 24,
+          "scroll": 398,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 60,
+          "x": 157,
+          "y": 20,
+          "lane": 264,
+          "state": 24,
+          "scroll": 399,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 61,
+          "x": 157,
+          "y": 20,
+          "lane": 264,
+          "state": 24,
+          "scroll": 400,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            157,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 62,
+          "x": 168,
+          "y": 23,
+          "lane": 264,
+          "state": 24,
+          "scroll": 401,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 63,
+          "x": 168,
+          "y": 23,
+          "lane": 264,
+          "state": 24,
+          "scroll": 402,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 64,
+          "x": 168,
+          "y": 23,
+          "lane": 264,
+          "state": 24,
+          "scroll": 403,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 65,
+          "x": 168,
+          "y": 23,
+          "lane": 264,
+          "state": 24,
+          "scroll": 404,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 66,
+          "x": 168,
+          "y": 24,
+          "lane": 264,
+          "state": 24,
+          "scroll": 405,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            66,
+            242,
+            0
+          ]
+        },
+        {
+          "relative_frame": 67,
+          "x": 181,
+          "y": 20,
+          "lane": 264,
+          "state": 24,
+          "scroll": 406,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 68,
+          "x": 181,
+          "y": 21,
+          "lane": 264,
+          "state": 24,
+          "scroll": 407,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 69,
+          "x": 181,
+          "y": 23,
+          "lane": 264,
+          "state": 24,
+          "scroll": 408,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            65,
+            241,
+            0
+          ]
+        },
+        {
+          "relative_frame": 70,
+          "x": 181,
+          "y": 24,
+          "lane": 264,
+          "state": 24,
+          "scroll": 409,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            66,
+            242,
+            0
+          ]
+        },
+        {
+          "relative_frame": 71,
+          "x": 181,
+          "y": 26,
+          "lane": 264,
+          "state": 24,
+          "scroll": 410,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            66,
+            242,
+            0
+          ]
+        },
+        {
+          "relative_frame": 72,
+          "x": 181,
+          "y": 28,
+          "lane": 264,
+          "state": 24,
+          "scroll": 411,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            67,
+            243,
+            0
+          ]
+        },
+        {
+          "relative_frame": 73,
+          "x": 181,
+          "y": 30,
+          "lane": 264,
+          "state": 24,
+          "scroll": 412,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            67,
+            243,
+            0
+          ]
+        },
+        {
+          "relative_frame": 74,
+          "x": 181,
+          "y": 33,
+          "lane": 264,
+          "state": 24,
+          "scroll": 413,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1208,
+            1384,
+            0
+          ]
+        },
+        {
+          "relative_frame": 75,
+          "x": 181,
+          "y": 35,
+          "lane": 264,
+          "state": 24,
+          "scroll": 414,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1208,
+            1384,
+            0
+          ]
+        },
+        {
+          "relative_frame": 76,
+          "x": 181,
+          "y": 38,
+          "lane": 264,
+          "state": 24,
+          "scroll": 415,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1209,
+            1385,
+            0
+          ]
+        },
+        {
+          "relative_frame": 77,
+          "x": 181,
+          "y": 42,
+          "lane": 264,
+          "state": 24,
+          "scroll": 416,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1210,
+            1386,
+            0
+          ]
+        },
+        {
+          "relative_frame": 78,
+          "x": 181,
+          "y": 45,
+          "lane": 264,
+          "state": 24,
+          "scroll": 417,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1211,
+            1387,
+            0
+          ]
+        },
+        {
+          "relative_frame": 79,
+          "x": 181,
+          "y": 49,
+          "lane": 264,
+          "state": 24,
+          "scroll": 418,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1212,
+            1388,
+            0
+          ]
+        },
+        {
+          "relative_frame": 80,
+          "x": 181,
+          "y": 53,
+          "lane": 264,
+          "state": 24,
+          "scroll": 419,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1213,
+            1389,
+            0
+          ]
+        },
+        {
+          "relative_frame": 81,
+          "x": 181,
+          "y": 57,
+          "lane": 264,
+          "state": 24,
+          "scroll": 420,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1214,
+            1390,
+            0
+          ]
+        },
+        {
+          "relative_frame": 82,
+          "x": 181,
+          "y": 62,
+          "lane": 264,
+          "state": 24,
+          "scroll": 421,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1215,
+            1391,
+            0
+          ]
+        },
+        {
+          "relative_frame": 83,
+          "x": 181,
+          "y": 66,
+          "lane": 264,
+          "state": 24,
+          "scroll": 422,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1216,
+            1392,
+            0
+          ]
+        },
+        {
+          "relative_frame": 84,
+          "x": 181,
+          "y": 71,
+          "lane": 264,
+          "state": 24,
+          "scroll": 423,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1217,
+            1393,
+            0
+          ]
+        },
+        {
+          "relative_frame": 85,
+          "x": 181,
+          "y": 77,
+          "lane": 264,
+          "state": 24,
+          "scroll": 424,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1219,
+            1395,
+            0
+          ]
+        },
+        {
+          "relative_frame": 86,
+          "x": 181,
+          "y": 82,
+          "lane": 264,
+          "state": 24,
+          "scroll": 425,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1220,
+            1396,
+            0
+          ]
+        },
+        {
+          "relative_frame": 87,
+          "x": 181,
+          "y": 88,
+          "lane": 264,
+          "state": 24,
+          "scroll": 426,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1222,
+            1398,
+            0
+          ]
+        },
+        {
+          "relative_frame": 88,
+          "x": 181,
+          "y": 94,
+          "lane": 264,
+          "state": 24,
+          "scroll": 427,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            181,
+            1223,
+            1399,
+            0
+          ]
+        },
+        {
+          "relative_frame": 89,
+          "x": 180,
+          "y": 100,
+          "lane": 264,
+          "state": 24,
+          "scroll": 428,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            180,
+            1225,
+            1401,
+            0
+          ]
+        },
+        {
+          "relative_frame": 90,
+          "x": 180,
+          "y": 107,
+          "lane": 264,
+          "state": 24,
+          "scroll": 429,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            180,
+            1226,
+            1402,
+            0
+          ]
+        },
+        {
+          "relative_frame": 91,
+          "x": 179,
+          "y": 113,
+          "lane": 264,
+          "state": 24,
+          "scroll": 430,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            179,
+            1228,
+            1404,
+            0
+          ]
+        },
+        {
+          "relative_frame": 92,
+          "x": 179,
+          "y": 120,
+          "lane": 264,
+          "state": 24,
+          "scroll": 431,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            179,
+            1230,
+            1406,
+            0
+          ]
+        },
+        {
+          "relative_frame": 93,
+          "x": 178,
+          "y": 128,
+          "lane": 264,
+          "state": 24,
+          "scroll": 432,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            178,
+            1232,
+            1408,
+            0
+          ]
+        },
+        {
+          "relative_frame": 94,
+          "x": 177,
+          "y": 135,
+          "lane": 264,
+          "state": 24,
+          "scroll": 433,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            177,
+            1233,
+            1409,
+            0
+          ]
+        },
+        {
+          "relative_frame": 95,
+          "x": 176,
+          "y": 143,
+          "lane": 264,
+          "state": 24,
+          "scroll": 434,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            176,
+            1235,
+            1411,
+            0
+          ]
+        },
+        {
+          "relative_frame": 96,
+          "x": 175,
+          "y": 151,
+          "lane": 264,
+          "state": 24,
+          "scroll": 435,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            175,
+            1237,
+            1413,
+            0
+          ]
+        },
+        {
+          "relative_frame": 97,
+          "x": 174,
+          "y": 159,
+          "lane": 264,
+          "state": 24,
+          "scroll": 436,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            174,
+            1239,
+            1415,
+            0
+          ]
+        },
+        {
+          "relative_frame": 98,
+          "x": 173,
+          "y": 167,
+          "lane": 264,
+          "state": 24,
+          "scroll": 437,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            173,
+            1241,
+            1417,
+            0
+          ]
+        },
+        {
+          "relative_frame": 99,
+          "x": 172,
+          "y": 175,
+          "lane": 264,
+          "state": 24,
+          "scroll": 438,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            172,
+            1243,
+            1419,
+            0
+          ]
+        },
+        {
+          "relative_frame": 100,
+          "x": 171,
+          "y": 183,
+          "lane": 264,
+          "state": 24,
+          "scroll": 439,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            171,
+            1245,
+            1421,
+            0
+          ]
+        },
+        {
+          "relative_frame": 101,
+          "x": 170,
+          "y": 191,
+          "lane": 264,
+          "state": 24,
+          "scroll": 440,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            170,
+            1247,
+            1423,
+            0
+          ]
+        },
+        {
+          "relative_frame": 102,
+          "x": 169,
+          "y": 199,
+          "lane": 264,
+          "state": 24,
+          "scroll": 441,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            169,
+            1249,
+            1425,
+            0
+          ]
+        },
+        {
+          "relative_frame": 103,
+          "x": 168,
+          "y": 207,
+          "lane": 264,
+          "state": 24,
+          "scroll": 442,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            168,
+            1251,
+            1427,
+            0
+          ]
+        },
+        {
+          "relative_frame": 104,
+          "x": 167,
+          "y": 215,
+          "lane": 264,
+          "state": 24,
+          "scroll": 443,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            167,
+            1253,
+            1429,
+            0
+          ]
+        },
+        {
+          "relative_frame": 105,
+          "x": 166,
+          "y": 223,
+          "lane": 264,
+          "state": 24,
+          "scroll": 444,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            166,
+            1255,
+            1431,
+            0
+          ]
+        },
+        {
+          "relative_frame": 106,
+          "x": 165,
+          "y": 231,
+          "lane": 264,
+          "state": 24,
+          "scroll": 445,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            165,
+            1257,
+            1433,
+            0
+          ]
+        },
+        {
+          "relative_frame": 107,
+          "x": 164,
+          "y": 239,
+          "lane": 264,
+          "state": 24,
+          "scroll": 446,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1259,
+            1435,
+            0
+          ]
+        },
+        {
+          "relative_frame": 108,
+          "x": 164,
+          "y": 247,
+          "lane": 264,
+          "state": 24,
+          "scroll": 447,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1261,
+            1437,
+            0
+          ]
+        },
+        {
+          "relative_frame": 109,
+          "x": 164,
+          "y": 255,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1263,
+            1439,
+            0
+          ]
+        },
+        {
+          "relative_frame": 110,
+          "x": 164,
+          "y": 263,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1265,
+            1441,
+            0
+          ]
+        },
+        {
+          "relative_frame": 111,
+          "x": 164,
+          "y": 271,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1267,
+            1443,
+            0
+          ]
+        },
+        {
+          "relative_frame": 112,
+          "x": 164,
+          "y": 279,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1269,
+            1445,
+            0
+          ]
+        },
+        {
+          "relative_frame": 113,
+          "x": 164,
+          "y": 287,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1271,
+            1447,
+            0
+          ]
+        },
+        {
+          "relative_frame": 114,
+          "x": 164,
+          "y": 295,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1273,
+            1449,
+            0
+          ]
+        },
+        {
+          "relative_frame": 115,
+          "x": 164,
+          "y": 303,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1275,
+            1451,
+            0
+          ]
+        },
+        {
+          "relative_frame": 116,
+          "x": 164,
+          "y": 311,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1277,
+            1453,
+            0
+          ]
+        },
+        {
+          "relative_frame": 117,
+          "x": 164,
+          "y": 319,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1279,
+            1455,
+            0
+          ]
+        },
+        {
+          "relative_frame": 118,
+          "x": 164,
+          "y": 327,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1281,
+            1457,
+            0
+          ]
+        },
+        {
+          "relative_frame": 119,
+          "x": 164,
+          "y": 335,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1283,
+            1459,
+            0
+          ]
+        },
+        {
+          "relative_frame": 120,
+          "x": 164,
+          "y": 343,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1285,
+            1461,
+            0
+          ]
+        },
+        {
+          "relative_frame": 121,
+          "x": 164,
+          "y": 351,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1287,
+            1463,
+            0
+          ]
+        },
+        {
+          "relative_frame": 122,
+          "x": 164,
+          "y": 359,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1289,
+            1465,
+            0
+          ]
+        },
+        {
+          "relative_frame": 123,
+          "x": 164,
+          "y": 367,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1291,
+            1467,
+            0
+          ]
+        },
+        {
+          "relative_frame": 124,
+          "x": 164,
+          "y": 375,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1293,
+            1469,
+            0
+          ]
+        },
+        {
+          "relative_frame": 125,
+          "x": 164,
+          "y": 383,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1295,
+            1471,
+            0
+          ]
+        },
+        {
+          "relative_frame": 126,
+          "x": 164,
+          "y": 391,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1297,
+            1473,
+            0
+          ]
+        },
+        {
+          "relative_frame": 127,
+          "x": 164,
+          "y": 399,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1299,
+            1475,
+            0
+          ]
+        },
+        {
+          "relative_frame": 128,
+          "x": 164,
+          "y": 407,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1301,
+            1477,
+            0
+          ]
+        },
+        {
+          "relative_frame": 129,
+          "x": 164,
+          "y": 415,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1303,
+            1479,
+            0
+          ]
+        },
+        {
+          "relative_frame": 130,
+          "x": 164,
+          "y": 423,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1305,
+            1481,
+            0
+          ]
+        },
+        {
+          "relative_frame": 131,
+          "x": 164,
+          "y": 431,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1307,
+            1483,
+            0
+          ]
+        },
+        {
+          "relative_frame": 132,
+          "x": 164,
+          "y": 439,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1309,
+            1485,
+            0
+          ]
+        },
+        {
+          "relative_frame": 133,
+          "x": 164,
+          "y": 447,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1311,
+            1487,
+            0
+          ]
+        },
+        {
+          "relative_frame": 134,
+          "x": 164,
+          "y": 455,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1313,
+            1489,
+            0
+          ]
+        },
+        {
+          "relative_frame": 135,
+          "x": 164,
+          "y": 463,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1315,
+            1491,
+            0
+          ]
+        },
+        {
+          "relative_frame": 136,
+          "x": 164,
+          "y": 471,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1317,
+            1493,
+            0
+          ]
+        },
+        {
+          "relative_frame": 137,
+          "x": 164,
+          "y": 479,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1319,
+            1495,
+            0
+          ]
+        },
+        {
+          "relative_frame": 138,
+          "x": 164,
+          "y": 487,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1321,
+            1497,
+            0
+          ]
+        },
+        {
+          "relative_frame": 139,
+          "x": 164,
+          "y": 495,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1323,
+            1499,
+            0
+          ]
+        },
+        {
+          "relative_frame": 140,
+          "x": 164,
+          "y": 503,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1325,
+            1501,
+            0
+          ]
+        },
+        {
+          "relative_frame": 141,
+          "x": 164,
+          "y": 511,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1327,
+            1503,
+            0
+          ]
+        },
+        {
+          "relative_frame": 142,
+          "x": 164,
+          "y": 519,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1329,
+            1505,
+            0
+          ]
+        },
+        {
+          "relative_frame": 143,
+          "x": 164,
+          "y": 527,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1331,
+            1507,
+            0
+          ]
+        },
+        {
+          "relative_frame": 144,
+          "x": 164,
+          "y": 535,
+          "lane": 264,
+          "state": 24,
+          "scroll": 448,
+          "shadow_present": true,
+          "shadow": [
+            412958,
+            164,
+            1333,
+            1509,
+            0
+          ]
+        }
+      ],
+      "inputs_sha256": "c82fe980c2a148b05d02ab9c4f8dd728e312f16c73772563a0514d9874ecde58",
+      "end_state_sha256": "edf559ccf4cc8312e16a2e7c336115f854b1400faf120d619035fff648cb3387",
+      "last_image": "right-a20-j07/last.png"
+    }
+  ]
+}

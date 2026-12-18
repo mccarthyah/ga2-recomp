@@ -1,0 +1,17 @@
+{
+  "frames": 16000,
+  "input_sha256": "ecaf543f4fcae1b274b955486e2e307c091f828eed97707c2bf6a502b2320c07",
+  "final_state_sha256": "f65aee97b2b8d358fe8666c1911e6a24efc96d1c28e79bcdcc72cd7d2decf35c",
+  "audit_from": 3201,
+  "missing_player_slot_counts": {
+    "()": 9470,
+    "(1, 3, 5, 7)": 3330
+  },
+  "missing_slot_key_note": "() means no player-associated slots are missing",
+  "first_missing": {
+    "(1, 3, 5, 7)": 10859
+  },
+  "late_start_frames": 0,
+  "lock_off_frames": 16000,
+  "qualification": "slot presence does not prove all heroes alive or a full-game clear"
+}

@@ -1,0 +1,9 @@
+diff --git a/src/cpu/v60/v60.c b/src/cpu/v60/v60.c
+index b89d2c2f..e0d69527 100644
+--- a/src/cpu/v60/v60.c
++++ b/src/cpu/v60/v60.c
+@@ -554,0 +555 @@ int v60_execute(int cycles)
++	extern data16_t *system32_workram;
+@@ -559,0 +561,2 @@ int v60_execute(int cycles)
++        unsigned ac = system32_workram ? system32_workram[0xac20/2] : 0;
++        if (R20 == 0x2005a0 && ac >= 4097 && ac <= 4099) fprintf(stderr, "TRACE ac=%u pc=%06x r0=%08x r1=%08x r2=%08x r3=%08x r21=%08x r22=%08x\n", ac, PC, R0, R1, R2, R3, R21, R22);

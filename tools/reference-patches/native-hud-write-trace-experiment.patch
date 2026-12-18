@@ -1,0 +1,13 @@
+diff --git a/src/machine.h b/src/machine.h
+index 418b154..5402049 100644
+--- a/src/machine.h
++++ b/src/machine.h
+@@ -143,0 +144,2 @@ struct Machine {
++            if (address == 0x204a98 || address == 0x204a9c || (address >= 0x204a66 && address < 0x204a6a))
++                std::fprintf(stderr, "HUDA pc=%06x ac=%u addr=%06x before=%02x after=%02x r0=%08x r1=%08x r20=%08x r21=%08x r22=%08x\n", pc, unsigned(work_ram[0xac20]) | (unsigned(work_ram[0xac21]) << 8), address, work_ram[address & 0xffff], value, r[0],r[1],r[20],r[21],r[22]);
+@@ -147,0 +150,5 @@ struct Machine {
++            if (address == 0x40804c || address == 0x40804d) {
++                std::fprintf(stderr, "HUDW pc=%06x ac=%u addr=%06x value=%02x", pc, unsigned(work_ram[0xac20]) | (unsigned(work_ram[0xac21]) << 8), address, value);
++                for (unsigned i = 0; i < 32; ++i) std::fprintf(stderr, " r%u=%08x", i, r[i]);
++                std::fprintf(stderr, "\n");
++            }

@@ -44,8 +44,13 @@ jobs:
           GA2_NATIVE: ${{ github.workspace }}/build/web-native
         run: |
           python3 -m unittest discover -s tests
+          python3 tools/check_gameplay_regressions.py --exe "$GA2_NATIVE"
           node tools/test_web_rom.cjs
+          node tools/test_web_controls.cjs
           node tools/check_web.cjs
+          python3 tools/jump_sweep.py stern-interior --exe "$GA2_NATIVE" --case right-a05-j07 --jobs 1 --output build/ci-jump
+          cmp build/ci-jump/right-a05-j07/end.state playtest-checkpoints/solo/stern/stage4-interior-far-bank.state
+          node tools/check_jump_web.cjs build/ci-jump/matrix.json right-a05-j07
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
