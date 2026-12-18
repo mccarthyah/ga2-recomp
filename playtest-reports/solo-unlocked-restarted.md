@@ -890,3 +890,13 @@ Full stream/state hashes:
 The boss segment and its two 6,000-frame comparison trials are saved with all
 sampled images under `route-trials-dec/boss-*`. The selected later branch is
 not boot-audited; a post-boss continuation is running.
+
+Goah 526,000→544,000 `aim` samples include a Continue prompt, a skull boss bar,
+and later a different interior encounter; Goah appears in the final image.
+There were eleven recorded retry attempts in the segment. These sparse samples
+are not proof of boss defeat, continuous identity/control, or an ending. Its
+full input/state SHA-256 values are
+`a65669d8adc4b432cfbb17ef9b3229ba216264e421d37d374b082ae403f2ad8d` /
+`5a919d269945e34e1466ca511539b0f5febfc4b04eab8b77803ed7fa26e75ba4`.
+Full segment evidence is under `route-trials-dec/postboss-544000`; this endpoint
+is not boot-audited and two continuations are running.
