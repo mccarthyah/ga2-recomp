@@ -200,3 +200,9 @@ from 206,848. `jump-up-right` reached an exterior scene and is the current
 exploratory branch at 212,848; its full input and state are saved, along with
 all three trials. It branches before and does not include the stalled
 224,848 stream. This branch has not been boot-audited.
+
+Latest saved continuation endpoints: Stern's alternate branch 230,848 (ship),
+Trix and Dora 150,000 (forest), Goah 178,000 (village). These endpoints are not
+boot-audited. Longer independent audits were launched for Stern 206,848,
+Trix/Dora 132,000 and Goah 160,000; check their outcomes and preserve successful
+JSONs before claiming success. No ending or continuous control is established.

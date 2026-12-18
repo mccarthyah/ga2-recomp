@@ -383,3 +383,19 @@ and its checkpoint SHA-256 is
 `c0f46e9ed7ea9477dda70b2f7685ee23b3fdd79b7c92e4e0f39cde82b90482c5`.
 This branch does not include the stalled 206,848–224,848 `aim` segment and has
 not been independently boot-audited.
+
+## Latest saved candidates (boot audits pending)
+
+Another 18,000 frames were generated with the neutral-first, candidate-state
+hold policy. Stern's castle-jump branch and Goah used `aim`; Trix and Dora used
+`jump-up-right`. Sampled Stern reaches a ship, Trix and Dora are in the forest,
+and Goah is by a village wall. Dora appears in the last sample after the prior
+Continue screen, but identity, rejoin success and control are not established
+continuously. No ending is established.
+
+| Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 230,848 | `d0b692b4bd194620aa6e822c7df5e8bda962fc3de54104542912604d6de43128` | `eaaa234e32528974e43943090222a7df88d769b1dc205f2dbad45197b940d29a` | [Stern](evidence/solo-unlocked-stern/hold-230848/230848.png) |
+| Trix | 150,000 | `460a1a2b6983f55962bf2fb7f0455b3e0719f4003122d8b6e2ed8b814c778d05` | `d97a839bc8a38d064fa04891f0802992f10a2bfb58ab35191b9b92b320b89122` | [Trix](evidence/solo-unlocked-trix/hold-150000/150000.png) |
+| Dora | 150,000 | `07fd8b8d2ae3fcd5c310e4430ae2a185b5fe28232e45e50bc6dc3f3189a23f0b` | `3418d7045179d0ed92c469b99b26053adf37f8567e0c60983d2a6527a87f2c9a` | [Dora](evidence/solo-unlocked-dora/hold-150000/150000.png) |
+| Goah | 178,000 | `f64378cb67815e49a97cd20dcaac1c63751f1d087b00303ad7ba713fdbd89144` | `24594c91ef9560615a2730c324eaf0317952322c31fc86ddc02da6a6a92ff952` | [Goah](evidence/solo-unlocked-goah/hold-178000/178000.png) |
