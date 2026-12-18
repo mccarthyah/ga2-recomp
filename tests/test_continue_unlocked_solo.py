@@ -66,6 +66,12 @@ class ContinueUnlockedSoloTests(unittest.TestCase):
             self.assertEqual(policy.input(21, SimpleNamespace(state=1)), expected[0])
             self.assertEqual(policy.script_start, 21)
 
+    def test_courtyard_steering_uses_no_practice_locks(self):
+        policy = Policy('goah', False, 'courtyard-boss', hold_candidate_states=True)
+        state = SimpleNamespace(state=1, objs={})
+        self.assertTrue(all(not policy.input(i, state) & 6144 for i in range(100)))
+        self.assertEqual(policy.input(120, SimpleNamespace(state=26, objs={})), 0)
+
     def test_southward_experiments_never_add_practice_locks(self):
         for mode, direction in [('down', 16), ('down-right', 80)]:
             policy = Policy('goah', False, mode, hold_candidate_states=True)

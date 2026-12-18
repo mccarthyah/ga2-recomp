@@ -13,6 +13,7 @@ from pathlib import Path
 from autopilot import State
 from play_ga2 import Guest, ROOT, default_exe
 from probe_coop_progress import aim
+from probe_scene2 import courtyard_boss_input
 from stress_native_play import save_png
 
 
@@ -120,6 +121,8 @@ class Policy:
             return 128 | (1 if frame % 24 < 7 else 0)
         if self.mode == 'jump-up-right':
             return 96 | (2 if frame % 80 < 8 else 0)
+        if self.mode == 'courtyard-boss':
+            return courtyard_boss_input(frame, state)
         if self.mode == 'running-jump':
             if self.script_start is None:
                 if state is None or state.state not in (0, 1, 10, 11):
@@ -148,7 +151,8 @@ def main():
     p.add_argument('--frames', type=int, required=True)
     p.add_argument('--output', type=Path, required=True, help='new output directory')
     p.add_argument('--mode', choices=('aim', 'up', 'down', 'down-right', 'right', 'left',
-                                     'jump-up-right', 'ledge-jump', 'running-jump'), default='aim')
+                                     'jump-up-right', 'ledge-jump', 'running-jump',
+                                     'courtyard-boss'), default='aim')
     p.add_argument('--jump-x', type=int, default=160, help='experimental ledge launch x in screen coordinates')
     p.add_argument('--jump-lane', type=int, default=208, help='maximum native lane depth for ledge launch')
     p.add_argument('--jump-direction', type=int, choices=(64, 80, 96), default=64,

@@ -588,3 +588,17 @@ a candidate 298,000 branch. Full input SHA-256
 SHA-256 `5cafc27d7b5970f9fc77a97e38cf7e9c9247d0e01984e5fb34532fd7d88d2226`.
 The Up endpoint shows a tombstone, and Right stayed at the courtyard edge.
 The chosen branch has not been boot-audited and proves no clear.
+
+Goah's 18,000-frame `aim` continuation from 298,000 is saved at 316,000. The
+last sample shows Goah in a tavern; sampled retries occurred and this does not
+prove continuous identity, survival or an ending. Full input SHA-256
+`c891bb99da9b9290d7c54dac7373d4074afe81e9a209f5ed5e40ef65734760ad`, state
+SHA-256 `e603e68ce4c771a98f38162e6ebca6c813e2b950bce1d6e5a7afdbe5a547ce6c`;
+[sample](evidence/solo-unlocked-goah/hold-316000/316000.png). It is not
+boot-audited. Stern's alternate 18,000-frame `jump-up-right` trial from 290,848
+also ended on the ship; segment evidence is in `ship-jump-18000`.
+
+The continuation tool now exposes the existing `courtyard_boss_input` steering
+as an experimental mode without practice-lock bits, to test the documented
+rope/exit behavior from this unlocked branch. It is a policy, not evidence
+that the trial succeeds or that old practice checkpoints match this one.

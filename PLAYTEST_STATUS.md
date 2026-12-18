@@ -224,3 +224,8 @@ Goah's courtyard jump branch is saved at 298,000, showing combat beyond the
 courtyard. Four practice-derived running-jump scripts were tried from unlocked
 Trix/Dora checkpoints, but no far-side landing was established; a retry
 interrupted the Trix 186,000 attempt. These are not clears or survival proof.
+
+Goah's saved marketplace/courtyard branch reaches 316,000 in a sampled tavern;
+this newer endpoint is not boot-audited. A test of the existing courtyard-boss
+steering policy without practice locks is running. Stern's alternate 18,000-frame
+ship jump trial is saved and remains at the ship. Neither establishes a clear.
