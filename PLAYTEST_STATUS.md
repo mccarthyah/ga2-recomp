@@ -77,7 +77,7 @@ rejoin trials visibly switched identities and were rejected. Candidate-state
 hold and player-associated RAM fields are experimental, not validated death,
 identity or liveness oracles. Captures are samples. No ending is established.
 
-Latest saved exploratory continuations reach Stern 308,848 and Goah 298,000;
+Latest saved exploratory continuations reach Stern 326,848 and Goah 394,000;
 these later branches are not boot-audited. Trix and Dora have boot-audited
 204,000-frame streams and additional short alternate trials. Goah appeared
 again after an earlier Continue screen. The [restarted solo report](playtest-reports/solo-unlocked-restarted.md)
@@ -250,3 +250,8 @@ combat. A checkpoint-loaded trace to 358,000 matched and both candidate bytes
 stayed 2, but those bytes are not validated as identity/liveness oracles. Full
 boot audits for Stern 308,848 and Goah 358,000 were launched; inspect their
 outcomes before claiming success. Neither 376,000 nor an ending is audited.
+
+
+Latest saved Stern 326,848 and Goah 394,000 candidates remain in sampled ship
+and rooftop scenes. Further route trials are running from both. They have not
+been independently boot-audited and no ending is established.

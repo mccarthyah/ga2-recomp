@@ -1,0 +1,92 @@
+{
+  "hero_intended": "stern",
+  "start_frame": 308848,
+  "frames_attempted": 18000,
+  "mode": "courtyard-boss",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "running_jump_start_frame": null,
+  "running_lead": null,
+  "ledge_jump": null,
+  "continue_attempt_frames": [
+    309504,
+    313369,
+    317567,
+    322413,
+    326271
+  ],
+  "samples": [
+    {
+      "frame": 310648,
+      "x": 57,
+      "lane": 208,
+      "state": 5,
+      "scroll": 415
+    },
+    {
+      "frame": 312448,
+      "x": 57,
+      "lane": 208,
+      "state": 5,
+      "scroll": 415
+    },
+    {
+      "frame": 314248,
+      "x": 57,
+      "lane": 208,
+      "state": 5,
+      "scroll": 415
+    },
+    {
+      "frame": 316048,
+      "x": 57,
+      "lane": 208,
+      "state": 5,
+      "scroll": 415
+    },
+    {
+      "frame": 317848,
+      "x": 48,
+      "lane": 200,
+      "state": 0,
+      "scroll": 415
+    },
+    {
+      "frame": 319648,
+      "x": 132,
+      "lane": 192,
+      "state": 1,
+      "scroll": 415
+    },
+    {
+      "frame": 321448,
+      "x": 129,
+      "lane": 192,
+      "state": 1,
+      "scroll": 415
+    },
+    {
+      "frame": 323248,
+      "x": 128,
+      "lane": 192,
+      "state": 5,
+      "scroll": 415
+    },
+    {
+      "frame": 325048,
+      "x": 128,
+      "lane": 192,
+      "state": 5,
+      "scroll": 415
+    },
+    {
+      "frame": 326848,
+      "x": 128,
+      "lane": 192,
+      "state": 5,
+      "scroll": 415
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

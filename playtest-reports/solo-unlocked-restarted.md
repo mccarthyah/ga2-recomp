@@ -654,3 +654,15 @@ Input SHA-256 `a79feda104998871d5f3160e1fdd2cd3c97e44ae7f0ae527b9303b48a70409d0`
 state SHA-256 `97984290bc54523c42582a542939e218eceef5b44f445133d554b4156c88dfba`;
 [sample](evidence/solo-unlocked-goah/hold-376000/376000.png). This endpoint is
 not independently boot-audited and does not establish an ending.
+
+Further 18,000-frame continuations are saved for Goah (from 376,000 using
+`aim`) and Stern (from 308,848 using `courtyard-boss`). Their final samples
+remain in the rooftop battle and ship, respectively; no ending is shown.
+Goah's 394,000 input SHA-256 is
+`2fd4afccaef424dc100bce759fd545c435f80974a1304d9c9ea5fb3d30cd7662`, state
+SHA-256 `55c5264ceadcd57936bb096a20a9176ed290d63078204aa4855b2a3594a078bc`.
+Stern's 326,848 input SHA-256 is
+`0b51f23e16eb44333088ace496f236f69baaf598ee6428c3236f338436b9404d`, state
+SHA-256 `d558959ca74b8f1b65549a5d93c90ff5978bd8b3aaa8a837102f9b514f396ce3`.
+These newer endpoints are not independently boot-audited; sampled HUDs do not
+establish uninterrupted identity, survival or control.
