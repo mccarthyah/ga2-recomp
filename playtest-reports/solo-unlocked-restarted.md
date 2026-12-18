@@ -1037,3 +1037,14 @@ From this GO-prompt sample, `right`, `down-right` and `jump-up-right` each
 ended on a Continue screen with ten retries; see `prompt-412048-*`. None
 established escape or proves continuous identity/control. Three Dora courtyard
 trials are running.
+
+Dora's 210,600 courtyard trials show `aim` (18,000 frames) and `down-right`
+(6,000 frames) remaining at the same wall with no retries recorded in those
+segments. The 6,000-frame `courtyard-boss` trial entered a later outdoor scene
+and recorded five retry attempts; the 216,600 endpoint has a Dora HUD but no
+clearly visible Dora. These observations do not establish fixed identity,
+active control, survival or a clear. Evidence is saved under `courtyard-*`.
+The selected 216,600 full input/state hashes are
+`32c7e9b4b7accc94bf2d499e89c2234c88eb1789f4620d6409f70f52d55041f8` /
+`31a0dc2774d946525484302e8298a2b032c12fd497157d938e1f86dad1c4d5c5`.
+It is not boot-audited and a further `aim` continuation is running.
