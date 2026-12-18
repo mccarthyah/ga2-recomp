@@ -197,11 +197,11 @@ frames 12,001–24,000, 1 for Dora frames 12,001–24,000, and 2 for Goah frames
 evidence folder. These fields have not been validated as identity or life
 oracles; neither trace covers each whole boot stream.
 
-## Following saved candidates (audits pending)
+## Following boot-audited candidates
 
-The following checkpoint-loaded trials used the candidate-state hold; these
-are saved from boot but the endpoint boot audits and field traces have not yet
-been documented. The named HUDs below are sampled, not identity or life proof.
+The following checkpoint-loaded trials used the candidate-state hold. Each
+full boot replay matched its saved checkpoint with zero health- and magic-lock
+frames. The named HUDs below are sampled, not identity or life proof.
 
 | Hero | Frame | Full input SHA-256 | State SHA-256 | Sample |
 | --- | ---: | --- | --- | --- |
@@ -209,3 +209,12 @@ been documented. The named HUDs below are sampled, not identity or life proof.
 | Trix | 36,000 | `52434e6a525de6df581cb96162a9dd7602047b71da5c541b645f027555ad5ffb` | `e2bd0e4aabbc56280ac1b0925d2c0248a8c20fc66a25ba54e29703d00fe43f61` | [Trix](evidence/solo-unlocked-trix/hold-36000/036000.png) |
 | Dora | 36,000 | `f54e969f4745163db05eda494a4ba99f24ad4f54ce4c596b597bf67a4522f400` | `5a26c6f4c7dbaa53c2c76fec1a76a6fe60e3d090eef79855b7f6bb0859b803cc` | [Dora](evidence/solo-unlocked-dora/hold-36000/036000.png) |
 | Goah | 64,000 | `cd71e45ef8712c4d0a749b36a792cb6937f19ad131335865bca5fe2cbd0db37f` | `4eb2677e892a9ce7ce2353e44e714036b9c1e0864cb51e064b4a6f97c26a0ea3` | [Goah](evidence/solo-unlocked-goah/hold-64000/064000.png) |
+
+The independent boot audits are [Stern](solo-unlocked-stern-128848-audit.json),
+[Trix](solo-unlocked-trix-36000-audit.json), [Dora](solo-unlocked-dora-36000-audit.json),
+and [Goah](solo-unlocked-goah-64000-audit.json). Checkpoint-loaded candidate-field
+traces separately matched the end states and remained constant at 3 for Trix
+frames 24,001–36,000, 1 for Dora frames 24,001–36,000, and 2 for Goah frames
+52,001–64,000. Raw bytes and summaries are in each `hold-<frame>/player-fields/`
+evidence folder. These fields are investigative only and are not validated
+identity, liveness, or active-control oracles; Stern was not traced in this batch.
