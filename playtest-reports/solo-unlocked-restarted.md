@@ -173,3 +173,18 @@ python3 tools/sample_solo_segment.py --inputs build/trix-rejected-full.txt \
   --expected playtest-checkpoints/solo/trix/unlocked-opening/rejected-jump-12000/frame-12000.state \
   --frames 6832,6833,6857,6881,6929 --output build/trix-selection-reproduced
 ```
+
+## Next saved candidates (audits pending)
+
+Further checkpoint-loaded `aim --hold-candidate-states` trials produced the
+following saved full streams. Each listed image is one sample; no uninterrupted
+identity, life, or ending is established. Independent boot audits and
+checkpoint-loaded candidate-field traces were launched, but their outcomes
+must be recorded separately when completed.
+
+| Hero | Frame | Input SHA-256 | State SHA-256 | Sample |
+| --- | ---: | --- | --- | --- |
+| Stern | 116,848 | `c1a6837da0d00f8aabe1c2ef32aac86843bd59ea1d317b027b4ba823ff84ab0d` | `e77c080d4e2fda8620986c1d6da00eabb4da0d7a4d9ba4f535d3f61f28f1a6d1` | [Stern](evidence/solo-unlocked-stern/hold-116848/116848.png) |
+| Trix | 24,000 | `9a551792c80c9654a51b40a72b443c49b78645d89dbaa75131c0a7a530fed4f9` | `b9ae8a010be96d72eab2a69c9458ec59c6acba5b5cf43a3b2491f6d5659bb4a2` | [Trix](evidence/solo-unlocked-trix/hold-24000/024000.png) |
+| Dora | 24,000 | `5c8c560c7f7b125ae27f473bc1e6a89132518f2624b8b6c761441be0d2eb1223` | `2d723ded24c26e5235a4b182877af055cbf7eca01ffe113602a1a101dbb82cb5` | [Dora](evidence/solo-unlocked-dora/hold-24000/024000.png) |
+| Goah | 52,000 | `5d29d735d58c0ee0c1cd29fe11bc7b43062a854610b6f21a1d598e3dd64cded7` | `d4cbe75cec21dfb2be1d9482cdc7ffc5cc5b0208e801b7519d37e8bfe6d258a4` | [Goah](evidence/solo-unlocked-goah/hold-52000/052000.png) |

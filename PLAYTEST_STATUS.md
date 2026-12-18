@@ -76,7 +76,9 @@ visibly switched identities and were rejected. A new experimental candidate-
 state hold avoided observed switches in bounded samples, and two candidate RAM
 fields stayed constant during three 6,000-frame checkpoint-loaded traces; those
 fields and the hold heuristic are not validated identity or life oracles.
-Captures are samples; no ending or continuous identity/control is established.
+Further saved candidates reach Stern 116,848, Trix/Dora 24,000, and Goah
+52,000; their full boot audits were launched but are not yet documented as
+complete. Captures are samples; no ending or continuous identity/control is established.
 Exact hashes, checkpoints, commands and qualifications are in the [restarted
 solo report](playtest-reports/solo-unlocked-restarted.md). Earlier lost ending
 artifacts remain missing; these new prefixes do not replace them.
