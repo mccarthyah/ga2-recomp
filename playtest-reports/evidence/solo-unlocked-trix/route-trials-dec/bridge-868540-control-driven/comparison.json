@@ -1,0 +1,17 @@
+{
+  "checkpoint": "../bridge-868320-courtyard/end.state",
+  "checkpoint_sha256": "b730574bfe437d4c67041360c22a77526291c398d13a2a58dd9cf2649ec47eb5",
+  "frames": 220,
+  "locks": 0,
+  "pads": [
+    1
+  ],
+  "neutral_inputs": "../bridge-868540-control-neutral/inputs.txt",
+  "driven_inputs": "inputs.txt",
+  "driven_input_p1": "inputs-p1.txt",
+  "neutral_vs_driven_comparable_frames": 220,
+  "neutral_vs_driven_changed_actor_position_frames": 189,
+  "driven_sequence": "Left for 110 frames, then Down for 110; Attack additionally pulsed in the first 6 of every 24 frames.",
+  "observation": "Neutral final image shows a tombstone; driven final image shows Trix on the bridge. This is a short counterfactual input response, not proof of uninterrupted identity or control.",
+  "control_probe": "python tools/check_coop_controls.py ga2-settings.bin.txt playtest-reports/evidence/solo-unlocked-trix/route-trials-dec/bridge-868320-courtyard/end.state --pads 1 --frames 220 --locks 0"
+}

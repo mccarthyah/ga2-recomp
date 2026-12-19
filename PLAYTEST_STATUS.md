@@ -643,3 +643,13 @@ later alternatives sampled attract; further mash/up alternatives also sampled
 attract and a retry-policy variation ended at the bridge tombstone. No Trix
 ending or continuous-control claim is supported. The 808,320 full-boot audit
 remains pending.
+The 808,320 bridge checkpoint now independently boot-replays with zero health
+and magic lock frames (`solo-unlocked-trix-bridge-808320-audit.json`). A paired
+220-frame local probe from the 868,320 tombstone sample showed a visible Trix
+response to driven P1 inputs, and its state and PNGs matched loaded replay;
+this does not establish continuous control or identity. A continuation sampled
+Fin at 871,540. Its checkpoint and seven selected ending PNGs matched a loaded
+replay; the full-boot audit is running as `trix-ending-full-boot-audit-4f755aab`,
+output `build/audit-trix-fin-871540.json`. The stream and regeneration command
+are documented in the restarted solo report. Many prior retry attempts prevent
+an uninterrupted-clear claim; zero recorded retries is not a liveness oracle.

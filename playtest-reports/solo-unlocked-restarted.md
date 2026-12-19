@@ -2046,3 +2046,62 @@ state 26 recorded 26 attempts and ended at the bridge tombstone. Evidence is
 `bridge-826320-mash`, `bridge-826320-up`, `bridge-862320-retry26`. Omitting
 candidate 65 can send input during selection and does not validate identity.
 These are failed exploratory alternatives, not a boss defeat or ending.
+
+### Trix bridge response and ending candidate
+
+The independent full-boot replay to 808,320 passed with zero health/magic
+lock frames and the expected checkpoint; see
+`solo-unlocked-trix-bridge-808320-audit.json`. This confirms deterministic
+replay of the prefix, not continuous survival or control.
+
+From the 868,320 bridge checkpoint, `tools/check_coop_controls.py` compared
+220 frames of neutral P1 with Left for 110 frames then Down for 110, adding an
+Attack pulse for the first 6 frames of every 24. With practice locks off, the
+player-associated slot position differed on 189/220 comparable frames. The
+neutral endpoint screenshot shows a tombstone, whereas the driven endpoint
+shows Trix. Exact four-pad inputs, checkpoints and screenshots are
+`bridge-868540-control-neutral` and `bridge-868540-control-driven`; the latter
+also includes a one-word-per-frame P1 version and comparison metadata. This is
+a **local counterfactual response**, not proof of continuous identity or
+control. Other spot checks at 808,320 and 844,320 produced 80/220 and 47/220
+changed comparable frames respectively with the same probe. From 868,320 the
+868,540 driven endpoint and three PNGs matched a checkpoint-loaded replay
+(`bridge-868540-control-replay`).
+
+From 868,540, a 12,000-frame targeted ground-attack trial sampled the bridge
+boss, a transition and **Fin at 871,540**, then later entered an attract
+sequence. The script recorded no retry attempts during this final segment,
+but this does not prove survival or active control. The source route includes
+many earlier retry attempts. The exact final 3,000-frame segment, a reconstructed
+871,540 state and selected images are in `fin-871540`. Independently replaying
+that segment from 868,540 matched the end state and all seven selected images,
+including the Fin PNG. Full input/state/Fin PNG SHA-256:
+
+- `1fd052c101b96f4bece5d864e0083b60ffeaf9d6a55e1107e283c57ca7460490`
+- `27ef5d55cfb5c83288038c482cb3f383dde55e027fd1c211511a07b13b17f8b6`
+- `f8215be130603059a1ecec754bb5a37713f455f4f47511ce03093dda59d308b0`
+
+The full-boot audit of Fin was started as `trix-ending-full-boot-audit-4f755aab`
+and writes disposable `build/audit-trix-fin-871540.json`; its result is
+**pending**. To reconstruct the input and rerun it after `build/` is lost:
+
+```sh
+mkdir -p build
+base=playtest-checkpoints/solo/trix/unlocked-opening/lead20-retry-branch
+e=playtest-reports/evidence/solo-unlocked-trix/route-trials-dec
+cat "$base/inputs-to-748320.txt" \
+  "$e/fire-766320-mash/inputs.txt" "$e/fire-784320-mash/inputs.txt" \
+  "$e/fire-796320-courtyard/inputs.txt" "$e/fire-808320-courtyard/inputs.txt" \
+  "$e/bridge-826320-courtyard/inputs.txt" "$e/bridge-844320-courtyard/inputs.txt" \
+  "$e/bridge-868320-courtyard/inputs.txt" "$e/bridge-868540-control-driven/inputs-p1.txt" \
+  "$e/fin-871540/inputs.txt" > build/inputs-to-871540.txt
+sha256sum build/inputs-to-871540.txt
+python3 tools/audit_solo_unlocked.py --inputs build/inputs-to-871540.txt \
+  --expected "$e/fin-871540/end.state" --timeout 4800
+```
+
+Four other 12,000-frame variations from 844,320 are preserved under
+`bridge-856320-*`. Notably, the targeted jump variation recorded zero retry
+attempts but its endpoint was an attract image: retry counts are not a
+liveness oracle. Ending and checkpoint evidence alone do not establish an
+uninterrupted fixed-character clear. Multiplayer work remains outstanding.
