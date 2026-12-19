@@ -2003,3 +2003,46 @@ attract sequence, not active play. Evidence is `bridge-826320-courtyard` and
 Its full input can be reconstructed by appending this segment to the 808,320
 stream described above. Neither trial establishes an ending or continuous
 identity, survival or control; multiplayer coverage is still outstanding.
+
+The 808,320-to-826,320 courtyard checkpoint-loaded replay matched its end
+state and PNGs at 814,320, 820,320 and 826,320; see
+`bridge-826320-replay`. A sampled actor paired with a shadow at the bridge
+had handler `0x8de21` (an experimental candidate, not a validated boss
+identity). Restricting aim to that handler from 808,320 with ground attack or
+jump-attack recorded four or one retry attempts and ended in apparent attract
+sequences. From 826,320, targeted ground attack recorded two attempts and
+also sampled attract; courtyard-boss recorded 24 and stayed in the bridge
+fight at 844,320. Evidence is `bridge-826320-target1`,
+`bridge-826320-target3`, `bridge-844320-target1`, and
+`bridge-844320-courtyard`. Its segment/state SHA-256 are
+`69639e394df9c969fadc1439812a419d374033283b472e840ed3d7dcdf758845` /
+`7df20ac2c84d22b071534ab675161b32e46082e804d34985ec044d1706a0c449`.
+Append the 826,320 and 844,320 courtyard segments to the reconstructed 808,320
+stream in that order. The 826,320-to-844,320 loaded replay matched the end
+state and selected PNGs at 832,320, 838,320 and 844,320; see
+`bridge-844320-replay`.
+
+From 844,320, 24,000-frame courtyard-boss and 18,000-frame left trials
+recorded 34 and 17 retry attempts respectively. The courtyard endpoint at
+868,320 shows a tombstone in the bridge fight and a nearly depleted boss bar;
+left sampled attract. Evidence is `bridge-868320-courtyard` and
+`bridge-862320-left`. Appending the 868,320 segment to the reconstructed
+844,320 stream yields full input SHA-256
+`c6333f5c097bc29187ae819f6e05057d9228e5d64099c1e4f595e1d0b21be04b`;
+segment/state SHA-256 are
+`68bd23dfcff9a52da3fb1f4e373e2c6ffabea5f7403cfb5a27fce262bc6d3ba9` /
+`b730574bfe437d4c67041360c22a77526291c398d13a2a58dd9cf2649ec47eb5`.
+Further trials and loaded replay started. These observations do not establish
+continuous identity, control, survival, boss defeat or an ending.
+
+The 844,320-to-868,320 checkpoint-loaded replay matched the endpoint and
+PNGs at 856,320, 862,320 and 868,320 (`bridge-868320-replay`). From 868,320,
+18,000-frame courtyard-boss and right trials recorded five and seven retry
+attempts and sampled attract sequences, not active Trix progression
+(`bridge-886320-courtyard`, `bridge-886320-right`). Further alternatives from
+808,320 with stationary mash and up recorded one and ten attempts and sampled
+attract, while an 18,000-frame courtyard trial from 844,320 with only candidate
+state 26 recorded 26 attempts and ended at the bridge tombstone. Evidence is
+`bridge-826320-mash`, `bridge-826320-up`, `bridge-862320-retry26`. Omitting
+candidate 65 can send input during selection and does not validate identity.
+These are failed exploratory alternatives, not a boss defeat or ending.

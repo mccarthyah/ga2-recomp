@@ -631,3 +631,15 @@ output is `build/audit-trix-bridge-808320.json`, pending and disposable. From
 808,320, courtyard-boss stayed on the bridge with 25 retry attempts, and an
 aim trial sampled attract mode. The 826,320 trials and inputs are preserved;
 no ending or uninterrupted control is established. Multiplayer remains open.
+Bridge 826,320 and 844,320 checkpoints and three images each matched loaded
+replays. Targeted trials ended in apparent attract sequences. A 24,000-frame
+courtyard continuation sampled a tombstone beside a nearly depleted boss bar
+at 868,320 after 34 retry attempts; its segment and state are preserved.
+Further trials and a loaded replay started. These results establish neither a
+boss defeat nor uninterrupted identity, survival or control; the 808,320
+full-boot audit remains pending.
+The 868,320 checkpoint and three PNGs matched checkpoint-loaded replay. Both
+later alternatives sampled attract; further mash/up alternatives also sampled
+attract and a retry-policy variation ended at the bridge tombstone. No Trix
+ending or continuous-control claim is supported. The 808,320 full-boot audit
+remains pending.
