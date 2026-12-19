@@ -1,0 +1,97 @@
+{
+  "hero_intended": "trix",
+  "start_frame": 574320,
+  "frames_attempted": 6000,
+  "mode": "up",
+  "neutral_frames": 300,
+  "cooldown": 600,
+  "hold_candidate_states": true,
+  "candidate_states": [
+    26,
+    65
+  ],
+  "running_jump_start_frame": null,
+  "running_lead": null,
+  "combat_targets": [],
+  "only_targets": false,
+  "aim_attack": 1,
+  "aim_reach": 24,
+  "aim_max_x": null,
+  "ledge_jump": null,
+  "continue_attempt_frames": [
+    576014
+  ],
+  "samples": [
+    {
+      "frame": 574920,
+      "x": 236,
+      "lane": 312,
+      "state": 1,
+      "scroll": 375
+    },
+    {
+      "frame": 575520,
+      "x": 197,
+      "lane": 288,
+      "state": 1,
+      "scroll": 384
+    },
+    {
+      "frame": 576120,
+      "x": 193,
+      "lane": 288,
+      "state": 0,
+      "scroll": 384
+    },
+    {
+      "frame": 576720,
+      "x": 185,
+      "lane": 288,
+      "state": 1,
+      "scroll": 392
+    },
+    {
+      "frame": 577320,
+      "x": 154,
+      "lane": 288,
+      "state": 1,
+      "scroll": 425
+    },
+    {
+      "frame": 577920,
+      "x": 154,
+      "lane": 288,
+      "state": 1,
+      "scroll": 425
+    },
+    {
+      "frame": 578520,
+      "x": 154,
+      "lane": 288,
+      "state": 1,
+      "scroll": 425
+    },
+    {
+      "frame": 579120,
+      "x": 154,
+      "lane": 288,
+      "state": 1,
+      "scroll": 425
+    },
+    {
+      "frame": 579720,
+      "x": 154,
+      "lane": 288,
+      "state": 1,
+      "scroll": 425
+    },
+    {
+      "frame": 580320,
+      "x": 154,
+      "lane": 288,
+      "state": 1,
+      "scroll": 425
+    }
+  ],
+  "qualification": "Heuristic exploration; no identity, life, control, or ending assertion."
+}

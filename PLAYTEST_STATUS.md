@@ -543,3 +543,64 @@ Trix's down-left mast experiment sampled a lower view at 475,560 after five
 retries; its aim-attack3 continuation had nineteen retries and ended in an
 earlier-looking ship room. No cleared encounter or continuity is established.
 Full `make -j4 test` passed (177 Python tests plus native/runtime/combat checks).
+The workspace was safely resynchronized to `7aaf2ce` after archiving/stashing
+the restored untracked files; all archived paths existed on the branch and
+changed versions were already present as Git objects. Baseline `make -j4 test`
+passed. A 144-case paired mast sweep sampled Trix left of the mast at 469,880,
+and the loaded checkpoint replay matched its endpoint and image. Long combat
+follow-ups returned to earlier-looking rooms after retries. A shorter reach-60
+branch sampled a boss bar at 475,880 after five retries; further trials and a
+full-boot audit of the earlier 469,560 checkpoint were started. None proves
+continuous identity, control, survival, a boss defeat or an ending.
+Trix 469,560 now independently boot-replays with zero practice locks. The later
+475,880 combat continuations had many retries and returned to earlier-looking
+rooms, but sampled a transition and GO prompt at 477,680. A checkpoint was
+reconstructed there and replay/route comparisons were started. The later state
+is unaudited and no identity/control continuity or clear is established.
+Trix's reconstructed 477,680 transition state and two images matched a
+checkpoint-loaded replay. Follow-ups stayed at the transition or returned to
+an earlier-looking room after retries. A paired matrix was started from the
+retained 489,680 specialized branch; it remains unaudited and proves no
+identity/control continuity or ending.
+Trix's paired 490,000 sample reached an adjacent wooden room; its selected
+checkpoint and image matched a checkpoint-loaded replay. A full-boot audit matched the 490,000 state with zero health/magic lock
+frames; see `playtest-reports/solo-unlocked-trix-transition-490000-audit.json`.
+An unaudited 514,000 up branch sampled a further room view after four segment
+retries. Continuations were started; none establishes uninterrupted identity,
+survival, active control or a clear.
+From Trix 514,000, several trials returned to the tentacle room or tombstone
+after repeated retries. A 532,000 mash branch remained in the wooden room with
+no recorded retry attempts; further direction trials were started. This is an
+unaudited exploratory state, not a life/control oracle.
+A later exploratory Trix jump branch sampled armored enemies in a different
+wooden area at 562,000 after seven retry attempts in that segment; further
+trials started. No ending, identity, survival, or control is established.
+An exploratory Trix branch sampled a stair lip at 574,000 after additional
+retries. A paired stair sweep was started; the branch remains unaudited.
+The paired Trix stair matrix sampled a farther-right stair position at 574,320;
+state and PNG matched checkpoint-loaded replay. A full-boot audit matched the state with zero health/magic locks; see
+`playtest-reports/solo-unlocked-trix-stairs-574320-audit.json`. An unaudited up continuation sampled a
+higher stair position at 580,320 after one retry; follow-ups started.
+Exploratory Trix continuations sampled the skeleton deck at 586,320 and a
+cannon area at 604,320, after numerous retry attempts; the latter shows a
+tombstone, not active control. Follow-ups started, with no continuity claim.
+Further Trix cannon-area continuations sampled a Trix sprite after retries;
+the 640,320 branch stayed in that area with no recorded segment retries.
+Neither sampled sprite nor retry count validates control or continuous identity.
+Trix trial branches sampled boss and later-looking hall views after many
+retries. A 676,320 full-boot audit is running as
+`trix-later-checkpoint-full-boot--1feab001` with output
+`build/audit-trix-purple-676320.json`; preserve if successful. The 694,320
+barred-hall branch is unaudited; follow-ups started.
+Trix follow-ups from 694,320 sampled a barred boss room at 712,320 in
+18,000-frame aim and mash trials; a 6,000-frame up trial sampled a skeleton
+room. The aim/mash/up trials recorded zero/three/eight retry attempts. These
+are unaudited exploratory observations, not evidence of a boss defeat, ending,
+or continuous identity/control. Evidence and hashes are in the restarted
+solo report. A checkpoint-loaded replay and further boss trials were started.
+The 712,320 endpoint and three selected PNGs now match a checkpoint-loaded
+replay from 694,320, not a full-boot audit. A later mash branch sampled a
+skeleton-room boss view at 730,320 after two segment retry attempts; further
+trials started. `make -j4 test` again passed 180 Python tests, native and web
+runtime checks, and all three combat regressions. No continuity or ending is
+established.

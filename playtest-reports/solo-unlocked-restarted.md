@@ -1673,3 +1673,249 @@ modes: 177 Python tests, native/web-runtime checks, and the three recorded
 combat regressions. Defaults for existing aim behavior and rightward jumps are
 unchanged. These tests do not turn heuristic candidate states or screenshots
 into identity, survival, or control oracles.
+
+After the workspace reopened at the earlier base with recovered files
+untracked, the files were archived and stashed before fast-forwarding the
+current branch to `7aaf2ce`. All 1,694 archived files had paths in the restored
+branch; 1,673 were byte-identical, and the changed prior versions were already
+present as Git objects. The archive is disposable under `build/`; the stash
+also records the pre-resync files. The rebuilt baseline passed `make -j4 test`
+(177 Python tests, native/web-runtime checks, and combat regressions).
+
+A 144-case, 320-frame paired mast sweep from 469,560 explored down-first,
+leftward approaches and jump/no-jump controls. No native stops were recorded;
+the scripts contained no coin, Start or practice-lock inputs. The selected
+`down16-run00-dir128-jump0` sample showed Trix on the left of the mast at
+469,880; its jump pair ended on the right. This establishes a local sampled
+repositioning only, not prior identity, liveness, control, or a cleared
+encounter. All per-case input streams, endpoint PNGs, and sampled trajectories
+are under `mast-paired-469880`; selected-pair states are retained. A separate
+checkpoint-loaded replay matched its state and endpoint PNG, with captures and
+hashes in `checkpoint-replay.json`. Full input/state hashes are
+`45778c996ee409018675347dcbadebbb58ef784d4756e761a52ba894d3f622f2` /
+`7c326d70589486d34223c03e31185c26dd0d35989b434a066d3146c8719e1f85`.
+`quartet_ledge_sweep.py` now accepts vertical direction/durations, face
+direction, and leftward travel masks; its default script remains unchanged and
+unit tests cover default equivalence, paired inputs, and invalid configurations.
+
+From 469,880, 18,000-frame aim and combined-attack aim continuations recorded
+14 and 21 retries and ended in earlier-looking ship rooms. Evidence is under
+`mast-left-487880-*`; neither establishes forward progress or continuity.
+Four 6,000-frame experiments (reach 60, reach 0, focused `0x7660e`, stationary
+mash) recorded five, five, five, and two retry attempts respectively. The reach
+60 endpoint samples Trix beside an enemy and boss bar near the ship doorway;
+evidence is `mast-combat-475880-*`. The retained reach-60 full input/state
+hashes are `49d9fac5381d808dd3ce889b4239deaca6b778b91fead23b690e661c96063be4` /
+`4c500eeb46d0b079a0ebfc1ac2848f2107f88d145cead57dc655681854ebad22`.
+This endpoint is unaudited and shows neither boss defeat nor fixed control;
+follow-ups were started. An independent boot audit of the earlier 469,560
+checkpoint was also started.
+
+The 469,560 Trix mast checkpoint independently boot-replayed to the exact state
+with zero health/magic lock frames; see
+`solo-unlocked-trix-mast-469560-audit.json`. Equality does not establish
+continuous identity, liveness or control. The expanded matrix options passed
+`make -j4 test` (180 Python tests, native/web runtime, and combat regressions).
+
+Trix 475,880→493,880 reach-60 and combined-attack aim continuations recorded 20
+and 23 retry attempts and ended in earlier-looking ship rooms; evidence is
+`deckboss-493880-*`. At 477,680, the combined-attack stream had sampled Trix
+near a ship transition and GO prompt; a checkpoint was reconstructed there by
+replaying the first 1,800 inputs from 475,880 with rendering suppressed. Its
+full input/state hashes are
+`21356b7f2f40adb37fce5bbc894a5027e73dbc18da1dbc0a5fa9cd56cac9c360` /
+`43c88608d6966347d5ab9ae4063222d6eb89463918a457bbf30671d099a27b00`.
+The later 493,880 samples and retry counts do not establish passage, identity
+or control continuity. A segment replay and alternate transition trials were
+started from the reconstructed state.
+
+A checkpoint-loaded replay from 475,880 reproduced the reconstructed 477,680
+state and both original sampled PNGs (477,080 and 477,680); hashes and
+comparisons are in `deckboss-493880-aim3/transition-checkpoint-replay.json`.
+From 477,680, jump/right/down-right each returned to an earlier-looking room
+with ten recorded retry attempts; `up` stayed near the transition after six
+attempts. Evidence is under `transition-483680-*`. The retained `up` full
+input/state hashes are `92b7d76c5d0bc92b6cdceabe3488ff86c234b15b2598ef1be8e8db973cb57c4e` /
+`e054f92c5e19a643c0a420fbd459fbc4b8c716253990ca67deb06ba8e28dbc90`.
+
+From 483,680, 18,000-frame aim returned to an earlier-looking room after 19
+retries; jump and the specialized policy remained near the transition after
+eight and five. Evidence is `transition-501680-aim3` and `transition-489680-*`.
+The retained specialized 489,680 full input/state hashes are
+`332d84cd0778d3c97d41b22cc72491a47bf835c4cddc951a11a8115a9328479c` /
+`ec507fdee099e6e94582d47427727b7d175a0ae841badffbe41c15083f67602a`.
+A paired directional matrix was started from 489,680. All later branches are
+unaudited and do not establish a clear, fixed identity, survival, or control.
+
+A 120-case paired transition sweep from 489,680 sampled Trix in the adjacent
+wooden ship room at 490,000, without coin, Start or practice-lock inputs and
+with no native stops. Both the selected `down48-run20-dir64-jump1` and its
+no-jump control sampled the room, with the jump ending farther right; this is
+not evidence that jumping was necessary. The matrix, input streams, endpoint
+PNGs, selected-pair states and replay hashes are under
+`transition-paired-490000`. A checkpoint-loaded replay reproduced the selected
+state and endpoint PNG; full input/state hashes are
+`d406876602c13ecefeec441dc48bd611e4d5357547531f77bdb0b8b48b468ef5` /
+`b542a42340c71d5684ebc86879c579bfdbc9e4febb57ebbd287ecffa48e96b8c`.
+A full-boot audit matched this state with zero health/magic lock frames; see
+`solo-unlocked-trix-transition-490000-audit.json`. Neither sampled passage nor equality proves
+uninterrupted identity, survival, or control.
+
+From 490,000, right and specialized six-thousand-frame trials recorded seven
+retries apiece; right stayed in the room and specialized returned to an
+earlier-looking room. The 18,000-frame `mash-right` trial remained at the
+right edge with no recorded retry attempts. Evidence is `transition-room-*`;
+the selected 508,000 input/state hashes are
+`5cdd2810f9f81f96027e4d492dd264179ef131fd2e0fb62c80b35ddd35928451` /
+`2cb1116c5adfed9c7de2cf5c9d21b978fda6736fe57f70349d19610720d520a3`.
+From 508,000, up, down-right and specialized 6,000-frame trials recorded four,
+seven and seven retry attempts. Up sampled Trix in a further wooden-room view
+at 514,000; its input/state hashes are
+`e06071039034b11715e16a1b95980fa9a2aa7487514bfd8afb673cfef53e3c48` /
+`8b4e3d7b990a5aaea314a89de285a37b6464f7f9fb63509228d2c81a7f6451b9`.
+Evidence is `seam-514000-*`; the later branches are unaudited and no identity,
+life, control or clear claim follows. Two continuations were started.
+
+From 514,000, the 18,000-frame x-bounded combined-attack aim trial and the
+6,000-frame jump-up-right trial ended in a tentacle room after 21 and eight
+retry attempts; evidence is `shiproom-532000-aim3` and
+`shiproom-520000-jump`. Alternative 6,000-frame right and specialized trials
+ended on tombstone samples after seven attempts each; 18,000-frame `mash-right`
+remained in the wooden room with no recorded retries. Evidence is
+`room-alt-*`. The retained mash full input/state hashes are
+`a67d5bcaf906166bbc43ddd99f7f7051fd2041e02261058302ccab8eb9cf04c7` /
+`8acab46df59251bdd9191416c859c282907fb6e9bf16ae2695d4f8e371e0b8ec`.
+This endpoint remains unaudited; zero retries does not establish survival or
+active control. Follow-up directions were started from 532,000.
+
+From 532,000, up reached a further wooden-room view at 538,000 with no
+recorded retry attempts, whereas down-right and jump-up-right each recorded
+six. Evidence is `wood-538000-*`; the up full input/state hashes are
+`bf152a9877ab43df0d979f2b8fcb480edd2e779a130b2a6eaaa3c131af094164` /
+`667a8545dc0b4bad856fb133f7961aedd434cdbc27dc21db6ca6ffc0aba2bd52`.
+This endpoint is unaudited and sampled position and missing retry signals do
+not demonstrate life, control, or continuous identity. More trials started.
+
+From 538,000, up remained in the room with no retry attempts, jump-up-right
+recorded ten attempts and returned to an earlier-looking area, and 18,000
+frames of mash remained in the room with no recorded retries; evidence is
+`wood-544000-*` and `wood-556000-mash`. The 556,000 mash input/state hashes
+are `5ef5ba5a2921853376a298a5fe91959b99fa43e1c4300fffa2bcec7c0a72c98d` /
+`507f4ba097ab061b1cceec9e5ef52017b1d6525c8fb110a3f1f6155217827d6a`.
+Further 6,000-frame up/down-right/jump trials recorded zero/ten/seven retry
+attempts. The jump endpoint sampled armored enemies in a different-looking
+wooden area; it is retained at 562,000 with input/state hashes
+`45c5e526c585d220000ecd4ff63ed7e81274b3fa7406b246abdffb635058bc8d` /
+`0acaa962f311d2e5d42daf456bb146f00ed01aba91fe9dc2d4a3620c8ad30050`.
+Evidence is `wood-562000-*`. Later states are unaudited; neither position nor
+retry signals validate identity or active control. Further trials started.
+
+From 562,000, 18,000-frame mash/aim and 6,000-frame up continuations recorded
+one/sixteen/two retry attempts. The up endpoint sampled a GO prompt by a
+wooden stairway; evidence is `shipboss-*`. Its 568,000 input/state hashes are
+`81060c62a8fdcb21eb1dea2dc41a13c71d1c5676c31b58426437e16957c78fae` /
+`a7072874995d317aa172eb3a75b8986273ffe203ddd1ef1e4fb046317b66ea72`.
+From there up stayed near the stairs without retry attempts; jump-up-right and
+right each sampled the stair lip after five/six attempts (`stairs-574000-*`).
+The jump branch input/state hashes are
+`44f609518ab53cb27ebe7c28c050ff6916cae3bb8156320581c54ddf55fe6d25` /
+`d522c3f2e34f22eb4a30c5f6928d6804ef534d3d05b65cb33ba7104eead1faf0`.
+These checkpoints are unaudited and retry attempts rule out an uninterrupted
+claim. A paired stair sweep was started.
+
+The 120-case stair matrix had no native stops. The selected
+`down64-run60-dir64-jump1` sampled Trix farther right on the stairway at
+574,320, while the paired no-jump sample stayed left/below. This local
+comparison does not establish a necessary jump or continuous identity/control.
+The matrix, streams, PNGs and pair states are `stairs-paired-574320`.
+Checkpoint-loaded replay reproduced the selected state and PNG; full
+input/state hashes are
+`177bd96ead236507df611bf54ef479719ed2336b2a15e72c2c290318f2bdb16b` /
+`0b86ef3c6f23df7496fe7016f8b088cc49a869579c78293818bf827c6dd3cff2`.
+A full-boot audit matched the state with zero health/magic lock frames; see
+`solo-unlocked-trix-stairs-574320-audit.json`.
+
+From 574,320, six-thousand-frame right/jump/up trials recorded six/four/one
+retry attempts. Up sampled Trix higher on the stairs with a GO prompt at
+580,320 (`stairs-580320-*`); its input/state hashes are
+`d01ae9ed30e51b8b80554621cbe2a575aff021f5cd27c033de2f38dcdbd68c85` /
+`c090b6f6f6389274fe2bddee4de788ae75aeb417db91aea48ee180e31001f1af`.
+Further trials started. Later states remain unaudited and do not establish an
+uninterrupted clear, identity, survival, or active control.
+
+From 580,320, 6,000-frame up/right/jump trials recorded two/five/five retry
+attempts; the jump sampled a skeleton deck at 586,320. The 18,000-frame mash
+remained on the stairs with two attempts. Evidence is `upperstairs-*`; the
+jump input/state hashes are
+`f8d1fa389606d7d67d3b421db781bf1a3789b4de264966842b12639b2a6d4336` /
+`f5ca42e56b3268f4203849a918b98e1d4050c39f425721110aa89cf962366198`.
+From there, 18,000-frame bounded aim and mash and 6,000-frame up recorded
+sixteen/three/three attempts. Aim sampled a cannon area at 604,320 with a
+Trix HUD and tombstone, not active control; evidence is `skeleton-*`. Its
+input/state hashes are
+`067db0e9aaf495530877d69514a37512fcb501f4641e3a45fb7f0639d3f73adf` /
+`2b92ae30966caeb6d24a97affdad83bc0d06cdaff66b7670563618483f19f4c8`.
+These checkpoints remain unaudited; follow-ups started.
+
+From 604,320 the 18,000-frame aim/mash trials recorded three/two retry
+attempts, and 6,000-frame up recorded four; each sampled the cannon area with
+a Trix sprite (`cannon-622320-*`, `cannon-610320-up`). The retained aim
+input/state hashes are
+`9d1d9c9e6141dbddff50c5ce37c8d8c9e34b5e71ea13e51f0d98db27c57abefb` /
+`da6c097bb91b9ae8b97a4d8fda89cb2ef2ea0179c530d79d877d49b4fcb979cc`.
+From 622,320 up and jump trials recorded two and ten retries, ending on
+Continue/tombstone samples; an 18,000-frame aim trial stayed in the area with
+zero recorded retries (`cannon-628320-*`, `cannon-640320-aim`). Its retained
+input/state hashes are
+`92866209fc0fd81ead3a6f76716ead77af2f068f32956bb5be333f6d783062d5` /
+`eb827fb28b14371cf4e4cf592437a924c7f2e73df96065895faa80713494473f`.
+None is a full-boot-audited or uninterrupted identity/control claim; further
+trials started.
+
+From 640,320, 6,000-frame down-right/right and 18,000-frame specialized
+trials recorded five/six/21 retries and sampled a cannon-area boss bar;
+`cannon-646320-*`, `cannon-658320-special`. The latter input/state hashes are
+`db73af0213ba16564f9dba79325dc6d39c041ef8960f536d5e5c1eee47247e43` /
+`4c5ba0ba8067f0f1114fcc22310fd724be79e0a6b0996f31a71a93e51749520d`.
+From 658,320, 18,000-frame aim/special/mash recorded 13/16/3 retries and
+sampled different-looking halls (`cannonboss-676320-*`). The retained aim
+input/state hashes are `061ec3226c57852f0664fa2b0ea3ae8aca9f8a5589861bc03004e391d505ada1` /
+`1c278149d3779209e253fa56dac29f37b118d754acb0422f3ed2592cd54160ba`;
+a full-boot audit was started.
+
+From 676,320, 18,000-frame aim/mash and 6,000-frame jump recorded nine/two/five
+retries; aim sampled a barred purple hall at 694,320 (`purple-*`). Its
+input/state hashes are `f1020030ad88098465d3d1af32aca53b31a08750a07218ab30f08ad060d5804d` /
+`195cf459ef607464a7d612b8c6974f81b0307a51456356f57499ca56ca11bf96`.
+Further trials started. No later checkpoint establishes identity, liveness,
+active control or an uninterrupted clear.
+
+From 694,320, an 18,000-frame aim/attack-3 continuation recorded no retry
+attempts, an 18,000-frame mash-right continuation recorded three, and a
+6,000-frame up continuation recorded eight. The aim and mash endpoints show a
+barred boss room and health bar; up sampled a skeleton-filled room. Evidence
+with inputs, states and selected PNGs is under `bars-712320-aim`,
+`bars-712320-mash`, and `bars-700320-up` in `route-trials-dec`. The retained
+aim stream/state at 712,320 have SHA-256
+`b0cd315a72495cf4a3ad1fda7dc80ffcd47040d8a03e959ca977f2c18802532a` /
+`8cfa6ea7533c9833e8e496d8bb5578bbd8303ce638cd486415a50b55c71829c4`.
+A checkpoint-loaded replay and further boss trials were started. Zero retry
+attempts are not a validated life or control oracle, and this later checkpoint
+has not been boot-audited; no boss defeat, ending or continuity is claimed.
+
+The 694,320-to-712,320 checkpoint-loaded replay matched the endpoint and all
+three selected PNGs at 700,320, 706,320 and 712,320; the independent captures
+are `bars-712320-replay`. From 712,320, another 18,000-frame aim/attack-3
+trial stayed in the barred room with no recorded retry attempts; mash-right
+recorded two attempts and sampled Trix at the edge of a skeleton-room boss
+view. Evidence is `boss-730320-aim` and `boss-730320-mash`. The retained mash
+input/state SHA-256 are
+`dcfd41a89e1d6c51b7849384dfa90c8442c02794716e6ff653265979e2fa67fd` /
+`453f948e2186a94cb3d62fcfa5af38b5d687616b6606cb06712c1a4b2003e346`.
+Further aim and leftward trials from that checkpoint were started. None of
+these samples establishes a boss defeat, ending, uninterrupted survival,
+identity or control, and 712,320 and 730,320 are not full-boot-audited.
+
+After the latest sweep changes, `make -j4 test` again passed 180 Python tests,
+native machine/web runtime checks, the boot reset check, and three 4,000-frame
+combat regressions.

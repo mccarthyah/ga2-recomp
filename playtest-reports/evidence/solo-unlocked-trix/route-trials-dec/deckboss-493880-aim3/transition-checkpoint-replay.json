@@ -1,0 +1,20 @@
+{
+  "method": "checkpoint-loaded replay",
+  "start_frame": 475880,
+  "end_frame": 477680,
+  "inputs_sha256": "21356b7f2f40adb37fce5bbc894a5027e73dbc18da1dbc0a5fa9cd56cac9c360",
+  "start_state_sha256": "4c500eeb46d0b079a0ebfc1ac2848f2107f88d145cead57dc655681854ebad22",
+  "end_state_sha256": "43c88608d6966347d5ab9ae4063222d6eb89463918a457bbf30671d099a27b00",
+  "end_state_matches": true,
+  "frames": {
+    "477080": {
+      "sha256": "46d55f5db90c8eba88215e21a9588449d6fa7e57a5d54862cb14768f52727919",
+      "original_png_matches": true
+    },
+    "477680": {
+      "sha256": "72a0a0771b7aabd0129a7c0377c7294c6393aac4a7e219d83de43a5d6b1292f9",
+      "original_png_matches": true
+    }
+  },
+  "qualification": "Checkpoint-loaded replay only; no identity, life, control or passage conclusion."
+}
