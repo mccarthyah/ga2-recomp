@@ -1919,3 +1919,87 @@ identity or control, and 712,320 and 730,320 are not full-boot-audited.
 After the latest sweep changes, `make -j4 test` again passed 180 Python tests,
 native machine/web runtime checks, the boot reset check, and three 4,000-frame
 combat regressions.
+
+From the 730,320 mash branch, 6,000 frames of left recorded eight retry
+attempts and ended in the skeleton-room boss view with Trix prone. An
+18,000-frame aim/attack-3 trial recorded eighteen attempts and sampled a
+later-looking outdoor arena with fire and another armored opponent; Trix is
+prone in the 748,320 endpoint. Evidence is `boss-736320-left` and
+`boss-748320-aim`. The retained 748,320 input/state SHA-256 are
+`296ba818273cb3426b3ee6610f07208e74587950b88cfff3eddd246eb1c0e6bb` /
+`72c5809a05f68dd72081b9d44adf8e900c5d2c67f35ef725d69958b2cc32757a`.
+A checkpoint-loaded replay and further arena trials were started. Retry
+attempts and sampled images do not establish continuous survival, identity,
+control, a boss defeat or a clear; the checkpoint is not boot-audited.
+
+The 730,320-to-748,320 checkpoint-loaded replay matched the end state and
+all three selected PNGs, at 736,320, 742,320 and 748,320; captures are in
+`boss-748320-replay`. From 748,320, an 18,000-frame aim continuation recorded
+four retry attempts and by 766,320 sampled an apparent attract/demo scene
+with no player HUD; it must not be treated as active Trix progression. An
+18,000-frame mash-right trial recorded no retry attempts and still sampled
+the outdoor boss fight. Evidence is `fire-766320-aim` and
+`fire-766320-mash`. The retained mash segment input/state hashes are
+`154b27dedfcf44cc8b9ba882631011fc1036d9217b855edb27a04444db6b0593` /
+`e550feda8ad46335ee35bd2c0f6f72036bb8a1d781ca75523fcd03a1ac390d42`.
+To reconstruct its full input, concatenate `inputs-to-748320.txt` with
+`fire-766320-mash/inputs.txt` in that order. A loaded-state replay and further
+trials started. No retries detected does not prove survival or control.
+
+The 748,320-to-766,320 mash checkpoint-loaded replay matched the endpoint and
+three selected images; see `fire-766320-replay`. From that state, 18,000-frame
+aim and mash-right trials recorded three and zero retry attempts respectively.
+Aim sampled a title/attract sequence; mash-right still sampled the outdoor
+boss fight at 784,320. Evidence is `fire-784320-aim` and `fire-784320-mash`;
+the latter segment/state hashes are
+`154b27dedfcf44cc8b9ba882631011fc1036d9217b855edb27a04444db6b0593` /
+`91270371e5aaba8fa6c13a92ad3360c8123924e354bd74f61a5c0e4003a330cf`.
+Reconstruct the full input by appending both mash segments for 766,320 and
+784,320 to `inputs-to-748320.txt` in order. Further left and alternate combat
+trials started; this result does not establish continuous control or a clear.
+
+The 676,320 full-boot audit passed, with zero health/magic lock frames and the
+expected endpoint state; see `solo-unlocked-trix-hall-676320-audit.json`.
+This reproduces the input stream, not continuous character control or survival.
+
+From 784,320, 12,000-frame courtyard-boss and left trials recorded 15 and 17
+retry attempts; courtyard-boss sampled the outdoor fight with a nearly empty
+boss bar, while left sampled a Continue screen. Evidence is
+`fire-796320-courtyard` and `fire-796320-left`. The retained courtyard
+segment/state hashes are
+`22e68dbf71bc7b483c388c93a582ad7edafe332456b2e3814dcc35073513f031` /
+`eb4d2e1d27145dcf0b56d63088cc85dbf21b4965e4f2751fe5a8b672aea47c78`.
+Append that segment after the two mash segments described above to reconstruct
+the full input. Further boss trials started; the checkpoint is not boot-
+audited and the samples do not establish a defeat, ending or continuity.
+
+From 796,320, 12,000-frame courtyard-boss and mash trials recorded fifteen
+and zero retry attempts; the former sampled a bridge scene with the armored
+boss, while mash remained in the earlier arena. Evidence is
+`fire-808320-courtyard` and `fire-808320-mash`. The retained courtyard
+segment/state SHA-256 are
+`b0655704f9b9c64acf0e2b917469cbecf76d57c3f3fb3ce2158eaf7c2ce510c0` /
+`44b267ab5b0338594b992d9b1e748b2249d1cb12206c80c36667873a81431dae`.
+Reconstruct full 808,320 input by appending, in order, the segment inputs in
+`fire-766320-mash`, `fire-784320-mash`, `fire-796320-courtyard`, and
+`fire-808320-courtyard` to `inputs-to-748320.txt`. The reconstructed input
+SHA-256 is `c028f76792233a032b41b1de79a2ce0adf723c62723d5fa3c909d9df02b052a4`.
+A checkpoint replay and bridge trials were started. Retry attempts preclude an
+uninterrupted claim; no ending or boss defeat is established.
+
+The 784,320-to-808,320 checkpoint-loaded replay matched its endpoint and
+all three selected images, 796,320, 802,320 and 808,320; see
+`fire-808320-replay`. A full-boot audit of the reconstructed stream was
+started as `trix-bridge-full-boot-replay-e22d952f`, with disposable output
+`build/audit-trix-bridge-808320.json`; its result is pending and `build/` may
+need reconstruction after restoration.
+
+From 808,320, 18,000-frame courtyard-boss and aim trials recorded 25 and one
+retry attempts. Courtyard-boss remained in the bridge fight; aim sampled an
+attract sequence, not active play. Evidence is `bridge-826320-courtyard` and
+`bridge-826320-aim`. The courtyard segment/state hashes are
+`49fac507114d1b228e95450ef36fcfd2d4ee320eebd6688ee7c60b977743fb55` /
+`2090f54125206f84816a9f2b89e949b84559cb0b50f7853974c99e5159e2e9eb`.
+Its full input can be reconstructed by appending this segment to the 808,320
+stream described above. Neither trial establishes an ending or continuous
+identity, survival or control; multiplayer coverage is still outstanding.

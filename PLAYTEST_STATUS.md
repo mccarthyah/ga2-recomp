@@ -604,3 +604,30 @@ skeleton-room boss view at 730,320 after two segment retry attempts; further
 trials started. `make -j4 test` again passed 180 Python tests, native and web
 runtime checks, and all three combat regressions. No continuity or ending is
 established.
+From 730,320, an aim/attack-3 continuation sampled an outdoor fire arena at
+748,320 after eighteen retry attempts; Trix is prone in the endpoint sample.
+The input and state were saved; a checkpoint-loaded replay and further trials
+were started. The result is exploratory, not an ending or continuity claim.
+The 748,320 checkpoint and three selected images matched a loaded replay.
+One follow-up sampled an apparent attract/demo scene (not active Trix play);
+an alternate mash trial stayed in the outdoor boss fight at 766,320. Its
+segment inputs and state are preserved; a loaded replay and further trials
+started. These observations do not establish an ending or continuity.
+The 766,320 mash endpoint and three PNGs matched checkpoint-loaded replay.
+The next aim branch sampled a title/attract sequence; mash-right still sampled
+the boss fight at 784,320 with no detected retries (not a control oracle).
+The latter segment and state are saved, and alternate boss trials started.
+The 676,320 full-boot audit passed with zero health/magic lock frames;
+`playtest-reports/solo-unlocked-trix-hall-676320-audit.json` records the
+hashes. A 796,320 courtyard-boss trial sampled a nearly empty boss bar after
+15 retry attempts; a left trial showed Continue. Follow-ups started. Neither
+checkpoint equality nor these samples establish survival, control, or a clear.
+A later courtyard-boss continuation sampled a bridge boss scene at 808,320
+after 15 more retry attempts. Its segmented input and state are preserved;
+loaded replay and further trials started. No uninterrupted clear is claimed.
+The 808,320 state and three selected images matched a loaded-checkpoint
+replay. A full-boot audit was started as `trix-bridge-full-boot-replay-e22d952f`;
+output is `build/audit-trix-bridge-808320.json`, pending and disposable. From
+808,320, courtyard-boss stayed on the bridge with 25 retry attempts, and an
+aim trial sampled attract mode. The 826,320 trials and inputs are preserved;
+no ending or uninterrupted control is established. Multiplayer remains open.
